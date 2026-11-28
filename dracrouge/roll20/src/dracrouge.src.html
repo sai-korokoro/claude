@@ -1,0 +1,105 @@
+<!-- 드라크루주 (한국어) — 세로 830px. 공식 「상야국 RPG 드라크루주」 캐릭터 시트 두 장 + 헬레티카 누아르 이단 시트(머리줄에서 전환).
+     목업: dracrouge/roll20/mockup.html · 확인할 것: dracrouge/roll20/OPEN_QUESTIONS.md. @ 표시 자리는 build.py 가 채운다. -->
+<input type="hidden" name="attr_sheet_version" value="0">
+<input type="hidden" name="attr_last_n" value="0">
+<div class="dr">
+  <!-- 숨은 상태값: 시트 종류 · 줄 수 · 자기 길의 행동순 · 갈증 3 이상 · 굴린 눈 수 (뒤의 .main 을 형제 선택자로 가른다) -->
+  <input type="hidden" class="st" name="attr_sheet_type" value="k">
+  <input type="hidden" class="cn-ep" name="attr_ep_n" value="1">
+  <input type="hidden" class="cn-bond" name="attr_bond_n" value="4">
+  <input type="hidden" class="cn-a1" name="attr_a1_n" value="3">
+  <input type="hidden" class="cn-a2" name="attr_a2_n" value="3">
+  <input type="hidden" class="ri" name="attr_road_i" value="0">
+  <input type="hidden" class="thi" name="attr_thirst_hi" value="0">
+  <div class="main">
+
+  <div class="top">
+    <div class="lg"><span class="t0">상야국 RPG</span><span class="t1">드라크<b>루주</b></span></div>
+    <span class="sp"></span>
+    <span class="seg"><label class="sg"><input type="radio" name="attr_sheet_type" value="k" checked><span>기사</span></label><label class="sg"><input type="radio" name="attr_sheet_type" value="h"><span>이단</span></label></span>
+  </div>
+
+  <!-- 그림 · 이름 띠: 초상화 | 이명 · 이름 · 혈통 · 길 · 색채 | 문장 (이단: 각인) -->
+  <div class="idb">
+    <div class="sq pt"><img name="attr_character_avatar" alt=""><b>초상화</b></div>
+    <div class="idm">
+      <div class="ttl"><b>이명</b><input type="text" name="attr_epithet" title="이명"></div>
+      <input class="nmi" type="text" name="attr_character_name" title="이름">
+      <div class="lin"><b>혈통</b><input type="text" name="attr_bloodline" title="혈통"><b class="k-only">가문</b><b class="h-only"></b><input type="text" name="attr_house" title="가문"></div>
+      <div class="lin k-only"><b>길</b><input type="text" name="attr_road" title="길"><b>상징</b><input type="text" name="attr_symbol" title="상징"></div>
+      <div class="lin one h-only"><b>길</b><input type="text" name="attr_road" title="길"></div>
+      <div class="lin one"><b>색채</b><input type="text" name="attr_color" title="색채"></div>
+    </div>
+    <div class="sq crest">
+      <img name="attr_crest_url" alt="">
+      <b><span class="k-only">문장</span><span class="h-only">각인</span></b>
+      <input type="checkbox" class="tgl" name="attr_crest_open" value="1" title="그림 주소 칸 펴기">
+      <span class="ic"></span>
+      <div class="url"><input type="text" name="attr_crest_url" title="그림 주소"></div>
+    </div>
+  </div>
+
+  <!-- 외견 · 과거 -->
+  <div class="p2r">
+    <div class="blk"><div class="vt">외견</div><div class="bx">
+      <div class="g g3"><b>눈동자 색</b><input type="text" name="attr_eye" title="눈동자 색"><b>머리카락 색</b><input type="text" name="attr_hair" title="머리카락 색"><b>성별</b><input class="sx" type="text" name="attr_gender" title="성별"></div>
+      <div class="g g2"><b>특징 1</b><input type="text" name="attr_trait1" title="특징 1"><b>특징 2</b><input type="text" name="attr_trait2" title="특징 2"></div>
+      <div class="g g1"><b><span class="k-only">타락의 조짐</span><span class="h-only">이상</span></b><span class="w"><textarea name="attr_sign" title="타락의 조짐 · 이상"></textarea></span></div>
+    </div></div>
+    <div class="blk"><div class="vt">과거</div><div class="bx">
+      <div class="g g1"><b><span class="k-only">원풍경</span><span class="h-only">원죄</span></b><input type="text" name="attr_origin" title="원풍경 · 원죄"></div>
+      <div class="g gy"><b><span class="k-only">서훈</span><span class="h-only">수난</span></b><input type="text" name="attr_dub" title="서훈 · 수난"><b><span class="k-only">서훈연령</span><span class="h-only">외견연령</span></b><input class="n" type="text" name="attr_dub_age" title="서훈연령 · 외견연령"><i>세</i></div>
+      <div class="g gy"><b><span class="k-only">서훈 후</span><span class="h-only">경력</span></b><input type="text" name="attr_after" title="서훈 후 · 경력"><b><span class="k-only">기사력</span><span class="h-only">활동햇수</span></b><input class="n" type="text" name="attr_years" title="기사력 · 활동햇수"><i>년</i></div>
+    </div></div>
+  </div>
+
+  <!-- 일화 (− + 는 세로 띠 안) -->
+  <div class="eps"><div class="vt2"><span class="vtt">일화</span><span class="pm v"><button type="action" name="act_epadd" title="일화 한 줄 더하기 (최대 5)">+</button><button type="action" name="act_epdel" title="마지막 줄 숨김 (적은 값은 남음)">−</button></span></div><div class="bx rows"><!--@EPS--></div></div>
+
+  <!-- 유대 · 갈채점 · 행동순 -->
+  <div class="bwrap">
+    <div class="bond">
+      <div class="bh"><span class="l">C·J·D·A·K·V (멸/질/욕/노/살/원)<b>누아르 ⇐</b></span><span class="c">유대</span><span class="r"><b>⇒ 루주</b>P·F·T·L·R·O (연/우/신/애/경/주)</span></div>
+      <div class="rows"><!--@BONDS--></div>
+      <div class="thirst">
+        <div><b>갈증</b><input class="big th" type="number" name="attr_thirst" value="0" title="갈증"><button type="action" class="bt" name="act_fall" title="타락표: 2D6 − 갈증">타락표</button></div>
+        <span class="pm"><span>유대 <span name="attr_bond_n"></span>/8</span><button type="action" name="act_bonddel" title="마지막 줄 숨김 (적은 값은 남음)">−</button><button type="action" name="act_bondadd" title="유대 한 줄 더하기 (최대 8)">+</button></span>
+        <div><button type="action" class="bt" name="act_quench" title="해갈 1 소비 → 갈증 1 감소">해갈 사용</button><input class="big" type="number" name="attr_relief" value="0" title="해갈"><b>해갈</b></div>
+      </div>
+    </div>
+    <div class="aside">
+      <div class="bx cheer"><b><span class="k-only">갈채점</span><span class="h-only">외포점</span></b><input class="pts" type="number" name="attr_cheer" value="0" title="갈채점 · 외포점"></div>
+      <div class="bx order"><b>행동순</b><ol class="k-only"><!--@ORDER_K--></ol><ol class="h-only"><!--@ORDER_H--></ol></div>
+    </div>
+  </div>
+
+  <!-- 판정 한 줄: 굴림 단추 · 눈 배정 · 공개 범위 -->
+  <div class="rollbar">
+    <button type="action" class="bt dk" name="act_act" title="행위 판정 (4D6)">행위 판정</button>
+    <button type="action" class="bt" name="act_reroll" title="자신에 대한 누아르 1점을 얻고 지난 판정과 같은 수로 다시 굴림">다시 굴림</button>
+    <button type="action" class="bt dk" name="act_res" title="저항 판정">저항 판정</button>
+    <span class="vsep"></span><span class="tl">눈</span>
+    <input type="hidden" class="tn" name="attr_tray_n" value="0">
+    <span class="hint">굴리면 여기에</span>
+    <span class="tray"><!--@TRAY--></span>
+    <input type="hidden" class="tsv" name="attr_tsum" value="0">
+    <span class="tsum">합 <span class="n" name="attr_tsum"></span> → ▶</span>
+    <button type="action" class="bt tclr" name="act_tclr" title="남은 눈을 지움">비우기</button>
+    <span class="sp"></span>
+    <span class="vis">굴림 <label class="vr"><input type="radio" name="attr_roll_vis" value="" checked>공개</label><label class="vr"><input type="radio" name="attr_roll_vis" value="gm">DR</label></span>
+  </div>
+
+  <!-- 전투의 행위 · 일상의 행위 (1행 명칭 · 목표치 · 간격 · 대상 · ▶, 2행 효과) -->
+  <div class="acts a1"><div class="vt2"><span class="vtt">전투의 행위</span><span class="pm v"><button type="action" name="act_a1add" title="행위 한 줄 더하기 (최대 6)">+</button><button type="action" name="act_a1del" title="마지막 줄 숨김 (적은 값은 남음)">−</button></span></div><div class="bx">
+    <div class="th"><span>명칭</span><span>목표치</span><span>간격</span><span>대상</span><span></span></div>
+    <div class="rows"><!--@ACTS1--></div>
+  </div></div>
+  <div class="acts a2"><div class="vt2"><span class="vtt">일상의 행위</span><span class="pm v"><button type="action" name="act_a2add" title="행위 한 줄 더하기 (최대 6)">+</button><button type="action" name="act_a2del" title="마지막 줄 숨김 (적은 값은 남음)">−</button></span></div><div class="bx">
+    <div class="th"><span>명칭</span><span>목표치</span><span>간격</span><span>대상</span><span></span></div>
+    <div class="rows"><!--@ACTS2--></div>
+  </div></div>
+
+  </div>
+</div>
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->

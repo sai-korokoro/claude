@@ -1,0 +1,19 @@
+<!-- 채팅 카드: 먹색 머리 + 명조 제목 · 진홍 밑줄 · 오른쪽 위 작은 방패 · 주사위 = 먹 테두리 네모, 영광의 눈 = 금 테두리 진홍, 갈증이 더해진 눈 = 진홍 + 「+n」.
+     act = 행위 판정 (sN 눈 · th 갈증 · gl 영광의 눈 수 · ch 머리글 · rr 다시 굴림) · res = 저항 판정 (rN 눈 · rs 합 · rok 1 타파 / 2 실패)
+     fall = 타락표 (f1 f2 · fv) · us = 행위 발동 (pN 고른 눈 · pgN 영광의 눈 · ug 목표치 · aok 발동 / ang 미달) · range target = 간격 · 대상. -->
+<rolltemplate class="sheet-rolltemplate-dracrouge">
+  <div class="sheet-card">
+    <div class="sheet-hd">{{title}}{{#ch}}<small>{{computed::ch}}</small>{{/ch}}{{#head}}<small>{{head}}</small>{{/head}}</div>
+    <div class="sheet-bd">
+      {{#act}}<div class="sheet-dice"><!--@DICE--></div>{{#rr}}<div class="sheet-note">자신에 대한 누아르 +1 로 다시 굴림 — 자신 줄 칸에 내용을 적으세요</div>{{/rr}}{{/act}}
+      {{#res}}<div class="sheet-dice"><!--@RES--></div><div class="sheet-calc">판정치 <b class="sheet-tot">{{computed::rs}}</b></div>
+        {{#rollTotal() computed::rok 1}}<span class="sheet-stp">타파</span>{{/rollTotal() computed::rok 1}}{{#rollTotal() computed::rok 2}}<span class="sheet-stp sheet-ng">실패</span>{{/rollTotal() computed::rok 2}}{{/res}}
+      {{#fall}}<div class="sheet-dice"><span class="sheet-d">{{computed::f1}}</span><span class="sheet-d">{{computed::f2}}</span></div><div class="sheet-calc">− 갈증 = <b class="sheet-tot">{{computed::fv}}</b></div><div class="sheet-note">룰북 227쪽 타락표 · 자신에 대한 누아르 +1 로 다시 굴릴 수 있음</div>{{/fall}}
+      {{#us}}<div class="sheet-calc"><span class="sheet-dice sheet-pk"><!--@PICKED--></span><span>=</span><b class="sheet-tot">{{us}}</b>{{#ug}}<span>/ 목표치 <b>{{ug}}</b></span>{{/ug}}</div>{{/us}}
+      {{#aok}}<span class="sheet-stp">발동</span>{{/aok}}{{#ang}}<span class="sheet-stp sheet-ng">미달</span>{{/ang}}
+      {{#range}}<div class="sheet-kv"><span>간격 <b>{{range}}</b></span>{{#target}}<span>대상 <b>{{target}}</b></span>{{/target}}</div>{{/range}}{{^range}}{{#target}}<div class="sheet-kv"><span>대상 <b>{{target}}</b></span></div>{{/target}}{{/range}}
+      {{#note}}<div class="sheet-note">{{note}}</div>{{/note}}
+      {{#eff}}<div class="sheet-eff">{{eff}}</div>{{/eff}}
+    </div>
+  </div>
+</rolltemplate>
