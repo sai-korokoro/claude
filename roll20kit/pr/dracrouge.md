@@ -43,3 +43,19 @@ A Korean community sheet for Dracrouge. It follows the two pages of the official
 - Rendered the sheet and the chat cards in a browser with the sheet CSS, in light and dark mode. Text areas keep line breaks and grow with their text.
 
 **About rules text:** the sheet only carries the field names of the official character sheets. Text printed on the sheets (default actions, thirst and relief explanations) is left out, and the fall table is not included. No logos or artwork are used.
+
+## New Character Sheet Questionnaire
+
+- **Game name:** Jouyakoku Kishitan RPG Dracrouge
+- **Publisher:** KADOKAWA
+- **System / family:** Dracrouge
+- **Where the rules can be found:** ISBN 978-4-04-070852-2 (https://www.kadokawa.co.jp/product/321511000454/)
+
+**Publication status** (check one):
+- [x] Traditionally published game
+- [ ] Independently / self-published game
+- [ ] Unofficial fan game, hack, or homebrew system — describe:
+
+**Sheet Status**
+- [x] This is a community or fan-made character sheet with no affiliation to the publisher.
+- [ ] The publisher has authorized this as an official Roll20 sheet with their name attached and the publisher has contacted [licensing@roll20.net](mailto:licensing@roll20.net) to confirm

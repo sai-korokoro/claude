@@ -31,6 +31,8 @@
   클론은 `/home/user/blood-moon-korean-` (sparse-checkout — 새 폴더는 `git sparse-checkout add "<폴더>"`).
 - **PR 링크**: `https://github.com/Roll20/roll20-character-sheets/compare/master...sai-korokoro:Blood-Moon-Korean-:<브랜치>?expand=1`
   (새 시트는 끝에 `&template=new_sheet.md` — 게임 정보 · 체크리스트 양식이 붙는다)
+- **PR 본문**: 새 시트는 `new_sheet.md` 양식에 더해 끝에 `## New Character Sheet Questionnaire` 칸을 처음부터 채워 넣는다
+  (없으면 검사 봇이 빈 설문을 붙이고, 직원은 이 칸의 Game name 을 시트 이름으로 쓴다). 예: `roll20kit/pr/*.md`.
 - **올리기 전 점검**
   - `python3 roll20kit/lint.py <sheet 폴더>` 0/0 · `node <룰>/roll20/test/test.js` · `node roll20kit/view.js` 화면 확인
   - 바뀐 파일이 그 폴더뿐인지: `git diff --stat upstream/master..HEAD`

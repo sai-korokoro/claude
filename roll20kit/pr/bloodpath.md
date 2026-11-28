@@ -53,3 +53,19 @@ A Korean community sheet for Bloodpath. The official character sheet (v2, left p
 - Rendered the sheet and the chat cards in a browser with the sheet CSS, in light and dark mode, at 800px and 1500px window width. Text areas keep line breaks and grow with their text.
 
 **About rules text:** the sheet only carries the field names of the official character sheet and record sheet. Rows and text printed on them (preset blood force and skill rows, the blood force condition text, the investigation rules box, the combat flow boxes) are left out. No logos or artwork are used.
+
+## New Character Sheet Questionnaire
+
+- **Game name:** Jinki Ketsumei RPG Bloodpath
+- **Publisher:** Shinkigensha
+- **System / family:** Bloodpath
+- **Where the rules can be found:** Bloodpath core rulebook (Shinkigensha, Role&Roll Books, December 2019)
+
+**Publication status** (check one):
+- [x] Traditionally published game
+- [ ] Independently / self-published game
+- [ ] Unofficial fan game, hack, or homebrew system — describe:
+
+**Sheet Status**
+- [x] This is a community or fan-made character sheet with no affiliation to the publisher.
+- [ ] The publisher has authorized this as an official Roll20 sheet with their name attached and the publisher has contacted [licensing@roll20.net](mailto:licensing@roll20.net) to confirm
