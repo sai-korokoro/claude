@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.119.1
+// @version      1.120.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.119.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.120.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -4008,7 +4008,8 @@ const pathPts = m => {
 const ptsBox = pts => ({ x0: Math.min(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), x1: Math.max(...pts.map(p => p[0])), y1: Math.max(...pts.map(p => p[1])) });
 
 // ───────── 맵 촬영: 보고 있는 페이지의 맵·토큰 레이어(그림 + 펜으로 그린 선 + 글자)를 순서대로 다시 그려 PNG 로 클립보드에 ─────────
-// 화면을 찍는 게 아니라 Roll20 데이터로 그리므로 GM 레이어 · 조명 · 안개 · 격자 · 화면 UI 는 들어가지 않는다
+// 화면을 찍는 게 아니라 Roll20 데이터로 그리므로 GM 레이어 · 조명 · 안개 · 격자 · 화면 UI 는 들어가지 않는다.
+// 토큰 이름표 · 바 · 바 숫자 · 상태 마커는 플레이어에게 보이는 것만 맨 위에 그린다 (v1.120.0)
 const mapShot = (() => {
     const ICON = {
         map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
@@ -4034,7 +4035,7 @@ const mapShot = (() => {
         b.title = tip;
         b.setAttribute("aria-label", tip);
     };
-    const idle = () => show("cam", "맵 촬영: 맵·토큰 레이어를 이미지로 클립보드에 복사");
+    const idle = () => show("cam", "맵 촬영: 맵·토큰 레이어(이름표 · 바 · 상태 마커 포함)를 이미지로 클립보드에 복사");
     const note = (k, tip) => { clearTimeout(noteT); show(k, tip); noteT = setTimeout(idle, 3000); };
     // Roll20 은 fetch 로 그림 서버에 못 가게 막혀 있어서 <img crossOrigin> 으로 받는다.
     // s3.amazonaws.com/files.d20.io 주소는 CORS 가 안 될 수 있어 files.d20.io 로 먼저 받아 보고,
@@ -4172,6 +4173,74 @@ const mapShot = (() => {
         x.fillRect(0, 0, cv.width, cv.height);
         return cv;
     };
+    // ── 토큰 정보 (토큰 레이어만, 플레이어 화면 기준 — 찍은 그림을 플레이어에게 보여도 숨긴 이름 · 바가 새지 않는다)
+    //    이름표: showname · showplayers_name 둘 다 켜짐 / 바 1~3: 최대값이 있고 showplayers_barN / 바 숫자: barN_num_permission 이 everyone
+    //    상태 마커는 Roll20 에서 누구에게나 보인다. 모두 토큰 그림을 다 그린 뒤 맨 위에, 토큰이 돌아가 있어도 똑바로 그린다
+    const yes = v => v === true || v === "true" || v === 1 || v === "1";
+    const BAR_COL = ["#7ed321", "#4a90e2", "#d0021b"];     // Roll20 기본 바 색: 1 초록 · 2 파랑 · 3 빨강
+    const MARK_COL = { red: "#c91010", blue: "#1076c9", green: "#2fc910", brown: "#c97310", purple: "#9510c9", pink: "#eb75e1", yellow: "#e5eb75" };
+    const INFO_FONT = '"Noto Sans KR", "Malgun Gothic", Arial, sans-serif';
+    // 상태 마커 "red,dead,poison::123@2" → [{ tag, n }]. 그림 마커 주소는 캠페인의 token_markers (tag → url)
+    const parseMarks = s => String(s || "").split(",").map(t => t.trim()).filter(Boolean).map(t => { const [tag, n = ""] = t.split("@"); return { tag, n: n === "0" ? "" : n }; });
+    const markerUrls = () => { try { return new Map(JSON.parse(Campaign.get("token_markers") || "[]").map(m => [m.tag, m.url])); } catch (e) { return new Map(); } };
+    // 마커 그림은 작은 <img> 만 (움직이는 그림 · 15초 기다림이 있는 load 는 안 쓴다)
+    const loadImg = async u => { for (const c of [...new Set([r20img(u), u])]) { const im = await loadOne(c); if (im) return im; } return null; };
+    const rrect = (ctx, x, y, w, h, r) => {
+        r = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    };
+    const outlined = (ctx, s, x, y, size) => {          // 흰 글자 + 검은 테두리 (바 숫자 · 마커 숫자)
+        ctx.font = `700 ${size}px ${INFO_FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = Math.max(2, size / 4); ctx.strokeStyle = "#000"; ctx.lineJoin = "round"; ctx.strokeText(s, x, y);
+        ctx.fillStyle = "#fff"; ctx.fillText(s, x, y);
+    };
+    const drawInfo = (ctx, g, marks) => {
+        const w = num(g, "width"), h = num(g, "height"), cx = num(g, "left"), cy = num(g, "top");
+        const L = cx - w / 2, T = cy - h / 2, R = cx + w / 2, B = cy + h / 2;
+        ctx.save();
+        // 죽음 표시(dead): 토큰 위에 빨간 X
+        if (marks.some(m => m.tag === "dead")) {
+            ctx.lineWidth = Math.max(3, Math.min(w, h) / 12); ctx.strokeStyle = "rgba(204,16,16,.9)"; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(R, B); ctx.moveTo(R, T); ctx.lineTo(L, B); ctx.stroke();
+        }
+        // 상태 마커: 오른쪽 위부터 왼쪽으로, 줄이 차면 아래 줄. 색 마커는 동그라미, 그림을 못 구한 마커는 첫 글자 동그라미
+        const ms = marks.filter(m => m.tag !== "dead"), s = Math.max(12, Math.min(24, Math.round(Math.min(w, h) * 0.28))), per = Math.max(1, Math.floor(w / s));
+        ms.forEach((m, i) => {
+            const x = R - (i % per + 1) * s, y = T + Math.floor(i / per) * s;
+            if (m.img) ctx.drawImage(m.img, x, y, s, s);
+            else {
+                ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s / 2 - 1, 0, Math.PI * 2);
+                ctx.fillStyle = MARK_COL[m.tag] || "#666"; ctx.fill();
+                ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+                if (!MARK_COL[m.tag]) outlined(ctx, (m.tag.split("::")[0] || "?").slice(0, 1).toUpperCase(), x + s / 2, y + s / 2 + 0.5, s * 0.55);
+            }
+            if (m.n) outlined(ctx, m.n, x + s - s * 0.22, y + s - s * 0.22, s * 0.5);
+        });
+        // 바: 토큰 너비, 위에서부터 1 · 2 · 3. 위치(bar_location) · 축소 모양(compact_bar) 은 토큰 설정 그대로
+        const bars = [1, 2, 3].filter(n => String(g.get(`bar${n}_max`) ?? "").trim() !== "" && yes(g.get(`showplayers_bar${n}`)));
+        const bh = g.get("compact_bar") === "compact" ? 5 : 8, gap = 2, loc = g.get("bar_location") || "above";
+        const stack = bars.length ? bars.length * bh + (bars.length - 1) * gap : 0;
+        const y0 = loc === "overlap_top" ? T + 2 : loc === "overlap_bottom" ? B - 2 - stack : loc === "below" ? B + 3 : T - 3 - stack;
+        bars.forEach((n, i) => {
+            const y = y0 + i * (bh + gap), v = num(g, `bar${n}_value`), mx = num(g, `bar${n}_max`);
+            rrect(ctx, L, y, w, bh, bh / 2); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
+            const f = mx > 0 ? Math.max(0, Math.min(1, v / mx)) : 0;
+            if (f > 0) { rrect(ctx, L, y, w * f, bh, bh / 2); ctx.fillStyle = BAR_COL[n - 1]; ctx.fill(); }
+            if (g.get(`bar${n}_num_permission`) === "everyone") outlined(ctx, `${g.get(`bar${n}_value`) ?? ""}/${g.get(`bar${n}_max`) ?? ""}`, cx, y + bh / 2 + 0.5, Math.max(9, bh + 3));
+        });
+        // 이름표: 토큰 아래 흰 띠 (바가 아래에 있으면 그 밑)
+        const name = String(g.get("name") ?? "").trim();
+        if (name && yes(g.get("showname")) && yes(g.get("showplayers_name"))) {
+            const ny = (loc === "below" ? B + 3 + stack : B) + 3;
+            ctx.font = `700 14px ${INFO_FONT}`;
+            const tw = ctx.measureText(name).width + 12;
+            rrect(ctx, cx - tw / 2, ny, tw, 20, 4); ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.fill();
+            ctx.fillStyle = "#111"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(name, cx, ny + 10.5);
+        }
+        ctx.restore();
+    };
     const render = async () => {
         const pg = Campaign.activePage?.() || Campaign.pages?.get(Campaign.get("playerpageid"));
         if (!pg?.thegraphics) throw new Error("페이지를 아직 불러오지 않았어요");
@@ -4185,6 +4254,11 @@ const mapShot = (() => {
             .sort((a, b) => (z.get(a.id) ?? num(a, "z_index", 1e9)) - (z.get(b.id) ?? num(b, "z_index", 1e9))));
         failed = [];
         const imgs = await Promise.all(list.map(o => o.get("imgsrc") ? load(o.get("imgsrc")) : null));
+        // 토큰 정보는 토큰 레이어의 그림 토큰만. 상태 마커 그림은 따로 받아 둔다 (못 받으면 첫 글자 동그라미)
+        const toks = list.filter(o => o.get("layer") === "objects" && o.get("imgsrc"));
+        const murl = markerUrls();
+        const mimg = new Map(await Promise.all([...new Set(toks.flatMap(g => parseMarks(g.get("statusmarkers")).map(m => murl.get(m.tag)).filter(Boolean)))]
+            .map(async u => [u, await loadImg(u)])));
         // 글자 글꼴: Roll20 이 문서에 실어 둔 글꼴을 쓴다. 아직 안 실렸으면 불러 보고, 끝내 없으면 기본 글꼴로 (콘솔에 남김)
         const fonts = [...new Set(list.filter(o => texts.has(o)).map(fontOf))];
         await Promise.all(fonts.map(f => document.fonts?.load(f).catch(() => null)));
@@ -4203,6 +4277,7 @@ const mapShot = (() => {
             if (!o.get("imgsrc")) return drawPath(ctx, o);
             if (imgs[i]) drawImg(ctx, o, imgs[i]); else miss++;
         });
+        toks.forEach(g => drawInfo(ctx, g, parseMarks(g.get("statusmarkers")).map(m => ({ ...m, img: mimg.get(murl.get(m.tag)) || null }))));
         const blob = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("이미지를 만들지 못했어요")), "image/png"));
         return { blob, miss };
     };
