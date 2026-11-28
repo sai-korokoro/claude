@@ -1,0 +1,19 @@
+<!-- 채팅 카드: 먹색 머리 + 붓글씨 제목 · 오른쪽 위 이중 원 (인간 = 청록, 흡혈귀 · 에너미 = 진홍: 앞에 v 표시가 오면 진홍) · 부채꼴 트럼프 칩 · 성공 / 실패 도장.
+     굴림이 없는 카드라 sheet worker 가 계산을 끝낸 값을 그대로 넣는다 (startRoll 로 보낸다).
+     inv = 조사 (cv 카드 값 · av 능력치 · tot 조사력 · ok 성공 / ng 실패) · sum = 낸 카드 합계 (sv · sn) · 낸 카드 bkN bsN (흑) · rkN rsN (적) · jkN (조커)
+     kv = 타이밍 · 대상 · 대가 · 조건 줄 · note1 note2 = 알림 · eff = 해설 · 귓속말 본문. -->
+<rolltemplate class="sheet-rolltemplate-bloodpath">
+  {{#v}}<span class="sheet-vm"></span>{{/v}}<div class="sheet-card">
+    <div class="sheet-hd">{{title}}{{#head}}<small>{{head}}</small>{{/head}}</div>
+    <div class="sheet-bd">
+      {{#sn}}<div class="sheet-hand"><span class="sheet-fan"><!--@CHIPS--></span></div>{{/sn}}
+      {{#inv}}<div class="sheet-calc">카드 <b>{{cv}}</b> + 능력치 <b>{{av}}</b> = <span class="sheet-tot">{{tot}}</span></div>{{/inv}}
+      {{#sum}}<div class="sheet-calc">낸 카드 합계 <b>{{sv}}</b> · {{sn}}장</div>{{/sum}}
+      {{#ok}}<span class="sheet-stp">성공</span>{{/ok}}{{#ng}}<span class="sheet-stp sheet-ng">실패</span>{{/ng}}
+      {{#kv}}<div class="sheet-kv">{{#timing}}<span>타이밍 <b>{{timing}}</b></span>{{/timing}}{{#target}}<span>대상 <b>{{target}}</b></span>{{/target}}{{#cost}}<span>대가 <b>{{cost}}</b></span>{{/cost}}{{#cond}}<span>조건 <b>{{cond}}</b></span>{{/cond}}</div>{{/kv}}
+      {{#note1}}<div class="sheet-note">{{note1}}</div>{{/note1}}
+      {{#note2}}<div class="sheet-note">{{note2}}</div>{{/note2}}
+      {{#eff}}<div class="sheet-eff">{{eff}}</div>{{/eff}}
+    </div>
+  </div>
+</rolltemplate>
