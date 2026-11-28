@@ -36,7 +36,9 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
     ];
     const pg = M({ id: 'pg1', name: '폐공장', width: 10, height: 6, zorder: gs.map(g => g.id).join(','), background_color: '#ffffff' });
     pg.thegraphics = coll(gs); pg.thepaths = coll([]); pg.thetexts = coll([]);
-    window.Campaign = { get: k => k === 'playerpageid' ? 'pg1' : k === 'token_markers' ? JSON.stringify([{ id: 77, name: 'poison', tag: 'poison::77', url: L('MK') }]) : '[]',
+    // 바 색: 캠페인 설정 (실제 Roll20 값 모양 — rgba · #hex). bar3 는 없음 → 기본색
+    const BARC = { bar1_color: 'rgba(179, 40, 40, 1)', bar2_color: '#F2DBDB' };
+    window.Campaign = { get: k => k === 'playerpageid' ? 'pg1' : k === 'token_markers' ? JSON.stringify([{ id: 77, name: 'poison', tag: 'poison::77', url: L('MK') }]) : BARC[k] ?? '[]',
       save() {}, on() {}, handouts: coll([]), characters: coll([]), rollabletables: coll([]), decks: coll([]), pages: coll([pg]), players: coll([]), activePage: () => pg };
     window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'me', macros: coll([]) }; window.is_gm = true;
     // 클립보드 대신 그림을 받아 둔다
@@ -84,15 +86,16 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   const g = s => s.split(',').map(Number), green = s => { const [r, gg, bb] = g(s); return gg > 150 && r < 160 && bb < 100; }, blue = s => { const [r, gg, bb] = g(s); return bb > 150 && r < 120; };
   const white = s => g(s).every(v => v > 225), redish = s => { const [r, gg, bb] = g(s); return r > 150 && gg < 80 && bb < 80; };
   ok('image size = page 700x420', px.size === '700x420');
-  ok('bar 1 green on top', green(px.bar1));
-  ok('bar 2 blue filled part', blue(px.bar2Fill));
-  ok('bar 2 empty part dark', !blue(px.bar2Empty));
+  const pink = s => { const [r, gg, bb] = g(s); return r > 230 && gg > 200 && bb > 200 && r > gg; };
+  ok('bar 1 in campaign colour (dark red) on top', redish(px.bar1) && g(px.bar1)[0] < 200);
+  ok('bar 2 in campaign colour (#F2DBDB) filled part', pink(px.bar2Fill));
+  ok('bar 2 empty part dark', !pink(px.bar2Empty) && g(px.bar2Empty)[0] < 160);
   ok('bar 3 hidden from players', !green(px.bar3Hidden) && !blue(px.bar3Hidden) && !redish(px.bar3Hidden));
   ok('name plate under PC', white(px.plate1));
   ok('red marker', redish(px.mkRed));
   ok('image marker (yellow)', g(px.mkImg)[0] > 200 && g(px.mkImg)[1] > 180 && g(px.mkImg)[2] < 80);
   ok('hidden name → no plate', !white(px.plate2));
-  ok('compact bar below token', green(px.bar2below));
+  ok('compact bar below token', redish(px.bar2below));
   ok('dead → red X', redish(px.deadX));
   ok('overlap top bar, value 0 → only dark back', g(px.eBar)[0] < 160 && !green(px.eBar));
   ok('rotated token name plate upright', white(px.ePlate));
@@ -119,7 +122,7 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   });
   console.log('off:', JSON.stringify(px2));
   ok('names off → no plate', !white(px2.plate1) && !white(px2.ePlate));
-  ok('bars off → no bar', !green(px2.bar1));
+  ok('bars off → no bar', !redish(px2.bar1));
   ok('markers still drawn', redish(px2.mkRed));
   // 고른 부분 복사: 미리보기 위를 드래그 (그림 왼쪽 위 → 가로 반 · 세로 반) → 맵의 그만큼만
   await p.evaluate(() => { window.__png = null; document.querySelector('#r20-mapshot .shot').click(); });

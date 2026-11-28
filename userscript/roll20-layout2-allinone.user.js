@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.123.0
+// @version      1.123.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.123.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.123.1";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -4202,7 +4202,9 @@ const mapShot = (() => {
         row.append(name, box);
         return row;
     };
-    const BAR_COL = ["#7ed321", "#4a90e2", "#d0021b"];     // Roll20 기본 바 색: 1 초록 · 2 파랑 · 3 빨강
+    // 바 색: 캠페인 설정(bar1_color ~ bar4_color, 실제 진단 11-28 — "rgba(…)" · "#rrggbb")을 따르고, 없거나 못 읽는 값이면 Roll20 기본색
+    const BAR_COL = ["#7ed321", "#4a90e2", "#d0021b", "#9eb3ea"];
+    const barCol = n => { const c = Campaign.get?.(`bar${n}_color`); return typeof c === "string" && c.trim() && window.CSS?.supports?.("color", c) ? c : BAR_COL[n - 1]; };
     const MARK_COL = { red: "#c91010", blue: "#1076c9", green: "#2fc910", brown: "#c97310", purple: "#9510c9", pink: "#eb75e1", yellow: "#e5eb75" };
     const INFO_FONT = '"Noto Sans KR", "Malgun Gothic", Arial, sans-serif';
     // 상태 마커 "red,dead,poison::123@2" → [{ tag, n }]. 그림 마커 주소는 캠페인의 token_markers (tag → url)
@@ -4243,8 +4245,8 @@ const mapShot = (() => {
             }
             if (m.n) outlined(ctx, m.n, x + s - s * 0.22, y + s - s * 0.22, s * 0.5);
         });
-        // 바: 토큰 너비, 위에서부터 1 · 2 · 3. 위치(bar_location) · 축소 모양(compact_bar) 은 토큰 설정 그대로
-        const bars = aioPref.on(OPT.bar) ? [1, 2, 3].filter(n => String(g.get(`bar${n}_max`) ?? "").trim() !== "" && yes(g.get(`showplayers_bar${n}`))) : [];
+        // 바: 토큰 너비, 위에서부터 1 · 2 · 3 (· 4 — 캠페인에 4번 바 색이 있어 토큰에 칸이 있으면). 위치(bar_location) · 축소 모양(compact_bar) 은 토큰 설정 그대로
+        const bars = aioPref.on(OPT.bar) ? [1, 2, 3, 4].filter(n => String(g.get(`bar${n}_max`) ?? "").trim() !== "" && yes(g.get(`showplayers_bar${n}`))) : [];
         const bh = g.get("compact_bar") === "compact" ? 5 : 8, gap = 2, loc = g.get("bar_location") || "above";
         const stack = bars.length ? bars.length * bh + (bars.length - 1) * gap : 0;
         const y0 = loc === "overlap_top" ? T + 2 : loc === "overlap_bottom" ? B - 2 - stack : loc === "below" ? B + 3 : T - 3 - stack;
@@ -4252,7 +4254,7 @@ const mapShot = (() => {
             const y = y0 + i * (bh + gap), v = num(g, `bar${n}_value`), mx = num(g, `bar${n}_max`);
             rrect(ctx, L, y, w, bh, bh / 2); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
             const f = mx > 0 ? Math.max(0, Math.min(1, v / mx)) : 0;
-            if (f > 0) { rrect(ctx, L, y, w * f, bh, bh / 2); ctx.fillStyle = BAR_COL[n - 1]; ctx.fill(); }
+            if (f > 0) { rrect(ctx, L, y, w * f, bh, bh / 2); ctx.fillStyle = barCol(n); ctx.fill(); }
             if (g.get(`bar${n}_num_permission`) === "everyone") outlined(ctx, `${g.get(`bar${n}_value`) ?? ""}/${g.get(`bar${n}_max`) ?? ""}`, cx, y + bh / 2 + 0.5, Math.max(9, bh + 3));
         });
         // 이름표: 토큰 아래 흰 띠 (바가 아래에 있으면 그 밑)
