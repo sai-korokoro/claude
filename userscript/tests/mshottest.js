@@ -12,7 +12,8 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   await p.goto('http://127.0.0.1:8766/blank.html');
   await p.evaluate(() => {
     localStorage.clear();
-    document.body.innerHTML = '<div id="rightsidebar" style="position:fixed;right:0;top:0;bottom:0;width:300px"></div><div id="journal"><div class="content"></div></div><div id="jukebox"><div class="content"></div></div><div id="sidebarcontrol" style="position:fixed;right:300px;top:0;width:28px;height:28px"></div>';
+    document.body.innerHTML = '<div id="rightsidebar" style="position:fixed;right:0;top:0;bottom:0;width:300px"></div><div id="journal"><div class="content"></div></div><div id="jukebox"><div class="content"></div></div><div id="sidebarcontrol" style="position:fixed;right:300px;top:0;width:28px;height:28px"></div>'
+      + '<div id="textchat-input"><div><select id="speakingas"><option>GM</option></select></div><textarea></textarea><button id="chatSendBtn">Send</button></div>';
     const M = a => ({ id: a.id, attributes: a, get: k => a[k], save() {} });
     const coll = arr => ({ models: arr, get: id => arr.find(x => x.id === id), on() {}, forEach: f => arr.forEach(f) });
     const L = k => `https://files.d20.io/images/${k}/abc/thumb.png?1`;
@@ -89,6 +90,27 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   ok('rotated token name plate upright', white(px.ePlate));
   ok('map layer has no info', !white(px.bgPlain));
   await p.screenshot({ path: __dirname + '/out/mshot.png', clip: { x: 0, y: 0, width: 704, height: 424 } });
+  // v1.122 설정: '맵 촬영에 넣기' 줄의 토큰 이름 · 토큰 바 체크를 끄면 이름표 · 바(숫자 포함)가 빠지고 상태 마커는 그대로
+  await p.evaluate(() => { const s = document.getElementById('shot'); if (s) s.style.display = 'none'; window.__png = null; const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-setmode')) document.querySelector('#custom-settings-btn')?.click(); });
+  await p.waitForTimeout(300);
+  const row = await p.$('#custom-settings-popup .r20ms-opt');
+  ok('settings row shown', !!row);
+  console.log('row:', row ? await row.evaluate(r => r.textContent.replace(/\s+/g, ' ').trim() + ' | ' + [...r.querySelectorAll('input')].map(i => i.checked).join(',')) : '-');
+  if (row) { for (const i of await row.$$('input')) await i.click(); }
+  console.log('saved:', await p.evaluate(() => [localStorage.getItem('r20_mapshot_name'), localStorage.getItem('r20_mapshot_bar')].join(',')));
+  await p.evaluate(() => { document.querySelector('#r20be')?.classList.toggle('r20be-show', false); });
+  await p.evaluate(() => document.querySelector('#r20-mapshot .shot').click());
+  await p.waitForFunction(() => window.__png, null, { timeout: 15000 });
+  const px2 = await p.evaluate(async () => {
+    const im = new Image(); im.src = window.__png; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const at = (a, b) => [...x.getImageData(a, b, 1, 1).data].slice(0, 3).join(',');
+    return { bar1: at(110, 158), plate1: at(118, 249), mkRed: at(164, 185), ePlate: at(560, 334) };
+  });
+  console.log('off:', JSON.stringify(px2));
+  ok('names off → no plate', !white(px2.plate1) && !white(px2.ePlate));
+  ok('bars off → no bar', !green(px2.bar1));
+  ok('markers still drawn', redish(px2.mkRed));
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();

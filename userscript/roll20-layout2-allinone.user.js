@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.121.0
+// @version      1.122.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.121.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.122.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -1458,6 +1458,8 @@ const CORE_CSS = `
         .cs-header { padding:5px 8px; background:var(--aio-bg-3); border-bottom:1px solid var(--aio-line-2); font-size:var(--aio-fs-sm); font-weight:bold; color:var(--aio-ink-3); flex-shrink:0; }
         .cs-row { display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-bottom:1px solid var(--aio-line-4); }
         .cs-row.cs-rd { padding:0 10px 6px; }
+        .r20ms-opt > span:last-child { display:flex; gap:12px; }
+        .r20ms-opt label { display:inline-flex; align-items:center; gap:4px; width:auto; margin:0; font-size:var(--aio-fs-sm); font-weight:normal; color:var(--aio-ink-2); cursor:pointer; }
         .cs-rd .cs-rd-file { flex-shrink:0; height:var(--aio-h-sm); margin:0 0 0 4px; padding:0 8px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); color:var(--aio-ink-2); font-size:var(--aio-fs-sm); cursor:pointer; }
         .cs-rd input { flex:1; min-width:0; }
         .cs-switch { position:relative; flex:none; width:26px; height:14px; display:inline-block; cursor:pointer; }
@@ -4024,11 +4026,9 @@ const mapShot = (() => {
         bad: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'
     };
     const svg = k => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-    ICON.scr = '<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.5" r="2.5"/>';
     const box = () => document.getElementById("r20-mapshot");
     const btn = (c = "shot") => box()?.querySelector("." + c);
     let busy = false, noteT = 0;
-    // 촬영 단추 둘: .shot = 다시 그리기 (데이터로 그림) · .scr = 화면 그대로 (Roll20 이 그린 판을 읽음) — 써 보고 나은 쪽을 남긴다
     const show = (k, tip, c = "shot") => {
         const b = btn(c);
         if (!b) return;
@@ -4037,10 +4037,7 @@ const mapShot = (() => {
         b.title = tip;
         b.setAttribute("aria-label", tip);
     };
-    const idle = () => {
-        show("cam", "맵 촬영 · 다시 그리기: 맵·토큰 레이어(이름표 · 바 · 상태 마커 포함)를 Roll20 데이터로 다시 그려 클립보드에 (안개 아래도 찍힘)");
-        show("scr", "맵 촬영 · 화면 그대로: 맵 전체보기로 맞춘 뒤 화면에 보이는 그대로 찍어 클립보드에 (조명 · 안개 · GM 레이어도 화면 그대로)", "scr");
-    };
+    const idle = () => show("cam", "맵 촬영: 맵·토큰 레이어를 이미지로 클립보드에 복사 (토큰 이름 · 바를 넣을지는 설정에서)");
     const note = (k, tip, c = "shot") => { clearTimeout(noteT); show(k, tip, c); noteT = setTimeout(idle, 3000); };
     // Roll20 은 fetch 로 그림 서버에 못 가게 막혀 있어서 <img crossOrigin> 으로 받는다.
     // s3.amazonaws.com/files.d20.io 주소는 CORS 가 안 될 수 있어 files.d20.io 로 먼저 받아 보고,
@@ -4182,6 +4179,22 @@ const mapShot = (() => {
     //    이름표: showname · showplayers_name 둘 다 켜짐 / 바 1~3: 최대값이 있고 showplayers_barN / 바 숫자: barN_num_permission 이 everyone
     //    상태 마커는 Roll20 에서 누구에게나 보인다. 모두 토큰 그림을 다 그린 뒤 맨 위에, 토큰이 돌아가 있어도 똑바로 그린다
     const yes = v => v === true || v === "true" || v === 1 || v === "1";
+    // 설정(대화 캡처 · 시트 촬영 · 맵 … 묶음): 토큰 이름 · 토큰 바를 넣을지 — 따로 켜고 끈다 (기본 둘 다 켬)
+    const OPT = { name: "r20_mapshot_name", bar: "r20_mapshot_bar" };
+    const optRow = () => {
+        const row = document.createElement("div"), name = document.createElement("span"), box = document.createElement("span");
+        row.className = "cs-row r20ms-opt"; name.className = "cs-text";
+        name.innerHTML = '<span class="cs-name">맵 촬영에 넣기</span>';
+        name.dataset.tip = "플레이어에게 보이게 켠 것만 찍힌다 (토큰 설정의 이름표 · 바 '플레이어에게 보이기'). 상태 마커는 늘 찍힌다";
+        [["name", "토큰 이름"], ["bar", "토큰 바"]].forEach(([k, t]) => {
+            const lb = document.createElement("label"), ck = document.createElement("input");
+            ck.type = "checkbox"; ck.checked = aioPref.on(OPT[k]);
+            ck.addEventListener("change", () => aioPref.set(OPT[k], String(ck.checked)));
+            lb.append(ck, " " + t); box.appendChild(lb);
+        });
+        row.append(name, box);
+        return row;
+    };
     const BAR_COL = ["#7ed321", "#4a90e2", "#d0021b"];     // Roll20 기본 바 색: 1 초록 · 2 파랑 · 3 빨강
     const MARK_COL = { red: "#c91010", blue: "#1076c9", green: "#2fc910", brown: "#c97310", purple: "#9510c9", pink: "#eb75e1", yellow: "#e5eb75" };
     const INFO_FONT = '"Noto Sans KR", "Malgun Gothic", Arial, sans-serif';
@@ -4224,7 +4237,7 @@ const mapShot = (() => {
             if (m.n) outlined(ctx, m.n, x + s - s * 0.22, y + s - s * 0.22, s * 0.5);
         });
         // 바: 토큰 너비, 위에서부터 1 · 2 · 3. 위치(bar_location) · 축소 모양(compact_bar) 은 토큰 설정 그대로
-        const bars = [1, 2, 3].filter(n => String(g.get(`bar${n}_max`) ?? "").trim() !== "" && yes(g.get(`showplayers_bar${n}`)));
+        const bars = aioPref.on(OPT.bar) ? [1, 2, 3].filter(n => String(g.get(`bar${n}_max`) ?? "").trim() !== "" && yes(g.get(`showplayers_bar${n}`))) : [];
         const bh = g.get("compact_bar") === "compact" ? 5 : 8, gap = 2, loc = g.get("bar_location") || "above";
         const stack = bars.length ? bars.length * bh + (bars.length - 1) * gap : 0;
         const y0 = loc === "overlap_top" ? T + 2 : loc === "overlap_bottom" ? B - 2 - stack : loc === "below" ? B + 3 : T - 3 - stack;
@@ -4237,7 +4250,7 @@ const mapShot = (() => {
         });
         // 이름표: 토큰 아래 흰 띠 (바가 아래에 있으면 그 밑)
         const name = String(g.get("name") ?? "").trim();
-        if (name && yes(g.get("showname")) && yes(g.get("showplayers_name"))) {
+        if (name && aioPref.on(OPT.name) && yes(g.get("showname")) && yes(g.get("showplayers_name"))) {
             const ny = (loc === "below" ? B + 3 + stack : B) + 3;
             ctx.font = `700 14px ${INFO_FONT}`;
             const tw = ctx.measureText(name).width + 12;
@@ -4302,85 +4315,6 @@ const mapShot = (() => {
         }
         busy = false;
     };
-    // ── 화면 그대로 (v1.121.0): Roll20 'Zoom to Fit' 으로 맵 전체를 화면에 맞춘 뒤, Babylon 이 그린 판(#babylonCanvas)을 읽어
-    //    바깥 빈 곳을 잘라 클립보드에. 화면 UI(단추 · 채팅)는 판 밖의 HTML 이라 안 들어가고, 조명 · 안개 · GM 레이어는 GM 화면 그대로.
-    //    화질은 화면 크기만큼. 판은 다 그려 보여 준 뒤 비워지므로(preserveDrawingBuffer 없음) 그린 바로 그 프레임 안에서 읽는다:
-    //    잠깐 requestAnimationFrame 을 감싸 판에 그리기 호출이 있었던 콜백이 끝난 순간 복사한다
-    const DRAWS = ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced", "drawRangeElements"];
-    const grabBoard = cv => new Promise((res, rej) => {
-        const undo = [];
-        let drew = false, done = false;
-        const fin = (err, out) => { if (done) return; done = true; undo.forEach(u => u()); err ? rej(err) : res(out); };
-        for (const P of [window.WebGL2RenderingContext?.prototype, window.WebGLRenderingContext?.prototype]) {
-            for (const n of DRAWS) {
-                const f = P?.[n];
-                if (typeof f !== "function") continue;
-                const w = function () { if (this.canvas === cv) drew = true; return f.apply(this, arguments); };
-                P[n] = w;
-                undo.push(() => { if (P[n] === w) P[n] = f; });
-            }
-        }
-        const raf0 = window.requestAnimationFrame;
-        window.requestAnimationFrame = function (cb) {
-            return raf0.call(window, t => {
-                drew = false;
-                try { cb(t); } finally {
-                    if (drew && !done) {
-                        try {
-                            const c = document.createElement("canvas");
-                            c.width = cv.width; c.height = cv.height;
-                            c.getContext("2d").drawImage(cv, 0, 0);
-                            fin(null, c);
-                        } catch (e) { fin(e); }
-                    }
-                }
-            });
-        };
-        undo.push(() => { if (window.requestAnimationFrame !== raf0) window.requestAnimationFrame = raf0; });
-        setTimeout(() => fin(new Error("맵 화면을 읽지 못했어요 (Roll20 이 판을 다시 그리지 않음)")), 4000);
-    });
-    // 바깥 빈 곳 자르기: 네 귀퉁이 중 가장 흔한 색(판 바깥 바탕)과 다른 칸들을 감싸는 네모만 남긴다
-    const trimEdge = src => {
-        const W = src.width, H = src.height, d = src.getContext("2d").getImageData(0, 0, W, H).data;
-        const px = (x, y) => { const i = (y * W + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
-        const corners = [px(0, 0), px(W - 1, 0), px(0, H - 1), px(W - 1, H - 1)];
-        const key = c => c.join(","), cnt = new Map();
-        corners.forEach(c => cnt.set(key(c), (cnt.get(key(c)) || 0) + 1));
-        const bg = corners.find(c => cnt.get(key(c)) === Math.max(...cnt.values()));
-        const diff = i => Math.abs(d[i] - bg[0]) > 8 || Math.abs(d[i + 1] - bg[1]) > 8 || Math.abs(d[i + 2] - bg[2]) > 8 || Math.abs(d[i + 3] - bg[3]) > 8;
-        let x0 = W, y0 = H, x1 = -1, y1 = -1;
-        for (let y = 0; y < H; y++) for (let x = 0, i = y * W * 4; x < W; x++, i += 4) if (diff(i)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        if (x1 < 0) return null;            // 한 가지 색뿐 — 판을 못 읽은 것
-        const out = document.createElement("canvas");
-        out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
-        out.getContext("2d").drawImage(src, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
-        return out;
-    };
-    const shootScreen = async () => {
-        if (busy || !isGM()) return;
-        const cv = document.getElementById("babylonCanvas") || document.querySelector("#editor-wrapper canvas");
-        if (!cv) return note("bad", "맵 판(캔버스)을 못 찾았어요", "scr");
-        busy = true;
-        clearTimeout(noteT);
-        show("load", "맵 전체보기로 맞추고 찍는 중…", "scr");
-        let fitOk = false;
-        try {
-            const make = async () => {
-                fitOk = !!(await screenUI.fit?.());
-                await new Promise(r => setTimeout(r, fitOk ? 700 : 50));          // 배율이 바뀌며 다시 그려질 시간
-                const out = trimEdge(await grabBoard(cv));
-                if (!out) throw new Error("맵 화면이 비어 있어요 — Roll20 이 판을 읽지 못하게 막았을 수 있어요");
-                return new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error("이미지를 만들지 못했어요")), "image/png"));
-            };
-            // 누른 순간에 클립보드 쓰기를 시작해야 브라우저가 허락한다 (그림은 다 찍는 대로 넘긴다)
-            await navigator.clipboard.write([new ClipboardItem({ "image/png": make() })]);
-            note(fitOk ? "ok" : "warn", fitOk ? "맵 화면을 클립보드에 복사했어요 (화면은 맵 전체보기 상태로 남아요)" : "복사했어요 — 맵 전체보기를 못 해서 지금 보이는 화면만 찍었어요", "scr");
-        } catch (e) {
-            console.warn("[맵 촬영 · 화면 그대로] 실패:", e);
-            note("bad", "복사하지 못했어요 — " + (e?.message || e), "scr");
-        }
-        busy = false;
-    };
     // 페이지 설정: Roll20 페이지 창을 열고 "현재 페이지 설정" 을 대신 누른다 (페이지 창이 열려 있으면 바로)
     const pageSettings = async b => {
         if (!isGM()) return;
@@ -4416,7 +4350,7 @@ const mapShot = (() => {
         const b = document.createElement("div");
         b.id = "r20-mapshot";
         b.innerHTML = `<button type="button" class="main" title="맵" aria-label="맵 도구" aria-expanded="false" aria-controls="r20-maptray">${svg("map")}</button>`
-            + '<div class="tray" id="r20-maptray" role="group" aria-label="맵 도구"><button type="button" class="shot"></button><button type="button" class="scr"></button>'
+            + '<div class="tray" id="r20-maptray" role="group" aria-label="맵 도구"><button type="button" class="shot"></button>'
             + `<button type="button" class="imp" title="코코포리아 맵 가져오기" aria-label="코코포리아 맵 가져오기">${svg("up")}</button>`
             + `<button type="button" class="fit" title="맵 맞추기" aria-label="맵 맞추기">${svg("fit")}</button>`
             + `<button type="button" class="scn" title="맵 장면 — 이 페이지의 맵 · 토큰을 저장한 배치로 통째로 바꾸기" aria-label="맵 장면">${svg("scn")}</button>`
@@ -4427,7 +4361,6 @@ const mapShot = (() => {
             e.preventDefault(); e.stopPropagation();
             if (k === "main") setOpen(!b.classList.contains("open"));
             else if (k === "shot") shoot();
-            else if (k === "scr") shootScreen();
             else if (k === "imp") { mapFit.close(); mapScenes.close(); ccfImport.toggle(b); }
             else if (k === "fit") { ccfImport.close(); mapScenes.close(); mapFit.toggle(b); }
             else if (k === "scn") { ccfImport.close(); mapFit.close(); mapScenes.toggle(b); }
@@ -4448,7 +4381,7 @@ const mapShot = (() => {
         mapFit.close();
         mapScenes.close();
     };
-    return { inject, setEnabled, shoot, shootScreen };
+    return { inject, setEnabled, shoot, optRow };
 })();
 
 // ───────── 코코포리아 맵 가져오기: 룸 데이터 ZIP 의 마커 · 스크린 패널을 지금 페이지에 같은 칸 · 같은 겹침 순서로 놓는다 ─────────
@@ -5949,9 +5882,9 @@ addCss(`
             & .tray { position:absolute; top:100%; right:0; display:flex; flex-direction:column; gap:4px; padding-top:4px; opacity:0; visibility:hidden; transform:translateY(-12px); pointer-events:none; transition:transform .18s ease, opacity .18s ease, visibility 0s linear .18s; }
             & .tray button { border-top-right-radius:0; border-bottom-right-radius:0; }
             &.open .tray { opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:transform .18s ease, opacity .18s ease; }
-            & :is(.shot, .scr)[data-state=ok] { color:var(--aio-ok); }
-            & :is(.shot, .scr)[data-state=warn] { color:var(--aio-warn); }
-            & :is(.shot, .scr)[data-state=bad] { color:var(--aio-bad); }
+            & .shot[data-state=ok] { color:var(--aio-ok); }
+            & .shot[data-state=warn] { color:var(--aio-warn); }
+            & .shot[data-state=bad] { color:var(--aio-bad); }
         }
         #r20-mapshot .spin, #custom-capture-copy .spin, .ui-dialog-titlebar .r20shot .spin { transform-origin:12px 12px; animation:r20cap-spin .8s linear infinite; }
         @media (prefers-reduced-motion: reduce) { #r20-mapshot .tray { transition:none; } }
@@ -6033,7 +5966,7 @@ addFeature("sheetShot", sheetShot);
 addFeature("mapShot", mapShot);
 addFeature("logBackup", logBackup);
 addBundle({ place: "main", order: 6, group: "prep", label: "대화 캡처 · 시트 촬영 · 맵(촬영 · 맞추기 · 코코포리아 가져오기) · 로그 백업", sub: "시트 촬영 단추는 캐릭터 창 제목 옆 · 로그 백업 단추는 채팅 아카이브 페이지 오른쪽 아래에",
-    members: [["capture", "chatCapture"], ["sheetshot", "sheetShot"], ["mapshot", "mapShot"], ["logbak", "logBackup"]] });
+    members: [["capture", "chatCapture"], ["sheetshot", "sheetShot"], ["mapshot", "mapShot"], ["logbak", "logBackup"]], extra: () => [mapShot.optRow()] });
 
 // ══════════ 묶음 3 · 토큰 · 클릭 메뉴 · 화면 간소화 ══════════
 
@@ -7213,7 +7146,7 @@ const screenUI = (() => {
     let fitting = false;
     const fitMap = async fb => {
         const lv = zoomBox()?.querySelector(".level");
-        if (fitting || !lv) return false;
+        if (fitting || !lv) return;
         fitting = true;
         fb.disabled = true;
         let pop = null;
@@ -7229,7 +7162,7 @@ const screenUI = (() => {
                 if (!it) { ["pointerdown", "mousedown", "pointerup", "mouseup", "click"].forEach(t => fire(opener, t)); it = await waitItem(600); }
             }
             hideNew.disconnect();
-            if (!it) { fb.title = "Roll20 배율 메뉴에서 'Zoom to Fit' 을 못 찾았어요"; setTimeout(() => { fb.title = FIT_TITLE; }, 3000); return false; }
+            if (!it) { fb.title = "Roll20 배율 메뉴에서 'Zoom to Fit' 을 못 찾았어요"; setTimeout(() => { fb.title = FIT_TITLE; }, 3000); return; }
             pop = popOf(it) || pop;
             if (pop) pop.style.visibility = "hidden";
             it.click();
@@ -7241,7 +7174,6 @@ const screenUI = (() => {
                 if (!pop || !shown(pop)) break;
                 c();
             }
-            return true;
         } finally {
             hideNew.disconnect();
             // 숨긴 메뉴는 닫힌 뒤(또는 1.5초 뒤) 원래대로 — 다음에 숫자를 직접 누를 땐 보여야 한다
@@ -7289,8 +7221,7 @@ const screenUI = (() => {
     };
     window.addEventListener("resize", () => place());
     setEnabled(btnVisible.screenui);
-    // 맵 촬영(화면 그대로)이 찍기 전에 쓴다 — 맞췄으면 true
-    return { inject, setEnabled, place, fit: () => fitMap({ disabled: false, title: "" }) };
+    return { inject, setEnabled, place };
 })();
 
 // ───────── 움직이는 그림 멈춤: 맵 · 토큰의 webm 은 문서에 붙지 않은 <video> 를 Babylon 이 매 프레임 그래픽 카드로 올린다 ─────────
@@ -9831,10 +9762,7 @@ const quickFind = (() => {
             add("⛶", "일괄 편집기 최대화 · 이전 크기", "브라우저 안에서 꽉 채우기 / 최대화 전 자리 · 크기로", () => FEAT.bulkEditor.toggleMax());
         }
         if (btnVisible.winmem && FEAT.winMemory?.resetFront) add("↺", "시트 · 핸드아웃 창 원래 크기로", "맨 앞 창을 Roll20 기본 크기로 (다음에 열 때도)", () => FEAT.winMemory.resetFront());
-        if (isGM() && btnVisible.mapshot && FEAT.mapShot?.shoot) {
-            add("📷", "맵 촬영 · 화면 그대로", "맵 전체보기로 맞춘 뒤 보이는 그대로 클립보드에 (조명 · 안개 · GM 레이어도)", () => FEAT.mapShot.shootScreen());
-            add("📷", "맵 촬영 · 다시 그리기", "맵 · 토큰 레이어를 Roll20 데이터로 다시 그려 클립보드에 (이름표 · 바 · 상태 마커 포함)", () => FEAT.mapShot.shoot());
-        }
+        if (isGM() && btnVisible.mapshot && FEAT.mapShot?.shoot) add("📷", "맵 촬영", "맵 · 토큰 레이어를 이미지로 클립보드에 (토큰 이름 · 바는 설정대로)", () => FEAT.mapShot.shoot());
         if (isGM() && btnVisible.jbdrawer && FEAT.jbDrawer?.open) add("♪", "주크박스 서랍 열기", "채팅 왼쪽에 펼치기", () => FEAT.jbDrawer.open());
         if (btnVisible.jndrawer && FEAT.jnDrawer?.open) add("📒", "저널 서랍 열기", "채팅 왼쪽에 펼치기", () => FEAT.jnDrawer.open());
         if (isGM() && window.Jukebox?.playlist?.models) add("■", "주크박스 모두 멈춤", "지금 나오는 곡을 모두 멈추기", () => {
