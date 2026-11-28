@@ -42,6 +42,7 @@
 |---|---|
 | "✅ Checks passed, with notes" | 정상 |
 | note "This is a new sheet, the development team will have to add this to the database." | 정보 — 직원이 등록한다 |
+| error "New sheet" (2026-11-28 부터 봇이 오류로 표시) · 「All checks have failed」 | 새 시트면 늘 이렇다. 봇이 PR 본문 끝에 `## New Character Sheet Questionnaire` 를 붙인다 — 그 칸(Game name · Publisher · System · 출판 상태 · Sheet Status)을 채운다. 직원이 승인 PR 을 만들 때 이 칸의 Game name 을 시트 고르기 이름으로 쓴다. 직원이 데이터베이스에 등록하면 풀린다 |
 | note "Could not find a translation.json in your sheet" | 정보 — 번역 파일은 Crowdin 으로만 |
 | 병합 상자 "2 of 3 checks passed" · "Character Sheet Validation failed" | 새 시트면 늘 이렇다 (직원 답변 #14724 · #15273) |
 | 경고 "pull_request_target … December 2, 2026" | GitHub 공지 — 우리와 무관 |
