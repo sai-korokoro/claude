@@ -6,6 +6,7 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1200, height: 800 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const ok = (name, cond) => console.log((cond ? '✓ ' : '✗ ') + name);
   // 그림 서버: 토큰 · 맵은 색 네모, 마커는 노란 네모 (CORS 허용)
   await p.route(/files\.d20\.io/, r => { const u = r.request().url(); const c = /MK/.test(u) ? '#ffd400' : /BG/.test(u) ? '#d9cfb8' : /E1/.test(u) ? '#555555' : '#66aa44';
     r.fulfill({ status: 200, contentType: 'image/svg+xml', headers: { 'Access-Control-Allow-Origin': '*' }, body: SVG(c) }); });
@@ -48,9 +49,17 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   console.log('tip:', await p.$eval('#r20-mapshot .shot', b => b.title));
   await p.click('#r20-mapshot .main'); await p.waitForTimeout(200);
   await p.click('#r20-mapshot .shot');
+  // v1.123 미리보기 창 (시트 촬영과 같은 창): 제목 · 단추 글을 보고 [전체 복사]
+  await p.waitForSelector('#r20ss .r20ss-all', { timeout: 15000 });
+  const dlg = await p.$eval('#r20ss', d => [d.querySelector('#r20ss-t').textContent, d.querySelector('.r20ss-all').textContent, d.querySelector('.r20ss-part').textContent, d.querySelector('.r20ss-info').textContent].join(' | '));
+  console.log('preview:', dlg);
+  ok('preview dialog for the map', dlg.startsWith('맵 촬영 · 폐공장 | 전체 복사 | 고른 부분 복사 | 그림 위를 드래그해서 복사할 부분'));
+  ok('nothing copied before a button', await p.evaluate(() => window.__png === null || window.__png === undefined));
+  await p.click('#r20ss .r20ss-all');
   await p.waitForFunction(() => window.__png, null, { timeout: 15000 });
   await p.waitForTimeout(300);
-  console.log('state:', await p.$eval('#r20-mapshot .shot', b => b.dataset.state));
+  ok('preview closed after copy', !(await p.$('#r20ss')));
+  console.log('state:', await p.$eval('#r20-mapshot .shot', b => b.dataset.state + ' · ' + b.title));
   // 그림을 받아 픽셀을 본다 (700×420, 맵 좌표 그대로)
   const px = await p.evaluate(async () => {
     const im = new Image(); im.src = window.__png; await im.decode();
@@ -72,7 +81,6 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
       bgPlain: at(350, 400) };
   });
   console.log(JSON.stringify(px));
-  const ok = (name, cond) => console.log((cond ? '✓ ' : '✗ ') + name);
   const g = s => s.split(',').map(Number), green = s => { const [r, gg, bb] = g(s); return gg > 150 && r < 160 && bb < 100; }, blue = s => { const [r, gg, bb] = g(s); return bb > 150 && r < 120; };
   const white = s => g(s).every(v => v > 225), redish = s => { const [r, gg, bb] = g(s); return r > 150 && gg < 80 && bb < 80; };
   ok('image size = page 700x420', px.size === '700x420');
@@ -100,6 +108,8 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   console.log('saved:', await p.evaluate(() => [localStorage.getItem('r20_mapshot_name'), localStorage.getItem('r20_mapshot_bar')].join(',')));
   await p.evaluate(() => { document.querySelector('#r20be')?.classList.toggle('r20be-show', false); });
   await p.evaluate(() => document.querySelector('#r20-mapshot .shot').click());
+  await p.waitForSelector('#r20ss .r20ss-all', { timeout: 15000 });
+  await p.click('#r20ss .r20ss-all');
   await p.waitForFunction(() => window.__png, null, { timeout: 15000 });
   const px2 = await p.evaluate(async () => {
     const im = new Image(); im.src = window.__png; await im.decode();
@@ -111,6 +121,19 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   ok('names off → no plate', !white(px2.plate1) && !white(px2.ePlate));
   ok('bars off → no bar', !green(px2.bar1));
   ok('markers still drawn', redish(px2.mkRed));
+  // 고른 부분 복사: 미리보기 위를 드래그 (그림 왼쪽 위 → 가로 반 · 세로 반) → 맵의 그만큼만
+  await p.evaluate(() => { window.__png = null; document.querySelector('#r20-mapshot .shot').click(); });
+  await p.waitForSelector('#r20ss .r20ss-pic img', { timeout: 15000 }); await p.waitForTimeout(300);
+  const box = await p.$eval('#r20ss .r20ss-pic img', i => { const r = i.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  await p.mouse.move(box.x + 2, box.y + 2); await p.mouse.down();
+  await p.mouse.move(box.x + box.w / 2, box.y + box.h / 2, { steps: 6 }); await p.mouse.up();
+  console.log('picked:', await p.$eval('#r20ss .r20ss-info', e => e.textContent));
+  await p.click('#r20ss .r20ss-part');
+  await p.waitForFunction(() => window.__png, null, { timeout: 15000 });
+  const part = await p.evaluate(async () => { const im = new Image(); im.src = window.__png; await im.decode(); return [im.width, im.height]; });
+  console.log('part size:', part.join('x'));
+  ok('part ≈ quarter of 700x420', Math.abs(part[0] - 348) <= 8 && Math.abs(part[1] - 208) <= 8);
+  ok('state ok after part', await p.$eval('#r20-mapshot .shot', b => b.dataset.state === 'ok' && b.title.startsWith('고른 부분을')));
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();

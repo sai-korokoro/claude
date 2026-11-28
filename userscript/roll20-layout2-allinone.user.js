@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.122.0
+// @version      1.123.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.122.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.123.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -3167,19 +3167,23 @@ const sheetShot = (() => {
     };
 
     // ── 미리보기: 찍은 시트 전체를 보여 주고, 드래그로 고른 부분 또는 전체를 저장 ──
-    const preview = (blob, base, width, b) => {
+    // opt: 맵 촬영도 이 창을 쓴다 — 제목 · 단추 글 · 저장 방법만 바꾼다. save(kind, 그림 또는 그림을 줄 Promise) 는
+    //   누른 순간에 부른다 (클립보드 쓰기는 누른 순간에 시작해야 브라우저가 허락한다)
+    const preview = (blob, base, width, b, opt = {}) => {
+        const o = { title: "시트 촬영 · " + base, alt: "시트 미리보기", all: "전체 저장", part: "고른 부분 저장", verb: "저장", fail: "저장하지 못했어요 — 다시 눌러 주세요",
+            save: async (kind, pic) => download(await pic, `${base}_${stamp()}${kind === "part" ? "_부분" : ""}.png`), done: () => blink(b, "ok"), ...opt };
         document.getElementById("r20ss")?.remove();
         const url = URL.createObjectURL(blob);
         const box = document.createElement("div");
         box.id = "r20ss";
         box.innerHTML = '<div class="r20ss-panel" role="dialog" aria-modal="true" aria-labelledby="r20ss-t">'
             + '<div class="r20ss-head"><strong id="r20ss-t"></strong><button type="button" class="r20ss-x aio-ib" title="닫기 (Esc)" aria-label="닫기">✕</button></div>'
-            + '<div class="r20ss-body"><div class="r20ss-pic"><img alt="시트 미리보기" draggable="false"><div class="r20ss-sel" style="display:none"></div></div></div>'
+            + '<div class="r20ss-body"><div class="r20ss-pic"><img alt="${o.alt}" draggable="false"><div class="r20ss-sel" style="display:none"></div></div></div>'
             + '<div class="r20ss-foot"><span class="r20ss-info" aria-live="polite"></span>'
-            + '<button type="button" class="aio-btn lg r20ss-all">전체 저장</button><button type="button" class="aio-btn lg r20ss-part" disabled>고른 부분 저장</button></div></div>';
+            + `<button type="button" class="aio-btn lg r20ss-all">${o.all}</button><button type="button" class="aio-btn lg r20ss-part" disabled>${o.part}</button></div></div>`;
         const $ = s => box.querySelector(s);
         const body = $(".r20ss-body"), pic = $(".r20ss-pic"), img = $("img"), sel = $(".r20ss-sel"), info = $(".r20ss-info"), allB = $(".r20ss-all"), partB = $(".r20ss-part");
-        $("#r20ss-t").textContent = "시트 촬영 · " + base;
+        $("#r20ss-t").textContent = o.title;
         img.style.width = width + "px";            // 화면에서 본 크기 그대로 (좁으면 창 폭에 맞춰 줄어든다)
         img.src = url;
         let rect = null, drag = null;               // rect: 그림 위 표시 좌표(px)
@@ -3192,7 +3196,7 @@ const sheetShot = (() => {
             partB.classList.toggle("pri", ok); allB.classList.toggle("pri", !ok);
             const k = ratio();
             info.textContent = ok ? `고른 부분 ${Math.round(rect.w * k)} × ${Math.round(rect.h * k)}px · 다시 끌면 새로 고름`
-                : "그림 위를 드래그해서 저장할 부분을 고르세요";
+                : `그림 위를 드래그해서 ${o.verb}할 부분을 고르세요`;
         };
         const at = (cx, cy) => { const r = img.getBoundingClientRect(); return { x: Math.max(0, Math.min(r.width, cx - r.left)), y: Math.max(0, Math.min(r.height, cy - r.top)) }; };
         const move = () => {
@@ -3245,10 +3249,13 @@ const sheetShot = (() => {
         box.addEventListener("keydown", e => e.stopPropagation());
         box.addEventListener("mousedown", e => { if (e.target === box) close(); });
         $(".r20ss-x").addEventListener("click", close);
-        allB.addEventListener("click", () => { download(blob, `${base}_${stamp()}.png`); close(); blink(b, "ok"); });
+        allB.addEventListener("click", async () => {
+            try { await o.save("all", blob); close(); o.done("all"); }
+            catch (e) { console.warn("[" + o.title + "] 전체 실패:", e); info.textContent = o.fail; }
+        });
         partB.addEventListener("click", async () => {
-            try { download(await crop(), `${base}_${stamp()}_부분.png`); close(); blink(b, "ok"); }
-            catch (e) { console.warn("[시트 촬영] 자르기 실패:", e); info.textContent = "저장하지 못했어요 — 다시 눌러 주세요"; }
+            try { await o.save("part", crop()); close(); o.done("part"); }
+            catch (e) { console.warn("[" + o.title + "] 자르기 실패:", e); info.textContent = o.fail; }
         });
         document.body.appendChild(box);
         img.decode().catch(() => {}).then(show);
@@ -3418,7 +3425,7 @@ const sheetShot = (() => {
         });
     };
     const setEnabled = v => { if (v) return inject(); mode?.exit(); document.querySelectorAll(".r20shot").forEach(b => b.remove()); document.getElementById("r20ss")?.remove(); };
-    return { inject, setEnabled, watch: ".ui-dialog" };
+    return { inject, setEnabled, watch: ".ui-dialog", preview };
 })();
 
 // @share-cut-start home — 홈페이지로 보내기 (배포판에서 뺌: 홈페이지 전용)
@@ -4037,7 +4044,7 @@ const mapShot = (() => {
         b.title = tip;
         b.setAttribute("aria-label", tip);
     };
-    const idle = () => show("cam", "맵 촬영: 맵·토큰 레이어를 이미지로 클립보드에 복사 (토큰 이름 · 바를 넣을지는 설정에서)");
+    const idle = () => show("cam", "맵 촬영: 맵·토큰 레이어를 그려 미리보기 → 전체 또는 드래그한 부분을 클립보드에 복사 (토큰 이름 · 바를 넣을지는 설정에서)");
     const note = (k, tip, c = "shot") => { clearTimeout(noteT); show(k, tip, c); noteT = setTimeout(idle, 3000); };
     // Roll20 은 fetch 로 그림 서버에 못 가게 막혀 있어서 <img crossOrigin> 으로 받는다.
     // s3.amazonaws.com/files.d20.io 주소는 CORS 가 안 될 수 있어 files.d20.io 로 먼저 받아 보고,
@@ -4297,21 +4304,25 @@ const mapShot = (() => {
         });
         toks.forEach(g => drawInfo(ctx, g, parseMarks(g.get("statusmarkers")).map(m => ({ ...m, img: mimg.get(murl.get(m.tag)) || null }))));
         const blob = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("이미지를 만들지 못했어요")), "image/png"));
-        return { blob, miss };
+        return { blob, miss, w: cv.width, h: cv.height, name: pg.get("name") || "맵" };
     };
     const shoot = async () => {
         if (busy || !isGM()) return;
         busy = true;
         clearTimeout(noteT);
         show("load", "맵을 그리는 중…");
-        let info = null;
         try {
-            // 누른 순간에 클립보드 쓰기를 시작해야 브라우저가 허락한다 (그림은 다 그려지는 대로 넘긴다)
-            await navigator.clipboard.write([new ClipboardItem({ "image/png": render().then(r => (info = r).blob) })]);
-            note(info.miss ? "warn" : "ok", info.miss ? `복사했어요 — 그림 ${info.miss}개는 불러오지 못해 빠졌어요` : "맵 이미지를 클립보드에 복사했어요");
+            // 다 그리면 시트 촬영과 같은 미리보기 창: 전체 복사 또는 드래그로 고른 부분 복사 (v1.123.0)
+            const r = await render(), b = btn();
+            idle();
+            const view = Math.round(Math.min(r.w, innerWidth * 0.86, r.w * innerHeight * 0.7 / r.h));      // 창 안에 맞는 미리보기 폭
+            sheetShot.preview(r.blob, r.name, view, b, { title: "맵 촬영 · " + r.name, alt: "맵 미리보기", all: "전체 복사", part: "고른 부분 복사", verb: "복사",
+                fail: "복사하지 못했어요 — 다시 눌러 주세요",
+                save: (kind, pic) => navigator.clipboard.write([new ClipboardItem({ "image/png": pic })]),
+                done: kind => note(r.miss ? "warn" : "ok", (kind === "part" ? "고른 부분을" : "맵 이미지를") + " 클립보드에 복사했어요" + (r.miss ? ` — 그림 ${r.miss}개는 불러오지 못해 빠졌어요` : "")) });
         } catch (e) {
             console.warn("[맵 촬영] 실패:", e);
-            note("bad", "복사하지 못했어요 — " + (e?.message || e));
+            note("bad", "찍지 못했어요 — " + (e?.message || e));
         }
         busy = false;
     };
@@ -9762,7 +9773,7 @@ const quickFind = (() => {
             add("⛶", "일괄 편집기 최대화 · 이전 크기", "브라우저 안에서 꽉 채우기 / 최대화 전 자리 · 크기로", () => FEAT.bulkEditor.toggleMax());
         }
         if (btnVisible.winmem && FEAT.winMemory?.resetFront) add("↺", "시트 · 핸드아웃 창 원래 크기로", "맨 앞 창을 Roll20 기본 크기로 (다음에 열 때도)", () => FEAT.winMemory.resetFront());
-        if (isGM() && btnVisible.mapshot && FEAT.mapShot?.shoot) add("📷", "맵 촬영", "맵 · 토큰 레이어를 이미지로 클립보드에 (토큰 이름 · 바는 설정대로)", () => FEAT.mapShot.shoot());
+        if (isGM() && btnVisible.mapshot && FEAT.mapShot?.shoot) add("📷", "맵 촬영", "맵 · 토큰 레이어를 그려 미리보기 → 전체 또는 고른 부분을 클립보드에 (토큰 이름 · 바는 설정대로)", () => FEAT.mapShot.shoot());
         if (isGM() && btnVisible.jbdrawer && FEAT.jbDrawer?.open) add("♪", "주크박스 서랍 열기", "채팅 왼쪽에 펼치기", () => FEAT.jbDrawer.open());
         if (btnVisible.jndrawer && FEAT.jnDrawer?.open) add("📒", "저널 서랍 열기", "채팅 왼쪽에 펼치기", () => FEAT.jnDrawer.open());
         if (isGM() && window.Jukebox?.playlist?.models) add("■", "주크박스 모두 멈춤", "지금 나오는 곡을 모두 멈추기", () => {
