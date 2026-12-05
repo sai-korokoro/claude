@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.123.1
+// @version      1.124.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.123.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.124.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -1137,7 +1137,6 @@ const aioDragFrom = (win, e, onEnd) => {
     };
     addEventListener("pointermove", mv); addEventListener("pointerup", up);
 };
-const aioDrag = (win, head, onEnd) => head.addEventListener("pointerdown", e => aioDragFrom(win, e, onEnd));
 // 작은 창들(로그 백업 · 코코포리아 맵 가져오기 · 맵 맞추기)은 머리줄을 끌어 옮긴다 — ⠿ 는 CSS 로
 const AIO_DRAG_HEADS = "#r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd";
 document.addEventListener("pointerdown", e => { const h = e.target.closest?.(AIO_DRAG_HEADS); if (h) aioDragFrom(h.parentElement, e); });
@@ -1287,7 +1286,7 @@ const zpx = v => v / aioZoom.get() + "px";
 // 스크롤 막대: 화면의 모든 막대를 6px 가는 막대로 (화살표 없음 · 바탕 투명) — 일부러 숨긴 막대(display:none · scrollbar-width:none)는 그대로
 // Chrome · Edge 는 ::-webkit-scrollbar 인데, 요소에 scrollbar-width · scrollbar-color 가 있으면 그 요소는 브라우저 기본 막대(화살표 · 10px)가 된다
 // → scrollbar-color 는 물려받으므로(Roll20 창 .ui-dialog 가 정함) 모든 요소에서 auto 로 끊고, Roll20 이 thin 을 준 곳은 이름을 짚어 auto 로
-// 시트(iframe 안 문서)에도 같은 글을 넣는다 (sbFrames) · 그 밖의 브라우저는 thin
+// 시트(iframe 안 문서)에도 같은 글을 넣는다 (sbFrames). Chrome 전용이라 다른 브라우저 대체 규칙은 두지 않는다 (v1.124.0)
 const AIO_SCROLL_CSS = `
         @supports selector(::-webkit-scrollbar) {
             :where(*) { scrollbar-color:auto; }
@@ -1298,7 +1297,7 @@ const AIO_SCROLL_CSS = `
             ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background:transparent; }
             ::-webkit-scrollbar-button { display:none; }
         }
-        @supports not selector(::-webkit-scrollbar) { :where(*) { scrollbar-width:thin; } }`;
+`;
 const CORE_CSS = `
         /* 색 · 모서리 이름표 — 강조색은 Roll20 핫핑크(Roll20 자체 팔레트 값). 바꿀 땐 여기만 */
         :root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }
@@ -1313,6 +1312,7 @@ const CORE_CSS = `
         /* 숨김: 올인원 요소의 [hidden] 은 늘 숨긴다 — 창마다 display:flex 등을 줘서 브라우저 기본 숨김이 지는 것을 한 번에 막음 (!important: 어느 display 규칙보다 앞서야 하는 숨김) */
         :is(${AIO_ROOTS})[hidden], :is(${AIO_ROOTS}) [hidden] { display:none !important; }
         @media (prefers-reduced-motion: reduce) {
+            .r20jb-fade.on, #r20-jbm .fd.on, .r20home.busy, :is(#r20-mapshot, #custom-capture-copy, .ui-dialog-titlebar .r20shot) .spin, #textchat .content > .message.r20qf-flash, .r20wm-pin.flash { animation:none !important; }
             :is(${AIO_ZOOMED}), :is(${AIO_ZOOMED}) *, :is(${AIO_ZOOMED}) *::before, :is(${AIO_ZOOMED}) *::after, body.r20lt-on .master-toolbar-outer, .aio-t { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
         }
         /* 공용 알림 (aioToast) — 맵 아래 가운데, 위로 쌓임 */
@@ -2144,7 +2144,7 @@ addCss(`
                 & li.jukeboxitem > .dd-handle { position:absolute !important; left:0 !important; top:0 !important; bottom:0 !important; width:0 !important; opacity:0 !important; pointer-events:none !important; height:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:none !important; transform:none !important; overflow:hidden !important; text-indent:0 !important; font-size:0 !important; display:flex !important; align-items:center; justify-content:center; cursor:grab; }
                 & li.jukeboxitem > .dd-handle::before { display:none !important; content:"" !important; position:static !important; display:block !important; margin:0 !important; font-size:9px !important; line-height:1 !important; color:var(--aio-ink-5) !important; opacity:0; }
                 & li.jukeboxitem > .dd-handle::after { display:none !important; }
-                & li.jukeboxitem > .dd-content { -webkit-user-select:none; user-select:none; display:flex !important; align-items:center !important; gap:0; float:none !important; position:relative !important; left:auto !important; width:auto !important; height:auto !important; min-height:26px !important; margin:0 !important; padding:0 !important; border:0 !important; border-bottom:1px solid rgba(128,128,128,0.12) !important; background:none; }
+                & li.jukeboxitem > .dd-content { user-select:none; display:flex !important; align-items:center !important; gap:0; float:none !important; position:relative !important; left:auto !important; width:auto !important; height:auto !important; min-height:26px !important; margin:0 !important; padding:0 !important; border:0 !important; border-bottom:1px solid rgba(128,128,128,0.12) !important; background:none; }
                 & li.jukeboxitem.r20jb-lift > .dd-content { background:color-mix(in srgb, var(--aio-accent) 10%, transparent) !important; }
                 & li.jukeboxitem .playbackcontrol { display:contents !important; }
                 & li.jukeboxitem .playbackcontrol > * { float:none !important; position:static !important; margin:0 !important; flex-shrink:0; }
@@ -5406,10 +5406,11 @@ const mapFit = (() => {
     };
     const doUndo = () => {
         if (!undo) return;
-        undo.items.forEach(({ m, a }) => { try { m.save(a); } catch (e) {} });
+        let bad = 0;
+        undo.items.forEach(({ m, a }) => { try { m.save(a); } catch (e) { bad++; console.warn("[맵 맞추기] 되돌리기 실패:", e); } });
         undo.pg.save(undo.page);
         undo = null;
-        say("되돌렸어요");
+        say(bad ? `되돌렸어요 — 그림 ${bad}개는 되돌리지 못했어요` : "되돌렸어요");
         draw();
     };
 
@@ -8244,8 +8245,6 @@ const tokenSet = (() => {
             const v = ta.value;
             bk.innerHTML = esc(v.slice(0, LIMIT)) + (v.length > LIMIT ? `<mark>${esc(v.slice(LIMIT))}</mark>` : "") + "\n";
             cnt.textContent = `${v.length}/${LIMIT}`; cnt.classList.toggle("over", v.length > LIMIT);
-            ta.style.setProperty("height", "auto", "important");          // 글이 늘면 칸도 늘린다(뒤판과 줄이 어긋나지 않게 스크롤 없이)
-            ta.style.setProperty("height", Math.max(44, ta.scrollHeight + 2) + "px", "important");
         };
         ta.addEventListener("input", () => { const o = Q("token-tooltip"); if (o) { o.value = ta.value; fire(o, "input", "change"); } paint(); });
         syncs.push(() => { const o = Q("token-tooltip"); if (o && document.activeElement !== ta) { ta.value = o.value; paint(); } });
@@ -8323,7 +8322,7 @@ addCss(`
                 & .r20ts-bk, & textarea { font:12px/1.5 sans-serif !important; letter-spacing:0; padding:6px 8px !important; border:1px solid transparent !important; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
                 & .r20ts-bk { position:absolute; inset:0; overflow:hidden; color:transparent; background:var(--aio-bg); border-radius:var(--aio-r-sm); pointer-events:none; }
                 & .r20ts-bk mark { color:transparent; background:color-mix(in srgb, var(--aio-accent) 30%, transparent); border-radius:var(--aio-r-sm); padding:0; }
-                & textarea { position:relative; display:block; width:100% !important; min-height:44px; margin:0 !important; border-radius:var(--aio-r-sm); box-shadow:none !important; box-sizing:border-box !important; resize:none; overflow:hidden; background:transparent !important; border-color:var(--aio-line) !important; color:var(--aio-ink-2); }
+                & textarea { position:relative; display:block; width:100% !important; height:auto !important; field-sizing:content; min-height:44px; margin:0 !important; border-radius:var(--aio-r-sm); box-shadow:none !important; box-sizing:border-box !important; resize:none; overflow:hidden; background:transparent !important; border-color:var(--aio-line) !important; color:var(--aio-ink-2); }
                 & textarea:focus { border-color:var(--aio-accent) !important; outline:none; }
             }
         }
@@ -8610,7 +8609,8 @@ const roomImages = (() => {
         await sleep(400);
         const raw = C.get?.("journalfolder") || "[]";
         if (!raw.includes(`"${m.id}"`)) {
-            try { const tree = JSON.parse(raw); if (Array.isArray(tree)) { tree.unshift(m.id); C.save({ journalfolder: JSON.stringify(tree) }); } } catch (e) {}
+            try { const tree = JSON.parse(raw); if (Array.isArray(tree)) { tree.unshift(m.id); C.save({ journalfolder: JSON.stringify(tree) }); } }
+            catch (e) { console.warn("[이 방의 이미지] 저널 맨 위로 옮기기 실패:", e); aioToast("핸드아웃은 만들었지만 저널 맨 위로 옮기지 못했어요", { kind: "info" }); }
         }
         await sleep(300);
         openJournal({ kind: "handout", id: m.id });
@@ -9775,6 +9775,18 @@ const quickFind = (() => {
             add("⛶", "일괄 편집기 최대화 · 이전 크기", "브라우저 안에서 꽉 채우기 / 최대화 전 자리 · 크기로", () => FEAT.bulkEditor.toggleMax());
         }
         if (btnVisible.winmem && FEAT.winMemory?.resetFront) add("↺", "시트 · 핸드아웃 창 원래 크기로", "맨 앞 창을 Roll20 기본 크기로 (다음에 열 때도)", () => FEAT.winMemory.resetFront());
+        // 화면 단추를 대신 누르는 명령 (v1.124.0 전수검사) — 단추가 화면에 있을 때만(기능이 켜져 있고 이 사람이 쓸 수 있을 때) 보인다
+        const press = (sel, icon, label, sub) => { if (document.querySelector(sel)) add(icon, label, sub, () => document.querySelector(sel)?.click()); };
+        press("#r20-maptray .scn", "🗺", "맵 장면", "이 페이지의 맵 · 토큰을 저장한 배치로 통째로 바꾸기");
+        press("#r20-maptray .fit", "🗺", "맵 맞추기", "맵 그림 · 토큰을 격자에 맞추기");
+        press("#r20-maptray .imp", "🗺", "코코포리아 맵 가져오기", "룸 데이터 ZIP 의 마커 · 패널을 지금 페이지에");
+        press("#r20-maptray .pgset", "⚙", "페이지 설정", "Roll20 현재 페이지 설정 창 열기");
+        press("#vm_zoom_buttons .r20-fitz", "⛶", "맵 전체보기", "Roll20 'Zoom to Fit' (화면에 맞추기)");
+        press("#vm_zoom_buttons .r20-vpause", "⏸", "움직이는 그림 멈춤 · 다시 재생", "맵 · 토큰의 움직이는 그림 (이 브라우저에서만)");
+        press("#custom-capture-toggle", "✂", "대화 캡처", "채팅에서 찍을 메시지 고르기");
+        press("#custom-emoji-toggle", "☺", "이모지", "이모지 창 열기");
+        if (btnVisible.journal && FEAT.quickJournal?.open && document.getElementById("speakingas")) add("👤", "말하는 사람 고르기", "채팅에서 말할 캐릭터 고르기", () => FEAT.quickJournal.open());
+        if (isGM() && btnVisible.bulk && FEAT.bulkEditor?.open && FEAT.roomImages) add("🖼", "방 이미지 열기", "이 방에 쓰인 그림 모아 보기 — 일괄 편집기", () => FEAT.bulkEditor.open("images"));
         if (isGM() && btnVisible.mapshot && FEAT.mapShot?.shoot) add("📷", "맵 촬영", "맵 · 토큰 레이어를 그려 미리보기 → 전체 또는 고른 부분을 클립보드에 (토큰 이름 · 바는 설정대로)", () => FEAT.mapShot.shoot());
         if (isGM() && btnVisible.jbdrawer && FEAT.jbDrawer?.open) add("♪", "주크박스 서랍 열기", "채팅 왼쪽에 펼치기", () => FEAT.jbDrawer.open());
         if (btnVisible.jndrawer && FEAT.jnDrawer?.open) add("📒", "저널 서랍 열기", "채팅 왼쪽에 펼치기", () => FEAT.jnDrawer.open());
@@ -12969,7 +12981,7 @@ const bulkEditor = (() => {
             if (n.rich[k] && mode === "text") ed.append(el("div", { class: "r20be-warn" }, "서식(굵게·이미지 등)이 있는 내용입니다. 글자로 고치면 서식이 사라집니다. 위의 [서식] · [HTML] 로 편집하세요."));
             ed.append(el("textarea", { class: "r20be-ta" + (n.htmlMode[k] ? " mono" : ""), value: n.cur[k] ?? "", spellcheck: "false",
                 "aria-label": k === "gm" ? "GM 노트" : n.kind === "char" ? "소개" : "내용",
-                oninput: e => { setField(n, k, e.target.value); autosize(e.target); refreshRow(n); } }));
+                oninput: e => { setField(n, k, e.target.value); refreshRow(n); } }));
         }
         // 머리줄: ◀ 이전 · 다음 ▶ · 크게 · 아틀리에
         const head = paneHead(n), wide = ui.root.classList.contains("r20be-wide"), secret = isSecret(n.cur.name);
@@ -14136,7 +14148,7 @@ const bulkEditor = (() => {
     const macroPane = n => {
         const hasQ = !!qFind(n.cur.action), qe = hasQ && (QE_MODE.get(n.id) || "tab") === "tab" ? qEditor(n) : null;
         const ta = el("textarea", { class: "r20be-ta mono", value: n.cur.action, spellcheck: "false", "aria-label": "매크로 내용",
-            oninput: e => { setField(n, "action", e.target.value); autosize(e.target); refreshRow(n); } });
+            oninput: e => { setField(n, "action", e.target.value); refreshRow(n); } });
         return el("div", { class: "r20be-pane-in" }, paneHead(n),
             el("div", { class: "r20be-grid" },
                 field("매크로 이름 (#이름으로 부를 때 공백은 안 됨)", nameInput(n)),
@@ -14989,7 +15001,6 @@ const bulkEditor = (() => {
             : n.kind === "page" ? pagePane(n) : n.kids && t.which === "pages" ? pageFolderPane(t, n)
             : n.kids ? groupPane(n) : n.kind === "rtable" ? tablePane(n) : n.kind === "deck" ? deckPane(n) : n.kind === "macro" ? macroPane(n)
             : n.kind === "track" ? trackPane(n) : docPane(n));
-        ui.pane.querySelectorAll(".r20be-ta").forEach(autosize);
         ui.pane.querySelectorAll(".r20be-rte").forEach(noteOn);
     };
 
@@ -15847,8 +15858,6 @@ const bulkEditor = (() => {
             if (!ui.menu.hidden && !ui.menu.contains(e.target) && !ui.newBtn.contains(e.target)) ui.menu.hidden = true;
         });
     };
-    // 내용칸은 글 길이만큼 늘리고, 스크롤은 오른쪽 칸 전체가 맡는다
-    const autosize = ta => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
     // 왼쪽 목록 폭: 경계를 끌어서(←/→ 키로도) 바꾸고 기억한다
     const bindSplit = col => {
         const KEY = "r20be_tree_w";
@@ -16114,7 +16123,7 @@ addCss(`
             & .r20be-lb { display:block; margin-bottom:4px; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); font-weight:700; }
             & .r20be-ed { flex:1 0 auto; min-height:240px; display:flex; flex-direction:column; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); overflow:hidden; }
             & .r20be-ctabs { align-self:flex-start; margin:6px 8px; }
-            & .r20be-ta { flex:1 0 auto; width:100%; min-height:200px; overflow:hidden; margin:0; padding:10px 12px; border:0; border-radius:0; box-shadow:none; resize:none; outline:none; font-family:inherit; font-size:var(--aio-fs-lg); line-height:1.7; }
+            & .r20be-ta { flex:1 0 auto; width:100%; height:auto; field-sizing:content; min-height:200px; overflow:hidden; margin:0; padding:10px 12px; border:0; border-radius:0; box-shadow:none; resize:none; outline:none; font-family:inherit; font-size:var(--aio-fs-lg); line-height:1.7; }
             & .r20be-ta.mono { font-family:Consolas, monospace; font-size:var(--aio-fs-md); }
             /* 매크로 선택지 편집 (?{…} 표) */
             & .qe-mode { display:flex; align-items:center; gap:10px; } & .qe-mode .r20be-lb { margin:0; }
