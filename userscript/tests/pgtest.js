@@ -32,6 +32,8 @@ const SHOT = process.env.SHOT;
     window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'me', macros: coll([]) }; window.is_gm = true; window.campaign_id = 99;
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(600);
+  // v1.125: 확인 창은 aioAsk <dialog> — 뜨면 내용을 적고 [확인 쪽] 단추를 누른다
+  await p.evaluate(() => new MutationObserver(() => { const d = document.querySelector('dialog#aio-ask[open]'); if (d && !d.__seen) { d.__seen = 1; window.__ask = (window.__ask || '') + d.querySelector('.bd').textContent.replace(/\s+/g, ' ') + ' / '; d.querySelector('.ft button:last-child').click(); } }).observe(document.body, { childList: true }));
   console.log('폴더 이름 기억:', await p.evaluate(() => localStorage.getItem('r20_pg_folders_99')));
   await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
   await p.click('#r20be .r20be-seg button:has-text("페이지")'); await p.waitForTimeout(200);
@@ -69,7 +71,7 @@ const SHOT = process.env.SHOT;
   // 저장
   await p.evaluate(() => { __w.length = 0; });
   await p.click('#r20be .r20be-pri'); await p.waitForTimeout(400);
-  console.log('확인 창:', confirmMsg.replace(/\s+/g, ' '));
+  console.log('확인 창:', confirmMsg.replace(/\s+/g, ' ') + await p.evaluate(() => window.__ask || ''));
   console.log('저장:', await p.evaluate(() => __w.join(' ‖ ')));
   console.log('저장 뒤 나무:', await tree());
   // 썸네일 보기

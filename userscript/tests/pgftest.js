@@ -42,6 +42,8 @@ const SHOT = process.env.SHOT;
     window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'me', macros: coll([]) }; window.is_gm = true; window.campaign_id = 77;
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(600);
+  // v1.125: 확인 창은 aioAsk <dialog> — 뜨면 내용을 적고 [확인 쪽] 단추를 누른다
+  await p.evaluate(() => new MutationObserver(() => { const d = document.querySelector('dialog#aio-ask[open]'); if (d && !d.__seen) { d.__seen = 1; window.__ask = (window.__ask || '') + d.querySelector('.bd').textContent.replace(/\s+/g, ' ') + ' / '; d.querySelector('.ft button:last-child').click(); } }).observe(document.body, { childList: true }));
   await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
   await p.click('#r20be .r20be-seg button:has-text("페이지")'); await p.waitForTimeout(300);
   await p.click('#r20be [aria-label="목록으로 보기"]'); await p.click('#r20be .r20be-fold button:has-text("전체 열기")'); await p.waitForTimeout(150);
@@ -64,7 +66,7 @@ const SHOT = process.env.SHOT;
   await p.click(row(F.F4) + ' [data-act="pick"]'); await p.click('#r20be .r20be-pane button:has-text("폴더 지우기")'); await p.waitForTimeout(80);
   await p.click(row(F.F2) + ' [data-act="pick"]'); await p.click('#r20be .r20be-pane button:has-text("폴더 지우기")'); await p.waitForTimeout(80);
   await p.click('#r20be .r20be-fold button:has-text("전체 열기")'); await p.waitForTimeout(80);
-  console.log('고친 뒤:', await tree(), '| 확인 창:', confirmMsg);
+  console.log('고친 뒤:', await tree(), '| 확인 창:', confirmMsg + await p.evaluate(() => window.__ask || ''));
   if (SHOT) await p.screenshot({ path: SHOT + '/pgfold.png', clip: await p.$eval('#r20be', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }) });
   await p.click('#r20be .r20be-pri'); await p.waitForTimeout(600);
   console.log('저장소 쓰기:\n  ' + (await p.evaluate(() => __fb.join('\n  '))));
