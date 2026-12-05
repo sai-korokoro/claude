@@ -7599,7 +7599,7 @@ const leftBar = (() => {
         html body.r20lt-on .master-toolbar-outer { zoom:${Z}; }
         html body.r20lt-on .master-toolbar-outer :is(.label, .spacer-header) { display:none !important; }
         html body.r20lt-on .master-toolbar-outer .drawer-outer { zoom:${+(1 / Z).toFixed(4)}; left:28px !important; }
-        html body.r20lt-short .master-toolbar-outer:not(.master-toolbar-collapsed) { height:auto !important; padding-bottom:10px !important; border-bottom-right-radius:12px; background:color-mix(in srgb, var(--vtt-container-bg, #fff) 72%, transparent) !important; }
+        html body.r20lt-short .master-toolbar-outer:not(.master-toolbar-collapsed) { height:auto !important; padding-bottom:10px !important; border-bottom-right-radius:12px; background:color-mix(in srgb, var(--vtt-container-bg, var(--aio-bg)) 72%, transparent) !important; }
         html body.r20lt-strip .master-toolbar-outer { transform:translateX(calc(-100% + ${+(4 / Z).toFixed(2)}px)); transition:left 200ms, transform 150ms ease 400ms; }
         html body.r20lt-strip .master-toolbar-outer:is(:hover, :focus-within) { transform:none; transition-delay:0s, 0s; }
         html body.r20lt-on #playerzone.toolbar-collapse-adjust:not(.master-toolbar-collapsed):not(.shortened-toolbar) { left:var(--r20lt-pz) !important; }
@@ -16218,7 +16218,7 @@ addCss(`
             & .qe-r.k-grp { background:var(--aio-bg-2); } & .qe-r.k-sep .qe-l { color:var(--aio-ink-5); }
             & .qe-th { width:38px; height:24px; overflow:hidden; border-radius:var(--aio-r-sm); background:var(--aio-bg-3); }
             & .qe-th img { display:block; width:100%; height:100%; object-fit:cover; }
-            & .qe-th.bad { background:repeating-linear-gradient(45deg, #fff, #fff 3px, #f5d0d0 3px, #f5d0d0 6px); } & .qe-th.bad img { display:none; }
+            & .qe-th.bad { background:repeating-linear-gradient(45deg, var(--aio-bg), var(--aio-bg) 3px, #f5d0d0 3px, #f5d0d0 6px); } & .qe-th.bad img { display:none; }
             & .qe-r:is(.k-grp, .k-sep) .qe-th { background:none; }
             & .qe-x:hover { color:var(--aio-bad); }
             & .qe-r.sel { background:color-mix(in srgb, var(--aio-accent) 2%, transparent); }
