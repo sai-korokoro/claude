@@ -62,7 +62,7 @@ const SHOT = process.env.SHOT;
   // 카드 메뉴: 이름 · 복제 · 아래로 · 지우기
   await p.click('#r20-mscn .card:nth-child(2) .more'); await p.waitForTimeout(100);
   console.log('메뉴:', await p.$eval('#r20-mscn .acts', e => e.innerText.replace(/\s+/g, ' ')), '| 펼침:', await p.$eval('#r20-mscn .card:nth-child(2) .more', e => e.getAttribute('aria-expanded')));
-  answer = '지하 1층'; await p.click('#r20-mscn .acts [data-a=ren]'); await p.waitForTimeout(100);
+  await p.click('#r20-mscn .acts [data-a=ren]'); await p.waitForSelector('#aio-ask input'); await p.fill('#aio-ask input', '지하 1층'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
   await p.click('#r20-mscn .acts [data-a=dup]'); await p.waitForTimeout(100);
   await p.click('#r20-mscn .acts [data-a=up]'); await p.waitForTimeout(100);
   console.log('이름 · 복제 · 위로 →', await cards());

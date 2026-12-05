@@ -60,8 +60,16 @@ const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" heig
   console.log('표시:\n  ' + (await rows()).join('\n  '));
   if (SHOT) await p.screenshot({ path: SHOT + '/lnkdel.png', clip: await p.$eval('#r20be', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, 760) }; }) });
   console.log('한꺼번에 단추 글:', await p.$eval('#r20be .r20be-lk-bulk button.r20be-lk-del', b => b.textContent));
-  await p.click('#r20be button:has-text("저장")'); await p.waitForTimeout(1500);
-  console.log('확인 창:', asked.map(s => s.replace(/\n+/g, ' / ')).join(' ‖ '));
+  await p.click('#r20be button:has-text("저장")'); await p.waitForTimeout(400);
+  // v1.125 올인원 확인 창 (<dialog>): 제목 · 글 · 지울 것 목록 · 경고, 처음 초점은 [취소] → 배경을 눌러 취소해 보고, 다시 저장 → [삭제]
+  const ask = await p.$eval('dialog#aio-ask', d => ({ t: d.querySelector('#aio-ask-t').textContent, m: d.querySelector('.bd p').textContent, ls: [...d.querySelectorAll('.ls li')].map(x => x.textContent),
+    warn: d.querySelector('.warn')?.textContent, focus: document.activeElement.textContent, ok: d.querySelector('.ft .aio-btn.bad')?.textContent })).catch(() => null);
+  console.log('확인 창:', JSON.stringify(ask));
+  console.log((ask && ask.focus === '취소' && ask.ok === '삭제' && ask.ls.length > 0 ? '✓' : '✗') + ' 삭제 확인 창 (처음 초점 [취소] · 빨간 [삭제] · 목록)');
+  await p.mouse.click(5, 5); await p.waitForTimeout(200);
+  console.log((!(await p.$('#aio-ask')) && (await p.evaluate(() => Campaign.rollabletables.models[0].tableitems.models.length)) > 0 ? '✓' : '✗') + ' 배경 누르기 = 취소 (아무것도 안 지움)');
+  await p.click('#r20be button:has-text("저장")'); await p.waitForSelector('#aio-ask'); await p.click('#aio-ask .ft .aio-btn.bad'); await p.waitForTimeout(1500);
+  console.log('기본 창:', asked.length);
   const st = await p.evaluate(() => ({ mac: currentPlayer.macros.models[0].get('action'), notes: Campaign.handouts.models[0].blobs.notes,
     items: Campaign.rollabletables.models[0].tableitems.models.map(m => m.get('name')).join(','), cards: Campaign.decks.models[0].cards.models.map(m => m.get('name') + '=' + (m.get('avatar') ? 'O' : '빈칸')).join(','),
     gfx: Campaign.pages.models[0].thegraphics.models.map(g => g.get('name') + '(' + (g.get('imgsrc').match(/images\/(\w+)/) || [, g.get('imgsrc')])[1] + ' · 면 ' + unescape(g.get('sides') || '').split('|').filter(Boolean).map(s => (s.match(/images\/(\w+)|NEW\w+|face/) || [])[1] || s.match(/NEW\w+|face/)?.[0]).join('/') + ' · cur ' + (g.get('currentSide') ?? '-') + ')').join(' ; '),

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.124.0
+// @version      1.125.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.124.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.125.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -1097,6 +1097,54 @@ const aioToast = (() => {
     };
     return show;
 })();
+// ───────── 공용 확인 · 입력 창 (UX 원칙 2, v1.125.0): 브라우저 기본 confirm · prompt 대신 ─────────
+// Chrome <dialog> 의 showModal 로 띄워 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기를 브라우저가 맡는다. 창 바깥(배경)을 눌러도 취소.
+// aioAsk({ title, msg, list, warn, ok, danger }) → Promise<boolean>     — danger 면 빨간 단추 · 처음 초점은 [취소] (Enter 로 실수 삭제 막기)
+// aioAsk({ title, msg, input: "처음 글", ok }) → Promise<글 | null>     — 글을 골라 둔 채로 열고 Enter = 확인
+// 되돌릴 수 있는 일은 묻지 않고 하고 aioToast 의 undo 로 [되돌리기]를 준다
+const aioAsk = o => new Promise(res => {
+    document.getElementById("aio-ask")?.dispatchEvent(new Event("cancel"));
+    const ask = o.input != null, mk = (tag, cls, txt) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, txt != null ? { textContent: txt } : {});
+    const d = mk("dialog"), hd = mk("div", "hd"), bd = mk("div", "bd"), ft = mk("div", "ft");
+    d.id = "aio-ask";
+    d.setAttribute("aria-labelledby", "aio-ask-t");
+    const t = mk("b", "", o.title || "확인"), x = mk("button", "aio-ib x", "✕");
+    t.id = "aio-ask-t"; x.type = "button"; x.setAttribute("aria-label", "닫기");
+    hd.append(t, x);
+    if (o.msg) bd.append(mk("p", "", o.msg));
+    if (o.list?.length) {
+        const ul = mk("ul", "ls");
+        o.list.slice(0, 8).forEach(v => ul.append(mk("li", "", v)));
+        if (o.list.length > 8) ul.append(mk("li", "", `… 외 ${o.list.length - 8}개`));
+        bd.append(ul);
+    }
+    const inp = ask ? mk("input", "aio-in") : null;
+    if (inp) { inp.type = "text"; inp.value = o.input; inp.setAttribute("aria-label", o.title || "입력"); bd.append(inp); }
+    if (o.warn) bd.append(mk("p", "warn", o.warn));
+    const no = mk("button", "aio-btn", "취소"), ok = mk("button", "aio-btn " + (o.danger ? "bad" : "pri"), o.ok || "확인");
+    no.type = ok.type = "button";
+    ft.append(no, ok);
+    d.append(hd, bd, ft);
+    let done = false;
+    const fin = v => { if (done) return; done = true; if (d.open) d.close(); d.remove(); res(v); };
+    const cancel = () => fin(ask ? null : false);
+    ok.onclick = () => fin(ask ? inp.value : true);
+    no.onclick = x.onclick = cancel;
+    d.addEventListener("cancel", e => { e.preventDefault(); cancel(); });        // Esc
+    d.addEventListener("click", e => {                                         // 배경(창 바깥)
+        if (e.target !== d) return;
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancel();
+    });
+    // 창 안의 키는 Roll20 단축키 · 다른 창의 Esc 로 새지 않게
+    d.addEventListener("keydown", e => {
+        e.stopPropagation();
+        if (ask && e.key === "Enter" && !e.isComposing) { e.preventDefault(); fin(inp.value); }
+    });
+    document.body.appendChild(d);
+    d.showModal();
+    if (inp) { inp.focus(); inp.select(); } else (o.danger ? no : ok).focus();
+});
 // ───────── 공용 창 틀 (UX 원칙 1): 머리줄 순서 ⠿ 끌기 · 제목 · (창마다 동작) · 자리 · 📌 · ✕ ─────────
 // 자리 고르기: aioDockSeg([["dock","붙임"],["half","½"],["float","떠 있기"]], 지금, 고르면, 붙는 쪽) → 요소 (.set(값) 으로 다시 칠함) — 창마다 되는 것만 넘긴다
 // 보이는 것은 아이콘 한 글자(◧/◨ 붙임 · ½ · ❐ 떠 있기), 말은 툴팁과 읽어 주기에만
@@ -1212,7 +1260,7 @@ const DIRTY = { all: true, set: new Set() };
 // ── 글자 크기: 올인원이 띄우는 창을 CSS zoom 으로 한꺼번에 키운다 (설정 ⚙ 맨 위 · 일괄 편집기 머리줄) ──
 // 확대된 창은 left · top 같은 길이도 같이 커지므로, 화면 좌표(getBoundingClientRect · clientX)를 넣을 땐 zpx() 로 넣는다.
 // vw · vh 는 확대되지 않으므로 이 창들의 CSS 에선 var(--aio-z) 로 나눠 쓴다. (Roll20 창 안에 붙는 것 · 맵 위 단추줄은 제외)
-const AIO_ZOOMED = "#r20-abt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-logbak, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
+const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-logbak, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
 // 올인원이 만든 요소의 뿌리 (확대 안 받는 것 포함) — 숨김 · 체크박스 등 공용 규칙의 범위
 const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 설명) + 값 고르기 막대 .aio-seg — opts [[값, 글], …] · get() → 지금 값 · set(값) 뒤에 표시를 다시 맞춘다
@@ -1304,11 +1352,23 @@ const CORE_CSS = `
         /* 누구나 읽고 쓸 수 있게 (UX 원칙 5): 키보드로 옮길 때 어디인지 늘 보이게 · '움직임 줄이기'면 미끄러짐 끔 */
         :is(${AIO_ZOOMED}) :where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="option"]):focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
         /* 창 틀 하나 — 테두리 · 모서리 8px · 바탕 · 큰 그림자. 창마다 다시 쓰지 않는다 (붙임 · 접힘 등 상태 규칙만 창에서) */
-        :is(#r20be, #r20-abt, #r20-sn, #r20-emoji, #r20-mscn, #r20-fit, #r20-ccf, #r20ss-bar, #r20-pz-pop, #r20-scd, #custom-settings-popup, #cs-side-panel), #r20-qf .qf-box { border:1px solid var(--aio-line-3); border-radius:var(--aio-r-lg); background:var(--aio-bg); box-shadow:var(--aio-shadow-lg); }
+        :is(#r20be, #r20-abt, #aio-ask, #r20-sn, #r20-emoji, #r20-mscn, #r20-fit, #r20-ccf, #r20ss-bar, #r20-pz-pop, #r20-scd, #custom-settings-popup, #cs-side-panel), #r20-qf .qf-box { border:1px solid var(--aio-line-3); border-radius:var(--aio-r-lg); background:var(--aio-bg); box-shadow:var(--aio-shadow-lg); }
         /* 펼침 창 하나 — 창 안 · 단추 옆에 잠깐 뜨는 것: 모서리 6px · 중간 그림자 */
         :is(.aio-gd-menu, .r20jb-menu, #r20-ac-box), #r20be :is(.r20be-bk, .r20be-menu, .r20be-tlink), #r20-sn .pp, #imagedialog .r20ri-pop { border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg); box-shadow:var(--aio-shadow-md); }
         /* 창 머리줄 하나 — 32px · 아래 줄 (⠿ 끌기 · 제목 · 동작 · 자리 · 📌 · ✕ 순서는 창마다) */
-        :is(#r20be > .r20be-head, #r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
+        :is(#r20be > .r20be-head, #aio-ask > .hd, #r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
+        /* 공용 확인 · 입력 창 (aioAsk) — Chrome <dialog> 모달: 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기는 브라우저가 맡는다 */
+        #aio-ask {
+            width:min(360px, calc(100vw - 32px)); max-width:none; padding:0; color:var(--aio-ink); font-size:var(--aio-fs-md); line-height:1.5;
+            &::backdrop { background:var(--aio-scrim); }
+            & > .hd > b { flex:1; padding-left:4px; font-size:var(--aio-fs-lg); }
+            & > .bd { padding:12px 14px 4px; }
+            & > .bd > p { margin:0 0 8px; white-space:pre-line; overflow-wrap:anywhere; }
+            & > .bd > .ls { max-height:140px; overflow:auto; margin:0 0 8px; padding:4px 8px 4px 22px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r-sm); background:var(--aio-bg-3); color:var(--aio-ink-3); font-size:var(--aio-fs-sm); }
+            & > .bd > .warn { color:var(--aio-bad); font-weight:700; }
+            & > .bd > .aio-in { width:100%; margin:0 0 8px; }
+            & > .ft { display:flex; justify-content:flex-end; gap:6px; padding:8px 14px 14px; }
+        }
         /* 숨김: 올인원 요소의 [hidden] 은 늘 숨긴다 — 창마다 display:flex 등을 줘서 브라우저 기본 숨김이 지는 것을 한 번에 막음 (!important: 어느 display 규칙보다 앞서야 하는 숨김) */
         :is(${AIO_ROOTS})[hidden], :is(${AIO_ROOTS}) [hidden] { display:none !important; }
         @media (prefers-reduced-motion: reduce) {
@@ -1349,6 +1409,9 @@ const CORE_CSS = `
         .aio-btn.pri { padding:0 14px; border-color:var(--aio-accent); background:var(--aio-accent); color:var(--aio-ink-inv); font-weight:700; }
         .aio-btn.pri:hover:not(:disabled) { border-color:var(--aio-accent-dark); background:var(--aio-accent-dark); color:var(--aio-ink-inv); }
         .aio-btn.pri:disabled { border-color:var(--aio-accent-mid); background:var(--aio-accent-mid); color:var(--aio-ink-inv); }
+        /* 되돌릴 수 없는 일(삭제 · 덮어쓰기)의 단추 */
+        .aio-btn.bad { padding:0 14px; border-color:var(--aio-bad); background:var(--aio-bad); color:var(--aio-ink-inv); font-weight:700; }
+        .aio-btn.bad:hover:not(:disabled) { border-color:color-mix(in srgb, var(--aio-bad) 85%, black); background:color-mix(in srgb, var(--aio-bad) 85%, black); color:var(--aio-ink-inv); }
         .aio-chip { display:inline-flex; align-items:center; gap:3px; height:var(--aio-h-sm); margin:0; padding:0 9px; border:1px solid var(--aio-line-2); border-radius:var(--aio-r-pill); background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); line-height:1; white-space:nowrap; cursor:pointer; }
         .aio-chip.lg { height:var(--aio-h); padding:0 10px; border-radius:var(--aio-r-pill); }
         .aio-chip:hover { background:var(--aio-bg-3); color:var(--aio-ink); }
@@ -3536,7 +3599,7 @@ const homeExport = (() => {
             const secOf = n => String(n || "").match(REP)?.[1].toLowerCase();
             const sects = new Set((ch.attrs || []).map(a => secOf(a[0])).filter(Boolean));
             const old = A.models.filter(a => sects.has(secOf(a.get("name"))));
-            if ((old.length || String(await blob(c, "bio")).trim()) && !confirm(`'${c.get("name") || "이 캐릭터"}' 시트에 이미 내용이 있어요.\n보관소의 '${it.name}'(으)로 덮어쓸까요? (같은 반복 칸의 줄은 지우고 새로 넣어요)`)) return;
+            if ((old.length || String(await blob(c, "bio")).trim()) && !(await aioAsk({ title: "시트 덮어쓰기", msg: `'${c.get("name") || "이 캐릭터"}' 시트에 이미 내용이 있어요.\n보관소의 '${it.name}'(으)로 덮어쓸까요? (같은 반복 칸의 줄은 지우고 새로 넣어요)`, ok: "덮어쓰기", danger: true }))) return;
             old.forEach(a => { try { a.destroy(); } catch (e) { aioErr("NPC 불러오기", e); } });
             const ids = new Map(), made = {};
             const nid = o => { const k = o.toLowerCase(); if (!ids.has(k)) ids.set(k, rowId()); return ids.get(k); };
@@ -5396,12 +5459,11 @@ const mapFit = (() => {
         if (!p.grid) return say("격자가 촘촘해서 격자 맞추기는 하지 않아요");
         const s = p.grid.stray;
         if (!s.length) return say("따로 어긋난 토큰이 없어요");
-        if (s.length > 3 && !confirm(`따로 어긋난 토큰 ${s.length}개를 하나씩 가장 가까운 격자선으로 옮겨요.\n격자에 안 맞춰 일부러 놓은 배치라면 조합이 틀어질 수 있어요 (되돌리기는 돼요). 할까요?`)) return;
         remember(p.pg, s.map(o => o.t));
         // 다른 토큰들과 같은 밀림으로 — 가까운 쪽 격자선으로 (크기는 그대로)
         const near = d => { d = mod(d, p.cell); return d <= p.cell / 2 ? -d : p.cell - d; };
         s.forEach(({ t, ox, oy }) => t.m.save({ left: num(t.m, "left") + near(ox - p.grid.ox), top: num(t.m, "top") + near(oy - p.grid.oy) }));
-        say(`따로 어긋난 토큰 ${s.length}개를 격자에 붙였어요 (크기는 그대로)`);
+        say(`따로 어긋난 토큰 ${s.length}개를 격자에 붙였어요 (크기는 그대로)${s.length > 3 ? " — 일부러 놓은 배치였다면 [되돌리기]" : ""}`);
         draw();
     };
     const doUndo = () => {
@@ -5741,14 +5803,24 @@ const mapScenes = (() => {
         store().then(ok => { if (ok) aioToast(`'${sc.name}' 장면을 저장했어요 · ${sc.objs.length}개`, { kind: "ok", id: "mscn" }); });
         hideForm(); draw();
     };
-    const act = (a, id) => {
+    const act = async (a, id) => {
         const pg = page(), p = pg && P(pg), i = p ? p.list.findIndex(s => s.id === id) : -1, sc = p?.list[i];
         if (!sc) return;
-        if (a === "ren") { const v = prompt("장면 이름", sc.name); if (v == null || !v.trim()) return; sc.name = v.trim().slice(0, 60); }
-        else if (a === "over") { if (!confirm(`'${sc.name}' 장면을 지금 화면으로 덮어쓸까요?`)) return; Object.assign(sc, shot(pg, sc)); setCur(pg, sc.id); }
+        // 되돌리기: 장면 목록을 바꾸기 전 모양으로 (지금 장면 표시까지)
+        const back = (list, cur) => () => { p.list = list; setCur(pg, cur); store(); draw(); btn.refresh(); aioToast("되돌렸어요", { kind: "ok" }); };
+        if (a === "ren") { const v = await aioAsk({ title: "장면 이름 바꾸기", input: sc.name, ok: "바꾸기" }); if (v == null || !v.trim()) return; sc.name = v.trim().slice(0, 60); }
+        else if (a === "over") {
+            const was = JSON.parse(JSON.stringify(p.list)), cur0 = p.cur;
+            Object.assign(sc, shot(pg, sc)); setCur(pg, sc.id);
+            aioToast(`'${sc.name}' 장면을 지금 화면으로 덮어썼어요`, { kind: "ok", undo: back(was, cur0) });
+        }
         else if (a === "dup") { const c = JSON.parse(JSON.stringify(sc)); c.id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); c.name = sc.name + " 사본"; p.list.splice(i + 1, 0, c); }
         else if (a === "up" || a === "down") { const j = a === "up" ? i - 1 : i + 1; if (j < 0 || j >= p.list.length) return; [p.list[i], p.list[j]] = [p.list[j], p.list[i]]; }
-        else if (a === "del") { if (!confirm(`'${sc.name}' 장면을 지울까요? (맵에 놓인 것은 그대로예요)`)) return; p.list.splice(i, 1); if (p.cur === id) setCur(pg, null); acts = null; }
+        else if (a === "del") {
+            const was = JSON.parse(JSON.stringify(p.list)), cur0 = p.cur;
+            p.list.splice(i, 1); if (p.cur === id) setCur(pg, null); acts = null;
+            aioToast(`'${sc.name}' 장면을 지웠어요 (맵에 놓인 것은 그대로)`, { kind: "ok", undo: back(was, cur0) });
+        }
         store(); draw(); btn.refresh();
         pop.querySelector(`.more[data-id="${CSS.escape(id)}"]`)?.focus();
     };
@@ -6728,7 +6800,7 @@ const tokenMenu = (() => {
         const tol = Math.min(...gs.map(g => +g.get("height") || 70)) / 2;
         gs.sort((x, y) => Math.abs(top(x) - top(y)) <= tol ? left(x) - left(y) : top(x) - top(y));
         const sides = gs.flatMap(sidesOf).filter(Boolean);
-        if (!confirm(`토큰 ${gs.length}개를 면 ${sides.length}개짜리 롤러블 토큰 하나로 합칠까요?\n왼쪽 위 토큰 자리 · 크기에 남기고, 나머지 ${gs.length - 1}개는 지워요.`)) { undoZ(); return; }
+        if (!(await aioAsk({ title: "롤러블 토큰으로 합치기", msg: `토큰 ${gs.length}개를 면 ${sides.length}개짜리 롤러블 토큰 하나로 합칠까요?\n왼쪽 위 토큰 자리 · 크기에 남기고, 나머지 ${gs.length - 1}개는 지워요.`, ok: "합치기", danger: true }))) { undoZ(); return; }
         gs[0].save({ sides: sides.map(encodeURIComponent).join("|"), currentSide: 0, imgsrc: sides[0] });
         const gone = new Set();
         gs.slice(1).forEach(g => { try { gone.add(g.id); g.destroy(); } catch (e) { console.warn("[토큰 메뉴] 토큰을 못 지움:", e); } });
@@ -12611,8 +12683,8 @@ const bulkEditor = (() => {
         if (n.isNew && n.copyOf?.movedTo === n) { n.copyOf.deleted = false; n.copyOf.movedTo = null; }
     };
     // 폴더 · 플레이리스트를 지우면 안의 항목은 한 단계 위로 옮긴다
-    const removeGroup = (t, g, ask = true) => {
-        if (ask && !confirm(`'${g.cur.name}' ${KIND_NAME[g.kind]}를 지울까요?\n안에 든 항목 ${g.kids.length}개는 한 단계 위로 옮겨집니다. (저장해야 반영)`)) return;
+    const removeGroup = async (t, g, ask = true) => {
+        if (ask && !(await aioAsk({ title: `${KIND_NAME[g.kind]} 지우기`, msg: `'${g.cur.name}' ${KIND_NAME[g.kind]}를 지울까요?\n안에 든 항목 ${g.kids.length}개는 한 단계 위로 옮겨집니다. (저장해야 반영)`, ok: "지우기", danger: true }))) return;
         const l = listOf(t, g.parent);
         g.kids.forEach(k => { k.parent = g.parent; k.moved = true; });
         l.splice(l.indexOf(g), 1, ...g.kids);
@@ -12822,10 +12894,10 @@ const bulkEditor = (() => {
         el("button", { type: "button", class: "aio-btn r20be-sec" + (n.deleted ? "" : " danger"), onclick: () => toggleDelete(n) },
             n.deleted ? "삭제 취소" : n.kids ? `${KIND_NAME[n.kind]} 삭제` : "삭제"));
 
-    const setMode = (n, k, m) => {
+    const setMode = async (n, k, m) => {
         const on = m !== "text", edited = n.changed.has(k);
         if (!on && n.htmlMode[k] && edited && RICH_RE.test(n.cur[k])
-            && !confirm("글자로 바꾸면 고친 내용의 서식(굵게 · 표 · 그림 등)이 사라집니다. 계속할까요?")) return false;
+            && !(await aioAsk({ title: "글자로 바꾸기", msg: "글자로 바꾸면 고친 내용의 서식(굵게 · 표 · 그림 등)이 사라집니다. 계속할까요?", ok: "글자로 바꾸기", danger: true }))) return false;
         if (on !== !!n.htmlMode[k]) {
             const v = on ? (edited ? textToHtml(n.cur[k]) : n.raw[k]) : (edited ? htmlToText(n.cur[k]) : n.origText[k]);
             n.htmlMode[k] = on;
@@ -12965,7 +13037,7 @@ const bulkEditor = (() => {
                         onclick: () => { t.ctab = key; renderPane(); } }, label)),
                 ready ? el("span", { class: "r20be-mode", role: "radiogroup", "aria-label": "편집 방식" }, modes.map(([m, label]) =>
                     el("button", { type: "button", role: "radio", "aria-checked": String(m === mode),
-                        onclick: () => { if (m === mode) return; noteFlush(); if (setMode(n, k, m)) renderPane(); } }, label))) : null));
+                        onclick: async () => { if (m === mode) return; noteFlush(); if (await setMode(n, k, m)) renderPane(); } }, label))) : null));
         if (n.dupOf) ed.append(el("p", { class: "r20be-empty aio-empty" }, "저장하면 원본 내용이 그대로 복사됩니다"));
         else if (n.loadError) ed.append(el("p", { class: "r20be-empty aio-empty" }, "내용을 불러오지 못했습니다 ",
             el("button", { type: "button", class: "aio-btn r20be-sec", onclick: () => { n.loadError = false; renderPane(); } }, "다시 시도")));
@@ -13804,9 +13876,9 @@ const bulkEditor = (() => {
                     oninput: e => { setField(n, "back", e.target.value.trim()); changed(); } })),
                 el("span", { class: "r20be-flex" }),
                 el("button", { type: "button", class: "aio-btn r20be-sec", onclick: () => openMerge(n) }, "합치기…"),
-                el("button", { type: "button", class: "aio-btn r20be-sec", disabled: live().length < 2, onclick: () => {
+                el("button", { type: "button", class: "aio-btn r20be-sec", disabled: live().length < 2, onclick: async () => {
                     const out = cardsOut(n);
-                    if (out && !confirm(`테이블이나 손에 나가 있는 카드가 ${out}장 있어요.\n순서를 바꾼 카드는 저장할 때 새로 만들어져서, 나가 있던 카드와 이어지지 않을 수 있어요.\n덱의 '회수'로 거둔 뒤 바꾸는 걸 권해요. 그래도 열까요?`)) return;
+                    if (out && !(await aioAsk({ title: "카드 순서 바꾸기", msg: `테이블이나 손에 나가 있는 카드가 ${out}장 있어요.\n순서를 바꾼 카드는 저장할 때 새로 만들어져서, 나가 있던 카드와 이어지지 않을 수 있어요.\n덱의 '회수'로 거둔 뒤 바꾸는 걸 권해요.`, ok: "그래도 열기" }))) return;
                     openItemOrder(n, "카드", () => { drawGrid(); drawBar(); changed(); });
                 } }, "순서 바꾸기…"),
                 el("button", { type: "button", class: "aio-btn r20be-sec", onclick: () => { t.adding = !t.adding; addBox.hidden = !t.adding; if (t.adding) ta.focus(); } }, ico("plus"), "카드 추가")),
@@ -15201,24 +15273,24 @@ const bulkEditor = (() => {
             await attempt(n.cur.name, async () => { n.model.destroy(); removeNode(t, n); });
         }
     };
-    const toggleDelete = n => {
+    const toggleDelete = async n => {
         const t = cur();
         if (n.kids && t.which === "pages") {
             if (n.ro) return setStatus("폴더 기록을 못 읽어서 폴더는 Roll20 페이지 메뉴에서 지워 주세요", "info");
             if (!n.isNew) t.delFolders.push(n.id);
-            removeGroup(t, n);       // 안의 페이지 · 폴더는 한 단계 위로
+            await removeGroup(t, n);       // 안의 페이지 · 폴더는 한 단계 위로
             return renderTree(), renderPane();
         }
-        if (n.kids) removeGroup(t, n);
+        if (n.kids) await removeGroup(t, n);
         else if (n.isNew) removeNode(t, n);
         else n.deleted = !n.deleted;
         renderTree(); renderPane();
     };
-    const bulkDelete = list => {
+    const bulkDelete = async list => {
         const t = cur();
         if (t.which === "pages") list = list.filter(n => n.kind === "page");       // 페이지 폴더는 읽기만
         const groups = list.filter(n => n.kids);
-        if (groups.length && !confirm(`폴더·플레이리스트 ${groups.length}개도 지웁니다. 안의 항목은 한 단계 위로 옮겨집니다. (저장해야 반영)`)) return;
+        if (groups.length && !(await aioAsk({ title: "폴더 · 플레이리스트도 지우기", msg: `폴더·플레이리스트 ${groups.length}개도 지웁니다. 안의 항목은 한 단계 위로 옮겨집니다. (저장해야 반영)`, ok: "지우기", danger: true }))) return;
         list.filter(n => !n.kids).forEach(n => { if (n.isNew) removeNode(t, n); else n.deleted = true; });
         groups.forEach(g => removeGroup(t, g, false));
         t.checked.clear();
@@ -15501,8 +15573,7 @@ const bulkEditor = (() => {
             ...(n.deleted && !n.isNew ? [n.cur.name || (n.kind === "gfx" ? "(이름 없는 그림)" : "")] : []),
             ...(n.items || []).filter(it => it.deleted && !it.isNew).map(it => `${n.cur.name} · ${it.cur.name || "항목"}`)]))
             .concat(S.links?.dels.size ? [...linkDoomed(S.links, [...S.links.dels].filter(u => !S.links.fixes.has(u))).values()] : []);     // 링크 점검: 통째로 지울 굴림표 항목 · 맵 그림
-        if (dels.length && !confirm(`${dels.length}개 항목을 Roll20에서 삭제합니다. 되돌릴 수 없습니다.\n\n`
-            + dels.slice(0, 10).map(name => "· " + name).join("\n") + (dels.length > 10 ? "\n…" : "") + "\n\n계속할까요?")) return;
+        if (dels.length && !(await aioAsk({ title: "Roll20 에서 삭제", msg: `항목 ${dels.length}개를 Roll20 에서 삭제합니다.`, list: dels, warn: "되돌릴 수 없어요", ok: "삭제", danger: true }))) return;
         saving = true; updateBar(); setStatus("저장 중…");
         const renames = tlRenames();
         const total = dirtyCount(), errs = [], onlyLinks = (S.links?.fixes.size || 0) + (S.links?.dels.size || 0) === total;
@@ -15560,8 +15631,8 @@ const bulkEditor = (() => {
         if (!S[S.tab]) S[S.tab] = buildTab(S.tab);
         render();
     };
-    const revert = () => {
-        if (dirtyCount() && !confirm("저장 안 한 변경을 모두 버리고 Roll20의 지금 상태로 되돌릴까요?")) return;
+    const revert = async () => {
+        if (dirtyCount() && !(await aioAsk({ title: "변경 버리기", msg: "저장 안 한 변경을 모두 버리고 Roll20 의 지금 상태로 되돌릴까요?", ok: "버리기", danger: true }))) return;
         S.links?.fixes.clear(); S.links?.dels.clear();
         reload();
         setStatus("변경을 모두 되돌렸습니다", "ok");
