@@ -57,6 +57,11 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   console.log('preview:', dlg);
   ok('preview dialog for the map', dlg.startsWith('맵 촬영 · 폐공장 | 전체 복사 | 고른 부분 복사 | 그림 위를 드래그해서 복사할 부분'));
   ok('nothing copied before a button', await p.evaluate(() => window.__png === null || window.__png === undefined));
+  // v1.126 미리보기도 공용 모달 틀 (<dialog> showModal): 그림 설명 · 키가 Roll20 으로 안 샘
+  ok('preview is a modal <dialog>, image alt set', await p.evaluate(() => { const d = document.querySelector('dialog#r20ss'); return !!d && d.matches(':modal') && d.querySelector('img').alt === '맵 미리보기'; }));
+  await p.evaluate(() => { window.__keys = 0; document.addEventListener('keydown', () => window.__keys++); });
+  await p.keyboard.press('KeyA');
+  ok('keys in the preview do not reach Roll20', await p.evaluate(() => window.__keys === 0));
   await p.click('#r20ss .r20ss-all');
   await p.waitForFunction(() => window.__png, null, { timeout: 15000 });
   await p.waitForTimeout(300);
@@ -137,6 +142,14 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   console.log('part size:', part.join('x'));
   ok('part ≈ quarter of 700x420', Math.abs(part[0] - 348) <= 8 && Math.abs(part[1] - 208) <= 8);
   ok('state ok after part', await p.$eval('#r20-mapshot .shot', b => b.dataset.state === 'ok' && b.title.startsWith('고른 부분을')));
+  // 닫기: Esc · 배경 누르기 (아무것도 복사 안 함)
+  for (const how of ['esc', 'backdrop']) {
+    await p.evaluate(() => { window.__png = null; document.querySelector('#r20-mapshot .shot').click(); });
+    await p.waitForSelector('#r20ss .r20ss-all', { timeout: 15000 }); await p.waitForTimeout(200);
+    if (how === 'esc') await p.keyboard.press('Escape'); else await p.mouse.click(5, 5);
+    await p.waitForTimeout(200);
+    ok(`preview closes with ${how}, nothing copied`, !(await p.$('#r20ss')) && !(await p.evaluate(() => window.__png)));
+  }
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();

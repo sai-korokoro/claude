@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.125.0
+// @version      1.125.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.125.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.125.1";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -1027,6 +1027,8 @@ const aioErr = (where, e, quiet) => {
     if (!quiet) console.warn(`[올인원] ${where} 오류`, e);
     aioErrHook?.();
 };
+// 요소 하나 만들기: aioMk("button", "aio-btn", "글")
+const aioMk = (tag, cls, txt) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, txt != null ? { textContent: txt } : {});
 // ───────── 공용 알림 (UX 원칙 2): 저장 · 복사 · 실패를 같은 자리 · 같은 모양으로 ─────────
 // aioToast(글, { kind:"ok"|"info"|"err"|"busy", id, undo:fn, act:[{ label, fn }], ms, prog:[n, 전체] }) → { set(글, 옵션), close() }
 // 맵 아래 가운데(채팅 판 왼쪽까지) · 최대 3개 · 같은 id 는 그 자리에서 바꿈 · ok/info 는 5초 뒤 사라짐(마우스를 올리면 멈춤) · err/busy 는 닫을 때까지
@@ -1099,18 +1101,32 @@ const aioToast = (() => {
 })();
 // ───────── 공용 확인 · 입력 창 (UX 원칙 2, v1.125.0): 브라우저 기본 confirm · prompt 대신 ─────────
 // Chrome <dialog> 의 showModal 로 띄워 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기를 브라우저가 맡는다. 창 바깥(배경)을 눌러도 취소.
+// 공용 모달 틀: <dialog id> 에 머리줄(제목 · ✕)만 달아 돌려준다 — 몸통은 부른 쪽이 붙이고 document.body 에 넣어 showModal().
+// ✕ · Esc · 창 바깥(배경) 누르기 = onCancel. 창 안의 키는 Roll20 단축키 · 다른 창의 Esc 로 새지 않게. 같은 id 창이 떠 있으면 그 창을 먼저 취소
+const aioModal = (id, title, onCancel) => {
+    document.getElementById(id)?.dispatchEvent(new Event("cancel"));
+    const d = aioMk("dialog"), hd = aioMk("div", "hd"), t = aioMk("b", "", title), x = aioMk("button", "aio-ib x", "✕");
+    d.id = id; d.setAttribute("aria-labelledby", t.id = id + "-t");
+    x.type = "button"; x.setAttribute("aria-label", "닫기"); x.title = "닫기 (Esc)"; x.onclick = onCancel;
+    hd.append(t, x); d.append(hd);
+    d.addEventListener("cancel", e => { e.preventDefault(); onCancel(); });
+    d.addEventListener("click", e => {
+        if (e.target !== d) return;
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) onCancel();
+    });
+    d.addEventListener("keydown", e => e.stopPropagation());
+    return d;
+};
 // aioAsk({ title, msg, list, warn, ok, danger }) → Promise<boolean>     — danger 면 빨간 단추 · 처음 초점은 [취소] (Enter 로 실수 삭제 막기)
 // aioAsk({ title, msg, input: "처음 글", ok }) → Promise<글 | null>     — 글을 골라 둔 채로 열고 Enter = 확인
 // 되돌릴 수 있는 일은 묻지 않고 하고 aioToast 의 undo 로 [되돌리기]를 준다
 const aioAsk = o => new Promise(res => {
-    document.getElementById("aio-ask")?.dispatchEvent(new Event("cancel"));
-    const ask = o.input != null, mk = (tag, cls, txt) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, txt != null ? { textContent: txt } : {});
-    const d = mk("dialog"), hd = mk("div", "hd"), bd = mk("div", "bd"), ft = mk("div", "ft");
-    d.id = "aio-ask";
-    d.setAttribute("aria-labelledby", "aio-ask-t");
-    const t = mk("b", "", o.title || "확인"), x = mk("button", "aio-ib x", "✕");
-    t.id = "aio-ask-t"; x.type = "button"; x.setAttribute("aria-label", "닫기");
-    hd.append(t, x);
+    const ask = o.input != null, mk = aioMk;
+    let done = false;
+    const fin = v => { if (done) return; done = true; if (d.open) d.close(); d.remove(); res(v); };
+    const cancel = () => fin(ask ? null : false);
+    const d = aioModal("aio-ask", o.title || "확인", cancel), bd = mk("div", "bd"), ft = mk("div", "ft");
     if (o.msg) bd.append(mk("p", "", o.msg));
     if (o.list?.length) {
         const ul = mk("ul", "ls");
@@ -1124,23 +1140,10 @@ const aioAsk = o => new Promise(res => {
     const no = mk("button", "aio-btn", "취소"), ok = mk("button", "aio-btn " + (o.danger ? "bad" : "pri"), o.ok || "확인");
     no.type = ok.type = "button";
     ft.append(no, ok);
-    d.append(hd, bd, ft);
-    let done = false;
-    const fin = v => { if (done) return; done = true; if (d.open) d.close(); d.remove(); res(v); };
-    const cancel = () => fin(ask ? null : false);
+    d.append(bd, ft);
     ok.onclick = () => fin(ask ? inp.value : true);
-    no.onclick = x.onclick = cancel;
-    d.addEventListener("cancel", e => { e.preventDefault(); cancel(); });        // Esc
-    d.addEventListener("click", e => {                                         // 배경(창 바깥)
-        if (e.target !== d) return;
-        const r = d.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancel();
-    });
-    // 창 안의 키는 Roll20 단축키 · 다른 창의 Esc 로 새지 않게
-    d.addEventListener("keydown", e => {
-        e.stopPropagation();
-        if (ask && e.key === "Enter" && !e.isComposing) { e.preventDefault(); fin(inp.value); }
-    });
+    no.onclick = cancel;
+    if (ask) inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); fin(inp.value); } });
     document.body.appendChild(d);
     d.showModal();
     if (inp) { inp.focus(); inp.select(); } else (o.danger ? no : ok).focus();
@@ -1265,7 +1268,7 @@ const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-toasts, #custom-settings-popup, #cs
 const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 설명) + 값 고르기 막대 .aio-seg — opts [[값, 글], …] · get() → 지금 값 · set(값) 뒤에 표시를 다시 맞춘다
 function aioSegRow(label, tip, opts, get, set) {
-    const mk = (tag, cls, txt) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, txt != null ? { textContent: txt } : {});
+    const mk = aioMk;
     const row = mk("div", "cs-row"), name = mk("span", "cs-text"), seg = mk("div", "aio-seg");
     name.appendChild(mk("span", "cs-name", label));
     if (tip) name.dataset.tip = tip;
@@ -1352,16 +1355,20 @@ const CORE_CSS = `
         /* 누구나 읽고 쓸 수 있게 (UX 원칙 5): 키보드로 옮길 때 어디인지 늘 보이게 · '움직임 줄이기'면 미끄러짐 끔 */
         :is(${AIO_ZOOMED}) :where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="option"]):focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
         /* 창 틀 하나 — 테두리 · 모서리 8px · 바탕 · 큰 그림자. 창마다 다시 쓰지 않는다 (붙임 · 접힘 등 상태 규칙만 창에서) */
-        :is(#r20be, #r20-abt, #aio-ask, #r20-sn, #r20-emoji, #r20-mscn, #r20-fit, #r20-ccf, #r20ss-bar, #r20-pz-pop, #r20-scd, #custom-settings-popup, #cs-side-panel), #r20-qf .qf-box { border:1px solid var(--aio-line-3); border-radius:var(--aio-r-lg); background:var(--aio-bg); box-shadow:var(--aio-shadow-lg); }
+        :is(#r20be, #r20-abt, #aio-ask, #r20ss, #r20-sn, #r20-emoji, #r20-mscn, #r20-fit, #r20-ccf, #r20ss-bar, #r20-pz-pop, #r20-scd, #custom-settings-popup, #cs-side-panel), #r20-qf .qf-box { border:1px solid var(--aio-line-3); border-radius:var(--aio-r-lg); background:var(--aio-bg); box-shadow:var(--aio-shadow-lg); }
         /* 펼침 창 하나 — 창 안 · 단추 옆에 잠깐 뜨는 것: 모서리 6px · 중간 그림자 */
         :is(.aio-gd-menu, .r20jb-menu, #r20-ac-box), #r20be :is(.r20be-bk, .r20be-menu, .r20be-tlink), #r20-sn .pp, #imagedialog .r20ri-pop { border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg); box-shadow:var(--aio-shadow-md); }
         /* 창 머리줄 하나 — 32px · 아래 줄 (⠿ 끌기 · 제목 · 동작 · 자리 · 📌 · ✕ 순서는 창마다) */
-        :is(#r20be > .r20be-head, #aio-ask > .hd, #r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
+        :is(#r20be > .r20be-head, #aio-ask > .hd, #r20ss > .hd, #r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
         /* 공용 확인 · 입력 창 (aioAsk) — Chrome <dialog> 모달: 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기는 브라우저가 맡는다 */
-        #aio-ask {
-            width:min(360px, calc(100vw - 32px)); max-width:none; padding:0; color:var(--aio-ink); font-size:var(--aio-fs-md); line-height:1.5;
+        /* 공용 모달 틀 (aioModal): 확인 · 입력 창 · 시트 · 맵 미리보기 */
+        :is(#aio-ask, #r20ss) {
+            max-width:none; max-height:calc((100vh - 32px) / var(--aio-z, 1)); padding:0; color:var(--aio-ink);
             &::backdrop { background:var(--aio-scrim); }
-            & > .hd > b { flex:1; padding-left:4px; font-size:var(--aio-fs-lg); }
+            & > .hd > b { flex:1; min-width:0; padding-left:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--aio-fs-lg); }
+        }
+        #aio-ask {
+            width:min(360px, calc((100vw - 32px) / var(--aio-z, 1))); font-size:var(--aio-fs-md); line-height:1.5;
             & > .bd { padding:12px 14px 4px; }
             & > .bd > p { margin:0 0 8px; white-space:pre-line; overflow-wrap:anywhere; }
             & > .bd > .ls { max-height:140px; overflow:auto; margin:0 0 8px; padding:4px 8px 4px 22px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r-sm); background:var(--aio-bg-3); color:var(--aio-ink-3); font-size:var(--aio-fs-sm); }
@@ -3235,25 +3242,27 @@ const sheetShot = (() => {
     const preview = (blob, base, width, b, opt = {}) => {
         const o = { title: "시트 촬영 · " + base, alt: "시트 미리보기", all: "전체 저장", part: "고른 부분 저장", verb: "저장", fail: "저장하지 못했어요 — 다시 눌러 주세요",
             save: async (kind, pic) => download(await pic, `${base}_${stamp()}${kind === "part" ? "_부분" : ""}.png`), done: () => blink(b, "ok"), ...opt };
-        document.getElementById("r20ss")?.remove();
         const url = URL.createObjectURL(blob);
-        const box = document.createElement("div");
-        box.id = "r20ss";
-        box.innerHTML = '<div class="r20ss-panel" role="dialog" aria-modal="true" aria-labelledby="r20ss-t">'
-            + '<div class="r20ss-head"><strong id="r20ss-t"></strong><button type="button" class="r20ss-x aio-ib" title="닫기 (Esc)" aria-label="닫기">✕</button></div>'
-            + '<div class="r20ss-body"><div class="r20ss-pic"><img alt="${o.alt}" draggable="false"><div class="r20ss-sel" style="display:none"></div></div></div>'
+        const close = () => {
+            if (box.open) box.close();
+            box.remove();
+            URL.revokeObjectURL(url);
+            if (b.isConnected) b.focus();
+        };
+        const box = aioModal("r20ss", o.title, close);
+        box.insertAdjacentHTML("beforeend", '<div class="r20ss-body"><div class="r20ss-pic"><img draggable="false"><div class="r20ss-sel" hidden></div></div></div>'
             + '<div class="r20ss-foot"><span class="r20ss-info" aria-live="polite"></span>'
-            + `<button type="button" class="aio-btn lg r20ss-all">${o.all}</button><button type="button" class="aio-btn lg r20ss-part" disabled>${o.part}</button></div></div>`;
+            + '<button type="button" class="aio-btn lg r20ss-all"></button><button type="button" class="aio-btn lg r20ss-part" disabled></button></div>');
         const $ = s => box.querySelector(s);
         const body = $(".r20ss-body"), pic = $(".r20ss-pic"), img = $("img"), sel = $(".r20ss-sel"), info = $(".r20ss-info"), allB = $(".r20ss-all"), partB = $(".r20ss-part");
-        $("#r20ss-t").textContent = o.title;
+        img.alt = o.alt; allB.textContent = o.all; partB.textContent = o.part;
         img.style.width = width + "px";            // 화면에서 본 크기 그대로 (좁으면 창 폭에 맞춰 줄어든다)
         img.src = url;
         let rect = null, drag = null;               // rect: 그림 위 표시 좌표(px)
         const ratio = () => img.naturalWidth / img.getBoundingClientRect().width;
         const show = () => {
             const ok = !!rect && rect.w >= 4 && rect.h >= 4;
-            sel.style.display = ok ? "block" : "none";
+            sel.hidden = !ok;
             if (ok) Object.assign(sel.style, { left: zpx(rect.x), top: zpx(rect.y), width: zpx(rect.w), height: zpx(rect.h) });
             partB.disabled = !ok;
             partB.classList.toggle("pri", ok); allB.classList.toggle("pri", !ok);
@@ -3294,24 +3303,6 @@ const sheetShot = (() => {
             cv.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
             return new Promise((res, rej) => cv.toBlob(x => x ? res(x) : rej(new Error("toBlob 실패")), "image/png"));
         };
-        const close = () => {
-            box.remove();
-            URL.revokeObjectURL(url);
-            document.removeEventListener("keydown", onKey, true);
-            if (b.isConnected) b.focus();
-        };
-        // Esc 로 닫기, Tab 은 창 안에서만 돈다. 그 밖의 키는 Roll20 단축키로 새지 않게 막는다
-        const onKey = e => {
-            if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return close(); }
-            if (e.key !== "Tab") return;
-            const f = [...box.querySelectorAll("button:not(:disabled)")], i = f.indexOf(document.activeElement);
-            e.preventDefault();
-            f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
-        };
-        document.addEventListener("keydown", onKey, true);
-        box.addEventListener("keydown", e => e.stopPropagation());
-        box.addEventListener("mousedown", e => { if (e.target === box) close(); });
-        $(".r20ss-x").addEventListener("click", close);
         allB.addEventListener("click", async () => {
             try { await o.save("all", blob); close(); o.done("all"); }
             catch (e) { console.warn("[" + o.title + "] 전체 실패:", e); info.textContent = o.fail; }
@@ -3321,6 +3312,7 @@ const sheetShot = (() => {
             catch (e) { console.warn("[" + o.title + "] 자르기 실패:", e); info.textContent = o.fail; }
         });
         document.body.appendChild(box);
+        box.showModal();
         img.decode().catch(() => {}).then(show);
         allB.focus();
     };
@@ -3487,7 +3479,7 @@ const sheetShot = (() => {
             t ? t.after(b) : bar.prepend(b);
         });
     };
-    const setEnabled = v => { if (v) return inject(); mode?.exit(); document.querySelectorAll(".r20shot").forEach(b => b.remove()); document.getElementById("r20ss")?.remove(); };
+    const setEnabled = v => { if (v) return inject(); mode?.exit(); document.querySelectorAll(".r20shot").forEach(b => b.remove()); document.getElementById("r20ss")?.dispatchEvent(new Event("cancel")); };
     return { inject, setEnabled, watch: ".ui-dialog", preview };
 })();
 
@@ -6024,11 +6016,9 @@ addCss(`
             & .r20shot[data-state="load"] { cursor:progress; }
         }
         /* 시트 촬영 미리보기: 드래그로 고른 곳만 밝게(바깥은 그림자로 어둡게) */
-        #r20ss { position:fixed; inset:0; z-index:calc(var(--aio-z-tip) + 10); display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,0.5); box-sizing:border-box; }
         #r20ss {
-            & .r20ss-panel { display:flex; flex-direction:column; width:min(920px, 100%); max-height:100%; background:var(--aio-bg); border-radius:var(--aio-r); box-shadow:var(--aio-shadow-lg); overflow:hidden; font:13px/1.4 sans-serif; color:var(--aio-ink-2); }
-            & .r20ss-head { display:flex; align-items:center; gap:8px; padding:8px 8px 8px 14px; border-bottom:1px solid var(--aio-line-3); }
-            & .r20ss-head strong { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--aio-fs-xl); }
+            width:min(920px, calc((100vw - 32px) / var(--aio-z, 1))); overflow:hidden; font:13px/1.4 sans-serif;
+            &[open] { display:flex; flex-direction:column; }
             & .r20ss-body { flex:1; min-height:0; overflow:auto; padding:12px; background:var(--aio-bg-4); }
             & .r20ss-pic { position:relative; width:fit-content; max-width:100%; margin:0 auto; overflow:hidden; cursor:crosshair; user-select:none; touch-action:none; box-shadow:var(--aio-shadow-sm); }
             & .r20ss-pic img { display:block; max-width:100%; height:auto; margin:0; pointer-events:none; }
