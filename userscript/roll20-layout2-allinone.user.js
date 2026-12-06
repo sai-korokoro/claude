@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.126.0
+// @version      1.127.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.126.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.127.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -36,6 +36,8 @@ const CONFIG = { prefix: "/desc " };
 
 let isDescMode = false;
 let isSadamMode = false;
+let isWhisperMode = false;
+let whisperTo = aioPref.get("r20_whisper_to") || "";        // 귓속말 대상: "gm" | 플레이어 id (마지막에 고른 것)
 let activeCustomBtn = null;
 
 let localSadam = aioPref.on("r20_show_sadam");
@@ -79,7 +81,9 @@ const btnVisible = {
     home:      aioPref.on("r20_show_home"),
     abtok:     aioPref.on("r20_show_abtok"),
     vboard:    aioPref.on("r20_show_vboard"),
-    mapanim:   aioPref.on("r20_show_mapanim")
+    mapanim:   aioPref.on("r20_show_mapanim"),
+    whisper:   aioPref.on("r20_show_whisper"),
+    fmtbar:    aioPref.on("r20_show_fmtbar")
 };
 // GM 인지: Roll20 이 편집기에 심어 두는 is_gm. 방 데이터를 고치거나 플레이어에게 숨긴 것을 보여 줄 수 있는 기능은
 // 이것이 true 일 때만 단추를 낸다. 아직 안 뜬 동안(gmKnown 거짓)은 정하지 않고 다음 inject 때 다시 본다
@@ -135,6 +139,7 @@ function renderCustomButtons() {
                 activeCustomBtn = { ...btn, _idx: i };
                 isDescMode = false;
                 isSadamMode = false;
+                setWhisper(false);
                 const hasPlaceholder = /\?\{[^}]*\}/.test(btn.content);
                 if (!hasPlaceholder) {
                     ta.value = btn.content;
@@ -168,6 +173,116 @@ function updateSadamButtonStyle(btn) {
     btn.title = t; btn.setAttribute("aria-label", t);
     btn.classList.toggle("on", isSadamMode);
 }
+
+// ── 귓속말 모드: [귓] 을 켜면 입력칸 위에 대상 칩 → 보낼 때 /w "이름" 을 붙인다 (desc · 사담 · 커스텀 단추와는 하나만)
+// 대상 = 이 방 플레이어(나 빼고 · 접속한 사람 먼저) + GM(내가 GM 이 아니면). 대상을 안 골랐으면 보내지 않고 알린다 (모두에게 잘못 보내지 않게)
+const whisperTargets = () => {
+    const me = window.currentPlayer?.id;
+    const ps = (window.Campaign?.players?.models || []).filter(p => p.id !== me)
+        .map(p => ({ id: p.id, name: String(p.get("displayname") || "").replace(/"/g, "").trim(), on: !!p.get("online") }))
+        .filter(p => p.name).sort((a, b) => (b.on - a.on) || a.name.localeCompare(b.name, "ko"));
+    return isGM() ? ps : [...ps, { id: "gm", name: "GM", gm: true }];
+};
+const whisperName = () => {
+    if (whisperTo === "gm") return isGM() ? "" : "gm";
+    const p = whisperTo && window.Campaign?.players?.get(whisperTo);
+    return p ? String(p.get("displayname") || "").replace(/"/g, "").trim() : "";
+};
+const whisperBlocked = text => isWhisperMode && !whisperName() && !!text.trim() && !text.trim().startsWith("/");
+function updateWhisperUI() {
+    document.getElementById("custom-whisper-toggle")?.classList.toggle("on", isWhisperMode);
+    document.getElementById("textchat-input")?.classList.toggle("r20ci-w", isWhisperMode);
+    const bar = document.getElementById("custom-whisper-bar");
+    if (!bar) return;
+    bar.hidden = !isWhisperMode;
+    if (!isWhisperMode) return;
+    const ts = whisperTargets();
+    bar.replaceChildren(aioMk("span", "lb", "귓속말 →"), ...ts.map(t => {
+        const c = aioMk("button", "c" + (t.id === whisperTo ? " on" : ""), t.name);
+        c.type = "button"; c.dataset.to = t.id; c.setAttribute("aria-pressed", String(t.id === whisperTo));
+        c.title = t.gm ? "GM 에게" : t.on ? "접속 중" : "접속 안 함";
+        if (!t.gm) c.prepend(aioMk("i", "dot" + (t.on ? "" : " off")));
+        return c;
+    }));
+    if (!ts.length) bar.append(aioMk("span", "none", "이 방에 보낼 사람이 없어요"));
+}
+function setWhisper(on) {
+    if (on === isWhisperMode) return;
+    isWhisperMode = on;
+    if (on) {
+        isDescMode = false; isSadamMode = false; activeCustomBtn = null;
+        updateCustomButtonStyles();
+        updateDescButtonStyle(document.getElementById("custom-desc-toggle"));
+        updateSadamButtonStyle(document.getElementById("custom-sadam-toggle"));
+    }
+    updateWhisperUI();
+}
+// ── 서식 막대: 입력칸에서 글을 끌어 고르면 위에 뜬다 — Roll20 채팅 문법(**굵게** · *기울임* · [[굴림]])과
+// 사담과 같은 링크 꾸밈([글](#"style="…"))으로 취소선 · 글자색 (Roll20 은 ~~취소선~~ 문법이 없다)
+const FMT = [["B", "굵게", t => `**${t}**`], ["I", "기울임", t => `*${t}*`], ["S", "취소선", t => `[${t}](#"style="text-decoration:line-through")`], ["🎲", "굴림 [[ ]]", t => `[[${t}]]`]];
+let fmtBar = null, fmtAt = null;
+// 자리: 입력칸 위 · 누른 곳 가로 가운데 — 색 고르기를 펼쳐도 아래 끝이 입력칸 위에 머물게 다시 잰다
+const placeFmt = () => {
+    if (!fmtBar || fmtBar.hidden || !fmtAt) return;
+    const r = fmtAt.ta.getBoundingClientRect(), w = fmtBar.offsetWidth * aioZoom.get(), h = fmtBar.offsetHeight * aioZoom.get();
+    fmtBar.style.left = zpx(Math.round(Math.max(4, Math.min(innerWidth - w - 4, (fmtAt.x ?? r.left + 20) - w / 2))));
+    fmtBar.style.top = zpx(Math.round(Math.max(4, r.top - h - 4)));
+};
+const hideFmt = () => { if (fmtBar) fmtBar.hidden = true; };
+const fmtWrap = fn => {
+    const ta = document.querySelector("#textchat-input textarea");
+    if (!ta) return;
+    const s0 = ta.selectionStart, e0 = ta.selectionEnd;
+    if (s0 === e0) return hideFmt();
+    const m = ta.value.slice(s0, e0).match(/^(\s*)([\s\S]*?)(\s*)$/), out = m[1] + fn(m[2]) + m[3];      // 앞뒤 빈칸은 감싸지 않는다 (** 글 ** 은 안 먹음)
+    ta.focus(); ta.setSelectionRange(s0, e0);
+    if (!document.execCommand("insertText", false, out)) ta.setRangeText(out, s0, e0, "end");      // insertText: Ctrl+Z 로 되돌릴 수 있게
+    hideFmt();
+};
+const showFmt = (ta, x) => {
+    if (!btnVisible.fmtbar || ta.selectionStart === ta.selectionEnd) return hideFmt();
+    if (!fmtBar) {
+        fmtBar = aioMk("div");
+        fmtBar.id = "r20-fmt"; fmtBar.setAttribute("role", "toolbar"); fmtBar.setAttribute("aria-label", "서식");
+        FMT.forEach(([t, name, fn]) => { const b = aioMk("button", "", t); b.type = "button"; b.title = b.ariaLabel = name; b.onclick = () => fmtWrap(fn); fmtBar.append(b); });
+        const cb = aioMk("button", "clr", "색 ▾"), pal = aioMk("span", "pal");
+        cb.type = "button"; cb.title = "글자색"; cb.setAttribute("aria-expanded", "false");
+        cb.onclick = () => { pal.hidden = !pal.hidden; cb.setAttribute("aria-expanded", String(!pal.hidden)); placeFmt(); };
+        pal.hidden = true;
+        BTN_COLORS.filter(([, hex]) => hex).forEach(([name, hex]) => { const b = aioMk("button"); b.type = "button"; b.title = b.ariaLabel = name; b.style.background = hex; b.onclick = () => fmtWrap(t => `[${t}](#"style="color:${hex}")`); pal.append(b); });
+        fmtBar.append(cb, pal);
+        fmtBar.addEventListener("mousedown", e => e.preventDefault());       // 누를 때 입력칸 고른 글이 풀리지 않게
+        document.body.append(fmtBar);
+    }
+    fmtBar.querySelector(".pal").hidden = true;
+    fmtBar.querySelector(".clr").setAttribute("aria-expanded", "false");
+    fmtBar.hidden = false;
+    fmtAt = { ta, x };
+    placeFmt();
+};
+// ── 단축키 모음 (? · 빠른 찾기 · 설정): 이 스크립트에 실제로 있는 단축키
+const AIO_KEYS = [
+    ["채팅 입력칸", [["Enter", "보내기 — desc · 사담 · 귓속말 · 다른 이름 머리말을 붙여서"], ["↑", "방금 보낸 글 (머리말은 빼고)"], ["Alt+D", "desc 켜고 끄기"], ["Alt+S", "사담"], ["Alt+W", "귓속말"], ["Alt+1 ~ 9", "커스텀 단추 1~9번"], ["글 끌어 고르기", "서식 막대 (굵게 · 기울임 · 취소선 · 굴림 · 색)"]]],
+    ["빠른 찾기", [["Ctrl+F", "열기 — > 로 시작하면 명령"], ["↑ ↓ · Enter", "고르기 · 실행"], ["Shift+Enter", "일괄 편집기에서 열기 (GM)"], ["Tab", "찾을 곳 고르기"], ["Ctrl+C", "장면 찾기에서 고른 묶음 복사"]]],
+    ["창", [["Esc", "닫기"], ["머리줄 두 번 누르기", "접기 · 펴기"], ["머리줄 끌기", "옮기기"], ["손잡이 두 번 누르기", "기본 크기로"]]],
+    ["일괄 편집기 (GM)", [["Ctrl+S", "저장"], ["Alt+↑ ↓", "다음 · 앞 문서"], ["두 번 누르기", "이름 바꾸기"], ["Shift+체크", "범위로 고르기"]]],
+    ["그 밖", [["대화 캡처", "메시지 누르기 · Shift 범위 · Esc 그만두기"], ["주크박스 서랍", "Shift+Enter 미리듣기 (나만)"], ["?", "이 창 (입력칸 밖에서)"]]],
+];
+const showKeys = () => {
+    const d = aioModal("aio-keys", "단축키", () => { if (d.open) d.close(); d.remove(); });
+    const tb = aioMk("table");
+    AIO_KEYS.forEach(([g, rows]) => {
+        const th = aioMk("tr"); th.append(Object.assign(aioMk("th", "", g), { colSpan: 2 })); tb.append(th);
+        rows.forEach(([k, v]) => { const tr = aioMk("tr"), kd = aioMk("td", "k"); k.split(/( · |\+| ~ )/).forEach(p => kd.append(/^( · |\+| ~ )$/.test(p) || /[가-힣]{2,}/.test(p) ? p : aioMk("kbd", "", p))); tr.append(kd, aioMk("td", "", v)); tb.append(tr); });
+    });
+    const bd = aioMk("div", "bd"); bd.append(tb); d.append(bd);
+    document.body.appendChild(d); d.showModal(); d.querySelector(".x").focus();
+};
+document.addEventListener("keydown", e => {
+    if (e.key !== "?" || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+    if (e.target.closest?.("input, textarea, select, [contenteditable=''], [contenteditable=true]")) return;
+    e.preventDefault(); showKeys();
+});
 
 // 말하는 이름 칸에 고른 캐릭터와 다른 이름을 썼으면 그 이름, 아니면 "" (아이콘 '?' 표시와 보낼 때 /as 가 같은 판단을 쓴다)
 function extraSpeaker() {
@@ -467,7 +582,8 @@ function applyCocofoliaLayout() {
         const gh = (name, hint) => { const d = document.createElement("div"); d.className = "cs-gh"; d.innerHTML = `<b>${escAttr(name)}</b><span>${escAttr(hint)}</span>`; return d; };
         const csFind = document.createElement("div");
         csFind.className = "cs-search";
-        csFind.innerHTML = '<input type="search" class="aio-in" placeholder="설정 찾기 — 이름 · 설명" aria-label="설정 찾기" autocomplete="off" spellcheck="false"><p class="cs-none aio-empty" hidden>찾는 설정이 없어요</p>';
+        csFind.innerHTML = '<div class="cs-qrow"><input type="search" class="aio-in" placeholder="설정 찾기 — 이름 · 설명" aria-label="설정 찾기" autocomplete="off" spellcheck="false"><button type="button" class="aio-btn sm cs-keys" title="올인원 단축키 모음 (?)">⌨ 단축키</button></div><p class="cs-none aio-empty" hidden>찾는 설정이 없어요</p>';
+        csFind.querySelector(".cs-keys").onclick = showKeys;
         settingsPopup.append(csFind);
         [["play", "세션 진행", "플레이 중에 쓰는 것"], ["prep", "준비", "세션 전 · 방 정리"], ["view", "화면", "보기 · 크기 · 자리"]].forEach(([k, name, hint]) => {
             settingsPopup.append(gh(name, hint));
@@ -480,6 +596,18 @@ function applyCocofoliaLayout() {
             aioPref.set("r20_show_desc", String(on));
             const d = document.getElementById("custom-desc-toggle");
             if (d) d.style.display = on ? "" : "none";
+        }));
+        settingsPopup.appendChild(switchRow("귓속말 (귓)", "고른 사람에게만 보내는 단추 — 켜면 입력칸 위에 대상 칩 · Alt+W", btnVisible.whisper, on => {
+            btnVisible.whisper = on;
+            aioPref.set("r20_show_whisper", String(on));
+            const w = document.getElementById("custom-whisper-toggle");
+            if (w) w.style.display = on ? "" : "none";
+            if (!on) setWhisper(false);
+        }));
+        settingsPopup.appendChild(switchRow("서식 막대", "입력칸에서 글을 끌어 고르면 굵게 · 기울임 · 취소선 · 굴림 · 글자색", btnVisible.fmtbar, on => {
+            btnVisible.fmtbar = on;
+            aioPref.set("r20_show_fmtbar", String(on));
+            if (!on) hideFmt();
         }));
         // 사담 단추: 끔 · 오너 · 캐릭터 중 하나
         const sadamRow = aioSegRow("사담", "", [["off", "끔"], ["owner", "오너"], ["char", "캐릭터"]],
@@ -620,7 +748,7 @@ function applyCocofoliaLayout() {
         toggleBtn.onclick = (e) => {
             e.preventDefault(); e.stopPropagation();
             isDescMode = !isDescMode;
-            if (isDescMode) { isSadamMode = false; activeCustomBtn = null; updateCustomButtonStyles(); }
+            if (isDescMode) { isSadamMode = false; activeCustomBtn = null; updateCustomButtonStyles(); setWhisper(false); }
             updateDescButtonStyle(toggleBtn);
             updateSadamButtonStyle(sadamBtn);
             textarea.focus();
@@ -638,7 +766,7 @@ function applyCocofoliaLayout() {
         sadamBtn.onclick = (e) => {
             e.preventDefault(); e.stopPropagation();
             isSadamMode = !isSadamMode;
-            if (isSadamMode) { isDescMode = false; activeCustomBtn = null; updateCustomButtonStyles(); }
+            if (isSadamMode) { isDescMode = false; activeCustomBtn = null; updateCustomButtonStyles(); setWhisper(false); }
             updateDescButtonStyle(toggleBtn);
             updateSadamButtonStyle(sadamBtn);
             textarea.focus();
@@ -646,9 +774,40 @@ function applyCocofoliaLayout() {
         updateSadamButtonStyle(sadamBtn);
     }
 
+    let whisperBtn = document.getElementById("custom-whisper-toggle");
+    if (!whisperBtn) {
+        whisperBtn = document.createElement("button");
+        whisperBtn.id = "custom-whisper-toggle";
+        whisperBtn.type = "button";
+        whisperBtn.className = "r20ci-btn";
+        whisperBtn.textContent = "귓";
+        whisperBtn.title = "귓속말 — 고른 사람에게만 (Alt+W)";
+        whisperBtn.setAttribute("aria-label", "귓속말");
+        if (!btnVisible.whisper) whisperBtn.style.display = "none";
+        whisperBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); setWhisper(!isWhisperMode); textarea.focus(); };
+    }
+    const whisperBar = document.createElement("div");
+    whisperBar.id = "custom-whisper-bar";
+    whisperBar.hidden = true;
+    whisperBar.setAttribute("role", "group");
+    whisperBar.setAttribute("aria-label", "귓속말 대상");
+    whisperBar.addEventListener("click", e => {
+        const c = e.target.closest("button[data-to]");
+        if (!c) return;
+        whisperTo = c.dataset.to; aioPref.set("r20_whisper_to", whisperTo);
+        updateWhisperUI(); textarea.focus();
+    });
+    window.Campaign?.players?.on?.("change:online change:displayname add remove", () => { if (isWhisperMode) updateWhisperUI(); });
+    // 서식 막대: 글을 끌어 고른 뒤 (마우스 · Shift+방향키)
+    textarea.addEventListener("mouseup", e => setTimeout(() => showFmt(textarea, e.clientX), 0));
+    textarea.addEventListener("keyup", e => { if (e.shiftKey || e.key === "Shift") showFmt(textarea); else if (textarea.selectionStart === textarea.selectionEnd) hideFmt(); });
+    textarea.addEventListener("input", hideFmt);
+    textarea.addEventListener("blur", hideFmt);
+
     leftBtnGroup.id = "custom-left-group";
     leftBtnGroup.appendChild(sadamBtn);
     leftBtnGroup.appendChild(toggleBtn);
+    leftBtnGroup.appendChild(whisperBtn);
 
     buttonRow.appendChild(leftBtnGroup);
     buttonRow.appendChild(sendBtn);
@@ -692,10 +851,12 @@ function applyCocofoliaLayout() {
     });
 
     container.appendChild(buttonRow);
+    container.appendChild(whisperBar);
     container.appendChild(resizer);
     container.appendChild(textarea);
     container.classList.add("layout-applied-v11");
     renderCustomButtons();
+    updateWhisperUI();
 }
 
 function applyDescPrefix(text) {
@@ -732,6 +893,7 @@ function applyActivePrefix(text) {
     const asRegex = /^\/as\s+"[^"]+"\s*/i;
     if (asRegex.test(baseText)) baseText = baseText.replace(asRegex, "");
 
+    if (isWhisperMode) { const w = whisperName(); return w && !baseText.trim().startsWith("/") ? `/w ${w === "gm" ? "gm" : `"${w}"`} ${baseText}` : baseText; }
     if (isDescMode) return applyDescPrefix(baseText);
     if (isSadamMode) {
         if (btnVisible.charsadam) return applyCharSadamPrefix(baseText);
@@ -745,9 +907,17 @@ function applyActivePrefix(text) {
 document.addEventListener("keydown", (e) => {
     const target = e.target;
     if (target.tagName === "TEXTAREA" && target.classList.contains("ui-autocomplete-input")) {
+        // 말머리 단축키 (한글 자판이어도 되게 e.code): Alt+D desc · Alt+S 사담 · Alt+W 귓속말 · Alt+1~9 커스텀 단추
+        if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+            const id = { KeyD: "custom-desc-toggle", KeyS: "custom-sadam-toggle", KeyW: "custom-whisper-toggle" }[e.code];
+            const b = id ? document.getElementById(id) : /^Digit[1-9]$/.test(e.code) ? [...document.querySelectorAll("#custom-left-group [data-custom-btn]")][+e.code.slice(5) - 1] : null;
+            if (b && b.style.display !== "none") { e.preventDefault(); e.stopImmediatePropagation(); b.click(); return; }
+        }
+        if (e.key === "Escape") hideFmt();
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             e.stopImmediatePropagation();
+            if (whisperBlocked(target.value)) return aioToast("귓속말 대상을 먼저 골라 주세요 — 안 고르면 보내지 않아요 ([귓] 을 끄면 모두에게)", { kind: "info", id: "wsp" });
             target.value = applyActivePrefix(target.value);
             target.dispatchEvent(new Event("input", { bubbles: true }));
             const sendBtn = document.getElementById("chatSendBtn");
@@ -757,10 +927,11 @@ document.addEventListener("keydown", (e) => {
             setTimeout(() => {
                 let val = target.value;
                 val = val.replace(/^\/as\s+"[^"]+"\s*/i, "");
+                if (isWhisperMode) val = val.replace(/^\/w\s+(?:"[^"]+"|gm)\s*/i, "");
                 val = val.replace(/^\/desc\s+/i, "");
 
-                // 오너·캐릭터 사담 (예전 글자 모양으로 보낸 것도 포함)
-                const sadamMatch = val.match(/^(?:\/o\s+)?\[(.*?)\]\(#"style="[^"]*"\)/i);
+                // 오너·캐릭터 사담 (예전 글자 모양으로 보낸 것도 포함) — 글 전체가 사담 꾸밈일 때만 (서식 막대의 글자색 · 취소선은 그대로)
+                const sadamMatch = val.match(/^(?:\/o\s+)?\[(.*?)\]\(#"style="[^"]*"\)$/i);
                 if (sadamMatch) val = sadamMatch[1];
 
                 if (target.value !== val) target.value = val;
@@ -769,9 +940,14 @@ document.addEventListener("keydown", (e) => {
     }
 }, true);
 
+// [Send] 누르기: 귓속말 대상이 없으면 누르기 자체를 막는다 (mousedown · click 둘 다)
+let sendBlocked = false;
+document.addEventListener("click", e => { if (sendBlocked && e.target.closest?.("#chatSendBtn")) { e.preventDefault(); e.stopImmediatePropagation(); sendBlocked = false; } }, true);
 document.addEventListener("mousedown", (e) => {
     if (e.target.id === "chatSendBtn" || e.target.closest("#chatSendBtn")) {
         const textarea = document.querySelector("#textchat-input textarea");
+        sendBlocked = !!textarea && whisperBlocked(textarea.value);
+        if (sendBlocked) { e.preventDefault(); e.stopImmediatePropagation(); aioToast("귓속말 대상을 먼저 골라 주세요 — 안 고르면 보내지 않아요 ([귓] 을 끄면 모두에게)", { kind: "info", id: "wsp" }); return; }
         if (textarea) {
             textarea.value = applyActivePrefix(textarea.value);
             textarea.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1181,7 +1357,7 @@ const DIRTY = { all: true, set: new Set() };
 // ── 글자 크기: 올인원이 띄우는 창을 CSS zoom 으로 한꺼번에 키운다 (설정 ⚙ 맨 위 · 일괄 편집기 머리줄) ──
 // 확대된 창은 left · top 같은 길이도 같이 커지므로, 화면 좌표(getBoundingClientRect · clientX)를 넣을 땐 zpx() 로 넣는다.
 // vw · vh 는 확대되지 않으므로 이 창들의 CSS 에선 var(--aio-z) 로 나눠 쓴다. (Roll20 창 안에 붙는 것 · 맵 위 단추줄은 제외)
-const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
+const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-keys, #r20-fmt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
 // 올인원이 만든 요소의 뿌리 (확대 안 받는 것 포함) — 숨김 · 체크박스 등 공용 규칙의 범위
 const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 설명) + 값 고르기 막대 .aio-seg — opts [[값, 글], …] · get() → 지금 값 · set(값) 뒤에 표시를 다시 맞춘다
@@ -1290,16 +1466,27 @@ const CORE_CSS = `
         /* 누구나 읽고 쓸 수 있게 (UX 원칙 5): 키보드로 옮길 때 어디인지 늘 보이게 · '움직임 줄이기'면 미끄러짐 끔 */
         :is(${AIO_ZOOMED}) :where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="option"]):focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
         /* 창 틀 하나 — 테두리 · 모서리 8px · 바탕 · 큰 그림자. 창마다 다시 쓰지 않는다 (붙임 · 접힘 등 상태 규칙만 창에서) */
-        :is(#r20be, #r20-abt, #aio-ask, #r20ss, #r20-sn, #r20-emoji, #r20-mscn, #r20-fit, #r20-ccf, #r20ss-bar, #r20-pz-pop, #r20-scd, #custom-settings-popup, #cs-side-panel), #r20-qf .qf-box { border:1px solid var(--aio-line-3); border-radius:var(--aio-r-lg); background:var(--aio-bg); box-shadow:var(--aio-shadow-lg); }
+        :is(#r20be, #r20-abt, #aio-ask, #aio-keys, #r20ss, #r20-sn, #r20-emoji, #r20-mscn, #r20-fit, #r20-ccf, #r20ss-bar, #r20-pz-pop, #r20-scd, #custom-settings-popup, #cs-side-panel), #r20-qf .qf-box { border:1px solid var(--aio-line-3); border-radius:var(--aio-r-lg); background:var(--aio-bg); box-shadow:var(--aio-shadow-lg); }
         /* 펼침 창 하나 — 창 안 · 단추 옆에 잠깐 뜨는 것: 모서리 6px · 중간 그림자 */
         :is(.aio-gd-menu, .r20jb-menu, #r20-ac-box), #r20be :is(.r20be-bk, .r20be-menu, .r20be-tlink), #r20-sn .pp, #imagedialog .r20ri-pop { border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg); box-shadow:var(--aio-shadow-md); }
         /* 창 머리줄 하나 — 32px · 아래 줄 (⠿ 끌기 · 제목 · 동작 · 자리 · 📌 · ✕ 순서는 창마다) */
-        :is(#r20be > .r20be-head, #aio-ask > .hd, #r20ss > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
+        :is(#r20be > .r20be-head, #aio-ask > .hd, #aio-keys > .hd, #r20ss > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
         /* 공용 모달 틀 (aioModal) — Chrome <dialog> 모달: 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기는 브라우저가. 확인 · 입력 창(aioAsk) · 시트 · 맵 미리보기 */
-        :is(#aio-ask, #r20ss) {
+        :is(#aio-ask, #aio-keys, #r20ss) {
             max-width:none; max-height:calc((100vh - 32px) / var(--aio-z, 1)); padding:0; color:var(--aio-ink);
             &::backdrop { background:var(--aio-scrim); }
             & > .hd > b { flex:1; min-width:0; padding-left:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--aio-fs-lg); }
+        }
+        /* 단축키 모음 (? · 빠른 찾기 · 설정) */
+        #aio-keys {
+            width:min(460px, calc((100vw - 32px) / var(--aio-z, 1))); font:var(--aio-fs-md)/1.5 sans-serif;
+            &[open] { display:flex; flex-direction:column; }
+            & > .bd { min-height:0; overflow-y:auto; padding:4px 0 10px; }
+            & table { width:100%; border-collapse:collapse; }
+            & th { padding:6px 12px 3px; background:var(--aio-bg-3); color:var(--aio-ink-3); font-size:var(--aio-fs-sm); text-align:left; }
+            & td { padding:3px 12px; border-bottom:1px solid var(--aio-line-4); vertical-align:top; }
+            & td.k { width:42%; white-space:nowrap; color:var(--aio-ink-3); }
+            & kbd { display:inline-block; min-width:16px; padding:0 4px; border:1px solid var(--aio-line); border-bottom-width:2px; border-radius:var(--aio-r-sm); background:var(--aio-bg-2); font:var(--aio-fs-sm)/16px monospace; text-align:center; }
         }
         #aio-ask {
             width:min(360px, calc((100vw - 32px) / var(--aio-z, 1))); font-size:var(--aio-fs-md); line-height:1.5;
@@ -1480,11 +1667,33 @@ const CORE_CSS = `
             & [data-custom-btn] { min-width:36px !important; }
             & #custom-left-group.many > [data-custom-btn] { min-width:28px !important; padding:1px 4px !important; font-size:var(--aio-fs-xs) !important; }
             & #custom-emoji-toggle { display:inline-flex; align-items:center; justify-content:center; margin-left:auto !important; margin-right:4px !important; padding:1px 5px !important; }
+            /* 귓속말: [귓] · 대상 칩 줄 · 입력칸 테두리 (보라 --aio-alt) */
+            & #custom-whisper-toggle { --c:var(--aio-alt); }
+            & #custom-whisper-bar:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:3px; margin:0 0 3px; }
+            & #custom-whisper-bar .lb { color:var(--aio-alt); font-size:var(--aio-fs-sm); font-weight:700; }
+            & #custom-whisper-bar .none { color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
+            & #custom-whisper-bar .c { display:inline-flex; align-items:center; gap:3px; height:20px !important; margin:0 !important; padding:0 7px !important; border:1px solid var(--aio-line) !important; border-radius:var(--aio-r-pill) !important; background:var(--aio-bg) !important; color:var(--aio-ink-3) !important; font-size:var(--aio-fs-sm) !important; line-height:18px !important; box-shadow:none !important; cursor:pointer; }
+            & #custom-whisper-bar .c.on { border-color:var(--aio-alt) !important; background:color-mix(in srgb, var(--aio-alt) 12%, var(--aio-bg)) !important; color:var(--aio-alt) !important; font-weight:700; }
+            & #custom-whisper-bar .dot { width:6px; height:6px; border-radius:50%; background:var(--aio-ok); }
+            & #custom-whisper-bar .dot.off { background:var(--aio-line); }
+            &.r20ci-w textarea { border-color:var(--aio-alt) !important; box-shadow:0 0 0 1px var(--aio-alt) !important; }
             & #custom-resizer { position:relative; z-index:2000; width:100%; height:4px; margin-bottom:0; border-top:1px solid var(--aio-line-2); background:transparent; cursor:ns-resize; }
             & button:focus-visible { outline:2px solid var(--aio-accent) !important; outline-offset:1px; }
             & #chatSendBtn { height:auto !important; min-height:0 !important; margin:0 !important; padding:1px 10px !important; font-size:var(--aio-fs-md) !important; line-height:1.5 !important; }
         }
+        /* 서식 막대: 입력칸에서 글을 끌어 고르면 위에 */
+        #r20-fmt { position:fixed; z-index:var(--aio-z-tip); display:flex; flex-wrap:wrap; align-items:center; gap:2px; max-width:260px; padding:3px; border-radius:14px; background:var(--aio-tip); box-shadow:var(--aio-shadow-md); }
+        #r20-fmt {
+            & button { min-width:22px; height:var(--aio-h-sm); margin:0; padding:0 5px; border:1px solid rgba(255,255,255,0.35); border-radius:var(--aio-r-pill); background:none; color:var(--aio-ink-inv); font-size:var(--aio-fs-md); line-height:1; cursor:pointer; }
+            & button:hover { background:rgba(255,255,255,0.12); }
+            & button:nth-child(1) { font-weight:700; } & button:nth-child(2) { font-style:italic; } & button:nth-child(3) { text-decoration:line-through; }
+            & .pal { display:flex; flex-wrap:wrap; gap:3px; width:100%; padding:3px 2px 1px; }
+            & .pal[hidden] { display:none; }
+            & .pal button { width:18px; min-width:18px; height:18px; padding:0; border-color:rgba(255,255,255,0.6); }
+        }
         #custom-settings-popup {
+            & .cs-qrow { display:flex; gap:6px; align-items:center; }
+            & .cs-qrow input { flex:1; min-width:0; }
             & .cs-search { position:sticky; top:0; z-index:2; padding:6px 8px; border-bottom:1px solid var(--aio-line-3); background:var(--aio-bg); flex-shrink:0; }
             & .cs-search input { width:100%; }
             & .cs-gh { display:flex; align-items:baseline; gap:6px; padding:8px 10px 3px; color:var(--aio-ink-2); font-size:var(--aio-fs-sm); }
@@ -9767,6 +9976,7 @@ const quickFind = (() => {
                 aioToast(on ? "값 변화 알림을 켰어요" : "값 변화 알림을 껐어요", { kind: "ok" });
             });
         }
+        add("⌨", "단축키 보기", "올인원 단축키 모음 (입력칸 밖에서 ?)", showKeys);
         if (!isGM()) return L;        // 설정은 일괄 편집기 안 (GM 인 방에서만)
         add("⚙", "설정 열기", "올인원 설정 — 일괄 편집기의 [⚙ 설정] 탭", () => openSettings(""));
         BUNDLES.forEach(b => add("⚙", "설정 · " + b.label, b.sub || "", () => openSettings(b.label.replace(/\s*\(.*$/, "").split(" · ")[0])));
