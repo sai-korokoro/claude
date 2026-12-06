@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.132.0
+// @version      1.132.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.132.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.132.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -16990,6 +16990,7 @@ addFeature("attrWatch", attrWatch);
 //   (홈페이지 쪽 입력기 · 내보내는 주소는 homepage/PROMPT-ruledata-npc.md)
 //   — @require 로 들어오거나 설정의 '데이터 주소'에서 받아 오거나, 홈페이지가 없으면 '파일'로 고른 데이터 파일(같은 모양)을 브라우저에 넣어 둔다
 // 레코드 키: name, group(유파 · 그룹), type, skill, range, target, cost, charge, effect, flavor, recite, kind(아이템 분류)
+//   블러드문 어빌리티 · 아이템의 개요는 flavor — 없으면 desc (홈페이지 붙여 넣기의 '개요' · '설명' 머리줄)
 // type/skill 은 시트 드롭다운에 보이는 글자(예: "공격", "폭력")로 적으면 된다.
 const autofill = (() => {
     const MAX = 8;
@@ -17001,7 +17002,7 @@ const autofill = (() => {
         // 블러드문 시트: 반복 줄의 칸 이름이 그대로(name …), 팔로워 어빌리티는 ab1_ ~ ab3_ 이 앞에 붙는다
         // 레벨(lv · level)은 데이터에 있을 때만 — 시트에 Lv 칸이 생긴 판부터 채워진다
         bloodmoon:      { name: "name", group: "group", type: "type", lv: "lv", level: "lv", skill: "skill", cost: "cost", effect: "effect", flavor: "flavor" },
-        bloodmoon_item: { name: "name", kind: "kind", effect: "effect" },
+        bloodmoon_item: { name: "name", kind: "kind", effect: "effect", flavor: "flavor" },        // 개요 칸은 시트 2026-12 판부터 (없는 시트는 효과 뒤에)
         // 팔로워 종별: 팔로워 줄의 종별 칸(kind)에 치면 특수능력 칸을 채운다 · 상위특수능력(upper)은 LV 6 이상일 때만 아랫줄에 (apply)
         bloodmoon_follower: { name: "kind", special: "special" },
         // 둘이서 수사 (.futari): 액션 · 규격 외 액션 줄 · 클래스 칸(자동 습득 액션 줄을 더함) · 배경 칸(지금 클래스의 배경표)
@@ -17336,7 +17337,9 @@ const autofill = (() => {
             const at = lines.findLastIndex(l => /[—―─]{2,}/.test(l));
             if (at > 0) { data.flavor = lines.slice(at).join("\n").trim(); data.effect = lines.slice(0, at).join("\n").trim(); }
         }
-        // 플레이버 칸이 없는 시트 · 줄(팔로워 어빌리티 · 아이템)은 효과 뒤에 붙인다
+        // 블러드문 개요: 홈페이지 룰 데이터에 '개요' · '설명' 머리줄로 붙여 넣으면 desc 로 들어간다 → flavor 가 없으면 desc 를 개요로
+        if ((c.sys === "bloodmoon" || c.sys === "bloodmoon_item") && !data.flavor && data.desc) data.flavor = data.desc;
+        // 플레이버 칸이 없는 시트 · 줄(팔로워 어빌리티 · 예전 아이템 줄)은 효과 뒤에 붙인다
         if (data.flavor && !(map.flavor && el(map.flavor))) data.effect = [data.effect, data.flavor].filter(Boolean).join("\n\n");
         if (c.sys === "bloodmoon_follower" && data.upper && (parseInt(el("lv")?.value, 10) || 0) >= 6) data.special = [data.special, "상위특수능력: " + data.upper].filter(Boolean).join("\n");
         filling = true;
