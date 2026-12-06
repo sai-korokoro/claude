@@ -27,6 +27,13 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
 
   // ── 귓속말: 단추 자리 · 켜면 대상 칩(접속한 사람 먼저, 나 빼고, GM 은 끝) · 입력칸 테두리
   console.log('단추줄:', await p.$$eval('#custom-left-group > button', bs => bs.map(b => b.id || b.textContent).join(' ')));
+  // 다른 탭에선 Roll20 이 style="display: none" 으로 숨긴다 — 올인원 flex 가 그걸 이기면 안 된다 (v1.131.1)
+  const disp = () => p.$eval('#textchat-input', e => getComputedStyle(e).display);
+  ok('chat input is flex on the chat tab', await disp() === 'flex');
+  await p.evaluate(() => { document.getElementById('textchat-input').style.display = 'none'; });
+  ok('Roll20 hide (other tab) wins', await disp() === 'none');
+  await p.evaluate(() => { document.getElementById('textchat-input').style.display = ''; });
+  ok('back on the chat tab it is flex again', await disp() === 'flex');
   console.log('오른쪽 묶음:', await p.$$eval('#custom-btn-row > :not(#custom-left-group)', bs => bs.map(b => b.id || b.textContent).join(' ')));
   ok('right group: Aa · emoji · whisper · Send', await p.$$eval('#custom-btn-row > :not(#custom-left-group)', bs => bs.map(b => b.id).join(' ')) === 'custom-fmt-toggle custom-emoji-toggle custom-whisper-toggle chatSendBtn');
   await p.click('#custom-whisper-toggle'); await p.waitForTimeout(80);

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.131.0
+// @version      1.131.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.131.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.131.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1644,7 +1644,9 @@ const CORE_CSS = `
         /* 대화 입력 칸: 여백을 줄여 기록 판을 넓게 */
         /* 대화 입력 칸 (applyCocofoliaLayout): Roll20 입력칸 · 말하는 사람 줄을 덮어 그리므로 Roll20 것에는 !important.
            올인원 단추도 Roll20 의 #textchat-input 단추 규칙과 다투므로 모양 값은 !important (예전에 style 속성으로 넣던 값 그대로) */
-        #textchat-input.layout-applied-v11 { display:flex !important; flex-direction:column !important; padding:4px 6px !important; box-sizing:border-box !important; overflow:hidden !important; height:auto !important; border-top:0 !important; }
+        /* Roll20 은 채팅 말고 다른 탭에서 입력칸을 style="display: none" 으로 숨긴다 → 그때는 flex 를 주지 않는다 (주면 모든 탭에 입력칸이 남음) */
+        #textchat-input.layout-applied-v11:not([style*="display: none"]) { display:flex !important; }
+        #textchat-input.layout-applied-v11 { flex-direction:column !important; padding:4px 6px !important; box-sizing:border-box !important; overflow:hidden !important; height:auto !important; border-top:0 !important; }
         #textchat-input.layout-applied-v11 {
             & textarea { resize:none !important; width:100% !important; margin:0 !important; box-sizing:border-box !important; }
             & .r20ci-as { float:none !important; width:100% !important; max-width:100% !important; box-sizing:border-box !important; margin:0 0 3px 0 !important; padding:0 !important; }
