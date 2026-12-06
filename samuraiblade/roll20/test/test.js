@@ -101,6 +101,13 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   has('crit caption under the stamp', HTML, '<span class="sheet-stp sheet-spc">스페셜</span>{{#atk}}<span class="sheet-cap">{{computed::crit}}</span>{{/atk}}</span>');
   eq('no printed text', /봉마와 싸운다|무령각성|장식품은 전투시|모든 판정에 부스트/.test(HTML), false);
 
+  // ── 2026-12 특기 번역: 새 이름이 시트에 · 예전 이름(불꽃)으로 적어 둔 어빌리티도 《신체7/화》로 판정
+  has('new skill names on the sheet', HTML, '>화</');
+  s = makeSim(HTML, { dice: [3, 4] }); s.open(); await s.settle();
+  s.set('D7', '1'); s.set('ab1_name', '화둔'); s.set('ab1_skill', '불꽃'); await s.settle();
+  s.click('ab1'); await s.settle();
+  has('old name still rolls the renamed skill', last(s).macro, '《신체7/화》');
+
   const errAll = s.log.filter(l => l[0] === 'ERROR');
 
   // ── 스페셜과 펌블이 함께면 스페셜 (151쪽) · 부스트는 모두 더함 · 주사위 최대 12개
