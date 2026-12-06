@@ -13,15 +13,19 @@
   "sections": [
     { "kind": "head", "img": true, "sub": "ruby",
       "fields": [
-        { "k": "pl", "label": "PL", "span": 3 },
+        { "k": "stype", "label": "시트", "span": 3, "type": "select", "opts": ["헌터", "몬스터"] },
+        { "k": "pl", "label": "PL", "span": 3, "when": { "k": "stype", "v": ["", "헌터"] } },
         { "k": "sex", "label": "성별", "span": 2 },
         { "k": "age", "label": "연령", "span": 2 },
         { "k": "lv", "label": "LV", "span": 2, "type": "num", "def": "1" },
-        { "k": "exp", "label": "경험치", "span": 3, "type": "num" },
-        { "k": "intro", "label": "도입 타입", "span": 3 },
+        { "k": "exp", "label": "경험치", "span": 3, "type": "num", "when": { "k": "stype", "v": ["", "헌터"] } },
+        { "k": "intro", "label": "도입 타입", "span": 3, "when": { "k": "stype", "v": ["", "헌터"] } },
         { "k": "race", "label": "종족", "mates": true, "span": 3 },
-        { "k": "org", "label": "조직", "mates": true, "span": 3 },
-        { "k": "weapon", "label": "주무장", "span": 3 }
+        { "k": "org", "label": "조직", "mates": true, "span": 3, "when": { "k": "stype", "v": ["", "헌터"] } },
+        { "k": "weapon", "label": "주무장", "span": 3, "when": { "k": "stype", "v": ["", "헌터"] } },
+        { "k": "body", "label": "체형·혈통", "span": 4, "when": { "k": "stype", "v": "몬스터" } },
+        { "k": "weak", "label": "약점 부위", "span": 4, "when": { "k": "stype", "v": "몬스터" } },
+        { "k": "hunters", "label": "헌터 수", "span": 4, "type": "num", "when": { "k": "stype", "v": "몬스터" } }
       ],
       "stats": { "k": "traits", "span": 3, "items": [ { "k": "atk", "label": "공격력" }, { "k": "hit", "label": "타격력" }, { "k": "def", "label": "방어력" }, { "k": "act", "label": "행동력" } ] },
       "gauges": [
@@ -62,6 +66,7 @@
         { "k": "name", "label": "이름", "main": true, "sub": "ruby", "subLabel": "원어", "aka": ["이름"] },
         { "k": "group", "label": "그룹", "chip": true, "aka": ["그룹"] },
         { "k": "type", "label": "타입", "chip": true, "type": "select", "free": true, "opts": ["공격", "보조", "지원", "상주"] },
+        { "k": "lv", "label": "Lv", "type": "num" },
         { "k": "cost", "label": "코스트" },
         { "k": "skill", "label": "지정특기", "type": "skill" }
       ],
@@ -76,13 +81,33 @@
         { "k": "n", "label": "개수", "type": "count" }
       ] },
     { "kind": "stack", "span": 6, "sections": [
-      { "kind": "rows", "k": "happy", "label": "행복", "layout": "table", "add": "행복", "total": [ { "col": "power", "label": "강도 합계" } ],
-        "cols": [ { "k": "name", "label": "이름", "main": true }, { "k": "link", "label": "링크" }, { "k": "power", "label": "강도", "type": "num", "w": "52px" } ] },
+      { "kind": "rows", "k": "happy", "label": "행복&배덕", "layout": "table", "add": "행복&배덕", "total": [ { "col": "power", "label": "강도 합계" } ], "when": { "k": "stype", "v": ["", "헌터"] },
+        "eff": "desc", "effLabel": "설명", "effPub": true,
+        "cols": [ { "k": "kind", "label": "구분", "type": "select", "opts": ["행복", "배덕"], "w": "64px" }, { "k": "name", "label": "이름", "main": true },
+                  { "k": "link", "label": "링크", "type": "select", "free": true, "opts": ["자신감", "지위", "일상", "인맥", "퇴로"] }, { "k": "power", "label": "강도", "type": "num", "w": "52px" } ] },
+      { "kind": "rows", "k": "dom", "label": "지배력", "layout": "table", "add": "지배력", "total": [ { "col": "power", "label": "강도 합계" } ], "when": { "k": "stype", "v": "몬스터" },
+        "eff": "desc", "effLabel": "설명", "effPub": true,
+        "cols": [ { "k": "name", "label": "이름", "main": true }, { "k": "link", "label": "링크", "type": "select", "free": true, "opts": ["자신감", "지위", "일상", "인맥", "퇴로"] },
+                  { "k": "power", "label": "강도", "type": "num", "w": "52px" } ] },
       { "kind": "rows", "k": "rel", "label": "관계", "layout": "table", "add": "관계", "total": [ { "col": "depth", "label": "심도 합계" } ],
         "eff": "desc", "effLabel": "설명", "effPub": true,
         "cols": [ { "k": "name", "label": "이름", "main": true, "find": ["character"] }, { "k": "attr", "label": "속성" }, { "k": "depth", "label": "심도", "type": "num", "w": "52px" } ] }
     ] },
-    { "kind": "text", "k": "story", "label": "캐릭터 스토리", "span": 6, "vis": "pub", "visSel": true, "lines": 3 },
+    { "kind": "rows", "k": "fol", "label": "팔로워", "layout": "lines", "add": "팔로워", "when": { "k": "stype", "v": "몬스터" },
+      "eff": "special", "effLabel": "특수능력", "eff2": "abils", "eff2Label": "어빌리티",
+      "cols": [
+        { "k": "name", "label": "이름", "main": true },
+        { "k": "kind", "label": "종별", "chip": true },
+        { "k": "lv", "label": "LV", "type": "num" },
+        { "k": "tn", "label": "판정치", "type": "num" },
+        { "k": "hp", "label": "내구력", "type": "num" },
+        { "k": "item", "label": "아이템" },
+        { "k": "dead", "label": "사망", "type": "check" }
+      ] },
+    { "kind": "stack", "span": 6, "sections": [
+      { "kind": "text", "k": "story", "label": "캐릭터 스토리", "vis": "pub", "visSel": true, "lines": 3 },
+      { "kind": "text", "k": "secret", "label": "비밀", "vis": "cur", "visSel": true, "lines": 3 }
+    ] },
     { "kind": "stack", "span": 6, "sections": [
       { "kind": "text", "k": "memo", "label": "메모", "vis": "pub", "visSel": true },
       { "kind": "sessions", "label": "참가 세션" }

@@ -31,7 +31,11 @@
         { "k": "cover", "label": "사회적 신분", "span": 5 },
         { "k": "belief", "label": "신념", "span": 3 },
         { "k": "merit", "label": "공적", "span": 3, "type": "num" },
-        { "label": "생명력", "span": 3, "from": "sk", "part": "alive" }
+        { "label": "생명력", "span": 3, "from": "sk", "part": "alive" },
+        { "k": "stype", "label": "시트", "span": 3, "type": "select", "opts": ["닌자", "일반인"] },
+        { "k": "pl", "label": "PL", "span": 3 },
+        { "k": "tcount", "label": "진실의 수", "span": 3, "when": { "k": "stype", "v": "일반인" } },
+        { "k": "crest", "label": "문장 그림 주소", "span": 12 }
       ]
     },
     { "kind": "fields", "label": "법식 · 숙적 · 조건", "tip": true,
@@ -61,7 +65,8 @@
         { "k": "type", "label": "타입", "chip": true, "type": "select", "free": true, "opts": ["공격", "서포트", "장비"] },
         { "k": "skill", "label": "지정 특기", "type": "skill" },
         { "k": "range", "label": "간격" },
-        { "k": "cost", "label": "코스트" }
+        { "k": "cost", "label": "코스트" },
+        { "k": "img", "label": "그림", "clip": true }
       ],
       "defaults": [ { "name": "접근전 공격", "type": "공격", "skill": "자유", "range": "1", "cost": "없음" } ]
     },
@@ -72,14 +77,19 @@
         { "k": "kind", "label": "종류", "chip": true, "type": "select", "free": true, "opts": ["장점", "단점"] },
         { "k": "merit", "label": "공적점" }
       ] },
-    { "kind": "rows", "k": "ogi", "label": "오의", "span": 6, "layout": "lines", "eff": "eff", "effLabel": "설명", "add": "오의", "max": 2,
+    { "kind": "rows", "k": "ogi", "label": "오의", "span": 6, "layout": "lines", "eff": "eff", "effLabel": "설명", "eff2": "mods", "eff2Label": "강점 · 결점", "add": "오의", "max": 2,
       "cols": [
         { "k": "name", "label": "오의명", "main": true, "aka": ["오의명", "오의"] },
         { "k": "kind", "label": "오의효과", "chip": true, "type": "select", "free": true, "opts": ["크리티컬 히트", "범위 공격", "불사신", "절대 방어", "판정 방해", "추가 행동", "완전 성공", "지원 공격", "생환", "혼전"] },
         { "k": "skill", "label": "지정 특기", "type": "skill" },
-        { "k": "mod", "label": "개조 장/단", "words": "ogimod" }
+        { "k": "mod", "label": "개조 장/단", "words": "ogimod" },
+        { "k": "img", "label": "그림", "clip": true }
       ] },
-    { "kind": "counters", "k": "tools", "label": "닌자도구", "span": 4, "items": ["병량환", "신통환", "둔갑부"] },
+    { "kind": "stack", "span": 4, "sections": [
+      { "kind": "counters", "k": "tools", "label": "닌자도구", "items": ["병량환", "신통환", "둔갑부"] },
+      { "kind": "rows", "k": "gear", "label": "특수 닌자도구", "layout": "lines", "eff": "eff", "add": "닌자도구",
+        "cols": [ { "k": "name", "label": "이름", "main": true }, { "k": "n", "label": "개수", "type": "count" } ] }
+    ] },
     { "kind": "rows", "k": "emo", "label": "인물란", "span": 8, "layout": "table", "add": "인물",
       "eff": "desc", "effLabel": "설명", "effPub": true,
       "cols": [
@@ -87,9 +97,15 @@
         { "k": "where", "label": "거처", "type": "check", "w": "36px" },
         { "k": "sec", "label": "비밀", "type": "check", "w": "36px" },
         { "k": "ogi", "label": "오의", "type": "check", "w": "36px" },
+        { "k": "ogisk", "label": "오의 지정특기", "type": "skill" },
         { "k": "emo", "label": "감정", "type": "select", "free": true, "opts": ["공감", "불신", "우정", "분노", "애정", "질투", "충성", "모멸", "동경", "열등감", "광신", "살의"] },
         { "k": "dir", "label": "+/−", "type": "sign", "w": "40px" }
       ] },
+    { "kind": "checks", "k": "st", "label": "상태이상", "span": 6, "items": ["고장", "중상", "행방불명", "최면", "잔류물", "야망"] },
+    { "kind": "counters", "k": "stn", "label": "상태이상 (누적)", "span": 6, "cols": 3, "items": ["마비", "망각", "저주", "불덩어리", "맹독", "기아"] },
+    { "kind": "rows", "k": "truth", "label": "진실", "layout": "lines", "add": "진실", "max": 3, "when": { "k": "stype", "v": "일반인" },
+      "eff": "eff", "effLabel": "효과", "eff2": "set", "eff2Label": "설정",
+      "cols": [ { "k": "name", "label": "이름", "main": true } ] },
     { "kind": "stack", "span": 6, "sections": [
       { "kind": "text", "k": "mission", "label": "사명", "vis": "pub", "visSel": true },
       { "kind": "text", "k": "secret", "label": "비밀", "vis": "cur", "visSel": true, "lines": 3 }

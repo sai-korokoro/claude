@@ -123,8 +123,11 @@ function r20i_img($char) {
 function r20i_map_bloodmoon($A, $char) {
     $d = array();
     /* 머리 칸 */
-    $head = array('pl' => 'player', 'sex' => 'sex', 'age' => 'age', 'lv' => 'level', 'exp' => 'exp', 'intro' => 'intro_type', 'race' => 'race', 'org' => 'org');
-    foreach ($head as $k => $n) { $v = r20i_v($A, $n); if ($v !== '') $d[$k] = ($k === 'lv' || $k === 'exp') ? r20i_num($v) : $v; }
+    /* 시트 종류(12-06 — 틀이 헌터 · 몬스터 칸을 when 으로 가른다) · 체형·혈통 · 약점 부위 · 헌터 수(몬스터) */
+    $d['stype'] = r20i_v($A, 'sheet_type') === 'monster' ? '몬스터' : '헌터';
+    $head = array('pl' => 'player', 'sex' => 'sex', 'age' => 'age', 'lv' => 'level', 'exp' => 'exp', 'intro' => 'intro_type', 'race' => 'race', 'org' => 'org',
+                  'body' => 'body_type', 'weak' => 'weak_part', 'hunters' => 'hunters');
+    foreach ($head as $k => $n) { $v = r20i_v($A, $n); if ($v !== '') $d[$k] = ($k === 'lv' || $k === 'exp' || $k === 'hunters') ? r20i_num($v) : $v; }
     $w = array_filter(array(r20i_v($A, 'weapon1'), r20i_v($A, 'weapon2')), 'strlen');
     if ($w) $d['weapon'] = implode(' / ', $w);
     $img = r20i_img($char);
@@ -160,14 +163,12 @@ function r20i_map_bloodmoon($A, $char) {
     $gap = array();
     foreach (array('a', 'b', 'c', 'd', 'e') as $i => $x) if (r20i_on($A, 'gap_' . $x)) $gap[] = (string)$i;
     $d['sk'] = array('got' => $got, 'fear' => array(), 'gap' => $gap, 'dead' => array());
-    /* 어빌리티 — 개요(flavor)는 개요 칸(desc — 틀의 eff2, 12-06) · 레벨은 이름 칸에 안 넣고 효과 맨 앞에 (Lv n) */
+    /* 어빌리티 — 개요(flavor)는 개요 칸(desc — 틀의 eff2) · Lv 는 Lv 칸 (12-06) */
     $ab = array();
     foreach (r20i_rows($A, 'abilities', $char) as $r) {
         if (r20i_blank($r, array('name', 'effect', 'flavor'))) continue;
-        $eff = r20i_rv($r, 'effect');
-        if (r20i_rv($r, 'lv') !== '') $eff = '(Lv ' . r20i_rv($r, 'lv') . ')' . ($eff !== '' ? ' ' . $eff : '');
         $ab[] = array('_id' => sht_uid(), 'name' => r20i_rv($r, 'name'), 'group' => r20i_rv($r, 'group'), 'type' => r20i_rv($r, 'type'),
-            'cost' => r20i_rv($r, 'cost'), 'skill' => r20i_rv($r, 'skill'), 'eff' => $eff, 'desc' => r20i_rv($r, 'flavor'));
+            'lv' => r20i_num(r20i_rv($r, 'lv')), 'cost' => r20i_rv($r, 'cost'), 'skill' => r20i_rv($r, 'skill'), 'eff' => r20i_rv($r, 'effect'), 'desc' => r20i_rv($r, 'flavor'));
     }
     $d['abil'] = $ab;
     /* 아이템 — 개요(flavor, Roll20 시트 12-06 판)는 개요 칸(desc) */
@@ -179,15 +180,20 @@ function r20i_map_bloodmoon($A, $char) {
         $it[] = $row;
     }
     $d['items'] = $it;
-    /* 행복 (배덕은 이름 앞에 [배덕]) — 설명 칸이 없는 표라 설명은 뺀다(원본에 남음) */
+    /* 행복&배덕 · 지배력(몬스터) — 구분 칸 · 설명 칸(desc)이 생겼다 (12-06) */
     $hp = array();
     foreach (r20i_rows($A, 'happiness', $char) as $r) {
         if (r20i_blank($r, array('name'))) continue;
-        $nm = r20i_rv($r, 'name');
-        if (r20i_rv($r, 'kind') === '배덕') $nm = '[배덕] ' . $nm;
-        $hp[] = array('_id' => sht_uid(), 'name' => $nm, 'link' => r20i_rv($r, 'link'), 'power' => r20i_num(r20i_rv($r, 'power')));
+        $hp[] = array('_id' => sht_uid(), 'kind' => r20i_rv($r, 'kind') === '배덕' ? '배덕' : '행복', 'name' => r20i_rv($r, 'name'), 'link' => r20i_rv($r, 'link'),
+            'power' => r20i_num(r20i_rv($r, 'power')), 'desc' => r20i_rv($r, 'flavor'));
     }
     $d['happy'] = $hp;
+    $dm = array();
+    foreach (r20i_rows($A, 'dominance', $char) as $r) {
+        if (r20i_blank($r, array('name'))) continue;
+        $dm[] = array('_id' => sht_uid(), 'name' => r20i_rv($r, 'name'), 'link' => r20i_rv($r, 'link'), 'power' => r20i_num(r20i_rv($r, 'power')), 'desc' => r20i_rv($r, 'flavor'));
+    }
+    $d['dom'] = $dm;
     /* 관계 */
     $rel = array();
     foreach (r20i_rows($A, 'relations', $char) as $r) {
@@ -195,13 +201,24 @@ function r20i_map_bloodmoon($A, $char) {
         $rel[] = array('_id' => sht_uid(), 'name' => r20i_rv($r, 'name'), 'attr' => r20i_rv($r, 'attr'), 'depth' => r20i_num(r20i_rv($r, 'depth')), 'desc' => r20i_rv($r, 'flavor'));
     }
     $d['rel'] = $rel;
-    /* 스토리 · 메모 — 체형 · 혈통 · 약점 부위는 메모 맨 앞에 (틀에 칸이 없어서) */
-    if (r20i_v($A, 'story') !== '') $d['story'] = r20i_v($A, 'story');
-    $memo = array();
-    if (r20i_v($A, 'body_type') !== '') $memo[] = '체형 · 혈통: ' . r20i_v($A, 'body_type');
-    if (r20i_v($A, 'weak_part') !== '') $memo[] = '약점 부위: ' . r20i_v($A, 'weak_part');
-    if (r20i_v($A, 'memo') !== '') $memo[] = (count($memo) ? "\n" : '') . r20i_v($A, 'memo');
-    if ($memo) $d['memo'] = implode("\n", $memo);
+    /* 팔로워(몬스터) — 특수능력 · 어빌리티 1~3(한 줄에 하나: 이름 · 그룹 · 타입 · 코스트 · 지정특기 — 효과) (12-06) */
+    $fw = array();
+    foreach (r20i_rows($A, 'followers', $char) as $r) {
+        if (r20i_blank($r, array('name', 'kind'))) continue;
+        $ls = array();
+        for ($i = 1; $i <= 3; $i++) {
+            $p = 'ab' . $i . '_';
+            if (r20i_rv($r, $p . 'name') === '') continue;
+            $meta = implode(' · ', array_filter(array(r20i_rv($r, $p . 'name'), r20i_rv($r, $p . 'group'), r20i_rv($r, $p . 'type'), r20i_rv($r, $p . 'cost'), r20i_rv($r, $p . 'skill')), 'strlen'));
+            $ls[] = $meta . (r20i_rv($r, $p . 'effect') !== '' ? ' — ' . r20i_rv($r, $p . 'effect') : '');
+        }
+        $fw[] = array('_id' => sht_uid(), 'name' => r20i_rv($r, 'name'), 'kind' => r20i_rv($r, 'kind'), 'lv' => r20i_num(r20i_rv($r, 'lv')), 'tn' => r20i_num(r20i_rv($r, 'tn')),
+            'hp' => r20i_num(r20i_rv($r, 'hp')), 'item' => r20i_rv($r, 'item'), 'dead' => r20i_on(array('x' => array(r20i_rv($r, 'dead'), '')), 'x') ? 1 : 0,
+            'special' => r20i_rv($r, 'special'), 'abils' => implode("\n", $ls));
+    }
+    $d['fol'] = $fw;
+    /* 스토리 · 비밀 · 메모 (체형·혈통 · 약점 부위는 칸이 생겨 메모에 안 붙인다 — 12-06) */
+    foreach (array('story' => 'story', 'secret' => 'secret', 'memo' => 'memo') as $k => $n) if (r20i_v($A, $n) !== '') $d[$k] = r20i_v($A, $n);
     return $d;
 }
 
@@ -388,11 +405,17 @@ function r20i_map_shinobigami($A, $char) {
     if (r20i_g($L, 'condition') !== '') $d['cond'] = r20i_g($L, 'condition');
     $img = r20i_img($char);
     if ($img !== '') $d['img'] = $img;
+    /* 한국어 시트 칸(12-06): 시트 종류(닌자 · 일반인 — 틀이 when 으로 진실 칸을 가른다) · PL · 문장 그림 · 진실의 수 */
+    $d['stype'] = r20i_g($L, 'sheet_type') === 'normal' ? '일반인' : '닌자';
+    /* 한국어 시트인가 — 그 시트에만 있는 칸 이름이 하나라도 저장돼 있으면(Roll20 은 바꾼 칸만 저장한다) */
+    $kosheet = false;
+    foreach ($L as $n => $v) if (preg_match('/^(relation_ougi_on_|relation_sign_|ougi[12]_(name|skill|img)$|crest_url$|truth_|cond_|ninpo_\d+_(flavor|img)$|bf_|hp_max$|sheet_type$)/', $n)) { $kosheet = true; break; }
+    foreach (array('pl' => 'player', 'crest' => 'crest_url', 'tcount' => 'truth_count') as $k => $n) { $v = r20i_g($L, $n); if ($v !== '') $d[$k] = $v; }
     $d['sk'] = r20i_grid($L, false, 'ninpo');
     /* 인법 — 고정 6줄 + 반복(acitems). Clan(그 인법의 유파)은 틀에 칸이 없어 뺀다(원본에 남음) · 개요(한국어 시트 Flavor)는 개요 칸(desc, 12-06) */
     $np = array_merge(
-        r20i_fixed($L, 6, array('name' => 'Ninpo_%s_Name', 'type' => 'Ninpo_%s_Types', 'skill' => 'Ninpo_%s_Assigned_Skill', 'range' => 'Ninpo_%s_Range', 'cost' => 'Ninpo_%s_Cost', 'eff' => 'Ninpo_%s_Effect', 'desc' => 'Ninpo_%s_Flavor')),
-        r20i_rep($A, 'acitems', $char, array('name' => 'ninpo_name', 'type' => 'ninpo_types', 'skill' => 'ninpo_assigned_skill', 'range' => 'ninpo_range', 'cost' => 'ninpo_cost', 'eff' => 'ninpo_effect', 'desc' => 'ninpo_flavor')));
+        r20i_fixed($L, 8, array('name' => 'Ninpo_%s_Name', 'type' => 'Ninpo_%s_Types', 'skill' => 'Ninpo_%s_Assigned_Skill', 'range' => 'Ninpo_%s_Range', 'cost' => 'Ninpo_%s_Cost', 'eff' => 'Ninpo_%s_Effect', 'desc' => 'Ninpo_%s_Flavor', 'img' => 'Ninpo_%s_Img')),
+        r20i_rep($A, 'acitems', $char, array('name' => 'ninpo_name', 'type' => 'ninpo_types', 'skill' => 'ninpo_assigned_skill', 'range' => 'ninpo_range', 'cost' => 'ninpo_cost', 'eff' => 'ninpo_effect', 'desc' => 'ninpo_flavor', 'img' => 'ninpo_img')));
     foreach ($np as $i => $r) { $np[$i]['name'] = r20i_val('shinobigami', $r['name']); $np[$i]['type'] = r20i_val('shinobigami', $r['type']); $np[$i]['skill'] = r20i_val('shinobigami', $r['skill']); }
     $d['ninpo'] = r20i_named($np);
     /* 배경 — 고정 5줄 + 반복. 長處 → 장점 · 短處 → 단점 */
@@ -401,18 +424,45 @@ function r20i_map_shinobigami($A, $char) {
         r20i_rep($A, 'background', $char, array('name' => 'background_name', 'kind' => 'background_types', 'merit' => 'background_cost', 'eff' => 'background')));
     foreach ($bg as $i => $r) { $bg[$i]['kind'] = ($r['kind'] === '長處' ? '장점' : ($r['kind'] === '短處' ? '단점' : $r['kind'])); }
     $d['bg'] = r20i_named($bg);
-    /* 오의 — 글칸 둘 */
+    /* 오의 — 한국어 시트: 오의명 · 지정 특기 · 효과 · 그림 + 강점 · 결점(repeating_ougia → 오의 1, ougib → 오의 2, 12-06)
+              중국어 시트: 글칸 둘(첫 줄이 이름) */
     $og = array();
-    foreach (array('Ougi1', 'Ougi2') as $n) {
+    foreach (array(1 => 'ougia', 2 => 'ougib') as $i => $sec) {
+        $n = 'Ougi' . $i;
+        $mods = array();
+        foreach (r20i_rows_lc($A, $sec, $char) as $r) {
+            foreach (array('s' => '강점', 'w' => '결점') as $x => $lab) {
+                $nm = isset($r[$x . 'name']) ? $r[$x . 'name'] : ''; $ef = isset($r[$x . 'eff']) ? $r[$x . 'eff'] : '';
+                if ($nm !== '' || $ef !== '') $mods[] = $lab . ' ' . ($nm !== '' ? '「' . $nm . '」' : '') . ($ef !== '' ? ': ' . $ef : '');
+            }
+        }
+        $ko = isset($L[strtolower($n . '_name')]) || isset($L[strtolower($n . '_skill')]) || isset($L[strtolower($n . '_img')]) || $mods;
         $v = r20i_g($L, $n);
+        if ($ko) {
+            if (r20i_g($L, $n . '_name') === '' && $v === '' && !$mods) continue;
+            $og[] = array('_id' => sht_uid(), 'name' => mb_substr(r20i_g($L, $n . '_name'), 0, 80, 'UTF-8'), 'skill' => r20i_val('shinobigami', r20i_g($L, $n . '_skill')),
+                          'eff' => $v, 'img' => r20i_g($L, $n . '_img'), 'mods' => implode("\n", $mods));
+            continue;
+        }
         if ($v === '') continue;
         $ls = explode("\n", $v);
         $og[] = array('_id' => sht_uid(), 'name' => mb_substr(trim(array_shift($ls)), 0, 80, 'UTF-8'), 'eff' => trim(implode("\n", $ls)));
     }
     $d['ogi'] = $og;
-    /* 닌자도구 */
+    /* 닌자도구 — 한국어 시트는 gear_01 ~ 03 이 개수(병량환 · 신통환 · 둔갑부) + 특수 닌자도구 줄(repeating_gear), 중국어 시트는 gear_01 ~ 06 글자 */
     $tools = array('병량환' => 0, '신통환' => 0, '둔갑부' => 0); $etc = array();
-    for ($i = 1; $i <= 6; $i++) {
+    $gko = true;
+    for ($i = 1; $i <= 6; $i++) { $v = r20i_g($L, sprintf('gear_%02d', $i)); if ($v !== '' && ($i > 3 || !preg_match('/^\d+$/', $v))) $gko = false; }
+    if ($gko) {
+        foreach (array('병량환', '신통환', '둔갑부') as $i => $nm) $tools[$nm] = (int)r20i_g($L, sprintf('gear_%02d', $i + 1));
+        $gear = array();
+        foreach (r20i_rows_lc($A, 'gear', $char) as $r) {
+            if (!isset($r['name']) || $r['name'] === '') continue;
+            $gear[] = array('_id' => sht_uid(), 'name' => $r['name'], 'n' => isset($r['count']) ? (int)$r['count'] : 0, 'eff' => isset($r['effect']) ? $r['effect'] : '');
+        }
+        $d['gear'] = $gear;
+    }
+    for ($i = 1; !$gko && $i <= 6; $i++) {
         $v = r20i_g($L, sprintf('gear_%02d', $i));
         if ($v === '') continue;
         if (preg_match('/병량|兵糧/u', $v)) $tools['병량환']++;
@@ -421,25 +471,45 @@ function r20i_map_shinobigami($A, $char) {
         else $etc[] = $v;
     }
     $d['tools'] = $tools;
-    /* 인물란 — 고정 6줄 + 반복 */
+    /* 인물란 — 고정 줄(중국어 6 · 한국어 9) + 반복. 한국어 시트는 감정 부호(relation_sign) · 오의 체크(relation_ougi_on)와
+       오의 지정특기(relation_ougi — 중국어 시트에서는 오의 표시 글자)가 따로다 (12-06) */
     $rel = array_merge(
-        r20i_fixed($L, 6, array('name' => 'relation_name_%s', 'where' => 'relation_live_%s', 'sec' => 'relation_secret_%s', 'sense' => 'relation_sense_%s', 'ogi' => 'relation_ougi_%s', 'desc' => 'relation_%s')),
-        r20i_rep($A, 'relation', $char, array('name' => 'relation_name', 'where' => 'relation_live', 'sec' => 'relation_secret', 'sense' => 'relation_sense', 'ogi' => 'relation_ougi', 'desc' => 'relation')));
+        r20i_fixed($L, 9, array('name' => 'relation_name_%s', 'where' => 'relation_live_%s', 'sec' => 'relation_secret_%s', 'sense' => 'relation_sense_%s', 'ogi' => 'relation_ougi_%s',
+                                'ogion' => 'relation_ougi_on_%s', 'sign' => 'relation_sign_%s', 'desc' => 'relation_%s')),
+        r20i_rep($A, 'relation', $char, array('name' => 'relation_name', 'where' => 'relation_live', 'sec' => 'relation_secret', 'sense' => 'relation_sense', 'ogi' => 'relation_ougi',
+                                              'ogion' => 'relation_ougi_on', 'sign' => 'relation_sign', 'desc' => 'relation')));
     $emo = array();
     foreach ($rel as $r) {
         if (trim($r['name']) === '') continue;
         list($e, $dir) = r20i_emo($r['sense']);
+        $sg = trim($r['sign']);
+        if ($sg === '+' || $sg === '＋') $dir = '+'; elseif ($sg === '-' || $sg === '−' || $sg === '－') $dir = '−';
         $emo[] = array('_id' => sht_uid(), 'name' => $r['name'], 'where' => r20i_mark($r['where']) ? 1 : 0, 'sec' => r20i_mark($r['sec']) ? 1 : 0,
-                       'ogi' => r20i_mark($r['ogi']) ? 1 : 0, 'emo' => $e, 'dir' => $dir, 'desc' => $r['desc']);
+                       'ogi' => ($kosheet ? r20i_mark($r['ogion']) : r20i_mark($r['ogi'])) ? 1 : 0, 'ogisk' => $kosheet ? r20i_val('shinobigami', $r['ogi']) : '',
+                       'emo' => $e, 'dir' => $dir, 'desc' => $r['desc']);
     }
     $d['emo'] = $emo;
+    /* 상태이상 — 한국어 시트: 체크 6 · 누적 6 (12-06). 중국어 시트의 status_01 ~ 06 글자는 아래 메모 */
+    $ST = array('koshou' => '고장', 'juushou' => '중상', 'yukue' => '행방불명', 'saimin' => '최면', 'zanryu' => '잔류물', 'yabou' => '야망');
+    $SN = array('mahi' => '마비', 'boukyaku' => '망각', 'noroi' => '저주', 'hidaruma' => '불덩어리', 'moudoku' => '맹독', 'kiga' => '기아');
+    $st = array(); $stn = array();
+    foreach ($ST as $x => $l) if (r20i_onl($L, 'cond_' . $x)) $st[] = $l;
+    foreach ($SN as $x => $l) { $n = (int)r20i_g($L, 'cond_' . $x); if ($n > 0) $stn[$l] = $n; }
+    $d['st'] = $st; $d['stn'] = $stn;
+    /* 진실(일반인) 1 ~ 3 — 이름 · 설정 · 효과 */
+    $tr = array();
+    for ($i = 1; $i <= 3; $i++) {
+        $nm = r20i_g($L, 'truth_name_' . $i);
+        if ($nm === '' && r20i_g($L, 'truth_eff_' . $i) === '') continue;
+        $tr[] = array('_id' => sht_uid(), 'name' => $nm, 'set' => r20i_g($L, 'truth_set_' . $i), 'eff' => r20i_g($L, 'truth_eff_' . $i));
+    }
+    $d['truth'] = $tr;
     if (r20i_g($L, 'mission') !== '') $d['mission'] = r20i_g($L, 'mission');
     if (r20i_g($L, 'secret') !== '') $d['secret'] = r20i_g($L, 'secret');
-    /* 메모 — 틀에 칸이 없는 것 */
-    if (r20i_g($L, 'player') !== '') $memo[] = 'PL: ' . r20i_g($L, 'player');
-    $st = array();
-    for ($i = 1; $i <= 6; $i++) { $v = r20i_g($L, sprintf('status_%02d', $i)); if ($v !== '') $st[] = $v; }
-    if ($st) $memo[] = '변조: ' . implode(', ', $st);
+    /* 메모 — 틀에 칸이 없는 것 (PL 은 칸이 생겼다 — 12-06) */
+    $cs = array();
+    for ($i = 1; $i <= 6; $i++) { $v = r20i_g($L, sprintf('status_%02d', $i)); if ($v !== '') $cs[] = $v; }
+    if ($cs) $memo[] = '변조: ' . implode(', ', $cs);
     if ($etc) $memo[] = '닌자도구: ' . implode(', ', $etc);
     if (r20i_g($L, 'backstory') !== '') $memo[] = (count($memo) ? "\n" : '') . r20i_g($L, 'backstory');
     if ($memo) $d['memo'] = implode("\n", $memo);
