@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.125.5
+// @version      1.126.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.125.5";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.126.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -5659,6 +5659,33 @@ const mapScenes = (() => {
                 .map(([a, t]) => `<button type="button" class="aio-btn sm${a === "del" ? " del" : ""}" data-a="${a}"${a === "up" ? ' aria-label="위로"' : a === "down" ? ' aria-label="아래로"' : ""}>${t}</button>`).join("") + "</div>" : "")
             + "</div>").join("")
             : '<p class="msg">아직 장면이 없어요 — 페이지를 꾸민 뒤 [＋ 지금 화면을 장면으로 저장]</p>';
+        // 다른 페이지에 저장된 장면 (장면은 페이지마다 따로 — 페이지를 복제했거나 방을 복사해 다른 페이지에서 열면 비어 보인다)
+        // 이 페이지가 비어 있으면 펼쳐 두고, 아니면 한 줄로 접어 둔다. 이 방에 없는 페이지에 묶인 장면은 '옮기기'
+        const others = Object.entries(data.pages).filter(([id, q]) => id !== pg.id && q.list.length);
+        if (!others.length) return;
+        const total = others.reduce((a, [, q]) => a + q.list.length, 0);
+        ls.insertAdjacentHTML("beforeend", `<details class="oth"${!p.list.length || othOpen ? " open" : ""}><summary>${p.list.length ? `다른 페이지 장면 가져오기 <small>(${others.length}곳 · ${total}개)</small>` : "다른 페이지에 저장된 장면"}</summary>`
+            + others.map(([id, q]) => {
+                const pn = window.Campaign?.pages?.get(id)?.get("name"), gone = !pn;
+                return `<div class="op"><span class="n" title="${escAttr(q.list.map(x => x.name).join(" · "))}">${escAttr(gone ? "없어진 페이지" : pn || "이름 없는 페이지")} <small>${q.list.length}개</small></span>`
+                    + `<button type="button" class="aio-chip pri imp" data-pg="${escAttr(id)}">${gone ? "이 페이지로 옮기기" : "이 페이지로 복사"}</button></div>`;
+            }).join("") + "</details>");
+        ls.querySelector(".oth").addEventListener("toggle", e => { if (p.list.length) othOpen = e.target.open; });
+    };
+    // 다른 페이지 장면을 이 페이지 목록 끝에: 있는 페이지 것은 복사(원래 페이지에도 남음), 없어진 페이지 것은 옮김. 알림의 [되돌리기]
+    let othOpen = false;
+    const importFrom = from => {
+        const pg = aioPage(), src = data?.pages?.[from];
+        if (!pg || !readOk || !src?.list.length || from === pg.id) return;
+        const gone = !window.Campaign?.pages?.get(from), p = P(pg);
+        const was = JSON.parse(JSON.stringify(p.list)), srcWas = JSON.parse(JSON.stringify(src));
+        const copies = src.list.map(x => ({ ...JSON.parse(JSON.stringify(x)), id: aioId("s") }));
+        p.list.push(...copies);
+        if (gone) delete data.pages[from];
+        store(); draw(); btn.refresh();
+        const what = gone ? "없어진 페이지의" : `'${window.Campaign.pages.get(from).get("name") || "이름 없는 페이지"}'`;
+        aioToast(`${what} 장면 ${copies.length}개를 이 페이지로 ${gone ? "옮겼어요" : "복사했어요"}`, { kind: "ok", id: "mscn",
+            undo: () => { p.list = was; if (gone) data.pages[from] = srcWas; store(); draw(); btn.refresh(); aioToast("되돌렸어요", { kind: "ok" }); } });
     };
     // 저장 칸: 층마다 몇 개인지 보여 주고 고르게
     const showForm = () => {
@@ -5730,6 +5757,7 @@ const mapScenes = (() => {
             if (b.classList.contains("go")) return go(b.dataset.id);
             if (b.classList.contains("more")) { acts = acts === b.dataset.id ? null : b.dataset.id; draw(); pop.querySelector(`.more[data-id="${CSS.escape(b.dataset.id)}"]`)?.focus(); return; }
             if (b.dataset.a) return act(b.dataset.a, acts);
+            if (b.classList.contains("imp")) return importFrom(b.dataset.pg);
         });
         $(".fm").addEventListener("submit", e => { e.preventDefault(); addScene(e.target); });
         $(".leave").addEventListener("change", e => { aioPref.set(LEAVE_KEY, String(e.target.checked)); });
@@ -5812,6 +5840,13 @@ addCss(`
             & .acts .del { color:var(--aio-bad); }
             & .ft { display:flex; align-items:center; gap:6px; margin:0; padding:6px 8px; border-top:1px solid var(--aio-line-4); color:var(--aio-ink-3); font-size:var(--aio-fs-sm); font-weight:400; }
             & .ft input { margin:0; }
+            /* 다른 페이지 장면 가져오기 */
+            & .oth { margin-top:6px; padding-top:6px; border-top:1px solid var(--aio-line-3); }
+            & .oth summary { cursor:pointer; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); font-weight:700; }
+            & .oth summary small { color:var(--aio-ink-5); font-weight:400; }
+            & .op { display:flex; align-items:center; gap:6px; padding:3px 2px; }
+            & .op .n { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--aio-fs-md); }
+            & .op .n small { color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
         }
 `);
 addCss(`
