@@ -57,6 +57,28 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   console.log('overridden:', JSON.stringify(over));
   ok('E: no CSS declaration overridden by a later same-selector rule', over.length === 0);
 
+  // ── C. 작은 도구는 공용 하나씩: 기다리기 · id · 굴림 질문 글
+  ok('C: one sleep helper (aioSleep)', !/const (sleep|wait) = ms =>/.test(us) && (us.match(/new Promise\(r => setTimeout\(r,/g) || []).length === 1);
+  ok('C: one id maker (aioId)', (us.match(/Date\.now\(\)\.toString\(36\)/g) || []).length === 1);
+  ok('C: one roll-query escape (qEsc)', (us.match(/"&#124;"/g) || []).length === 1);
+
+  // ── B. 맵 서랍 옆 창 3개(맵 장면 · 맵 맞추기 · 코코포리아 가져오기)는 한 틀: 단추 왼쪽에 붙어 뜨고 · 창 안 Esc = 닫기
+  ok('B: one tray-popup placement', (us.match(/right: zpx\(Math\.round\(innerWidth - r\.left \+ 8\)\)/g) || []).length === 1);
+  if (!(await p.$('#r20-maptray:not([hidden])'))) await p.evaluate(() => document.querySelector('#r20-mapshot .main')?.click());
+  await p.evaluate(() => document.querySelectorAll('#r20-mscn, #r20-fit, #r20-ccf').forEach(e => { if (!e.hidden) e.querySelector('.x')?.click(); }));       // A 에서 연 창은 닫고 시작
+  await p.waitForTimeout(200);
+  for (const [b, id] of [['.scn', '#r20-mscn'], ['.fit', '#r20-fit'], ['.imp', '#r20-ccf']]) {
+    await p.evaluate(b => document.querySelector('#r20-maptray ' + b)?.click(), b); await p.waitForTimeout(200);
+    const r = await p.evaluate(id => { const e = document.querySelector(id), t = document.querySelector('#r20-maptray'); if (!e || e.hidden) return null; const a = e.getBoundingClientRect(), c = t.getBoundingClientRect(); return { right: Math.round(a.right), trayLeft: Math.round(c.left) }; }, id);
+    await p.evaluate(id => document.querySelector(id + ' button')?.focus(), id); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+    const closed = await p.evaluate(id => document.querySelector(id).hidden, id);
+    console.log(id, JSON.stringify(r), 'closed:', closed);
+    ok(`B: ${id} opens beside the tray, Esc closes`, !!r && r.right <= r.trayLeft && closed);
+  }
+
+  // ── D. 일괄 편집기: 굴림표 · 덱 칸의 고르기 카드 · 저장 조각은 한 벌 (동작은 bulkpanetest)
+  ok('D: one pick-card, one name rule, one item save', (us.match(/"aria-label": "선택", html: ICON.check/g) || []).length === 1 && (us.match(/split\("\{n\}"\)/g) || []).length === 1 && (us.match(/it\.moved = false;/g) || []).length === 1);
+
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();
