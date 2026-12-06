@@ -46,6 +46,7 @@ function readSection(section, fields, cb) {
 // ── 목표치 = 5 + 거리 (세로 한 칸 1, 옆 분야 2 · 칠한 공백을 건너면 1, 최대 12)
 //   「목련」(MuLian): 2 와 12 가 이어짐 · 「마계공학」(MuoChie): 기술과 요술이 공백 Z 를 건너 이어짐
 //   소실 · 부정인 분야의 습득 특기는 출발점이 못 된다 — 요마화 중에는 모두 쓴다
+//   마비([마]를 누른 습득 특기 · 마비 수가 1 이상일 때만)도 "사용할 수 없게 된다" — 소실과 같이 출발점에서 빼고, 그 특기는 대용 목표치가 된다
 function dist(a, b, gap, wrapC, wrapR) {
   let dy = Math.abs(a.r - b.r);
   if (wrapR) dy = Math.min(dy, 11 - dy);
@@ -54,10 +55,10 @@ function dist(a, b, gap, wrapC, wrapR) {
   for (let k = 0; k < 6; k++) { if (k > lo && k <= hi) direct += gap[k]; else around += gap[k]; }
   return dy + (wrapC ? Math.min(direct, around) : direct);
 }
-const TKEYS = [...SKILL_IDS, ...GAPS, ...FIELD_ATTRS, 'yoma', 'MuoChie', 'MuLian'];
+const TKEYS = [...SKILL_IDS, ...GAPS, ...FIELD_ATTRS, 'yoma', 'MuoChie', 'MuLian', 'cond_mahi', ...SKILL_IDS.map(id => `${id}_mahi`)];
 function targets(v) {
-  const gap = GAPS.map(g => (on1(v[g]) ? 1 : 2)), yoma = on1(v.yoma), wc = on1(v.MuoChie), wr = on1(v.MuLian);
-  const src = SKILL_IDS.filter(id => on1(v[id])).map(pos).filter(s => yoma || !slotState(v[FIELD_ATTRS[s.f]]));
+  const gap = GAPS.map(g => (on1(v[g]) ? 1 : 2)), yoma = on1(v.yoma), wc = on1(v.MuoChie), wr = on1(v.MuLian), mahi = (num(v.cond_mahi) || 0) > 0;
+  const src = SKILL_IDS.filter(id => on1(v[id]) && !(mahi && on1(v[`${id}_mahi`]))).map(pos).filter(s => yoma || !slotState(v[FIELD_ATTRS[s.f]]));
   const out = {};
   SKILL_IDS.forEach(id => { const p = pos(id); out[id] = src.length ? Math.min(12, 5 + Math.min(...src.map(s => dist(s, p, gap, wc, wr)))) : null; });
   return out;

@@ -26,6 +26,18 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('gap B painted (체술|인술)', g(s, 'B7_value', 'D7_value'), ['6', '7']);
   eq('cap 12', g(s, 'A12_value'), ['12']);
 
+  // ── 마비: [마]를 누른 습득 특기는 출발점에서 빠진다 (마비 수가 1 이상일 때만) · 그 특기는 대용 목표치
+  s.set('C9', '1'); s.set('C7_mahi', '1'); await s.settle();
+  eq('paralysis mark without count: no change', g(s, 'C7_value', 'C6_value'), ['5', '6']);
+  s.set('cond_mahi', '1'); await s.settle();
+  eq('paralysed C7: substitute from C9 · neighbours move', g(s, 'C7_value', 'C6_value', 'C9_value', 'B7_value'), ['7', '8', '5', '8']);
+  s.set('C9_mahi', '1'); await s.settle();
+  eq('every learned skill paralysed: no target', g(s, 'C7_value', 'C9_value'), ['', '']);
+  s.set('cond_mahi', '0'); await s.settle();
+  eq('count back to 0: marks ignored', g(s, 'C7_value', 'C6_value', 'C9_value'), ['5', '6', '5']);
+  s.set('C9', '0'); s.set('C7_mahi', '0'); s.set('C9_mahi', '0'); await s.settle();
+  eq('back as before', g(s, 'C7_value', 'C9_value'), ['5', '7']);
+
   // ── 생명력 슬롯: 빈칸 → 소실 → 부정 → 빈칸
   s.click('slotc'); await s.settle();
   eq('slot lost: value · hp -1', g(s, 'Ninpo_C_Field', 'hp'), ['@{Stealth(lost)}', '5']);
