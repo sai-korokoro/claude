@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.130.0
+// @version      1.131.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.130.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.131.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -16659,44 +16659,20 @@ const valueBoard = (() => {
         if (!rows.length) return hide();
         if (!box) {
             box = document.createElement("div");
-            box.id = "r20-vb"; box.setAttribute("role", "group"); box.title = "끌어서 옮기기 · 두 번 누르면 포트레이트 옆으로 · 숫자를 누르면 고치기";
-            box.addEventListener("pointerdown", e => { if (!e.target.closest("input, i[role]")) aioDragFrom(box, e, (x, y) => { aioPref.set(POS, JSON.stringify([x, y])); }); });
-            box.addEventListener("dblclick", e => { if (e.target.closest("input, i[role]")) return; aioPref.del(POS); place(); });
-            box.addEventListener("click", e => { const i = e.target.closest("i[role]"); if (i) editAt(i); });
-            box.addEventListener("keydown", e => { const i = e.target.closest("i[role]"); if (i && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); editAt(i); } });
+            box.id = "r20-vb"; box.setAttribute("role", "group"); box.title = "끌어서 옮기기 · 두 번 누르면 포트레이트 옆으로";
+            box.addEventListener("pointerdown", e => aioDragFrom(box, e, (x, y) => { aioPref.set(POS, JSON.stringify([x, y])); }));
+            box.addEventListener("dblclick", () => { aioPref.del(POS); place(); });
             document.body.appendChild(box);
         }
-        if (editing) return;            // 고치는 중에는 다시 그리지 않는다 (입력칸이 사라지지 않게)
-        boardC = c;
         const av = c.get("avatar"), nm = c.get("name") || "";
         box.setAttribute("aria-label", `${nm}의 값`);
         box.innerHTML = (av ? `<img class="aio-th" src="${escAttr(sizedUrl ? sizedUrl(av, "thumb") : av)}" alt="" draggable="false">` : "")
             + `<div class="vs">` + rows.map(([n, l]) => {
                 const a = aioAttrs.find(c, n), v = String(a?.get("current") ?? ""), x = String(a?.get("max") ?? "");
                 return `<span data-n="${escAttr(n)}"><b>${escAttr(l)}</b>`
-                    + `<i${a ? ` tabindex="0" role="button" title="눌러서 고치기" aria-label="${escAttr(l)} 고치기"` : ""}>${escAttr(v === "" ? "–" : v)}</i>${x !== "" ? `<u>/${escAttr(x)}</u>` : ""}</span>`;
+                    + `<i>${escAttr(v === "" ? "–" : v)}</i>${x !== "" ? `<u>/${escAttr(x)}</u>` : ""}</span>`;
             }).join("") + "</div>";
         place();
-    };
-    // 값 바꾸기: 시트 속성의 current 를 바로 저장 (Roll20 이 방 모두에게 맞춘다)
-    let editing = false, boardC = null;
-    const setVal = (n, v) => { const a = boardC && aioAttrs.find(boardC, n); if (a) a.save({ current: v }); };
-    const editAt = i => {
-        const span = i.closest("span[data-n]"), n = span?.dataset.n, a = boardC && aioAttrs.find(boardC, n);
-        if (!a) return;
-        editing = true;
-        const v0 = String(a.get("current") ?? ""), inp = aioMk("input", "aio-in sm");
-        inp.value = v0; inp.setAttribute("aria-label", "값");
-        i.replaceWith(inp); inp.focus(); inp.select();
-        let done = false;
-        const end = save => {
-            if (done) return; done = true; editing = false;
-            const v = inp.value.trim();
-            if (save && v !== v0) setVal(n, v !== "" && Number.isFinite(+v) && Number.isFinite(+v0) ? +v : v);
-            draw(boardC);
-        };
-        inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.isComposing) return; if (e.key === "Enter") { e.preventDefault(); end(true); } else if (e.key === "Escape") { e.preventDefault(); end(false); } });
-        inp.addEventListener("blur", () => end(false));
     };
     // 자리: 끌어 옮긴 자리가 있으면 그 자리 (두 번 누르면 풀림). 없으면 내 포트레이트에 붙인다 —
     // 포트레이트가 세로로 늘어서 있으면 오른쪽 위, 가로로 늘어서 있으면 위(왼쪽 아래 자리) · 아래(왼쪽 위 자리)
@@ -16740,13 +16716,10 @@ addCss(`
             & span { display:flex; justify-content:space-between; gap:8px; height:15px; padding:0 4px; background:var(--aio-float); }
             & b { max-width:76px; overflow:hidden; font-weight:700; white-space:nowrap; text-overflow:ellipsis; }
             & i { font-style:normal; font-variant-numeric:tabular-nums; white-space:nowrap; }
-            /* 숫자를 누르면 그 자리에서 고치기 */
+            /* 이름 · 값/최대 */
             & span { align-items:center; gap:2px; }
             & b { margin-right:auto; padding-right:6px; }
-            & i[role] { cursor:text; }
-            & i[role]:hover { text-decoration:underline dotted; }
             & u { text-decoration:none; color:var(--aio-ink-4); font-variant-numeric:tabular-nums; }
-            & input { width:52px; height:15px; margin:0; padding:0 3px; font-size:var(--aio-fs-sm); }
         }
 `);
 addFeature("valueBoard", valueBoard);
