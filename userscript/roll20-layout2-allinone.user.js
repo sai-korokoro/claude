@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.125.1
+// @version      1.125.2
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,13 +22,14 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.125.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.125.2";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
     get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     on: k => aioPref.get(k) !== "false",          // 켜고 끄기 (기본 켬)
     set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del: k => { try { localStorage.removeItem(k); } catch (e) { /* 저장 공간을 못 씀 — 지울 것도 없음 */ } },
 };
 
 const CONFIG={
@@ -47,7 +48,7 @@ let localSadam = aioPref.on("r20_show_sadam");
 let localCharSadam = aioPref.on("r20_show_charsadam");
 if (localSadam && localCharSadam) {
     localCharSadam = false;
-    localStorage.setItem("r20_show_charsadam", "false");
+    aioPref.set("r20_show_charsadam", "false");
 }
 
 const btnVisible = {
@@ -112,7 +113,7 @@ function getCustomBtns() {
     try { return JSON.parse(aioPref.get("r20_custom_btns") || "[]"); } catch(e) { return []; }
 }
 function saveCustomBtns(btns) {
-    localStorage.setItem("r20_custom_btns", JSON.stringify(btns));
+    aioPref.set("r20_custom_btns", JSON.stringify(btns));
 }
 
 // 커스텀 버튼 색 (이름, 값) — '' 은 기본(회색 → 파랑)
@@ -506,7 +507,7 @@ function applyCocofoliaLayout() {
             const row = switchRow(b.label, b.sub, b.members.every(([k]) => btnVisible[k]), on => {
                 b.members.forEach(([k, name]) => {
                     btnVisible[k] = on;
-                    localStorage.setItem("r20_show_" + k, String(on));
+                    aioPref.set("r20_show_" + k, String(on));
                     try { FEAT[name]?.setEnabled?.(on); } catch (e) { aioErr(name + " 켜고 끄기", e); }
                 });
                 DIRTY.all = true;
@@ -537,7 +538,7 @@ function applyCocofoliaLayout() {
         settingsPopup.appendChild(gh("채팅 입력칸", "입력칸 옆 단추"));
         settingsPopup.appendChild(switchRow("desc", "", btnVisible.desc, on => {
             btnVisible.desc = on;
-            localStorage.setItem("r20_show_desc", String(on));
+            aioPref.set("r20_show_desc", String(on));
             const d = document.getElementById("custom-desc-toggle");
             if (d) d.style.display = on ? "" : "none";
         }));
@@ -547,8 +548,8 @@ function applyCocofoliaLayout() {
             v => {
                 btnVisible.sadam = v === "owner";
                 btnVisible.charsadam = v === "char";
-                localStorage.setItem("r20_show_sadam", String(btnVisible.sadam));
-                localStorage.setItem("r20_show_charsadam", String(btnVisible.charsadam));
+                aioPref.set("r20_show_sadam", String(btnVisible.sadam));
+                aioPref.set("r20_show_charsadam", String(btnVisible.charsadam));
                 if (v === "off") isSadamMode = false;
                 const sBtn = document.getElementById("custom-sadam-toggle");
                 if (sBtn) { sBtn.style.display = v === "off" ? "none" : ""; updateSadamButtonStyle(sBtn); }
@@ -1293,7 +1294,7 @@ const aioZoom = (() => {
     });
     const apply = () => document.documentElement.style.setProperty("--aio-z", z);
     const chat = on => {
-        if (on !== undefined) localStorage.setItem(CHAT, String(on));
+        if (on !== undefined) aioPref.set(CHAT, String(on));
         const v = aioPref.get(CHAT) === "true";
         document.documentElement.classList.toggle("r20-zchat", v);
         return v;
@@ -1308,7 +1309,7 @@ const aioZoom = (() => {
         v = Math.min(MAX, Math.max(MIN, Math.round(v * 20) / 20));
         if (v === z) return;
         const k = z / v;
-        z = v; localStorage.setItem(KEY, String(z)); apply(); paint();
+        z = v; aioPref.set(KEY, String(z)); apply(); paint();
         // 떠 있는 창은 화면에서의 자리를 그대로 (JS 로 넣은 px 값을 새 배율로 바꿔 둔다)
         document.querySelectorAll(AIO_ZOOMED).forEach(e => {
             ["left", "top", "right", "bottom", "max-height"].forEach(p => {
@@ -1510,7 +1511,6 @@ const CORE_CSS = `
         :is(${AIO_ROOTS}) :is(input[type="checkbox"], input[type="radio"]):not(.cs-switch > input) { width:14px; height:14px; margin:0; vertical-align:middle; cursor:pointer; }
         #custom-settings-popup { position:fixed; width:300px; z-index:var(--aio-z-win); display:none; flex-direction:column; font-family:sans-serif; font-size:var(--aio-fs-md); color:var(--aio-ink-2); overflow-y:auto; max-height:calc(70vh / var(--aio-z, 1)); }
         #r20be #custom-settings-popup { position:static; display:flex; width:auto; max-width:640px; max-height:none; overflow:visible; border:0; box-shadow:none; zoom:1; }
-        #cs-side-panel { z-index:var(--aio-z-pop); }
         /* 대화 입력 칸: 여백을 줄여 기록 판을 넓게 */
         #textchat-input.layout-applied-v11 { border-top:0 !important; }
         #textchat-input.layout-applied-v11 {
@@ -1944,8 +1944,8 @@ const jukeboxRow = (() => {
             });
             pop.addEventListener("input", e => {
                 const k = e.target.dataset.k, v = parseInt(e.target.value, 10);
-                if (k === "step" && v >= 1 && v <= 50) { STEP = v; localStorage.setItem("r20jb_step", v); }
-                if (k === "fade" && v >= 1 && v <= 30) { FADE = v; localStorage.setItem("r20jb_fade", v); }
+                if (k === "step" && v >= 1 && v <= 50) { STEP = v; aioPref.set("r20jb_step", v); }
+                if (k === "fade" && v >= 1 && v <= 30) { FADE = v; aioPref.set("r20jb_fade", v); }
             });
             pop.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") { closeMenu(); menu?.btn.focus(); } });       // Roll20 단축키로 새지 않게
         }
@@ -2497,7 +2497,7 @@ const makeDrawer = cfg => {
         el.addEventListener("pointercancel", up);
     });
     const setMode = h => {
-        localStorage.setItem(MODE_KEY, h ? "half" : "full");
+        aioPref.set(MODE_KEY, h ? "half" : "full");
         dkSeg?.set(h ? "half" : "dock");
         place(); FEAT.screenUI?.place();
     };
@@ -2513,16 +2513,16 @@ const makeDrawer = cfg => {
         hd.addEventListener("click", e => {
             const b = e.target.closest("button"), a = b?.dataset.a;
             if (a === "x") close();
-            else if (a === "pin") { const p = !pinned(); localStorage.setItem(PIN_KEY, String(p)); b.setAttribute("aria-pressed", String(p)); }
+            else if (a === "pin") { const p = !pinned(); aioPref.set(PIN_KEY, String(p)); b.setAttribute("aria-pressed", String(p)); }
         });
         grip = document.createElement("div");
         grip.id = `r20-${P}-grip`;
         grip.title = "끌어서 폭 조절";
-        drag(grip, ev => { const r = sideRect(); if (!r) return; localStorage.setItem(W_KEY, String(Math.round(Math.max(240, Math.min(600, r.left - ev.clientX))))); place(); FEAT.screenUI?.place(); });
+        drag(grip, ev => { const r = sideRect(); if (!r) return; aioPref.set(W_KEY, String(Math.round(Math.max(240, Math.min(600, r.left - ev.clientX))))); place(); FEAT.screenUI?.place(); });
         hgrip = document.createElement("div");
         hgrip.id = `r20-${P}-hgrip`;
         hgrip.title = "끌어서 높이 조절";
-        drag(hgrip, ev => { localStorage.setItem(H_KEY, String(Math.round(Math.max(160, innerHeight - ev.clientY)))); place(); });
+        drag(hgrip, ev => { aioPref.set(H_KEY, String(Math.round(Math.max(160, innerHeight - ev.clientY)))); place(); });
         document.body.append(hd, grip, hgrip);
         if (!cfg.search) return;
         const q = hd.querySelector(".q");
@@ -3362,7 +3362,7 @@ const sheetShot = (() => {
             + '<span class="r20ss-grp"><button type="button" class="aio-btn" data-a="cancel" title="그만두기 (Esc)">취소</button><button type="button" data-a="shot" class="aio-btn pri">찍기 ▶</button></span>';
         const hint = bar.querySelector(".r20ss-hint"), num = bar.querySelector(".r20ss-n"), mem = bar.querySelector(".r20ss-mem input");
         mem.checked = aioPref.on("r20_sheetshot_remember");
-        mem.addEventListener("change", () => localStorage.setItem("r20_sheetshot_remember", String(mem.checked)));
+        mem.addEventListener("change", () => aioPref.set("r20_sheetshot_remember", String(mem.checked)));
         const status = () => {
             num.textContent = `숨김 ${hidden.length}`;
             bar.querySelector('[data-a="undo"]').disabled = bar.querySelector('[data-a="all"]').disabled = !hidden.length;
@@ -3490,8 +3490,7 @@ const sheetShot = (() => {
 // 주소 · 열쇠는 ⚙ 설정(이 브라우저에만 저장) · 열쇠는 홈페이지 룰 데이터 화면 › ROLL20 의 '보내기 열쇠'
 const homeExport = (() => {
     const URL_KEY = "r20_home_url", KEY_KEY = "r20_home_key";
-    const ls = (k, v) => { try { if (v === undefined) return aioPref.get(k) || ""; localStorage.setItem(k, v); } catch (e) { return ""; } };
-    const ready = () => /^https:\/\//i.test(ls(URL_KEY)) && ls(KEY_KEY).length >= 12;
+    const ready = () => /^https:\/\//i.test(aioPref.get(URL_KEY) || "") && (aioPref.get(KEY_KEY) || "").length >= 12;
     let toastEl = null, toastT = 0;
     const toast = (html, ms = 6000) => {
         if (!toastEl?.isConnected) { toastEl = document.createElement("div"); toastEl.id = "r20-home-toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
@@ -3502,7 +3501,7 @@ const homeExport = (() => {
     };
     const post = async body => {
         // text/plain = 사전 요청 없이 (홈페이지는 본문 JSON 을 읽는다)
-        const r = await fetch(ls(URL_KEY), { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ key: ls(KEY_KEY), ...body }) });
+        const r = await fetch(aioPref.get(URL_KEY) || "", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ key: aioPref.get(KEY_KEY) || "", ...body }) });
         const t = await r.text();
         try { return JSON.parse(t); } catch (e) { throw new Error(`홈페이지 응답을 읽지 못했어요 (${r.status})`); }
     };
@@ -3682,8 +3681,8 @@ const homeExport = (() => {
             const name = Object.assign(document.createElement("span"), { className: "cs-text" });
             name.appendChild(Object.assign(document.createElement("span"), { className: "cs-name", textContent: label }));
             name.dataset.tip = tip;
-            const inp = Object.assign(document.createElement("input"), { type, className: "aio-in", value: ls(key), placeholder: ph, spellcheck: false, autocomplete: "off" });
-            inp.addEventListener("change", () => { ls(key, inp.value.trim()); document.querySelectorAll(".r20home").forEach(b => b.classList.toggle("off", !ready())); });
+            const inp = Object.assign(document.createElement("input"), { type, className: "aio-in", value: aioPref.get(key) || "", placeholder: ph, spellcheck: false, autocomplete: "off" });
+            inp.addEventListener("change", () => { aioPref.set(key, inp.value.trim()); document.querySelectorAll(".r20home").forEach(b => b.classList.toggle("off", !ready())); });
             inp.addEventListener("keydown", e => e.stopPropagation());
             row.append(name, inp);
             return { row, inp };
@@ -3694,7 +3693,7 @@ const homeExport = (() => {
         const b = Object.assign(document.createElement("button"), { type: "button", className: "r20pz-open", textContent: "연결 확인" });
         b.onclick = async e => {
             e.stopPropagation();
-            ls(URL_KEY, u.inp.value.trim()); ls(KEY_KEY, k.inp.value.trim());
+            aioPref.set(URL_KEY, u.inp.value.trim()); aioPref.set(KEY_KEY, k.inp.value.trim());
             if (!ready()) { st.textContent = "주소(https) · 열쇠(12자 이상)를 넣어 주세요"; st.className = "r20home-st bad"; return; }
             st.textContent = "확인 중…"; st.className = "r20home-st";
             try {
@@ -5236,10 +5235,10 @@ const ccfImport = (() => {
             if (b.classList.contains("x")) return close();
             if (b.dataset.k === "pick") return inp.click();
             if (b.dataset.k === "pw") return tryPw();
-            if (b.dataset.cell) { cell = +b.dataset.cell; localStorage.setItem("r20_ccf_cell", String(cell)); return refresh(); }
-            if (b.classList.contains("conv")) { conv = !conv; localStorage.setItem("r20_ccf_conv", String(conv)); return refresh(); }
-            if (b.classList.contains("lay")) { lay = !lay; localStorage.setItem("r20_ccf_lay", String(lay)); return refresh(); }
-            if (b.classList.contains("pan")) { pan = !pan; localStorage.setItem("r20_ccf_pan", String(pan)); return refresh(); }
+            if (b.dataset.cell) { cell = +b.dataset.cell; aioPref.set("r20_ccf_cell", String(cell)); return refresh(); }
+            if (b.classList.contains("conv")) { conv = !conv; aioPref.set("r20_ccf_conv", String(conv)); return refresh(); }
+            if (b.classList.contains("lay")) { lay = !lay; aioPref.set("r20_ccf_lay", String(lay)); return refresh(); }
+            if (b.classList.contains("pan")) { pan = !pan; aioPref.set("r20_ccf_pan", String(pan)); return refresh(); }
             if (b.dataset.pk) { skipSc.clear(); if (b.dataset.pk === "none") sceneList().forEach(c => skipSc.add(c)); return paintPick(); }
             if (b.classList.contains("all")) return busy || runScenes();
             if (b.classList.contains("grid")) { grid = !grid; return refresh(); }
@@ -5837,7 +5836,7 @@ const mapScenes = (() => {
             if (b.dataset.a) return act(b.dataset.a, acts);
         });
         $(".fm").addEventListener("submit", e => { e.preventDefault(); addScene(e.target); });
-        $(".leave").addEventListener("change", e => { localStorage.setItem(LEAVE_KEY, String(e.target.checked)); });
+        $(".leave").addEventListener("change", e => { aioPref.set(LEAVE_KEY, String(e.target.checked)); });
         document.body.appendChild(pop);
     };
     const place = () => {
@@ -6172,7 +6171,7 @@ const sidePicker = (() => {
         });
         bar.querySelectorAll(".r20cs-zoom button").forEach(b => b.addEventListener("click", () => {
             size = Math.max(48, Math.min(220, size + Number(b.dataset.d) * 16));
-            localStorage.setItem("r20_cs_size", size);
+            aioPref.set("r20_cs_size", size);
             dlg.style.setProperty("--cs-size", size + "px");
         }));
         dlg.querySelector(".ui-dialog-titlebar")?.after(bar);
@@ -7446,7 +7445,7 @@ const pagePanel = (() => {
                 const b = e.target.closest("button[data-d]");
                 if (!b) return;
                 size = Math.max(90, Math.min(260, size + Number(b.dataset.d) * 30));
-                localStorage.setItem("r20_pg_size", size);
+                aioPref.set("r20_pg_size", size);
                 document.querySelectorAll(".vtt-page-card-menu").forEach(apply);
             });
             const create = [...row.children].find(c => c.querySelector(".create-page"));
@@ -7545,7 +7544,7 @@ const edgeDock = (() => {
         failed = true; place(); FEAT.macroBar?.inject();
         aioErr("덱 · 매크로 자리", `${off.id} 를 오른쪽 판 왼쪽 끝에 붙이지 못함 — 원래 자리로`);
     };
-    const setMode = v => { localStorage.setItem(KEY, v); failed = false; place(); FEAT.macroBar?.inject(); FEAT.screenUI?.place(); };
+    const setMode = v => { aioPref.set(KEY, v); failed = false; place(); FEAT.macroBar?.inject(); FEAT.screenUI?.place(); };
     // 설정 창 줄: 덱 · 매크로 자리
     const modeRow = () => aioSegRow("덱 · 매크로 자리", "오른쪽 판 왼쪽 끝: 단추줄 밑에 덱 카드 → 매크로 단추를 세로로 (매크로가 길면 휠 · 손가락으로 위아래) · 원래 자리: 덱은 Roll20 자리, 매크로는 맵 아래 줄", [["edge", "왼쪽 끝"], ["map", "원래 자리"]], mode, setMode);
     return { place, modeRow };
@@ -7593,7 +7592,7 @@ const leftBar = (() => {
         if (r.width > 34) { warned = true; aioErr("왼쪽 도구 줄", `도구 줄이 줄지 않음 (폭 ${Math.round(r.width)}px)`); }
     };
     const inject = () => { if (bar() !== moEl) apply(); };
-    const setMode = v => { localStorage.setItem(KEY, v); warned = false; apply(); };
+    const setMode = v => { aioPref.set(KEY, v); warned = false; apply(); };
     const modeRow = () => aioSegRow("왼쪽 도구 줄", "가늘게: 26px · 라벨 글씨 숨김 · 짧게: 단추 길이만큼 반투명 · 숨김 띠: 평소 4px, 마우스를 왼쪽 끝에 대면 나옴", [["orig", "원래"], ["thin", "가늘게"], ["short", "짧게"], ["strip", "숨김 띠"]], mode, setMode);
     addCss(`
         html body.r20lt-on .master-toolbar-outer { zoom:${Z}; }
@@ -7989,7 +7988,7 @@ addCss(`
                 & .section-header { min-height:0 !important; height:auto !important; margin:0 !important; padding:0 !important; }
                 & .block-submenu-body.scrollShadows { background:var(--aio-bg) !important; }
                 & .pagename-top .el-input { height:auto !important; margin:0 !important; }
-                & .pillBox .__box { max-width:none !important; text-align:right !important; }
+                & .pillBox .__box { max-width:none !important; }
                 & .flex-wrapper .label { max-width:none !important; }
                 /* 격자 유형 · 대각선 측정: 반씩 나눠 이름이 잘리지 않게 */
                 & .rowspacer.widerGap:not(.pagename-top) { display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:8px !important; }
@@ -8286,7 +8285,7 @@ const tokenSet = (() => {
         const fold = mk("button", "r20ts-fold"); fold.type = "button";
         const auraBox = mk("div", "r20ts-aura");
         const setFold = () => { fold.textContent = (auraOpen ? "▾ " : "▸ ") + "오라"; fold.setAttribute("aria-expanded", String(auraOpen)); auraBox.hidden = !auraOpen; };
-        fold.addEventListener("click", () => { auraOpen = !auraOpen; localStorage.setItem("r20_ts_aura", auraOpen ? "1" : "0"); setFold(); });
+        fold.addEventListener("click", () => { auraOpen = !auraOpen; aioPref.set("r20_ts_aura", auraOpen ? "1" : "0"); setFold(); });
         for (const n of [1, 2]) {
             const o = Q(`aura${n}_options`), six = o?.options.length === 6;
             const idx = () => Q(`aura${n}_options`)?.selectedIndex ?? 0;
@@ -8354,7 +8353,8 @@ addCss(`
             & .r20ts-lb { flex:0 0 52px; margin:0; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); font-weight:700; }
             & .r20ts-grow { flex:1 1 auto; min-width:0; }
             & .r20ts-gap { width:10px; }
-            & input[type=text], & select { height:var(--aio-h) !important; margin:0 !important; padding:0 8px !important; border:1px solid var(--aio-line) !important; border-radius:var(--aio-r-sm) !important; background:var(--aio-bg); color:var(--aio-ink-2); font-size:var(--aio-fs-md) !important; box-shadow:none !important; box-sizing:border-box !important; }
+            & input[type=text], & select { height:var(--aio-h) !important; margin:0 !important; border:1px solid var(--aio-line) !important; border-radius:var(--aio-r-sm) !important; background:var(--aio-bg); color:var(--aio-ink-2); font-size:var(--aio-fs-md) !important; box-shadow:none !important; box-sizing:border-box !important; }
+            & input[type=text] { padding:0 8px !important; }
             & select { padding:0 4px !important; min-width:0; }
             & .r20ts-num { width:46px !important; text-align:center; padding:0 4px !important; }
             & .r20ts-none { display:inline-flex; align-items:center; gap:5px; padding:0 8px; }
@@ -8381,8 +8381,8 @@ addCss(`
             /* 툴팁: 뒤판(.r20ts-bk)이 150자 넘는 부분에 빨간 바탕을 깔고, 글은 그 위 투명한 글칸에서 보인다 (글꼴 · 여백을 똑같이) */
             & .r20ts-tt { position:relative; flex:1 1 auto; min-width:0; }
             & .r20ts-tt {
-                & .r20ts-bk, & textarea { font:12px/1.5 sans-serif !important; letter-spacing:0; padding:6px 8px !important; border:1px solid transparent !important; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
-                & .r20ts-bk { position:absolute; inset:0; overflow:hidden; color:transparent; background:var(--aio-bg); border-radius:var(--aio-r-sm); pointer-events:none; }
+                & .r20ts-bk, & textarea { font:12px/1.5 sans-serif !important; letter-spacing:0; padding:6px 8px !important; border-width:1px !important; border-style:solid !important; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
+                & .r20ts-bk { position:absolute; inset:0; overflow:hidden; color:transparent; border-color:transparent !important; background:var(--aio-bg); border-radius:var(--aio-r-sm); pointer-events:none; }
                 & .r20ts-bk mark { color:transparent; background:color-mix(in srgb, var(--aio-accent) 30%, transparent); border-radius:var(--aio-r-sm); padding:0; }
                 & textarea { position:relative; display:block; width:100% !important; height:auto !important; field-sizing:content; min-height:44px; margin:0 !important; border-radius:var(--aio-r-sm); box-shadow:none !important; box-sizing:border-box !important; resize:none; overflow:hidden; background:transparent !important; border-color:var(--aio-line) !important; color:var(--aio-ink-2); }
                 & textarea:focus { border-color:var(--aio-accent) !important; outline:none; }
@@ -8753,7 +8753,7 @@ const roomImages = (() => {
     };
     const setMode = m => {
         mode = m;
-        localStorage.setItem("r20_ri_mode", m);
+        aioPref.set("r20_ri_mode", m);
         const dlg = root?.parentNode;
         dlg?.classList.toggle("r20ri-room", m !== "lib");
         if (root) root.dataset.m = m;
@@ -8806,7 +8806,7 @@ const roomImages = (() => {
                 render();
             } else if (b.dataset.d) {
                 size = Math.max(48, Math.min(160, size + Number(b.dataset.d) * 16));
-                localStorage.setItem("r20_ri_size", size);
+                aioPref.set("r20_ri_size", size);
                 r.style.setProperty("--ri-size", size + "px");
             } else if (b.dataset.a === "load") loadPages();
             else if (b.dataset.a === "reload") refresh();
@@ -9084,7 +9084,7 @@ const queryPicker = (() => {
         q.addEventListener("input", apply);
         box.querySelectorAll(".r20qp-zoom button").forEach(b => b.addEventListener("click", () => {
             size = Math.max(80, Math.min(260, size + Number(b.dataset.d) * 30));
-            localStorage.setItem("r20_qp_size", size);
+            aioPref.set("r20_qp_size", size);
             dlg.style.setProperty("--qp-size", size + "px");
         }));
         apply();
@@ -9125,14 +9125,13 @@ const quickJournal = (() => {
     const DOCK = "r20_cj_dock", DW = "r20_cj_w", DH = "r20_cj_h", GEO = "r20_cj_geo";
     const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
     const cho = t => [...t].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k <= 11171 ? CHO[Math.floor(k / 588)] : c; }).join("");
-    const ls = (k, v) => { try { if (v === undefined) return aioPref.get(k); localStorage.setItem(k, v); } catch (e) { return null; } };
     const sel = () => document.getElementById("speakingas");
-    const grid = () => ls(VIEW) === "grid";
-    const pinned = () => ls(PIN) === "true";
-    const size = () => Math.max(30, Math.min(120, parseInt(ls(SIZE), 10) || 50));
-    const docked = () => ls(DOCK) !== "off";
-    const dockW = () => Math.max(200, Math.min(600, parseInt(ls(DW), 10) || W));
-    const geo = () => { try { return JSON.parse(ls(GEO) || "null"); } catch (e) { return null; } };
+    const grid = () => aioPref.get(VIEW) === "grid";
+    const pinned = () => aioPref.get(PIN) === "true";
+    const size = () => Math.max(30, Math.min(120, parseInt(aioPref.get(SIZE), 10) || 50));
+    const docked = () => aioPref.get(DOCK) !== "off";
+    const dockW = () => Math.max(200, Math.min(600, parseInt(aioPref.get(DW), 10) || W));
+    const geo = () => { try { return JSON.parse(aioPref.get(GEO) || "null"); } catch (e) { return null; } };
     let pop = null, chars = [], hl = -1, recWatched = null;
     const isOpen = () => !!pop?.classList.contains("show");
 
@@ -9141,7 +9140,7 @@ const quickJournal = (() => {
         const s = sel(), raw = [];
         [...(s?.options || [])].forEach(o => { const name = o.text.trim(), value = o.value; if (name && value) raw.push({ value, name, id: value.startsWith("character|") ? value.split("|")[1] : null }); });
         let order = null;
-        try { order = JSON.parse(ls(ORD) || "null"); } catch (e) { /* 없음 */ }
+        try { order = JSON.parse(aioPref.get(ORD) || "null"); } catch (e) { /* 없음 */ }
         chars = Array.isArray(order) ? [...order.map(v => raw.find(c => c.value === v)).filter(Boolean), ...raw.filter(c => !order.includes(c.value))] : raw;
     };
     // 포트레이트: 저널 목록에 Roll20 이 그려 둔 썸네일 (모델의 avatar 주소는 안 열리는 것이 있다) · 없으면 이름 첫 글자
@@ -9152,8 +9151,8 @@ const quickJournal = (() => {
             ? `<img class="cj-av" src="${escAttr(src)}" alt="" draggable="false">`
             : `<span class="cj-av cj-ini">${escAttr([...c.name.trim()][0] || "?")}</span>`;
     };
-    const recent = () => { try { const a = JSON.parse(ls(REC) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-    const remember = v => { if (v) ls(REC, JSON.stringify([v, ...recent().filter(x => x !== v)].slice(0, 5))); };
+    const recent = () => { try { const a = JSON.parse(aioPref.get(REC) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+    const remember = v => { if (v) aioPref.set(REC, JSON.stringify([v, ...recent().filter(x => x !== v)].slice(0, 5))); };
     const hit = (c, q) => { const n = c.name.toLowerCase().replace(/\s+/g, ""); return !q || n.includes(q) || cho(n).includes(q); };
 
     const draw = () => {
@@ -9201,7 +9200,7 @@ const quickJournal = (() => {
         }
         if (!side || !side.width) return close();
         const edge = FEAT.jbDrawer?.leftEdge?.() ?? FEAT.jnDrawer?.leftEdge?.() ?? side.left, ht = FEAT.jbDrawer?.halfTop?.() ?? FEAT.jnDrawer?.halfTop?.();
-        const bottom = ht != null ? innerHeight - ht : 0, top = (FEAT.jbDrawer?.dockBottom?.() || 0) + 6, room = Math.max(160, innerHeight - bottom - top), dh = parseInt(ls(DH), 10);
+        const bottom = ht != null ? innerHeight - ht : 0, top = (FEAT.jbDrawer?.dockBottom?.() || 0) + 6, room = Math.max(160, innerHeight - bottom - top), dh = parseInt(aioPref.get(DH), 10);
         Object.assign(pop.style, { right: (innerWidth - edge) / z + "px", bottom: bottom / z + "px", left: "auto", top: "auto", width: dockW() + "px", height: dh > 0 ? Math.min(dh, room / z) + "px" : "", maxHeight: room / z + "px" });
     };
     // 붙이기 ↔ 띄우기: 처음 띄울 땐 지금 자리 · 크기 그대로
@@ -9210,13 +9209,13 @@ const quickJournal = (() => {
         const z = aioZoom.get();
         if (docked()) {
             const r = pop.getBoundingClientRect();
-            if (!geo()) ls(GEO, JSON.stringify({ l: r.left / z, t: r.top / z, w: r.width / z, h: r.height / z }));
-            ls(DOCK, "off");
-        } else ls(DOCK, "");
+            if (!geo()) aioPref.set(GEO, JSON.stringify({ l: r.left / z, t: r.top / z, w: r.width / z, h: r.height / z }));
+            aioPref.set(DOCK, "off");
+        } else aioPref.set(DOCK, "");
         place();
     };
     // 띄운 창: 머리줄 끌어 옮기기 · 모서리로 크기 (기억) — 붙인 창: 왼쪽 끝 · 위 끝을 끌어 너비 · 높이 (두 번 누르면 기본)
-    const keepGeo = () => { if (isOpen() && !docked()) { const z = aioZoom.get(), r = pop.getBoundingClientRect(); ls(GEO, JSON.stringify({ l: r.left / z, t: r.top / z, w: r.width / z, h: r.height / z })); } };
+    const keepGeo = () => { if (isOpen() && !docked()) { const z = aioZoom.get(), r = pop.getBoundingClientRect(); aioPref.set(GEO, JSON.stringify({ l: r.left / z, t: r.top / z, w: r.width / z, h: r.height / z })); } };
     const grip = (el, mv, reset) => {
         el.addEventListener("pointerdown", e => {
             if (e.button !== 0) return;
@@ -9268,7 +9267,7 @@ const quickJournal = (() => {
             if (!t || t === item) return;
             const moved = chars.splice(chars.findIndex(c => c.value === from), 1)[0], at = chars.findIndex(c => c.value === t.dataset.charValue);
             chars.splice(before(t, ev) ? at : at + 1, 0, moved);
-            ls(ORD, JSON.stringify(chars.map(c => c.value)));
+            aioPref.set(ORD, JSON.stringify(chars.map(c => c.value)));
             draw();
         };
         addEventListener("mousemove", mv); addEventListener("mouseup", up);
@@ -9296,9 +9295,9 @@ const quickJournal = (() => {
             const a = b.dataset.a;
             if (b.classList.contains("cj-ri")) return pick(b.dataset.v);
             if (a === "x") return close();
-            if (a === "view") { ls(VIEW, grid() ? "list" : "grid"); return draw(); }
-            if (a === "pin") { ls(PIN, String(!pinned())); return draw(); }
-            if (a === "sz") { ls(SIZE, String(Math.max(30, Math.min(120, size() + +b.dataset.d)))); return draw(); }
+            if (a === "view") { aioPref.set(VIEW, grid() ? "list" : "grid"); return draw(); }
+            if (a === "pin") { aioPref.set(PIN, String(!pinned())); return draw(); }
+            if (a === "sz") { aioPref.set(SIZE, String(Math.max(30, Math.min(120, size() + +b.dataset.d)))); return draw(); }
         });
         pop.querySelector(".cj-list").addEventListener("mousedown", e => {
             const it = e.target.closest(".cj-item[data-char-value]");
@@ -9307,8 +9306,8 @@ const quickJournal = (() => {
             startDrag(e, it);
         });
         const z = () => aioZoom.get();
-        grip(pop.querySelector(".cj-gw"), ev => { ls(DW, String(Math.round(Math.max(200, Math.min(600, (pop.getBoundingClientRect().right - ev.clientX) / z()))))); place(); }, () => { try { localStorage.removeItem(DW); } catch (e) { /* 없음 */ } });
-        grip(pop.querySelector(".cj-gh"), ev => { ls(DH, String(Math.round(Math.max(120, (pop.getBoundingClientRect().bottom - ev.clientY) / z())))); place(); }, () => { try { localStorage.removeItem(DH); } catch (e) { /* 없음 */ } });
+        grip(pop.querySelector(".cj-gw"), ev => { aioPref.set(DW, String(Math.round(Math.max(200, Math.min(600, (pop.getBoundingClientRect().right - ev.clientX) / z()))))); place(); }, () => { aioPref.del(DW); });
+        grip(pop.querySelector(".cj-gh"), ev => { aioPref.set(DH, String(Math.round(Math.max(120, (pop.getBoundingClientRect().bottom - ev.clientY) / z())))); place(); }, () => { aioPref.del(DH); });
         const hd = pop.querySelector(".cj-hd");
         hd.addEventListener("pointerdown", e => {
             if (docked() || e.button !== 0 || e.target.closest("input, button")) return;
@@ -10499,7 +10498,7 @@ const quickFind = (() => {
         setMacro: (k, v) => {
             const c = macCfg();
             if (v) c[k] = v; else delete c[k];
-            try { localStorage.setItem(MAC_KEY, JSON.stringify(c)); } catch (err) { /* 저장 못 함 */ }
+            aioPref.set(MAC_KEY, JSON.stringify(c));
             macWatch();
         }
     };
@@ -10649,7 +10648,7 @@ const quickFind = (() => {
         ctxRow.querySelector(`input[value="${ordOld() ? "old" : "new"}"]`).checked = true;
         ctxRow.addEventListener("change", e => {
             if (e.target.name !== "r20qf-ord") return;
-            try { localStorage.setItem(ORD_KEY, e.target.value); } catch (err) { /* 저장 못 함 */ }
+            aioPref.set(ORD_KEY, e.target.value);
             sel = 0; draw(); list.scrollTop = 0;
         });
         ctxRow.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); inp.focus(); } });
@@ -10657,7 +10656,7 @@ const quickFind = (() => {
         // 입력칸에서 포커스가 빠지지 않게 (채팅 묶음 글은 끌어서 고를 수 있게 둔다)
         list.addEventListener("mousedown", e => { if (!e.target.closest(".qf-bl")) e.preventDefault(); });
         list.addEventListener("click", e => {
-            if (e.target.closest(".qf-clr")) { try { localStorage.removeItem(RKEY); } catch (err) { /* 못 지움 */ } return draw(); }
+            if (e.target.closest(".qf-clr")) { aioPref.del(RKEY); return draw(); }
             if (e.target.closest(".qf-add")) return pickStart({});
             if (e.target.closest(".qf-tocb")) return openScene(null);
             const pr = pick && e.target.closest(".qf-row[data-id]");          // 구간 찍는 중: 찾은 채팅 줄도 고를 수 있다 (화면에 없는 옛 채팅)
@@ -11024,7 +11023,7 @@ const winMemory = (() => {
         getSelection()?.removeAllRanges();
         win.classList.toggle("aio-min");
     }, true);
-    const setMode = m => { mode = m === "kind" ? "kind" : "item"; localStorage.setItem(MODE, mode); paintAll(); };
+    const setMode = m => { mode = m === "kind" ? "kind" : "item"; aioPref.set(MODE, mode); paintAll(); };
     // 설정 창 줄: 기억 방식 (항목마다 · 종류별 하나)
     const modeRow = () => aioSegRow("기억 방식", "항목마다: 캐릭터 · 핸드아웃마다 따로 · 종류별 하나: 시트는 시트끼리, 핸드아웃은 핸드아웃끼리 같은 자리 (덱 선택창 등 그 밖의 창은 늘 창 제목마다)", [["item", "항목마다"], ["kind", "종류별 하나"]], () => mode, setMode);
     const setEnabled = on => {
@@ -11274,15 +11273,14 @@ const scenNav = (() => {
     let view = "scen", scnId = null, lgRows = [], lgAt = -1, bdPos = 0, subbed = false, permSub = false;
     const SA = () => FEAT.quickFind?.scene;
     const gmScn = () => isGM() && !!SA();
-    const folded = b => { try { const o = JSON.parse(ls(FOLD) || "{}"); return o[b] ?? b === "scn"; } catch (e) { return b === "scn"; } };
-    const setFold = (b, v) => { try { const o = JSON.parse(ls(FOLD) || "{}"); o[b] = v; ls(FOLD, JSON.stringify(o)); } catch (e) { ls(FOLD, JSON.stringify({ [b]: v })); } };
+    const folded = b => { try { const o = JSON.parse(aioPref.get(FOLD) || "{}"); return o[b] ?? b === "scn"; } catch (e) { return b === "scn"; } };
+    const setFold = (b, v) => { try { const o = JSON.parse(aioPref.get(FOLD) || "{}"); o[b] = v; aioPref.set(FOLD, JSON.stringify(o)); } catch (e) { aioPref.set(FOLD, JSON.stringify({ [b]: v })); } };
     const $ = q => win.querySelector(q);
-    const ls = (k, v) => { try { if (v === undefined) return aioPref.get(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-    const sep = () => ls(MODE) !== "cont";        // 기본: 따로 (한 장씩)
-    const recent = () => { try { const a = JSON.parse(ls(REC) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+    const sep = () => aioPref.get(MODE) !== "cont";        // 기본: 따로 (한 장씩)
+    const recent = () => { try { const a = JSON.parse(aioPref.get(REC) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
     const remember = (path, extra) => {
         const old = recent().find(r => r.path === path) || {};
-        ls(REC, JSON.stringify([{ ...old, path, at: Date.now(), ...extra }, ...recent().filter(r => r.path !== path)].slice(0, 12)));
+        aioPref.set(REC, JSON.stringify([{ ...old, path, at: Date.now(), ...extra }, ...recent().filter(r => r.path !== path)].slice(0, 12)));
     };
     const canSee = m => isGM() || String(m.get("inplayerjournals") || "").split(",").some(x => x === "all" || x === window.currentPlayer?.id);
     const shared = m => !!String(m.get("inplayerjournals") || "").trim();
@@ -11443,12 +11441,12 @@ const scenNav = (() => {
     };
     // ▶ 아닌 핸드아웃 크기: 고정 배율을 [− +] 로 (기억 · 기본 65%) — 브라우저 축소처럼 칸 폭은 다 쓰고 글 · 그림만 작게/크게
     const SZ = "r20_sn_sz", SZS = [0.35, 0.5, 0.65, 0.8, 1, 1.25, 1.5];
-    const szNow = () => { const v = parseFloat(ls(SZ)); return SZS.includes(v) ? v : 0.65; };
+    const szNow = () => { const v = parseFloat(aioPref.get(SZ)); return SZS.includes(v) ? v : 0.65; };
     // ⤢ 맞춤: 칸보다 넓은 핸드아웃만 그 장마다 칸 폭에 맞게 줄인다 (넘치지 않으면 100%) — .cz 에 --sn-z 를 따로 줘 배율 · 그림 폭이 같이 따른다
     // ▶ 본문은 배율 대신 글자 크기(px, 13~21) — [− +] 는 지금 보고 있는 장에 따라 둘 중 하나를 바꾼다
     const FIT = "r20_sn_fit", FS = "r20_sn_fs";
-    const fitOn = () => ls(FIT) === "1";
-    const fsNow = () => { const v = parseInt(ls(FS), 10); return v >= 13 && v <= 21 ? v : 15; };
+    const fitOn = () => aioPref.get(FIT) === "1";
+    const fsNow = () => { const v = parseInt(aioPref.get(FS), 10); return v >= 13 && v <= 21 ? v : 15; };
     const keyNow = () => !!chs.find(c => c.id === selId)?.key;
     const fitAll = () => {
         win?.querySelectorAll(".bd section.ch:not(.key) > .cb > .cz").forEach(z => {
@@ -11481,9 +11479,9 @@ const scenNav = (() => {
     };
     // [− +]: ▶ 본문이면 글자 크기 · 핸드아웃이면 배율 (맞춤 중이면 맞춤을 끄고 그 배율로)
     const stepSz = d => {
-        if (keyNow()) { const f = fsNow() + d; if (f >= 13 && f <= 21) ls(FS, String(f)); }
-        else if (fitOn()) ls(FIT, "");
-        else { const i = SZS.indexOf(szNow()) + d; if (SZS[i]) ls(SZ, String(SZS[i])); }
+        if (keyNow()) { const f = fsNow() + d; if (f >= 13 && f <= 21) aioPref.set(FS, String(f)); }
+        else if (fitOn()) aioPref.set(FIT, "");
+        else { const i = SZS.indexOf(szNow()) + d; if (SZS[i]) aioPref.set(SZ, String(SZS[i])); }
         applySz();
     };
     const getBlob = (m, f) => new Promise(ok => {
@@ -11492,14 +11490,14 @@ const scenNav = (() => {
     });
 
     // ── 창 ──
-    const pinned = () => ls(PIN) === "true";
-    const tocOn = () => ls(TOCK) !== "off";
-    const docked = () => ls(DOCK) === "1";
+    const pinned = () => aioPref.get(PIN) === "true";
+    const tocOn = () => aioPref.get(TOCK) !== "off";
+    const docked = () => aioPref.get(DOCK) === "1";
     let dkSeg = null;       // 창 자리 고르기 (붙임 · ½ · 떠 있기)
-    const half = () => ls(HALF) === "1";
-    const dhFrac = () => Math.max(0.2, Math.min(0.95, parseFloat(ls(DH)) || 0.5));
-    const tocW = () => Math.max(70, Math.min(420, parseFloat(ls(TW)) || TOC_W));
-    const keep = () => { if (win && !win.hidden && pinned() && !docked() && !win.classList.contains("aio-min")) ls(GEO, JSON.stringify({ l: win.offsetLeft, t: win.offsetTop, w: win.offsetWidth, h: win.offsetHeight })); };
+    const half = () => aioPref.get(HALF) === "1";
+    const dhFrac = () => Math.max(0.2, Math.min(0.95, parseFloat(aioPref.get(DH)) || 0.5));
+    const tocW = () => Math.max(70, Math.min(420, parseFloat(aioPref.get(TW)) || TOC_W));
+    const keep = () => { if (win && !win.hidden && pinned() && !docked() && !win.classList.contains("aio-min")) aioPref.set(GEO, JSON.stringify({ l: win.offsetLeft, t: win.offsetTop, w: win.offsetWidth, h: win.offsetHeight })); };
     // Roll20 왼쪽 도구 줄 오른쪽 끝 (화면 px) — 가늘게 · 접힘도 따라감
     const toolsRight = () => FEAT.leftBar?.edge?.() || document.querySelector("#editor-wrapper .tool-bar, #floatingtoolbar, .vtt-toolbar")?.getBoundingClientRect().right || 0;
     // 기본 자리: 맵 왼쪽 끝 (Roll20 도구 줄 바로 오른쪽) — 빠른 찾기 · 장면 창(오른쪽 판 옆)과 안 겹치게
@@ -11512,14 +11510,14 @@ const scenNav = (() => {
         dkSeg?.set(docked() ? (half() ? "half" : "dock") : "float");
         if (docked()) {
             // 높이는 % (화면 기준) — 글자 크기(배율)를 바꿔도 위아래 끝이 그대로
-            const w = Math.min(Math.max(240, parseFloat(ls(DW)) || TXT_W + tocW()), Math.round(W * 0.75));
+            const w = Math.min(Math.max(240, parseFloat(aioPref.get(DW)) || TXT_W + tocW()), Math.round(W * 0.75));
             Object.assign(win.style, { left: "0px", top: "0px", width: w + "px", height: (half() ? dhFrac() * 100 : 100) + "%" });      // 브라우저 왼쪽 끝 서랍
             shiftBar();
             return;
         }
         shiftBar();
         let g = null;
-        if (pinned()) try { g = JSON.parse(ls(GEO) || "null"); } catch (e) { /* 없음 */ }
+        if (pinned()) try { g = JSON.parse(aioPref.get(GEO) || "null"); } catch (e) { /* 없음 */ }
         const w = Math.min(Math.max(200, g?.w || TXT_W + (tocOn() ? tocW() : 0)), W - 16), h = Math.min(Math.max(160, g?.h || Math.min(600, Math.round(H * 0.7))), H - 16);
         const l = g?.l != null ? Math.max(0, Math.min(g.l, W - w)) : Math.max(8, (tr ? tr / z : 48) + 8);
         const t = g?.t != null ? Math.max(0, Math.min(g.t, H - 40)) : 40;
@@ -11595,7 +11593,7 @@ const scenNav = (() => {
             + '<div class="eg" role="separator" aria-orientation="vertical" aria-label="창 너비" title="끌어서 너비 · 두 번 누르면 기본"></div>'
             + '<div class="hg" role="separator" aria-orientation="horizontal" aria-label="창 높이" title="끌어서 높이 · 두 번 누르면 반쪽"></div>';
         dkSeg = aioDockSeg([["dock", "붙임"], ["half", "½"], ["float", "떠 있기"]], "dock", v => {
-            ls(DOCK, v === "float" ? "" : "1"); ls(HALF, v === "half" ? "1" : "");
+            aioPref.set(DOCK, v === "float" ? "" : "1"); aioPref.set(HALF, v === "half" ? "1" : "");
             $(".pin").hidden = docked();
             place();
         }, "left");
@@ -11622,7 +11620,7 @@ const scenNav = (() => {
             if (srow) return scnRowClick(e, srow);
             const b = e.target.closest("button, [data-p], .tr"), a = b?.dataset.a;
             if (b?.dataset.z) return stepSz(+b.dataset.z);
-            if (a === "fit") { ls(FIT, fitOn() ? "" : "1"); return applySz(); }
+            if (a === "fit") { aioPref.set(FIT, fitOn() ? "" : "1"); return applySz(); }
             if (!b) { const img = e.target.closest(".bd img"); if (img && !img.closest("a")) zoomImg(img.src); return; }
             const hid = b.dataset.hid || b.closest("[data-c]")?.dataset.c;
             if (a === "pm") return setSee(hid, b.dataset.pid);
@@ -11637,19 +11635,19 @@ const scenNav = (() => {
             if (a === "cfg") return showCfg(b);
             if (a === "lcopy") { copyText(SA()?.text(lgRows) || "").then(ok => { b.textContent = ok ? "✓" : "못 함"; setTimeout(() => { b.textContent = "복사"; }, 1500); }); return; }
             if (b.dataset.p != null) return openPath(b.dataset.p);
-            if (b.dataset.m) { ls(MODE, b.dataset.m); applyMode(); return; }
+            if (b.dataset.m) { aioPref.set(MODE, b.dataset.m); applyMode(); return; }
             if (b.classList.contains("tr")) return b.classList.contains("grp") ? toggleGfold(b) : jump(b);
             if (a === "x") return close();
             if (a === "pick") return showPick($(".pk").hidden);
             if (a === "toc") {
                 const on = !tocOn(), z = aioZoom.get();
-                ls(TOCK, on ? "on" : "off");
+                aioPref.set(TOCK, on ? "on" : "off");
                 if (!docked()) win.style.width = Math.max(200, Math.min(win.offsetWidth + (on ? tocW() : -tocW()), innerWidth / z - 16)) + "px";
                 win.classList.toggle("notoc", !on);
                 win.querySelectorAll('[data-a="toc"]').forEach(x => x.setAttribute("aria-pressed", String(on)));
                 return keep();
             }
-            if (a === "pin") { const on = !pinned(); ls(PIN, String(on)); b.setAttribute("aria-pressed", String(on)); return on ? keep() : place(); }
+            if (a === "pin") { const on = !pinned(); aioPref.set(PIN, String(on)); b.setAttribute("aria-pressed", String(on)); return on ? keep() : place(); }
             if (a === "warn") return aioToast("플레이어에게 공개된 핸드아웃:\n" + (cur?.items || []).filter(it => it.m && shared(it.m)).map(it => "· " + it.m.get("name")).join("\n"), { kind: "info", ms: 8000 });
             if (a === "put" || a === "copy") {
                 const t = picked;           // 고를 때 잡아 둔 글 (그사이 다른 곳을 눌러도)
@@ -11702,12 +11700,12 @@ const scenNav = (() => {
         new ResizeObserver(fitSoon).observe($(".bd"));            // 목차 · 창 폭이 바뀌면 맞춤 다시
         $(".bd").addEventListener("load", e => { if (e.target.tagName === "IMG") fitSoon(); }, true);       // 그림이 늦게 오면 폭이 바뀐다
         const setTw = () => win.style.setProperty("--sn-tw", tocW() + "px");
-        dragX($(".tgr"), ev => { const z = aioZoom.get(); ls(TW, String(Math.round(Math.max(70, Math.min(420, (ev.clientX - $(".toc").getBoundingClientRect().left) / z))))); setTw(); }, null,
-            () => { try { localStorage.removeItem(TW); } catch (e) { /* 없음 */ } setTw(); });
-        dragX($(".hg"), ev => { ls(DH, String(Math.round(Math.max(0.2, Math.min(0.95, (ev.clientY - win.getBoundingClientRect().top) / innerHeight)) * 1000) / 1000)); place(); }, null,
-            () => { try { localStorage.removeItem(DH); } catch (e) { /* 없음 */ } place(); });
-        dragX($(".eg"), ev => { const z = aioZoom.get(); ls(DW, String(Math.round(Math.max(240, (ev.clientX - win.getBoundingClientRect().left) / z)))); place(); }, null,
-            () => { try { localStorage.removeItem(DW); } catch (e) { /* 없음 */ } place(); });
+        dragX($(".tgr"), ev => { const z = aioZoom.get(); aioPref.set(TW, String(Math.round(Math.max(70, Math.min(420, (ev.clientX - $(".toc").getBoundingClientRect().left) / z))))); setTw(); }, null,
+            () => { aioPref.del(TW); setTw(); });
+        dragX($(".hg"), ev => { aioPref.set(DH, String(Math.round(Math.max(0.2, Math.min(0.95, (ev.clientY - win.getBoundingClientRect().top) / innerHeight)) * 1000) / 1000)); place(); }, null,
+            () => { aioPref.del(DH); place(); });
+        dragX($(".eg"), ev => { const z = aioZoom.get(); aioPref.set(DW, String(Math.round(Math.max(240, (ev.clientX - win.getBoundingClientRect().left) / z)))); place(); }, null,
+            () => { aioPref.del(DW); place(); });
         document.body.appendChild(win);
     };
     const zoomImg = src => {
@@ -11830,7 +11828,7 @@ const scenNav = (() => {
     // 목차 줄 누르기: 장이면 그 장으로, 제목 줄이면 그 장을 고르고 그 자리로
     // 하위 폴더(목차의 묶음 줄) 접기 · 펴기 — 시나리오마다 접은 묶음 이름을 기억 · 목차에서만 (본문은 그대로)
     const GF = "r20_sn_gfold";
-    const gfAll = () => { try { return JSON.parse(ls(GF) || "{}") || {}; } catch (e) { return {}; } };
+    const gfAll = () => { try { return JSON.parse(aioPref.get(GF) || "{}") || {}; } catch (e) { return {}; } };
     const applyGfold = () => {
         const f = gfAll()[cur?.path] || [];
         let g = null, n = 0;
@@ -11847,7 +11845,7 @@ const scenNav = (() => {
         const o = gfAll(), f = new Set(o[cur?.path] || []);
         f.has(row.title) ? f.delete(row.title) : f.add(row.title);
         if (f.size) o[cur.path] = [...f]; else delete o[cur.path];
-        ls(GF, JSON.stringify(o));
+        aioPref.set(GF, JSON.stringify(o));
         applyGfold();
     };
     const jump = row => {
@@ -12186,7 +12184,8 @@ addCss(`
                 & .m { position:relative; padding:2px 0; content-visibility:auto; contain-intrinsic-size:auto 24px; }
                 & .w { display:flex; align-items:baseline; gap:6px; margin-top:6px; } & .w b { color:var(--aio-ink-2); } & .w span { color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
                 & .t { white-space:pre-line; overflow-wrap:anywhere; color:var(--aio-ink-2); }
-                & .m.a, & .m.b { margin:2px 0; padding:0 0 4px 8px; border-left:2px solid var(--aio-accent); }
+                & .m.a, & .m.b { margin:2px 0; padding:0 0 4px 8px; border-left-width:2px; border-left-style:solid; }
+                & .m.a { border-left-color:var(--aio-accent); }
                 & .m.b { border-left-color:var(--aio-ink-5); }
                 & .m .tag { color:var(--aio-accent-dark); font-size:var(--aio-fs-xs); font-style:normal; font-weight:700; }
                 & .m.b .tag { color:var(--aio-ink-4); }
@@ -12198,9 +12197,8 @@ addCss(`
             & :is(.q, .pq) { flex:1; min-width:0; width:auto; }
             & .qn { color:var(--aio-ink-5); font-size:var(--aio-fs-sm); white-space:nowrap; }
             /* 본문: 핸드아웃 서식 그대로 (Roll20 핸드아웃 창과 같은 바탕 글꼴 · 크기) — 우리 쪽은 장 머리 · GM 메모 테두리만 */
-            & .bd { position:relative; flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:4px 10px 12px; font-size:var(--aio-fs-xl); line-height:1.5; color:var(--aio-ink-2); user-select:text; outline:none; overflow-wrap:anywhere; }
+            & .bd { position:relative; flex:1; min-height:0; overflow:hidden auto; overscroll-behavior:contain; padding:4px 10px 12px; font-size:var(--aio-fs-xl); line-height:1.5; color:var(--aio-ink-2); user-select:text; outline:none; overflow-wrap:anywhere; }
             & .bd.sep section:not(.on) { display:none; }
-            & .bd { overflow-x:hidden; }
             & .bd :is(.cb, .gm) { overflow-x:auto; }
             /* ▶ 시나리오 본문 말고 다른 핸드아웃: [− +] 배율(--sn-z)로 — 칸 폭은 다 쓰고 글 · 그림만 줄고 는다
                창 폭에 맞춘 그림(max-width:100%)은 그대로면 도로 창 폭만큼 커진다 → 그림도 같은 배율로 묶는다 · 고정 폭 카드가 넓으면 본문 칸(.cb) 안에서만 옆으로 */
@@ -12894,7 +12892,7 @@ const bulkEditor = (() => {
             setField(n, k, v);
         }
         n.mode[k] = m;
-        if (m !== "part") localStorage.setItem("r20be_doc_mode", m);     // 파트는 표가 있을 때만 저절로
+        if (m !== "part") aioPref.set("r20be_doc_mode", m);     // 파트는 표가 있을 때만 저절로
         return true;
     };
     // 지금 떠 있는 서식 편집기. 오른쪽 칸을 다시 그리기 전에 내용을 받아 두고 치운다
@@ -13455,7 +13453,7 @@ const bulkEditor = (() => {
             const ab = mc?.abilities?.models?.find(m => m.get("istokenaction"));
             if (ab) mode = ab.get("action") === "#" + name ? "call" : "copy";
             const radio = (v, label, sub) => el("label", {}, el("input", { type: "radio", name: "r20be-tlmode", value: v, checked: mode === v,
-                onchange: () => { mode = v; localStorage.setItem(TL_MODE_KEY, v); checkStale(); } }), el("b", {}, label), el("small", {}, sub));
+                onchange: () => { mode = v; aioPref.set(TL_MODE_KEY, v); checkStale(); } }), el("b", {}, label), el("small", {}, sub));
             ui.tl.append(el("div", { class: "mode", role: "radiogroup", "aria-label": "토큰에서 매크로를 어떻게" },
                 radio("call", `#${name} 부르기`, "매크로를 고치면 따라가요 · 플레이어도 쓰면 매크로를 플레이어에게 공유해요"),
                 radio("copy", "내용 복사", "공유 없이 늘 실행 · 매크로를 고치면 [연결]을 한 번 더")));
@@ -15831,7 +15829,7 @@ const bulkEditor = (() => {
             if (r) Object.assign(p.style, { left: r.left, top: r.top, width: r.width, height: r.height });
         } catch (e) {}
         if (!p.style.left) Object.assign(p.style, { left: "60px", top: "60px" });
-        const keep = () => localStorage.setItem("r20be_rect", JSON.stringify({
+        const keep = () => aioPref.set("r20be_rect", JSON.stringify({
             left: p.style.left, top: p.style.top, width: p.offsetWidth + "px", height: p.offsetHeight + "px" }));
         head.addEventListener("mousedown", e => {
             if (e.target.closest("button")) return;
@@ -15936,7 +15934,7 @@ const bulkEditor = (() => {
                 bar.removeEventListener("pointermove", move);
                 bar.removeEventListener("pointerup", up);
                 bar.classList.remove("on");
-                localStorage.setItem(KEY, col.offsetWidth);       // max-width 로 잘린 실제 폭
+                aioPref.set(KEY, col.offsetWidth);       // max-width 로 잘린 실제 폭
             };
             bar.addEventListener("pointermove", move);
             bar.addEventListener("pointerup", up);
@@ -15946,7 +15944,7 @@ const bulkEditor = (() => {
             if (!d) return;
             e.preventDefault(); e.stopPropagation();
             set(col.getBoundingClientRect().width + d);
-            localStorage.setItem(KEY, Math.round(col.getBoundingClientRect().width));
+            aioPref.set(KEY, Math.round(col.getBoundingClientRect().width));
         });
         col.appendChild(bar);
     };
@@ -16003,10 +16001,10 @@ const bulkEditor = (() => {
         ui.newBtn = el("button", { type: "button", class: "aio-btn r20be-sec", "aria-haspopup": "true", onclick: toggleMenu }, ico("plus"), ui.newLabel);
         ui.menu = el("div", { class: "r20be-menu", hidden: true });
         ui.badge = el("span", { class: "r20be-badge aio-tag warn", hidden: true });
-        const setView = icons => { VIEW.icons = icons; localStorage.setItem("r20be_icons", icons ? "1" : "0"); render(); };
+        const setView = icons => { VIEW.icons = icons; aioPref.set("r20be_icons", icons ? "1" : "0"); render(); };
         const zoom = d => {
             VIEW.size = Math.max(56, Math.min(140, VIEW.size + d * 14));
-            localStorage.setItem("r20be_icon_size", VIEW.size);
+            aioPref.set("r20be_icon_size", VIEW.size);
             ui.tree.style.setProperty("--be-icon", VIEW.size + "px");
             ui.pane.querySelector(".r20be-imgs")?.style.setProperty("--be-icon", VIEW.size + "px");
         };
@@ -16105,9 +16103,8 @@ addCss(`
         #r20be {
             & *, & *::before, & *::after { box-sizing:border-box; }
             & button:focus-visible, & input:focus-visible, & select:focus-visible, & textarea:focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
-            & .r20be-head { cursor:move; user-select:none; }
+            & .r20be-head { cursor:default; user-select:none; }
             & .r20be-head strong { font-size:var(--aio-fs-md); color:var(--aio-ink-3); }
-            & .r20be-head { cursor:default; }
             & .r20be-head .aio-drag { margin-right:-4px; }
             & .r20be-aa { position:relative; display:flex; }
             & .r20be-aab { font-size:var(--aio-fs-md); font-weight:700; }
@@ -16554,8 +16551,8 @@ const valueBoard = (() => {
         if (!box) {
             box = document.createElement("div");
             box.id = "r20-vb"; box.setAttribute("role", "status"); box.title = "끌어서 옮기기 · 두 번 누르면 포트레이트 옆으로";
-            box.addEventListener("pointerdown", e => aioDragFrom(box, e, (x, y) => { try { localStorage.setItem(POS, JSON.stringify([x, y])); } catch (e2) { /* 저장 못 함 */ } }));
-            box.addEventListener("dblclick", () => { try { localStorage.removeItem(POS); } catch (e) { /* 그대로 */ } place(); });
+            box.addEventListener("pointerdown", e => aioDragFrom(box, e, (x, y) => { aioPref.set(POS, JSON.stringify([x, y])); }));
+            box.addEventListener("dblclick", () => { aioPref.del(POS); place(); });
             document.body.appendChild(box);
         }
         const av = c.get("avatar"), nm = c.get("name") || "";
@@ -16952,8 +16949,8 @@ const autofill = (() => {
     // '// @require  https://…' 줄을 통째로 붙여 넣어도 주소만 쓴다
     const setUrl = v => {
         const url = (String(v).match(/https?:\/\/\S+/) || [""])[0];
-        if (url) { localStorage.setItem(URL_KEY, url); localStorage.removeItem(FILE_KEY); load(); }
-        else { localStorage.removeItem(URL_KEY); setStatus(window.NIRE_RULEDATA ? "ok" : "none"); }
+        if (url) { aioPref.set(URL_KEY, url); aioPref.del(FILE_KEY); load(); }
+        else { aioPref.del(URL_KEY); setStatus(window.NIRE_RULEDATA ? "ok" : "none"); }
         return url;
     };
     // 데이터 파일(.js · .json)을 읽어 브라우저(localStorage)에 넣어 둔다 → 다음부터 주소 없이 쓴다. 성공하면 true
@@ -16961,14 +16958,13 @@ const autofill = (() => {
         let text;
         try { text = await f.text(); window.NIRE_RULEDATA = parseData(text); }
         catch (e) { console.warn("[자동완성] 데이터 파일이 아님:", e); setStatus("fail"); return false; }
-        try { localStorage.setItem(FILE_KEY, JSON.stringify({ name: f.name, text })); }
-        catch (e) { console.warn("[자동완성] 데이터가 너무 커서 브라우저에 못 넣음 — 이번 접속에만 씀:", e); }
-        localStorage.removeItem(URL_KEY);
+        if (!aioPref.set(FILE_KEY, JSON.stringify({ name: f.name, text }))) console.warn("[자동완성] 데이터가 너무 커서 브라우저에 못 넣음 — 이번 접속에만 씀");
+        aioPref.del(URL_KEY);
         normCache.clear();
         setStatus("ok");
         return true;
     };
-    const clearData = () => { localStorage.removeItem(URL_KEY); localStorage.removeItem(FILE_KEY); delete window.NIRE_RULEDATA; normCache.clear(); setStatus("none"); };
+    const clearData = () => { aioPref.del(URL_KEY); aioPref.del(FILE_KEY); delete window.NIRE_RULEDATA; normCache.clear(); setStatus("none"); };
     if (!window.NIRE_RULEDATA) load();
 
     let box = null, input = null, items = [], sel = 0, filling = false, curSys = "";
@@ -17655,14 +17651,14 @@ const abTok = (() => {
         });
         pop.addEventListener("change", e => {
             const t = e.target;
-            if (t.classList.contains("deck")) { deckId = t.value; card = -1; localStorage.setItem("r20_abt_deck", deckId); return draw(); }
+            if (t.classList.contains("deck")) { deckId = t.value; card = -1; aioPref.set("r20_abt_deck", deckId); return draw(); }
             if (t.dataset.b) { bpick.set(rowsAll[+t.dataset.b].nm, t.checked); return draw(); }
             if (t.dataset.i) picked.set(pop._list[+t.dataset.i].g, t.checked);
-            else if (t.classList.contains("bar")) { bar = t.value; localStorage.setItem("r20_abt_bar", bar || "none"); }
-            else if (t.classList.contains("pl")) { pl = t.checked; localStorage.setItem("r20_abt_pl", String(pl)); }
-            else if (t.classList.contains("act")) { act = t.checked; localStorage.setItem("r20_abt_act", String(act)); }
-            else if (t.classList.contains("show")) { show = t.checked; localStorage.setItem("r20_abt_show", String(show)); }
-            else if (t.classList.contains("max")) { max = t.value.trim(); localStorage.setItem("r20_abt_max", max); }
+            else if (t.classList.contains("bar")) { bar = t.value; aioPref.set("r20_abt_bar", bar || "none"); }
+            else if (t.classList.contains("pl")) { pl = t.checked; aioPref.set("r20_abt_pl", String(pl)); }
+            else if (t.classList.contains("act")) { act = t.checked; aioPref.set("r20_abt_act", String(act)); }
+            else if (t.classList.contains("show")) { show = t.checked; aioPref.set("r20_abt_show", String(show)); }
+            else if (t.classList.contains("max")) { max = t.value.trim(); aioPref.set("r20_abt_max", max); }
             const k = [...pop.querySelectorAll(".row input")].filter(i => i.checked).length, go = pop.querySelector(".go");
             if (go) go.textContent = k ? `토큰 ${k}개에 연결` : "연결 풀기";
         });
@@ -17806,11 +17802,11 @@ const emojiPalette = (() => {
             el.dispatchEvent(new Event("input", { bubbles: true }));
         }
         sel = [el.selectionStart, el.selectionEnd];
-        localStorage.setItem(RECENT, JSON.stringify([t, ...read(RECENT).filter(x => x !== t)].slice(0, 32)));
+        aioPref.set(RECENT, JSON.stringify([t, ...read(RECENT).filter(x => x !== t)].slice(0, 32)));
     };
     const toggleMine = t => {
         const mine = read(MINE), has = mine.some(x => x[0] === t);
-        localStorage.setItem(MINE, JSON.stringify(has ? mine.filter(x => x[0] !== t) : [...mine, [t, nameOf(t)]]));
+        aioPref.set(MINE, JSON.stringify(has ? mine.filter(x => x[0] !== t) : [...mine, [t, nameOf(t)]]));
         flash(has ? `'${t}' 를 내 것에서 뺐어요` : `'${t}' 를 내 것에 넣었어요`);
     };
     const place = () => {
@@ -17847,7 +17843,7 @@ const emojiPalette = (() => {
             const b = e.target.closest("button[data-k]");
             if (!b) return;
             tab = b.dataset.k; q = ""; pop.querySelector(".q").value = "";
-            localStorage.setItem(TAB, tab);
+            aioPref.set(TAB, tab);
             render();
         });
         pop.querySelector(".q").addEventListener("input", e => { q = e.target.value; render(); });
@@ -17860,7 +17856,7 @@ const emojiPalette = (() => {
             e.preventDefault();
             const t = pop.querySelector(".at").value.trim(), n = pop.querySelector(".an").value.trim();
             if (!t) return;
-            localStorage.setItem(MINE, JSON.stringify([...read(MINE).filter(x => x[0] !== t), [t, n]]));
+            aioPref.set(MINE, JSON.stringify([...read(MINE).filter(x => x[0] !== t), [t, n]]));
             pop.querySelector(".at").value = pop.querySelector(".an").value = "";
             flash(`'${t}' 를 등록했어요`);
         });
