@@ -107,7 +107,7 @@ const SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
   ok('map layer has no info', !white(px.bgPlain));
   await p.screenshot({ path: __dirname + '/out/mshot.png', clip: { x: 0, y: 0, width: 704, height: 424 } });
   // v1.122 설정: '맵 촬영에 넣기' 줄의 토큰 이름 · 토큰 바 체크를 끄면 이름표 · 바(숫자 포함)가 빠지고 상태 마커는 그대로
-  await p.evaluate(() => { const s = document.getElementById('shot'); if (s) s.style.display = 'none'; window.__png = null; const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-setmode')) document.querySelector('#custom-settings-btn')?.click(); });
+  await p.evaluate(() => { const s = document.getElementById('shot'); if (s) s.style.display = 'none'; window.__png = null; const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); });
   await p.waitForTimeout(300);
   const row = await p.$('#custom-settings-popup .r20ms-opt');
   ok('settings row shown', !!row);

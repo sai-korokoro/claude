@@ -74,7 +74,7 @@
     - 그대로 둔 것: 장면 질문 작은 단추(`#r20-scq` 22px 글리프) · 목차 펼침 화살표(`#r20-sn .ta`)
     - 그대로 둔 것: Roll20 화면 덮어쓰기(페이지 메뉴 · 주크박스 · 토큰 설정 안 Roll20 입력칸 — 숫자만 맞춤) · 저널 목록 18px 얼굴(간소화 모드)
       · 끌기 중 · 애니메이션 흐림 값 · 알약 모양 모서리(높이의 반) · 한 번 쓰는 표시색(코드 색 · 찾기 강조 등)
-      · 펼침 창 Esc · 바깥 누르기 닫기(창마다 예외가 달라 Roll20 없이 확인 못 함) · 오류를 알려야 하는 `localStorage.setItem` 54곳
+      · 펼침 창 Esc · 바깥 누르기 닫기(창마다 예외가 달라 Roll20 없이 확인 못 함) (`localStorage.setItem` 직접 쓰기 54곳은 2026-12-05 `aioPref` 로 모음)
   - [x] 남은 색 중 쓰임새가 분명한 것 (v1.89.4): 강조색 옅게 14곳 → `color-mix(in srgb, var(--aio-accent) n%, transparent)`, 검은 덮개 3곳 → `--aio-scrim`
   - 일부러 두는 색: 어두운 바탕 위 반투명 흰색(알림 · 배지), 다크 · 라이트 둘 다에 맞는 반투명 회색(rgba 128), 한 번 쓰는 표시색(노랑 강조 · 보라 등)
 - [~] 3단계 `!important`: 1,109개 중 약 918개가 Roll20 요소(주크박스 · 채팅 입력칸 · 페이지 메뉴 등)를 덮어쓰는 것 — Roll20 의 인라인 스타일 · 자체 !important 를 이기려면 필요해서 둔다.
@@ -91,7 +91,8 @@
   - [x] 연이은 규칙의 같은 앞머리 선택자를 CSS 중첩으로 두 겹까지 묶음 (v1.91.0): 197.2KB → 179.1KB, 펼친 규칙 1,561개 차례 · 선언까지 같음.
     Chrome 112+ · Firefox 117+ · Safari 16.5+.
   - 합계: 217.5KB → 179.1KB (−38KB, 목표 30~40KB 달성).
-- 변수를 못 쓰는 style 3곳 (그대로 둠): 대화 캡처 그림(따로 그리는 문서) · 시트 촬영(iframe) · 로그 백업 단추(Roll20 채팅 아카이브 페이지 — 올인원 CSS 가 없는 페이지).
+- 변수를 못 쓰는 style 2곳 (그대로 둠): 대화 캡처 그림(따로 그리는 문서) · 시트 촬영(iframe).
+  로그 백업(Roll20 채팅 아카이브 페이지 — 올인원 CSS 가 없는 페이지)은 이름표 `AIO_TOKENS` 만 같이 넣어 변수를 쓴다 (2026-12-05).
 
 ### 1-2. UX/UI 개선
 
@@ -102,12 +103,12 @@
 
 - 기능 하나 = FEAT 모듈 (`inject` · `setEnabled` · `watch`). 묶음은 `addBundle`.
 - 새 창은 `AIO_ZOOMED`에 넣는다 (글자 크기 확대가 먹게).
-- 공용 함수를 먼저 쓴다: `aioToast`(알림) · `aioAsk`(확인 · 입력 창) · `aioModal`(모달 창 틀) · `aioMk`(요소 하나) · `el` · `escAttr` · `copyText` · `r20img` · `sizedUrl` · `grpDrop` · `tblHead` · `tblSections` · `aioErr` · `btnVisible`.
+- 공용 함수를 먼저 쓴다: `aioToast`(알림) · `aioAsk`(확인 · 입력 창) · `aioModal`(모달 창 틀) · `aioTrayPop`(맵 서랍 옆 창) · `aioMk`(요소 하나) · `aioSleep`(기다리기) · `aioId`(짧은 id) · `el` · `escAttr` · `copyText` · `r20img` · `sizedUrl` · `grpDrop` · `tblHead` · `tblSections` · `aioErr` · `btnVisible`.
   - 캐릭터 시트 값: `aioAttrs.load(캐릭터)` (시트를 연 적 없는 캐릭터는 속성이 비어 있다 → 받아 온 뒤에 읽는다) · `aioAttrs.find(캐릭터, 이름)`.
   - 채팅에 대신 올리기: `chatPost(글)` (쓰던 글 · 한글 조합을 지킨다) · 값은 `chatPost.safe(값)` 으로 풀어서 넣는다.
 - 이름 앞머리: 기능별 `r20xx-`, 공용 부품은 `aio-`.
-- 저장 키: `localStorage` `r20_<기능>_<항목>`. 읽기는 `aioPref.get(키)` · 켜고 끄기는 `aioPref.on(키)`(기본 켬), 실패해도 되는 쓰기는 `aioPref.set(키, 값)`.
-  실패를 알려야 하는 쓰기(큰 자료 등)만 `localStorage.setItem` 을 try/catch 로 직접.
+- 저장 키: `localStorage` `r20_<기능>_<항목>`. 읽기 `aioPref.get(키)` · 켜고 끄기 `aioPref.on(키)`(기본 켬) · 쓰기 `aioPref.set(키, 값)` · 지우기 `aioPref.del(키)`.
+  `localStorage` 를 직접 쓰지 않는다 (저장 공간이 꽉 차거나 막힌 브라우저에서 멈춤 — 2026-12-05 정리). 실패를 알려야 하면 `aioPref.set` 의 결과(false)로.
 - 설정 줄(이름 + 값 고르기)은 `aioSegRow(이름, 설명, [[값, 글]…], get, set)`.
 - 방 데이터(핸드아웃 · 매크로 · 굴림표)에 쓸 때는 저장 버튼을 거치고, 저장 전에는 되돌릴 수 있게.
 - 주석은 한국어로 짧게. '무엇'보다 '왜'.

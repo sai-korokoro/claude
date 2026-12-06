@@ -79,6 +79,31 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   // ── D. 일괄 편집기: 굴림표 · 덱 칸의 고르기 카드 · 저장 조각은 한 벌 (동작은 bulkpanetest)
   ok('D: one pick-card, one name rule, one item save', (us.match(/"aria-label": "선택", html: ICON.check/g) || []).length === 1 && (us.match(/split\("\{n\}"\)/g) || []).length === 1 && (us.match(/it\.moved = false;/g) || []).length === 1);
 
+  // ── F. 채팅 입력칸: 모양 · 색은 CSS (.r20ci-btn · .on · --c) — 코드가 style 로 칠하지 않는다. 다른 이름 판단은 extraSpeaker 하나
+  ok('F: no inline painting helpers left', !/sharedBtnStyle|applyBtnColors|addStyleRefresh|IDLE_BG/.test(us) && (us.match(/const originalName/g) || []).length === 0);
+  const ci = await p.evaluate(async () => {
+    const d = document.getElementById('custom-desc-toggle'); if (!d) return null;
+    d.click(); await new Promise(r => setTimeout(r, 300));
+    const on = getComputedStyle(d).backgroundColor, st = d.getAttribute('style') || '';
+    d.click(); await new Promise(r => setTimeout(r, 300));
+    return { on, off: getComputedStyle(d).backgroundColor, st, wrap: document.getElementById('custom-speaker-wrap')?.getAttribute('style') || '' };
+  });
+  console.log('desc:', JSON.stringify(ci));
+  ok('F: desc toggles by class (accent ↔ white), no inline style', !!ci && ci.on === 'rgb(225, 0, 133)' && ci.off === 'rgb(255, 255, 255)' && !/background|color/.test(ci.st) && !ci.wrap);
+
+  // 다른 이름을 쓰면 /as "이름" 으로 보내고, 고른 캐릭터 이름 그대로면 그냥 보낸다
+  const sent = await p.evaluate(async () => {
+    const ta = document.querySelector('#textchat-input textarea'), nm = document.getElementById('custom-speaker-name'), out = [];
+    if (!ta || !nm) return null;
+    ta.classList.add('ui-autocomplete-input');
+    document.getElementById('chatSendBtn').addEventListener('click', () => { out.push(ta.value); ta.value = ''; });
+    const send = (who, text) => { nm.value = who; nm.dispatchEvent(new Event('input')); ta.value = text; ta.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); };
+    send('엑스트라', '안녕'); send('GM', '그냥');
+    return out;
+  });
+  console.log('sent:', JSON.stringify(sent));
+  ok('F: other name → /as, same name → plain', JSON.stringify(sent) === JSON.stringify(['/as "엑스트라" 안녕', '그냥']));
+
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();

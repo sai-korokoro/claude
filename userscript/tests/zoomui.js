@@ -26,9 +26,9 @@ const mock = () => {
   await p.evaluate(mock); await p.addScriptTag({ content: us }); await p.waitForTimeout(600);
   const rect = sel => p.$eval(sel, e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round).join(','); });
   // 설정 창
-  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) document.querySelector('#custom-settings-btn').click(); }); await p.waitForTimeout(200);
+  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(200);
   console.log('settings rows:', (await p.$$eval('#custom-settings-popup .cs-row', rs => rs.slice(0, 2).map(r => r.textContent.trim()))).join(' / '));
-  console.log('settings @100%:', await rect('#custom-settings-popup'), 'btn', await rect('#custom-settings-btn'));
+  console.log('settings @100%:', await rect('#custom-settings-popup'), 'btn', await rect('#r20-bebtn'));
   for (let i = 0; i < 5; i++) await p.click('#custom-settings-popup .aio-zm [data-d="1"]');
   await p.waitForTimeout(200);
   console.log('zoom label:', await p.$eval('#custom-settings-popup .aio-zv', e => e.textContent), '| settings @150%:', await rect('#custom-settings-popup'));

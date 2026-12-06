@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.125.3
+// @version      1.125.4
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.125.3";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.125.4";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -32,13 +32,7 @@ const aioPref = {
     del: k => { try { localStorage.removeItem(k); } catch (e) { /* 저장 공간을 못 씀 — 지울 것도 없음 */ } },
 };
 
-const CONFIG={
-    prefix: "/desc ",
-    inactiveBg: "#ffffff", inactiveText: "#adadad", inactiveBorder: "#cccccc",
-    activeBg: "var(--aio-accent)", activeText: "#ffffff", activeBorder: "var(--aio-accent)",
-    sadamActiveBg: "#555555", sadamActiveText: "#ffffff", sadamActiveBorder: "#555555",
-    charSadamActiveBg: "#555555", charSadamActiveText: "#ffffff", charSadamActiveBorder: "#555555"
-};
+const CONFIG = { prefix: "/desc " };
 
 let isDescMode = false;
 let isSadamMode = false;
@@ -94,21 +88,6 @@ const isGM = () => window.is_gm === true;
 // 채팅 아카이브 페이지에서는 로그 백업만 띄운다 (나머지는 편집기 화면용 — 맨 아래 시작 부분에서 갈린다)
 const IS_ARCHIVE = location.pathname.startsWith("/campaigns/chatarchive");
 
-const sharedBtnStyle = `
-    border-radius: 4px !important;
-    padding: 1px 6px !important;
-    min-width: 0 !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
-    border-style: solid !important;
-    border-width: 1px !important;
-    height: 20px !important;
-    box-sizing: border-box !important;
-    line-height: 16px !important;
-`;
-
 function getCustomBtns() {
     try { return JSON.parse(aioPref.get("r20_custom_btns") || "[]"); } catch(e) { return []; }
 }
@@ -119,22 +98,18 @@ function saveCustomBtns(btns) {
 // 커스텀 버튼 색 (이름, 값) — '' 은 기본(회색 → 파랑)
 const BTN_COLORS = [["기본", ""], ["빨강", "#d64545"], ["주황", "#e07b1f"], ["노랑", "#c9a400"], ["초록", "#2e8b57"], ["청록", "#159a9c"], ["파랑", "#1867c7"], ["보라", "#7b4bc4"], ["분홍", "#b8215f"]];
 
+// 모양은 CSS(.r20ci-btn) — 켜짐 .on · 고른 색 --c(.tint: 평소엔 글자 · 테두리만 그 색, 켜면 그 색으로 채움) · 넷 이상이면 줄을 .many 로 작게
 function updateCustomButtonStyles() {
     const group = document.getElementById("custom-left-group");
     if (!group) return;
     const domBtns = [...group.querySelectorAll("[data-custom-btn]")];
-    const count = domBtns.length;
-    const small = count > 3;
+    group.classList.toggle("many", domBtns.length > 3);
     const saved = getCustomBtns();
     domBtns.forEach(b => {
-        const idx = parseInt(b.dataset.customBtn);
-        const isActive = activeCustomBtn && activeCustomBtn._idx === idx;
-        const c = saved[idx]?.color;       // 색을 고른 단추: 평소엔 글자·테두리만 그 색, 켜면 그 색으로 채움
-        applyBtnColors(b, isActive, c ? { bg: c, text: "#ffffff", border: c } : { bg: CONFIG.activeBg, text: CONFIG.activeText, border: CONFIG.activeBorder });
-        if (c && !isActive) { b.style.setProperty("color", c, "important"); b.style.setProperty("border-color", c, "important"); }
-        b.style.setProperty("padding", small ? "1px 4px" : "1px 6px", "important");     // 위아래 1px: 높이 20px 안에서 글자가 가운데 오게
-        b.style.setProperty("font-size", small ? "10px" : "11px", "important");
-        b.style.setProperty("min-width", small ? "28px" : "36px", "important");
+        const idx = parseInt(b.dataset.customBtn), c = saved[idx]?.color;
+        b.classList.toggle("on", activeCustomBtn?._idx === idx);
+        b.classList.toggle("tint", !!c);
+        if (c) b.style.setProperty("--c", c); else b.style.removeProperty("--c");
     });
 }
 
@@ -147,8 +122,8 @@ function renderCustomButtons() {
         const b = document.createElement("button");
         b.type = "button";
         b.dataset.customBtn = String(i);
+        b.className = "r20ci-btn";
         b.textContent = btn.label;
-        b.style.cssText = sharedBtnStyle;
         b.onclick = (e) => {
             e.preventDefault(); e.stopPropagation();
             const ta = document.querySelector("#textchat-input textarea");
@@ -179,40 +154,26 @@ function renderCustomButtons() {
 }
 
 
-function applyBtnColors(btn, isActive, c) {
-    if (!btn) return;
-    btn.style.setProperty("background-color", isActive ? c.bg : CONFIG.inactiveBg, "important");
-    btn.style.setProperty("color", isActive ? c.text : CONFIG.inactiveText, "important");
-    btn.style.setProperty("border-color", isActive ? c.border : CONFIG.inactiveBorder, "important");
-    btn.style.setProperty("box-shadow", "none", "important");
-    btn.style.setProperty("outline", "none", "important");
-}
-
 function updateDescButtonStyle(btn) {
     if (!btn) return;
     btn.innerText = "desc";
-    applyBtnColors(btn, isDescMode, { bg: CONFIG.activeBg, text: CONFIG.activeText, border: CONFIG.activeBorder });
+    btn.classList.toggle("on", isDescMode);
 }
 
 const SADAM_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>';
 function updateSadamButtonStyle(btn) {
     if (!btn) return;
-    if (!btn.querySelector("svg")) {
-        btn.innerHTML = SADAM_ICON;
-        btn.style.setProperty("padding", "1px 4px", "important");
-    }
-    if (btnVisible.charsadam) {
-        btn.title = "캐릭터 사담"; btn.setAttribute("aria-label", "캐릭터 사담");
-        applyBtnColors(btn, isSadamMode, { bg: CONFIG.charSadamActiveBg, text: CONFIG.charSadamActiveText, border: CONFIG.charSadamActiveBorder });
-    } else {
-        btn.title = "오너 사담"; btn.setAttribute("aria-label", "오너 사담");
-        applyBtnColors(btn, isSadamMode, { bg: CONFIG.sadamActiveBg, text: CONFIG.sadamActiveText, border: CONFIG.sadamActiveBorder });
-    }
+    if (!btn.querySelector("svg")) btn.innerHTML = SADAM_ICON;
+    const t = btnVisible.charsadam ? "캐릭터 사담" : "오너 사담";
+    btn.title = t; btn.setAttribute("aria-label", t);
+    btn.classList.toggle("on", isSadamMode);
 }
 
-const _hoverEvts = ["mouseover","mouseout","mouseenter","mouseleave","mousedown","mouseup","focus","blur"];
-function addStyleRefresh(btn, fn) {
-    _hoverEvts.forEach(evt => btn.addEventListener(evt, () => fn(btn)));
+// 말하는 이름 칸에 고른 캐릭터와 다른 이름을 썼으면 그 이름, 아니면 "" (아이콘 '?' 표시와 보낼 때 /as 가 같은 판단을 쓴다)
+function extraSpeaker() {
+    const sel = document.getElementById("speakingas"), inp = document.getElementById("custom-speaker-name");
+    const v = inp?.value.trim() || "";
+    return v && v !== (sel?.options[sel.selectedIndex]?.text || "").trim() ? v : "";
 }
 
 function applyCocofoliaLayout() {
@@ -249,25 +210,16 @@ function applyCocofoliaLayout() {
         chatLog.dataset.cleanerAttached = "true";
     }
 
-    for (const [prop, val] of Object.entries({
-        display: "flex", "flex-direction": "column", padding: "4px 6px",
-        "box-sizing": "border-box", overflow: "hidden", height: "auto"
-    })) container.style.setProperty(prop, val, "important");
-
     if (!document.getElementById("custom-speaker-wrap")) {
         const wrap = document.createElement("div");
         wrap.id = "custom-speaker-wrap";
-        wrap.style.cssText = "display: flex; width: 100%; height: 26px; margin-bottom: 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: #fff; position: relative; align-items: stretch;";
 
         const visualSelect = document.createElement("div");
         visualSelect.id = "custom-select-visual";
-        visualSelect.style.cssText = "width: 28px; min-width: 28px; display: flex; justify-content: center; align-items: center; position: relative; border-radius: 3px 0 0 3px; background-color: rgba(136, 136, 136, 0.1); color: #888888;";
 
         const iconBox = document.createElement("div");
         iconBox.id = "custom-icon-box";
-        iconBox.style.cssText = "display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; pointer-events: none;";
 
-        speakingAsSelect.style.cssText = "position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; padding: 0;";
         visualSelect.appendChild(iconBox);
         visualSelect.appendChild(speakingAsSelect);
 
@@ -282,15 +234,11 @@ function applyCocofoliaLayout() {
         nameInput.setAttribute("aria-label", "말하는 이름 (비우면 고른 캐릭터 이름)");
         nameInput.addEventListener("keydown", e => { if (e.key === "Escape") e.preventDefault(); });      // 찾기 칸처럼 Esc 로 지워지지 않게
         nameInput.id = "custom-speaker-name";
-        nameInput.style.cssText = "flex-grow: 1; min-width: 0; border: none; border-left: 1px solid #ccc; padding: 0 10px; font-size: 13px; outline: none; box-sizing: border-box; background: transparent; height: 100%; line-height: normal;";
 
         const syncState = () => {
-            const originalName = speakingAsSelect.options[speakingAsSelect.selectedIndex]?.text || "";
-            const currentName = nameInput.value.trim();
-            const isExtra = currentName !== "" && currentName !== originalName.trim();
             const selectedValue = speakingAsSelect.value;
-            if (isExtra) {
-                iconBox.innerHTML = "<span style='font-size: 14px; font-weight: bold;'>?</span>";
+            if (extraSpeaker()) {
+                iconBox.replaceChildren(aioMk("span", "q", "?"));
             } else {
                 let avatarUrl = null;
                 if (selectedValue && selectedValue.startsWith("character|")) {
@@ -304,9 +252,7 @@ function applyCocofoliaLayout() {
                         }
                     }
                 }
-                iconBox.innerHTML = avatarUrl
-                    ? `<img src="${avatarUrl}" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover;">`
-                    : "<span style='font-size: 11px;'>▼</span>";
+                iconBox.replaceChildren(avatarUrl ? Object.assign(document.createElement("img"), { src: avatarUrl, alt: "" }) : aioMk("span", "dd", "▼"));
             }
         };
         const syncName = () => {
@@ -317,13 +263,6 @@ function applyCocofoliaLayout() {
         speakingAsSelect.addEventListener("change", syncName);
         speakingAsSelect.addEventListener("blur", syncName);
         nameInput.addEventListener("input", syncState);
-
-        const settingsBtn = document.createElement("button");
-        settingsBtn.id = "custom-settings-btn";
-        settingsBtn.type = "button";
-        settingsBtn.textContent = "⚙";
-        settingsBtn.title = "버튼 표시 설정";
-        settingsBtn.style.cssText = "width: 28px; min-width: 28px; border: none; border-left: 1px solid #ccc; background: rgba(136,136,136,0.07); color: #aaa; font-size: 13px; cursor: pointer; padding: 0; display: none; align-items: center; justify-content: center; border-radius: 0 3px 3px 0; flex-shrink: 0;";      // 채팅 줄에는 안 보임 (설정은 일괄 편집기 [⚙ 설정] 탭)
 
         // 사이드 패널
         const sidePanel = document.createElement("div");
@@ -654,10 +593,6 @@ function applyCocofoliaLayout() {
         settingsPopup.appendChild(addBtnEl);
 
         // 설정은 일괄 편집기의 [⚙ 설정] 탭 안에 있다 (v1.100 — 작은 설정 창은 없앰). 이 줄들은 거기로 옮겨져 보인다
-        settingsBtn.addEventListener("click", (e) => {
-            e.preventDefault(); e.stopPropagation();
-            FEAT.bulkEditor?.toggleSettings();
-        });
         document.addEventListener("click", (e) => {
             if (!settingsPopup.contains(e.target) && !sidePanel.contains(e.target)) closeSidePanel();
         });
@@ -665,34 +600,22 @@ function applyCocofoliaLayout() {
 
         wrap.appendChild(visualSelect);
         wrap.appendChild(nameInput);
-        wrap.appendChild(settingsBtn);
 
-        Array.from(speakingAsContainer.childNodes).forEach(child => {
-            if (child.style) child.style.display = "none";
-        });
+        speakingAsContainer.classList.add("r20ci-as");          // Roll20 의 말하는 사람 줄: 원래 것은 CSS 로 숨기고 우리 줄만
         speakingAsContainer.appendChild(wrap);
-        speakingAsContainer.style.cssText = `
-            float: none !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            box-sizing: border-box !important;
-            margin: 0 0 3px 0 !important;
-            padding: 0 !important;
-        `;
     }
 
     const buttonRow = document.createElement("div");
-    buttonRow.style.cssText = "display: flex !important; justify-content: space-between !important; align-items: center !important; margin-bottom: 2px !important; width: 100% !important;";
+    buttonRow.id = "custom-btn-row";
 
     const leftBtnGroup = document.createElement("div");
-    leftBtnGroup.style.cssText = "display: flex !important; gap: 3px !important; align-items: center !important; position: relative !important; flex-wrap: wrap !important;";
 
     let toggleBtn = document.getElementById("custom-desc-toggle");
     if (!toggleBtn) {
         toggleBtn = document.createElement("button");
         toggleBtn.id = "custom-desc-toggle";
         toggleBtn.type = "button";
-        toggleBtn.style.cssText = sharedBtnStyle;
+        toggleBtn.className = "r20ci-btn";
         if (!btnVisible.desc) toggleBtn.style.display = "none";
         toggleBtn.onclick = (e) => {
             e.preventDefault(); e.stopPropagation();
@@ -702,7 +625,6 @@ function applyCocofoliaLayout() {
             updateSadamButtonStyle(sadamBtn);
             textarea.focus();
         };
-        addStyleRefresh(toggleBtn, updateDescButtonStyle);
         updateDescButtonStyle(toggleBtn);
     }
 
@@ -711,7 +633,7 @@ function applyCocofoliaLayout() {
         sadamBtn = document.createElement("button");
         sadamBtn.id = "custom-sadam-toggle";
         sadamBtn.type = "button";
-        sadamBtn.style.cssText = sharedBtnStyle;
+        sadamBtn.className = "r20ci-btn";
         if (!btnVisible.sadam && !btnVisible.charsadam) sadamBtn.style.display = "none";
         sadamBtn.onclick = (e) => {
             e.preventDefault(); e.stopPropagation();
@@ -721,7 +643,6 @@ function applyCocofoliaLayout() {
             updateSadamButtonStyle(sadamBtn);
             textarea.focus();
         };
-        addStyleRefresh(sadamBtn, updateSadamButtonStyle);
         updateSadamButtonStyle(sadamBtn);
     }
 
@@ -734,16 +655,6 @@ function applyCocofoliaLayout() {
 
     const resizer = document.createElement("div");
     resizer.id = "custom-resizer";
-    resizer.style.cssText = `
-        width: 100%;
-        height: 4px;
-        cursor: ns-resize;
-        background: transparent;
-        border-top: 1px solid #ddd;
-        margin-bottom: 0;
-        z-index: 2000;
-        position: relative;
-    `;
 
     let targetHeight = 90;
     let isApplying = false;
@@ -756,11 +667,6 @@ function applyCocofoliaLayout() {
         isApplying = false;
     };
     applyTextareaHeight();
-
-    textarea.style.setProperty("resize", "none", "important");
-    textarea.style.setProperty("width", "100%", "important");
-    textarea.style.setProperty("margin", "0", "important");
-    textarea.style.setProperty("box-sizing", "border-box", "important");
 
     new MutationObserver(applyTextareaHeight).observe(textarea, {
         attributes: true,
@@ -832,17 +738,8 @@ function applyActivePrefix(text) {
         else return applySadamPrefix(baseText);
     }
 
-    const speakingAsSelect = document.getElementById("speakingas");
-    const nameInput = document.getElementById("custom-speaker-name");
-    if (speakingAsSelect && nameInput) {
-        const originalName = speakingAsSelect.options[speakingAsSelect.selectedIndex]?.text || "";
-        const customName = nameInput.value.trim();
-        const trimmedText = baseText.trim();
-        if (customName !== "" && customName !== originalName && !trimmedText.startsWith("/")) {
-            return `/as "${customName}" ${baseText}`;
-        }
-    }
-    return baseText;
+    const who = extraSpeaker();
+    return who && !baseText.trim().startsWith("/") ? `/as "${who}" ${baseText}` : baseText;
 }
 
 document.addEventListener("keydown", (e) => {
@@ -1267,7 +1164,7 @@ const DIRTY = { all: true, set: new Set() };
 // ── 글자 크기: 올인원이 띄우는 창을 CSS zoom 으로 한꺼번에 키운다 (설정 ⚙ 맨 위 · 일괄 편집기 머리줄) ──
 // 확대된 창은 left · top 같은 길이도 같이 커지므로, 화면 좌표(getBoundingClientRect · clientX)를 넣을 땐 zpx() 로 넣는다.
 // vw · vh 는 확대되지 않으므로 이 창들의 CSS 에선 var(--aio-z) 로 나눠 쓴다. (Roll20 창 안에 붙는 것 · 맵 위 단추줄은 제외)
-const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-logbak, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
+const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
 // 올인원이 만든 요소의 뿌리 (확대 안 받는 것 포함) — 숨김 · 체크박스 등 공용 규칙의 범위
 const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 설명) + 값 고르기 막대 .aio-seg — opts [[값, 글], …] · get() → 지금 값 · set(값) 뒤에 표시를 다시 맞춘다
@@ -1369,9 +1266,10 @@ const AIO_SCROLL_CSS = `
             ::-webkit-scrollbar-button { display:none; }
         }
 `;
+// 색 · 모서리 · 크기 이름표 — 강조색은 Roll20 핫핑크(Roll20 자체 팔레트 값). 바꿀 땐 여기만. 편집기(CORE_CSS)와 채팅 아카이브 페이지(로그 백업)가 같이 쓴다
+const AIO_TOKENS = `:root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }`;
 const CORE_CSS = `
-        /* 색 · 모서리 이름표 — 강조색은 Roll20 핫핑크(Roll20 자체 팔레트 값). 바꿀 땐 여기만 */
-        :root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }
+        ${AIO_TOKENS}
         /* 누구나 읽고 쓸 수 있게 (UX 원칙 5): 키보드로 옮길 때 어디인지 늘 보이게 · '움직임 줄이기'면 미끄러짐 끔 */
         :is(${AIO_ZOOMED}) :where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="option"]):focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
         /* 창 틀 하나 — 테두리 · 모서리 8px · 바탕 · 큰 그림자. 창마다 다시 쓰지 않는다 (붙임 · 접힘 등 상태 규칙만 창에서) */
@@ -1379,9 +1277,8 @@ const CORE_CSS = `
         /* 펼침 창 하나 — 창 안 · 단추 옆에 잠깐 뜨는 것: 모서리 6px · 중간 그림자 */
         :is(.aio-gd-menu, .r20jb-menu, #r20-ac-box), #r20be :is(.r20be-bk, .r20be-menu, .r20be-tlink), #r20-sn .pp, #imagedialog .r20ri-pop { border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg); box-shadow:var(--aio-shadow-md); }
         /* 창 머리줄 하나 — 32px · 아래 줄 (⠿ 끌기 · 제목 · 동작 · 자리 · 📌 · ✕ 순서는 창마다) */
-        :is(#r20be > .r20be-head, #aio-ask > .hd, #r20ss > .hd, #r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
-        /* 공용 확인 · 입력 창 (aioAsk) — Chrome <dialog> 모달: 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기는 브라우저가 맡는다 */
-        /* 공용 모달 틀 (aioModal): 확인 · 입력 창 · 시트 · 맵 미리보기 */
+        :is(#r20be > .r20be-head, #aio-ask > .hd, #r20ss > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
+        /* 공용 모달 틀 (aioModal) — Chrome <dialog> 모달: 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기는 브라우저가. 확인 · 입력 창(aioAsk) · 시트 · 맵 미리보기 */
         :is(#aio-ask, #r20ss) {
             max-width:none; max-height:calc((100vh - 32px) / var(--aio-z, 1)); padding:0; color:var(--aio-ink);
             &::backdrop { background:var(--aio-scrim); }
@@ -1482,7 +1379,7 @@ const CORE_CSS = `
         }
         /* 공용 창 틀 — ⠿ 끌기 손잡이 · 자리 고르기 (aioDockSeg) */
         .aio-drag { flex:none; width:14px; color:var(--aio-ink-5); font-size:var(--aio-fs-lg); line-height:1; text-align:center; cursor:move; user-select:none; touch-action:none; }
-        :is(#r20-logbak, #r20-ccf, #r20-fit, #r20-mscn) {
+        :is(#r20-ccf, #r20-fit, #r20-mscn) {
             & > .hd { cursor:move; justify-content:flex-start !important; }
             & > .hd > .x { margin-left:auto; }
             & > .hd::before { content:"⠿"; flex:none; width:14px; margin-right:2px; color:var(--aio-ink-5); font-size:var(--aio-fs-lg); line-height:1; text-align:center; }
@@ -1531,8 +1428,42 @@ const CORE_CSS = `
         #custom-settings-popup { position:fixed; width:300px; z-index:var(--aio-z-win); display:none; flex-direction:column; font-family:sans-serif; font-size:var(--aio-fs-md); color:var(--aio-ink-2); overflow-y:auto; max-height:calc(70vh / var(--aio-z, 1)); }
         #r20be #custom-settings-popup { position:static; display:flex; width:auto; max-width:640px; max-height:none; overflow:visible; border:0; box-shadow:none; zoom:1; }
         /* 대화 입력 칸: 여백을 줄여 기록 판을 넓게 */
-        #textchat-input.layout-applied-v11 { border-top:0 !important; }
+        /* 대화 입력 칸 (applyCocofoliaLayout): Roll20 입력칸 · 말하는 사람 줄을 덮어 그리므로 Roll20 것에는 !important.
+           올인원 단추도 Roll20 의 #textchat-input 단추 규칙과 다투므로 모양 값은 !important (예전에 style 속성으로 넣던 값 그대로) */
+        #textchat-input.layout-applied-v11 { display:flex !important; flex-direction:column !important; padding:4px 6px !important; box-sizing:border-box !important; overflow:hidden !important; height:auto !important; border-top:0 !important; }
         #textchat-input.layout-applied-v11 {
+            & textarea { resize:none !important; width:100% !important; margin:0 !important; box-sizing:border-box !important; }
+            & .r20ci-as { float:none !important; width:100% !important; max-width:100% !important; box-sizing:border-box !important; margin:0 0 3px 0 !important; padding:0 !important; }
+            & .r20ci-as > :not(#custom-speaker-wrap) { display:none !important; }
+            & #custom-speaker-wrap { position:relative; display:flex; align-items:stretch; width:100%; height:var(--aio-h); margin-bottom:0; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); box-sizing:border-box; background:var(--aio-bg); }
+            & #custom-select-visual { position:relative; display:flex; justify-content:center; align-items:center; width:28px; min-width:28px; border-radius:3px 0 0 3px; background-color:rgba(136, 136, 136, 0.1); color:#888888; }
+            & #custom-select-visual > #speakingas { position:absolute !important; left:0 !important; top:0 !important; width:100% !important; height:100% !important; margin:0 !important; padding:0 !important; opacity:0 !important; cursor:pointer !important; }
+            & #custom-icon-box { display:flex; justify-content:center; align-items:center; width:100%; height:100%; pointer-events:none; }
+            & #custom-icon-box img { width:26px; height:26px; border-radius:50%; object-fit:cover; }
+            & #custom-icon-box .q { font-size:14px; font-weight:bold; }
+            & #custom-icon-box .dd { font-size:var(--aio-fs-sm); }
+            & #custom-speaker-name { flex-grow:1; min-width:0; height:100%; padding:0 10px; border:none; border-left:1px solid var(--aio-line); box-sizing:border-box; background:transparent; font-size:var(--aio-fs-lg); line-height:normal; outline:none; }
+            & .r20ci-ib { display:flex; align-items:center; justify-content:center; gap:2px; flex-shrink:0; width:28px; min-width:28px; padding:0; border:none; border-left:1px solid var(--aio-line); cursor:pointer;
+                background-color:rgba(136,136,136,0.07) !important; color:#aaa !important; }
+            & #custom-capture-copy { width:auto; padding:0 5px; }
+            & #custom-capture-copy.on { background-color:var(--aio-accent) !important; color:var(--aio-ink-inv) !important; }
+            & #custom-capture-toggle.on { background-color:color-mix(in srgb, var(--aio-accent) 12%, transparent) !important; color:var(--aio-accent) !important; }
+            & #custom-capture-toggle[data-note=ok] { color:var(--aio-ok) !important; }
+            & #custom-capture-toggle[data-note=bad] { color:var(--aio-bad) !important; }
+            & #custom-btn-row { display:flex !important; justify-content:space-between !important; align-items:center !important; width:100% !important; margin-bottom:2px !important; }
+            & #custom-left-group { position:relative !important; display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:3px !important; }
+            /* desc · 사담 · 커스텀 · 이모지 단추: 켜면 .on (색 --c, 기본 강조색) */
+            & .r20ci-btn { height:20px !important; min-width:0 !important; padding:1px 6px !important; border:1px solid var(--aio-line) !important; border-radius:var(--aio-r-sm) !important; box-sizing:border-box !important;
+                background-color:var(--aio-bg) !important; color:#adadad !important; font-size:var(--aio-fs-sm) !important; font-weight:700 !important; line-height:16px !important; box-shadow:none !important; cursor:pointer !important;
+                transition:background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important; }
+            & .r20ci-btn:not(:focus-visible) { outline:none !important; }
+            & .r20ci-btn.tint { color:var(--c) !important; border-color:var(--c) !important; }
+            & .r20ci-btn.on { background-color:var(--c, var(--aio-accent)) !important; color:var(--aio-ink-inv) !important; border-color:var(--c, var(--aio-accent)) !important; }
+            & #custom-sadam-toggle { --c:var(--aio-ink-3); display:inline-flex; align-items:center; justify-content:center; padding:1px 4px !important; }
+            & [data-custom-btn] { min-width:36px !important; }
+            & #custom-left-group.many > [data-custom-btn] { min-width:28px !important; padding:1px 4px !important; font-size:var(--aio-fs-xs) !important; }
+            & #custom-emoji-toggle { display:inline-flex; align-items:center; justify-content:center; margin-left:auto !important; margin-right:4px !important; padding:1px 5px !important; }
+            & #custom-resizer { position:relative; z-index:2000; width:100%; height:4px; margin-bottom:0; border-top:1px solid var(--aio-line-2); background:transparent; cursor:ns-resize; }
             & button:focus-visible { outline:2px solid var(--aio-accent) !important; outline-offset:1px; }
             & #chatSendBtn { height:auto !important; min-height:0 !important; margin:0 !important; padding:1px 10px !important; font-size:var(--aio-fs-md) !important; line-height:1.5 !important; }
         }
@@ -1583,7 +1514,6 @@ const CORE_CSS = `
         .cs-side-save:hover { background:var(--aio-accent-dark); }
         .cs-side-cancel { flex:1; background:var(--aio-bg-3); color:var(--aio-ink-3); border:none; border-radius:var(--aio-r-sm); padding:7px; cursor:pointer; font-size:var(--aio-fs-md); }
         .cs-side-cancel:hover { background:var(--aio-bg-4); }
-        #custom-sadam-toggle { display:inline-flex; align-items:center; justify-content:center; }
         .cs-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; padding-right:8px; }
         .cs-name { font-size:var(--aio-fs-md); color:var(--aio-ink-2); }
         .cs-tip { position:fixed; z-index:calc(var(--aio-z-tip) + 5); max-width:240px; padding:4px 8px; border-radius:var(--aio-r-sm); background:var(--aio-tip); color:var(--aio-ink-inv); font-size:var(--aio-fs-sm); line-height:1.45; pointer-events:none; word-break:keep-all; box-shadow:var(--aio-shadow-sm); }
@@ -3119,18 +3049,17 @@ const chatCapture = (() => {
     let busy = false, note = "", noteT = 0;
     const capBtn = () => document.getElementById("custom-capture-toggle");
     const copyBtn = () => document.getElementById("custom-capture-copy");
-    const paint = (b, bg, fg) => { b.style.setProperty("background-color", bg, "important"); b.style.setProperty("color", fg, "important"); };
-    const IDLE_BG = "rgba(136,136,136,0.07)", IDLE_FG = "#aaa";
     const update = () => {
         const mb = capBtn(), cb = copyBtn();
         if (!mb || !cb) return;
         const n = picked().length;
-        cb.style.display = on ? "flex" : "none";
+        cb.style.display = on ? "" : "none";
         cb.disabled = !n || busy;
         cb.innerHTML = svg(busy ? "load" : "copy") + (n ? `<b>${n}</b>` : "");
-        paint(cb, n ? CONFIG.activeBg : IDLE_BG, n ? CONFIG.activeText : IDLE_FG);
+        cb.classList.toggle("on", !!n);
         mb.innerHTML = svg(note || (on ? "x" : "cam"));
-        paint(mb, on ? "rgba(225,0,133,0.12)" : IDLE_BG, note === "ok" ? "var(--aio-ok)" : note === "bad" ? "var(--aio-bad)" : on ? CONFIG.activeBg : IDLE_FG);
+        mb.classList.toggle("on", on);
+        mb.dataset.note = note;
         const tip = note === "ok" ? "클립보드에 복사했어요" : note === "bad" ? "복사하지 못했어요 — 다시 눌러 주세요"
             : on ? "캡처 그만두기 (Esc)" : "대화 캡처: 메시지를 눌러 고르고(Shift: 범위) 이미지로 복사";
         mb.title = tip; mb.setAttribute("aria-label", tip);
@@ -3195,15 +3124,15 @@ const chatCapture = (() => {
             blink("bad");
         }
     };
-    // 말하는 사람 줄: [저널] [복사(고른 개수) — 고르는 동안만] [캡처 ↔ 그만두기] [⚙]
+    // 말하는 사람 줄 끝에: [복사(고른 개수) — 고르는 동안만] [캡처 ↔ 그만두기]
     const inject = () => {
-        const gear = document.getElementById("custom-settings-btn");
-        if (!btnVisible.capture || !gear || capBtn()) return;
+        const wrap = document.getElementById("custom-speaker-wrap");
+        if (!btnVisible.capture || !wrap || capBtn()) return;
         const mk = id => {
             const b = document.createElement("button");
             b.type = "button";
             b.id = id;
-            b.style.cssText = "width: 28px; min-width: 28px; border: none; border-left: 1px solid #ccc; padding: 0; display: flex; align-items: center; justify-content: center; gap: 2px; flex-shrink: 0; cursor: pointer;";
+            b.className = "r20ci-ib";
             b.addEventListener("click", e => {
                 e.preventDefault(); e.stopPropagation();
                 if (id === "custom-capture-copy") return copy();
@@ -3213,10 +3142,9 @@ const chatCapture = (() => {
             return b;
         };
         const cb = mk("custom-capture-copy");
-        cb.style.width = "auto"; cb.style.padding = "0 5px";
         cb.title = "고른 메시지를 이미지로 클립보드에 복사";
         cb.setAttribute("aria-label", "이미지로 복사");
-        gear.before(cb, mk("custom-capture-toggle"));
+        wrap.append(cb, mk("custom-capture-toggle"));
         update();
     };
     const setEnabled = v => {
@@ -4022,7 +3950,7 @@ const logBackup = (() => {
     const archive = () => {
         if (!btnVisible.logbak) return;
         const st = document.createElement("style");
-        st.textContent = LB_CSS;
+        st.textContent = AIO_TOKENS + LB_CSS;
         document.head.appendChild(st);
         const b = document.createElement("button");
         b.type = "button";
@@ -4038,44 +3966,44 @@ const logBackup = (() => {
 })();
 
 const LB_CSS = `
-        #r20-logbak { position:fixed; z-index:10006; display:flex; flex-direction:column; max-height:calc(70vh / var(--aio-z, 1)); background:#fff; border:1px solid #ccc; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.2); font:12px/1.5 sans-serif; color:#333; }
+        #r20-logbak { position:fixed; z-index:calc(var(--aio-z-win) + 3); display:flex; flex-direction:column; max-height:calc(70vh / var(--aio-z, 1)); background:var(--aio-bg); border:1px solid var(--aio-line); border-radius:var(--aio-r-lg); box-shadow:0 8px 24px rgba(0,0,0,0.2); font:var(--aio-fs-md)/1.5 sans-serif; color:var(--aio-ink-2); }
         #r20-logbak[hidden] { display:none; }
         #r20-logbak .hd { display:flex; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid #eee; }
-        #r20-logbak .hd b { font-size:12px; }
-        #r20-logbak .st { flex:1; color:#888; font-size:11px; }
-        #r20-logbak button { height:22px; margin:0; padding:0 9px; border:1px solid #ccc; border-radius:4px; background:#fff; color:#333; font:700 11px/20px sans-serif; cursor:pointer; }
-        #r20-logbak button:focus-visible { outline:2px solid #8a3d9e; outline-offset:1px; }
-        #r20-logbak button[aria-pressed=true] { background:#8a3d9e; border-color:#8a3d9e; color:#fff; }
+        #r20-logbak .hd b { font-size:var(--aio-fs-md); }
+        #r20-logbak .st { flex:1; color:#888; font-size:var(--aio-fs-sm); }
+        #r20-logbak button { height:var(--aio-h-sm); margin:0; padding:0 9px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); color:var(--aio-ink-2); font:700 11px/20px sans-serif; cursor:pointer; }
+        #r20-logbak button:focus-visible { outline:2px solid var(--aio-alt); outline-offset:1px; }
+        #r20-logbak button[aria-pressed=true] { background:var(--aio-alt); border-color:var(--aio-alt); color:var(--aio-ink-inv); }
         #r20-logbak button:disabled { opacity:.7; cursor:default; }
         #r20-logbak .bd { display:flex; flex-direction:column; gap:6px; padding:6px 8px 8px; overflow-y:auto; }
         #r20-logbak .rg { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
-        #r20-logbak .rg span, #r20-logbak .lbl { color:#888; font-size:11px; }
-        #r20-logbak .hint { min-height:18px; color:#8a3d9e; font-size:11px; }
+        #r20-logbak .rg span, #r20-logbak .lbl { color:#888; font-size:var(--aio-fs-sm); }
+        #r20-logbak .hint { min-height:18px; color:var(--aio-alt); font-size:var(--aio-fs-sm); }
         #r20-logbak .sw { display:flex; align-items:center; gap:6px; align-self:flex-start; padding:0; border:0; background:none; font-weight:400; }
         #r20-logbak .sw i { position:relative; width:26px; height:14px; border-radius:7px; background:#c8c8cc; }
-        #r20-logbak .sw i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#fff; transition:left .15s; }
-        #r20-logbak .sw[aria-checked=true] i { background:#e10085; }
+        #r20-logbak .sw i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--aio-bg); transition:left .15s; }
+        #r20-logbak .sw[aria-checked=true] i { background:var(--aio-accent); }
         #r20-logbak .sw[aria-checked=true] i::after { left:14px; }
-        #r20-logbak .lbl b { color:#8a3d9e; }
+        #r20-logbak .lbl b { color:var(--aio-alt); }
         #r20-logbak .imgs { display:flex; flex-direction:column; gap:4px; }
         #r20-logbak .imgs > div { display:flex; align-items:center; gap:6px; min-width:0; }
-        #r20-logbak .imgs img { width:24px; height:24px; flex-shrink:0; border-radius:4px; object-fit:cover; background:#eee; }
-        #r20-logbak .imgs b { flex:0 0 96px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:11px; font-weight:700; }
-        #r20-logbak .imgs input { flex:1; min-width:0; height:22px; margin:0; padding:0 6px; border:1px solid #ccc; border-radius:4px; font:11px/20px sans-serif; color:#333; background:#fff; }
-        #r20-logbak .imgs input:focus { outline:2px solid #8a3d9e; outline-offset:-1px; border-color:#8a3d9e; }
+        #r20-logbak .imgs img { width:24px; height:24px; flex-shrink:0; border-radius:var(--aio-r-sm); object-fit:cover; background:#eee; }
+        #r20-logbak .imgs b { flex:0 0 96px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--aio-fs-sm); font-weight:700; }
+        #r20-logbak .imgs input { flex:1; min-width:0; height:var(--aio-h-sm); margin:0; padding:0 6px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); font:11px/20px sans-serif; color:var(--aio-ink-2); background:var(--aio-bg); }
+        #r20-logbak .imgs input:focus { outline:2px solid var(--aio-alt); outline-offset:-1px; border-color:var(--aio-alt); }
         #r20-logbak .imgs .ok input { border-color:#2e8b57; background:#f1fbf5; }
-        #r20-logbak .noimg { color:#aaa; font-size:11px; }
+        #r20-logbak .noimg { color:#aaa; font-size:var(--aio-fs-sm); }
         #r20-logbak .go { display:flex; gap:5px; margin-top:2px; }
-        #r20-logbak .go .pri { background:#e10085; border-color:#e10085; color:#fff; }
+        #r20-logbak .go .pri { background:var(--aio-accent); border-color:var(--aio-accent); color:var(--aio-ink-inv); }
         /* 범위: 밖은 흐리게, 시작 · 끝에 표시 */
         .message.r20lb-out { opacity:.3; }
         .message.r20lb-a, .message.r20lb-b { position:relative; }
-        .message.r20lb-a::before, .message.r20lb-b::after { position:absolute; right:4px; z-index:1; padding:0 6px; border-radius:8px; background:#8a3d9e; color:#fff; font:700 9.5px/15px sans-serif; pointer-events:none; }
+        .message.r20lb-a::before, .message.r20lb-b::after { position:absolute; right:4px; z-index:1; padding:0 6px; border-radius:var(--aio-r-lg); background:var(--aio-alt); color:var(--aio-ink-inv); font:700 9.5px/15px sans-serif; pointer-events:none; }
         .message.r20lb-a::before { content:"▶ 여기부터"; top:-2px; }
         .message.r20lb-b::after { content:"여기까지 ■"; bottom:-2px; }
         body.r20lb-pick .message { cursor:crosshair; }
-        body.r20lb-pick .message:hover { outline:2px dashed #8a3d9e; outline-offset:-2px; }
-        .r20lb-float { position:fixed; right:16px; bottom:16px; z-index:10006; width:40px; height:40px; display:flex; align-items:center; justify-content:center; padding:0; border:1px solid #ccc; border-radius:50%; background:#fff; color:#8a3d9e; box-shadow:0 2px 8px rgba(0,0,0,.2); cursor:pointer; }
+        body.r20lb-pick .message:hover { outline:2px dashed var(--aio-alt); outline-offset:-2px; }
+        .r20lb-float { position:fixed; right:16px; bottom:16px; z-index:calc(var(--aio-z-win) + 3); width:40px; height:40px; display:flex; align-items:center; justify-content:center; padding:0; border:1px solid var(--aio-line); border-radius:50%; background:var(--aio-bg); color:var(--aio-alt); box-shadow:0 2px 8px rgba(0,0,0,.2); cursor:pointer; }
         .r20lb-float svg { width:18px; height:18px; }
 `;
 // @share-swap-end logBackup
@@ -9346,7 +9274,6 @@ const quickJournal = (() => {
     addEventListener("resize", () => place());
 
     const inject = () => {
-        document.getElementById("custom-journal-toggle")?.remove();         // 예전 📘 빠른 저널 단추 (▼ 로 합침)
         const v = document.getElementById("custom-select-visual");
         if (v && (v.dataset.cjHook !== String(btnVisible.journal) || recWatched !== sel())) { v.dataset.cjHook = String(btnVisible.journal); hookVisual(); }
     };
@@ -10996,7 +10923,7 @@ const winMemory = (() => {
     bindJq();
     // ── 제목줄을 두 번 누르면 접기(제목줄만 남김) · 다시 두 번 누르면 펴기 ──
     // 올인원 창 + 시트 · 핸드아웃 말고 Roll20 창(덱 선택창 등). 시트 · 핸드아웃은 Roll20 이 원래 해 주므로 건드리지 않는다
-    const HEADS = "#r20be > .r20be-head, #r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-sn > .hd, #r20-qf:is(.pin, .dock) .qf-box > .qf-head, .ui-dialog > .ui-dialog-titlebar";
+    const HEADS = "#r20be > .r20be-head, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-sn > .hd, #r20-qf:is(.pin, .dock) .qf-box > .qf-head, .ui-dialog > .ui-dialog-titlebar";
     document.addEventListener("dblclick", e => {
         if (!btnVisible.winmem) return;
         const head = e.target.closest?.(HEADS);
@@ -11163,8 +11090,8 @@ addCss(`
         @keyframes r20wm-flash { to { transform:scale(1.25); } }
         @keyframes r20sn-in { from { transform:translateX(-100%); } }
         /* 제목줄 두 번 누르면 접기 (올인원 창 · Roll20 창) */
-        :is(#r20be, #custom-journal-popup, #r20-logbak, #r20-ccf, #r20-fit, #r20-mscn, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min { height:auto !important; min-height:0 !important; resize:none !important; }
-        :is(#r20be, #custom-journal-popup, #r20-logbak, #r20-ccf, #r20-fit, #r20-mscn, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min > :not(.r20be-head, .cj-hd, .hd, .qf-head, .qf-qrow, .ui-dialog-titlebar) { display:none !important; }
+        :is(#r20be, #custom-journal-popup, #r20-ccf, #r20-fit, #r20-mscn, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min { height:auto !important; min-height:0 !important; resize:none !important; }
+        :is(#r20be, #custom-journal-popup, #r20-ccf, #r20-fit, #r20-mscn, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min > :not(.r20be-head, .cj-hd, .hd, .qf-head, .qf-qrow, .ui-dialog-titlebar) { display:none !important; }
 `);
 
 addFeature("quickFind", quickFind);
@@ -11174,7 +11101,7 @@ addFeature("winMemory", winMemory);
 // + 저널 탭에서 이미 맨 앞에 열려 있는 시트 · 핸드아웃의 제목을 다시 누르면 닫는다 (뒤에 깔려 있으면 Roll20 이 앞으로 가져오게 둔다)
 // + 모음 탭(매크로 · 덱 · 굴림표)도 같게: 항목을 눌러 새로 뜬 창을 기억해 두고, 그 창이 맨 앞에 있을 때 같은 곳을 다시 누르면 닫는다
 const winOrder = (() => {
-    const WINS = "#r20be, #r20-sn, #r20-ccf, #r20-fit, #r20-mscn, #r20-logbak, #custom-journal-popup";
+    const WINS = "#r20be, #r20-sn, #r20-ccf, #r20-fit, #r20-mscn, #custom-journal-popup";
     const zOf = e => parseInt(getComputedStyle(e).zIndex, 10) || 0;
     const shown = e => e.getClientRects().length > 0;
     const dialogs = () => [...document.querySelectorAll("body > .ui-dialog")].filter(shown);
@@ -16014,9 +15941,8 @@ const bulkEditor = (() => {
     setEnabled(btnVisible.bulk);
 
     // ⚙ 단추: 설정 화면이 떠 있으면 닫고, 아니면 연다
-    const toggleSettings = () => { if (ui?.root.classList.contains("r20be-show") && setOn) close(); else open("settings"); };
     const toggleMax = () => { if (!ui.root?.classList.contains("r20be-show")) open(); ui.toggleMax?.(); };
-    return { inject, setEnabled, open, toggleSettings, toggleMax, openButton: () => el("button", { type: "button", class: "r20be-mini", onclick: () => open() }, "열기") };
+    return { inject, setEnabled, open, toggleMax, openButton: () => el("button", { type: "button", class: "r20be-mini", onclick: () => open() }, "열기") };
 })();
 
 addCss(`
@@ -17682,7 +17608,7 @@ const emojiPalette = (() => {
     const paintBtn = () => {
         const b = btn();
         if (!b) return;
-        applyBtnColors(b, isOpen(), { bg: CONFIG.activeBg, text: CONFIG.activeText, border: CONFIG.activeBorder });
+        b.classList.toggle("on", isOpen());
         b.setAttribute("aria-expanded", String(isOpen()));
     };
     const listNow = () => {
@@ -17810,10 +17736,9 @@ const emojiPalette = (() => {
         b.title = "이모지 · 이모티콘";
         b.setAttribute("aria-label", "이모지 팔레트");
         b.innerHTML = SMILE;
-        b.style.cssText = sharedBtnStyle + "margin-left:auto !important; margin-right:4px !important; padding:1px 5px !important; display:inline-flex; align-items:center; justify-content:center;";
+        b.className = "r20ci-btn";
         b.addEventListener("mousedown", e => e.preventDefault());
         b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); isOpen() ? close() : open(); });
-        addStyleRefresh(b, paintBtn);
         send.before(b);
         paintBtn();
     };
@@ -17889,11 +17814,8 @@ const selfCheck = (() => {
         paint();
     };
     const bad = () => (res?.fail.length || 0) + AIO_ERRS.length;
-    // ⚙ 에 ! · 설정 창이 열려 있으면 맨 위 줄도
+    // 일괄 편집기 단추 · [⚙ 설정] 탭에 ! · 설정 창이 열려 있으면 맨 위 줄도
     const paint = () => {
-        const gear = document.getElementById("custom-settings-btn");
-        gear?.classList.toggle("aio-warn", !!bad());
-        if (gear) gear.style.display = "none";        // 채팅 줄의 ⚙ 는 숨김 — 설정은 일괄 편집기 [⚙ 설정] 탭 (요소는 대화 캡처 단추 자리 잡이로 남긴다)
         document.getElementById("r20-bebtn")?.classList.toggle("aio-warn", !!bad());
         document.querySelector("#r20be .r20be-segS")?.classList.toggle("aio-warn", !!bad());
         const pop = document.getElementById("custom-settings-popup");
@@ -18061,7 +17983,7 @@ const selfCheck = (() => {
     };
     // 설정 창을 열 때 맨 위 줄을 새로 · 그 줄의 단추
     document.addEventListener("click", e => {
-        if (e.target.closest?.("#custom-settings-btn, .r20be-segS")) return setTimeout(() => { const pop = document.getElementById("custom-settings-popup"); if (pop?.classList.contains("show")) strip(pop); }, 0);
+        if (e.target.closest?.(".r20be-segS")) return setTimeout(() => { const pop = document.getElementById("custom-settings-popup"); if (pop?.classList.contains("show")) strip(pop); }, 0);
         const b = e.target.closest?.("#custom-settings-popup .cs-check button");
         if (!b) return;
         e.stopPropagation();
@@ -18083,8 +18005,6 @@ addCss(`
         /* 자가 점검: ⚙ 의 ! · 설정 창 맨 위 줄 */
         :is(#r20-bebtn, #r20be .r20be-segS).aio-warn { position:relative; }
         :is(#r20-bebtn, #r20be .r20be-segS).aio-warn::after { content:"!"; position:absolute; top:1px; right:1px; width:11px; height:11px; border-radius:50%; background:var(--aio-warn); color:var(--aio-ink-inv); font:700 9px/11px sans-serif; text-align:center; }
-        #custom-settings-btn.aio-warn { position:relative; color:var(--aio-warn) !important; }
-        #custom-settings-btn.aio-warn::after { content:"!"; position:absolute; top:1px; right:1px; width:11px; height:11px; border-radius:50%; background:var(--aio-warn); color:var(--aio-ink-inv); font:700 8px/11px sans-serif; text-align:center; }
         #custom-settings-popup {
             & .cs-check { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; flex-shrink:0; padding:6px 8px; border-bottom:1px solid var(--aio-line-2); background:var(--aio-ok-bg); color:var(--aio-ok); font-size:var(--aio-fs-sm); line-height:1.45; }
             & .cs-check.bad { background:var(--aio-warn-bg); color:var(--aio-warn-ink); }

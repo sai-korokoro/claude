@@ -11,13 +11,13 @@ const SHOT = process.env.SHOT;
   await p.addScriptTag({ url: '/sn/jquery.min.js' }); await p.addScriptTag({ url: '/sn/jquery-ui.min.js' });
   await p.evaluate(() => {
     localStorage.clear();
-    document.body.insertAdjacentHTML('beforeend', `<div id="textchat-input"><div><select id="speakingas"><option>GM</option></select></div><textarea></textarea><button id="chatSendBtn">Send</button></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="sidebarcontrol" style="position:fixed;right:0;top:0;width:28px;height:28px"></div><div id="textchat-input"><div><select id="speakingas"><option>GM</option></select></div><textarea></textarea><button id="chatSendBtn">Send</button></div>`);
     const coll = arr => ({ models: arr, get: id => arr.find(x => x.id === id), on() {}, forEach: f => arr.forEach(f) });
     window.Campaign = { get: () => '[]', save() {}, on() {}, handouts: coll([]), characters: coll([]), rollabletables: coll([]), decks: coll([]), pages: coll([]) };
     window.is_gm = true;
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(500);
-  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) document.querySelector('#custom-settings-btn').click(); }); await p.waitForTimeout(200);
+  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(200);
   const view = () => p.$$eval('#custom-settings-popup > *', cs => cs.filter(c => !c.hidden && getComputedStyle(c).display !== 'none' || c.classList.contains('cs-blk') && !c.hidden)
     .map(c => c.classList.contains('cs-gh') ? '【' + c.querySelector('b').textContent + '】' : c.classList.contains('cs-blk') ? [...c.querySelectorAll('.cs-name')].map(n => n.textContent.slice(0, 12)).join('+') : c.classList.contains('cs-search') ? '🔍' : c.className || c.tagName).filter(Boolean).join(' / '));
   console.log('처음:', await view());

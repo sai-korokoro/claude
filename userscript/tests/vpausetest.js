@@ -49,7 +49,9 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await p.click('#vm_zoom_buttons .r20-vpause'); await p.waitForTimeout(800);
   console.log('다시 누름 → 재생:', await st(), '| 1초 올림', await ups(), '|', await btn());
   await p.click('#vm_zoom_buttons .r20-vpause'); await p.waitForTimeout(800);
-  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) document.querySelector('#custom-settings-btn').click(); }); await p.waitForTimeout(300);
+  // 설정은 일괄 편집기 [⚙ 설정] 탭 (GM 만) — 기능 끄기를 보려고 여기서만 GM 으로
+  await p.evaluate(() => { window.is_gm = true; document.body.appendChild(document.createElement('i')); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(300);
   const row = await p.$$eval('#custom-settings-popup .cs-row', rs => { const r = rs.find(x => x.textContent.includes('움직이는 그림 멈춤 단추')); if (!r) return '줄 없음'; const i = r.querySelector('.cs-switch input'); const was = i.checked; i.click(); return '설정 줄 있음 · 켜짐 ' + was + ' → ' + i.checked; });
   await p.waitForTimeout(600);
   console.log(row);

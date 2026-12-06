@@ -23,8 +23,8 @@ const run = async (b, label, broken) => {
   }, broken);
   await p.addScriptTag({ content: us });
   await p.waitForTimeout(6800);          // 기다렸다가 점검 (2초 + 4초)
-  const badge = await p.$eval('#custom-settings-btn', b => b.classList.contains('aio-warn'));
-  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) document.querySelector('#custom-settings-btn').click(); }); await p.waitForTimeout(100);
+  const badge = await p.$eval('#r20-bebtn', b => b.classList.contains('aio-warn'));
+  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(100);
   console.log(`[${label}] ⚙ ! :`, badge, '| 맨 위 줄:', await p.$eval('#custom-settings-popup .cs-check', e => e.className + ' — ' + e.innerText.replace(/\n+/g, ' / ')));
   if (SHOT) await p.screenshot({ path: `${SHOT}/check-${label}.png`, clip: { x: 860, y: 60, width: 340, height: 560 } });
   if (broken) {
@@ -35,7 +35,7 @@ const run = async (b, label, broken) => {
     await p.evaluate(() => { const g = document.getElementById.bind(document); document.getElementById = id => { if (id === 'r20-scnbtn') throw new Error('테스트 오류'); return g(id); }; document.body.append(document.createElement('div')); });
     await p.waitForTimeout(700);
     await p.evaluate(() => { delete document.getElementById; });
-    console.log(`[${label}] 오류 뒤 ⚙ ! :`, await p.$eval('#custom-settings-btn', b => b.classList.contains('aio-warn')), '| 맨 위 줄:', await p.$eval('#custom-settings-popup .cs-check', e => e.innerText.replace(/\n+/g, ' / ')));
+    console.log(`[${label}] 오류 뒤 ⚙ ! :`, await p.$eval('#r20-bebtn', b => b.classList.contains('aio-warn')), '| 맨 위 줄:', await p.$eval('#custom-settings-popup .cs-check', e => e.innerText.replace(/\n+/g, ' / ')));
     if (SHOT) await p.screenshot({ path: `${SHOT}/check-${label}.png`, clip: { x: 860, y: 60, width: 340, height: 560 } });
   }
   await p.click('#custom-settings-popup .cs-check [data-a="copy"]'); await p.waitForTimeout(150);
