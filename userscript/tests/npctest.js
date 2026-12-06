@@ -48,7 +48,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
     window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'p1', macros: coll([]) }; window.is_gm = true;
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(600);
-  const toast = () => p.$eval('#r20-home-toast', e => e.textContent).catch(() => '(없음)');
+  const toast = () => p.$eval('#aio-toasts', b => { const t = b.querySelector('.aio-t:last-child'); return t ? t.querySelector('.m').textContent + [...t.querySelectorAll('button.a')].map(x => ' [' + x.textContent + ']').join('') : '(없음)'; }).catch(() => '(없음)');   // v1.131.3 공용 알림 자리
   console.log('머리줄:', await p.$eval('#d1 .ui-dialog-titlebar', t => [...t.querySelectorAll('button')].map(x => x.textContent + (x.classList.contains('off') ? '(흐림)' : '')).join(' ')));
   // 1) 📇 보내기
   await p.click('#d1 .r20home.npc'); await p.waitForTimeout(1000);

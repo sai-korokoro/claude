@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.131.2
+// @version      1.131.3
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.131.2";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.131.3";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1373,7 +1373,7 @@ const DIRTY = { all: true, set: new Set() };
 // vw · vh 는 확대되지 않으므로 이 창들의 CSS 에선 var(--aio-z) 로 나눠 쓴다. (Roll20 창 안에 붙는 것 · 맵 위 단추줄은 제외)
 const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-keys, #r20-fmt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .aio-tip, #custom-journal-popup, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
 // 올인원이 만든 요소의 뿌리 (확대 안 받는 것 포함) — 숨김 · 체크박스 등 공용 규칙의 범위
-const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
+const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 설명) + 값 고르기 막대 .aio-seg — opts [[값, 글], …] · get() → 지금 값 · set(값) 뒤에 표시를 다시 맞춘다
 function aioSegRow(label, tip, opts, get, set) {
     const mk = aioMk;
@@ -3647,14 +3647,9 @@ const sheetShot = (() => {
 const homeExport = (() => {
     const URL_KEY = "r20_home_url", KEY_KEY = "r20_home_key";
     const ready = () => /^https:\/\//i.test(aioPref.get(URL_KEY) || "") && (aioPref.get(KEY_KEY) || "").length >= 12;
-    let toastEl = null, toastT = 0;
-    const toast = (html, ms = 6000) => {
-        if (!toastEl?.isConnected) { toastEl = document.createElement("div"); toastEl.id = "r20-home-toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
-        toastEl.innerHTML = html;
-        toastEl.hidden = false;
-        clearTimeout(toastT);
-        toastT = setTimeout(() => { toastEl.hidden = true; }, ms);
-    };
+    // 알림: 공용 알림 자리에 하나만 (새 알림이 앞 알림을 바꾼다) · 실패는 빨간 알림(닫을 때까지)
+    const note = (msg, o = {}) => aioToast(msg, { id: "r20home", ...o });
+    const NEED = "⚙ 설정의 '홈페이지로 보내기'에 주소 · 열쇠를 먼저 넣어 주세요";
     const post = async body => {
         // text/plain = 사전 요청 없이 (홈페이지는 본문 JSON 을 읽는다)
         const r = await fetch(aioPref.get(URL_KEY) || "", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ key: aioPref.get(KEY_KEY) || "", ...body }) });
@@ -3672,16 +3667,16 @@ const homeExport = (() => {
         return { id: m.id, name: m.get("name") || "", avatar: m.get("avatar") || "", bio, gmnotes, hint: window.Campaign?.get?.("charactersheetname") || "", attrs, order };
     };
     const send = async m => {
-        if (!ready()) { toast("🏠 ⚙ 설정의 <b>홈페이지로 보내기</b>에 주소 · 열쇠를 먼저 넣어 주세요"); return null; }
+        if (!ready()) { note("🏠 " + NEED); return null; }
         const res = await post({ op: "import", char: await collect(m) });
         if (!res?.ok) throw new Error(res?.error || "홈페이지가 받지 않았어요");
         return res;
     };
     const say = (name, res) => {
-        const nm = `<b>${escAttr(name)}</b>`, open = res.url ? ` · <a href="${escAttr(res.url)}" target="_blank" rel="noopener">열기 ↗</a>` : "";
-        if (res.mode === "new") return toast(`🏠 ${nm} — 홈페이지에 <b>새 시트</b>로 보냈어요 (공개)${res.pc ? " · 프로필에 이음" : ""}${open}`);
-        if (res.mode === "ver") return toast(`🏠 ${nm} — 같은 이름 · 같은 룰 시트에 <b>새 판</b>으로 넣었어요 (${escAttr(res.label || "")})${open}`);
-        toast(`🏠 ${nm} — ${escAttr(res.msg || "원본만 보관했어요")}`);
+        const o = { kind: "ok", act: /^https:\/\//i.test(res.url || "") ? [{ label: "열기 ↗", fn: () => window.open(res.url, "_blank", "noopener") }] : [] };
+        if (res.mode === "new") return note(`🏠 ${name} — 홈페이지에 새 시트로 보냈어요 (공개)${res.pc ? " · 프로필에 이음" : ""}`, o);
+        if (res.mode === "ver") return note(`🏠 ${name} — 같은 이름 · 같은 룰 시트에 새 판으로 넣었어요 (${res.label || ""})`, o);
+        note(`🏠 ${name} — ${res.msg || "원본만 보관했어요"}`, o);
     };
 
     // ── NPC 보관소: 같은 주소 · 같은 열쇠 · 게시판 글은 안 만든다 ──
@@ -3701,16 +3696,16 @@ const homeExport = (() => {
         if (!npcCache || Date.now() - npcCache.at > 60000) {
             const p = post({ op: "npc_list", hint: hint() }).then(r => { if (!r?.ok) throw new Error(r?.msg || r?.error || "목록을 못 받았어요"); return r.items || []; });
             npcCache = { at: Date.now(), p };
-            p.catch(e => { npcCache = null; npcFailAt = Date.now(); toast(`📇 NPC 보관소 목록을 못 받았어요: ${escAttr(e.message || e)}`, 8000); });
+            p.catch(e => { npcCache = null; npcFailAt = Date.now(); note(`📇 NPC 보관소 목록을 못 받았어요: ${e.message || e}`, { kind: "err" }); });
         }
         return npcCache.p;
     };
     const npcSend = async m => {
-        if (!ready()) return toast("📇 ⚙ 설정의 <b>홈페이지로 보내기</b>에 주소 · 열쇠를 먼저 넣어 주세요");
+        if (!ready()) return note("📇 " + NEED);
         const r = await post({ op: "npc_save", char: await collectNpc(m) });
         if (!r?.ok) throw new Error(r?.msg || r?.error || "보관소가 받지 않았어요");
         npcCache = null;
-        toast(`📇 <b>${escAttr(r.name || m.get("name") || "")}</b> — NPC 보관소에 ${r.mode === "update" ? "<b>덮어썼어요</b>" : "<b>새로</b> 넣었어요"}${r.rule ? ` (${escAttr(r.rule)})` : ""}`);
+        note(`📇 ${r.name || m.get("name") || ""} — NPC 보관소에 ${r.mode === "update" ? "덮어썼어요" : "새로 넣었어요"}${r.rule ? ` (${r.rule})` : ""}`, { kind: "ok" });
     };
     // 반복 줄 새 id — Roll20 generateRowID 와 같은 꼴 (시간 8자 + 무작위 12자 · '_' → 'Z'). 보관된 줄 id 는 다시 쓰지 않는다
     const rowId = (() => {
@@ -3730,12 +3725,12 @@ const homeExport = (() => {
     // 시트 이름 칸에서 고른 NPC 로 그 시트를 채운다: 같은 시트(hint)인지 보고 · 속성(지금 · 최대) · 반복 줄(새 id · 보관된 차례) · 어빌리티 · 바이오 · GM 메모 · 초상 · 기본 토큰
     const npcFill = async (inp, rec) => {
         const dlg = inp.ownerDocument.defaultView?.frameElement?.closest(".ui-dialog"), c = dlg && charOf(dlg);
-        if (!c) return toast("📇 이 시트의 캐릭터를 찾지 못했어요");
+        if (!c) return note("📇 이 시트의 캐릭터를 찾지 못했어요", { kind: "err" });
         try {
             const r = await post({ op: "npc_get", id: rec.id });
             if (!r?.ok) throw new Error(r?.msg || r?.error || "받지 못했어요");
             const it = r.item || {}, ch = it.char || {}, here = hint();
-            if (ch.hint && here && ch.hint !== here) return toast(`📇 <b>${escAttr(it.name || "")}</b> — '${escAttr(it.rule_name || ch.hint)}' 시트로 만든 NPC 라 이 방 시트(${escAttr(here)})에는 못 채워요`, 9000);
+            if (ch.hint && here && ch.hint !== here) return note(`📇 ${it.name || ""} — '${it.rule_name || ch.hint}' 시트로 만든 NPC 라 이 방 시트(${here})에는 못 채워요`, { kind: "err" });
             await aioAttrs.load(c);
             const A = c.attribs;
             if (!A?.create) throw new Error("시트 속성을 쓸 수 없어요");
@@ -3783,8 +3778,8 @@ const homeExport = (() => {
                 blobs.defaulttoken = JSON.stringify(t);
             } catch (e) { /* 토큰 모양이 아니면 뺀다 */ }
             if (Object.keys(blobs).length) c.updateBlobs?.(blobs);
-            toast(`📇 <b>${escAttr(it.name || "")}</b> — NPC 보관소에서 불러왔어요 (속성 ${n} · 반복 줄 ${ids.size} · 어빌리티 ${(ch.abilities || []).length})`);
-        } catch (e) { toast(`📇 불러오지 못했어요: ${escAttr(e.message || String(e))}`, 9000); }
+            note(`📇 ${it.name || ""} — NPC 보관소에서 불러왔어요 (속성 ${n} · 반복 줄 ${ids.size} · 어빌리티 ${(ch.abilities || []).length})`, { kind: "ok" });
+        } catch (e) { note(`📇 불러오지 못했어요: ${e.message || String(e)}`, { kind: "err" }); }
     };
     // 시트 창 → 캐릭터 (창의 data-characterid, 없으면 제목 = 이름)
     const charOf = dlg => {
@@ -3795,11 +3790,11 @@ const homeExport = (() => {
     };
     const press = async (dlg, b, npc) => {
         const m = charOf(dlg), ic = npc ? "📇" : "🏠";
-        if (!m) return toast(`${ic} 이 창의 캐릭터를 찾지 못했어요`);
+        if (!m) return note(`${ic} 이 창의 캐릭터를 찾지 못했어요`, { kind: "err" });
         if (b.classList.contains("busy")) return;
         b.classList.add("busy");
         try { if (npc) await npcSend(m); else { const res = await send(m); if (res) say(m.get("name"), res); } }
-        catch (e) { toast(`${ic} <b>${escAttr(m.get("name") || "")}</b> — 못 보냈어요: ${escAttr(e.message || String(e))}`, 9000); }
+        catch (e) { note(`${ic} ${m.get("name") || ""} — 못 보냈어요: ${e.message || String(e)}`, { kind: "err" }); }
         finally { b.classList.remove("busy"); }
     };
     const inject = () => {
@@ -3876,8 +3871,6 @@ addCss(`
         @keyframes r20home-busy { to { opacity:0.3; } }
         .r20home-row input { flex:1; min-width:0; margin:0 0 0 8px !important; }
         .r20home-st { margin-left:auto; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); } .r20home-st.ok { color:var(--aio-ok); } .r20home-st.bad { color:var(--aio-bad); }
-        #r20-home-toast { position:fixed; left:50%; bottom:90px; z-index:calc(var(--aio-z-pop) + 2); max-width:520px; transform:translateX(-50%); padding:8px 14px; border-radius:var(--aio-r-lg); background:var(--aio-tip); color:var(--aio-ink-inv); font:12.5px/1.5 sans-serif; box-shadow:var(--aio-shadow-lg); }
-        #r20-home-toast b { color:var(--aio-ink-inv); } #r20-home-toast a { color:var(--aio-accent-mid); }
 `);
 // @share-cut-end home
 
@@ -10267,7 +10260,7 @@ const quickFind = (() => {
                 m.updateBlobs({ gmnotes: escape(JSON.stringify({ v: 1, list: scn })), notes: escape(tocHtml()) });
                 m.save({});
                 scnVer = String(m.get("gmnotes") ?? "");
-            } catch (e) { toast("목차를 저장하지 못했어요"); }
+            } catch (e) { aioToast("장면 목차를 저장하지 못했어요", { kind: "err", id: "r20sc" }); }
         }, 300);
         soon(); scwSoon();
     };
@@ -10315,8 +10308,8 @@ const quickFind = (() => {
     // 끝낼 진행 중 구간: 이 메시지보다 먼저 시작한 것 중 가장 늦게 시작한 것 (안쪽부터 닫힌다)
     const innerLive = id => { const ix = logIndex(chatAll()); return (scn || []).filter(r => !r.b && order(r.a, id, ix) <= 0).sort((x, y) => order(y.a, x.a, ix) || y.at - x.at)[0] || null; };
 
-    // ── 알림 띠 (화면 위 가운데): 찍는 중 안내 · 잠깐 알림 ──
-    let bar = null, barT = 0;
+    // ── 찍는 중 안내 띠 (화면 위 가운데) — 잠깐 알림은 아래 toast(공용 알림) ──
+    let bar = null;
     const barEl = () => {
         if (bar?.isConnected) return bar;
         bar = document.createElement("div");
@@ -10325,23 +10318,13 @@ const quickFind = (() => {
         bar.addEventListener("click", e => {
             const b = e.target.closest("button");
             if (!b) return;
-            if (b.dataset.a === "undo") { const f = barUndo; barUndo = null; bar.hidden = true; return f?.(); }
             pickEnd(true);
         });
         document.body.appendChild(bar);
         return bar;
     };
-    let barUndo = null;
-    const toast = (msg, undo) => {
-        const b = barEl();
-        clearTimeout(barT);
-        b.className = "toast";
-        b.textContent = msg;
-        barUndo = undo || null;
-        if (undo) b.insertAdjacentHTML("beforeend", '<button type="button" data-a="undo" class="undo">되돌리기</button>');
-        b.hidden = false;
-        barT = setTimeout(() => { if (!pick) { b.hidden = true; barUndo = null; } }, undo ? 6000 : 2200);
-    };
+    // 잠깐 알림: 공용 알림 자리 (되돌리기가 있으면 6초)
+    const toast = (msg, undo) => aioToast(msg, { kind: "ok", id: "r20sc", undo, ms: undo ? 6000 : 2200 });
 
     // ── 장면 매크로 연결: 고른 '열기' · '닫기' 매크로가 채팅에 나오면 ▶ · ■ 를 저절로 ──
     // 매크로는 이름으로 기억 (이 브라우저 · 방을 복사해도 같은 이름이면 그대로)
@@ -10427,7 +10410,6 @@ const quickFind = (() => {
         if (pick) {
             msgEl(pick.a)?.classList.add("r20sc-a");
             const b = barEl(), edit = pick.edit && (scn || []).find(r => r.id === pick.edit);
-            clearTimeout(barT);
             b.className = "pick";
             b.hidden = false;
             b.innerHTML = (pick.stage === "a" ? (edit ? `‘${escAttr(edit.n)}’ 시작 선언을 눌러 주세요` : "구간 정하기 — 시작 선언을 눌러 주세요")
@@ -10825,7 +10807,7 @@ const quickFind = (() => {
     }
     // 📌 가 아니면 창 밖을 누를 때 닫는다 (누른 곳으로 포커스가 가게 되돌리지 않음)
     document.addEventListener("pointerdown", e => {
-        if (!isOpen() || keepOpen() || pick || box.contains(e.target) || e.target.closest?.("#r20-qfbtn, #r20-snbtn, #r20-scd, #r20-scb, #r20-sn, #r20-scq")) return;
+        if (!isOpen() || keepOpen() || pick || box.contains(e.target) || e.target.closest?.("#r20-qfbtn, #r20-snbtn, #r20-scd, #r20-scb, #r20-sn, #r20-scq, #aio-toasts")) return;
         close(false);
     }, true);
     // Ctrl+F (맥은 ⌘F) — 한글 자판이어도 같은 자리(KeyF). 브라우저 '페이지에서 찾기' 대신 뜬다 (시트 창 안은 시트 쪽 그대로)
@@ -11263,11 +11245,8 @@ addCss(`
         #textchat .content > .message.r20sc-a { position:relative; box-shadow:var(--aio-mark); background-color:color-mix(in srgb, var(--aio-accent) 8%, transparent); }
         #textchat .content > .message.r20sc-a::before { content:"▶ 여기부터"; position:absolute; top:-2px; right:4px; z-index:1; padding:0 6px; border-radius:var(--aio-r-lg); background:var(--aio-accent); color:var(--aio-ink-inv); font:700 9.5px/15px sans-serif; pointer-events:none; }
         #r20-scb { position:fixed; top:10px; left:50%; z-index:calc(var(--aio-z-pop) + 2); display:flex; align-items:center; gap:8px; max-width:calc(100vw - 32px); padding:6px 8px 6px 14px; border-radius:var(--aio-r-pill); background:var(--aio-accent); box-shadow:var(--aio-shadow-md); color:var(--aio-ink-inv); font:700 12px/1.4 sans-serif; transform:translateX(-50%); }
-        #r20-scb.toast { padding-right:14px; background:var(--aio-tip); }
         #r20-scb small { font-weight:400; opacity:0.85; }
         #r20-scb button { width:var(--aio-h-sm); height:var(--aio-h-sm); margin:0; padding:0; border:0; border-radius:50%; background:rgba(255,255,255,0.2); color:var(--aio-ink-inv); font-size:var(--aio-fs-xs); line-height:22px; cursor:pointer; }
-        #r20-scb button.undo { width:auto; padding:0 9px; border:1px solid rgba(255,255,255,0.35); border-radius:var(--aio-r-pill); background:transparent; font-size:var(--aio-fs-sm); }
-        #r20-scb.toast:has(.undo) { padding-right:8px; }
         #r20-scd { position:fixed; top:30%; left:50%; z-index:calc(var(--aio-z-pop) + 1); display:flex; flex-direction:column; gap:6px; width:340px; max-width:calc(100vw - 32px); padding:10px 12px; color:var(--aio-ink-2); font:12px/1.4 sans-serif; transform:translateX(-50%); }
         #r20-scd {
             & .lb { color:var(--aio-ink-3); font-size:var(--aio-fs-sm); } & .lb small { color:var(--aio-ink-5); }

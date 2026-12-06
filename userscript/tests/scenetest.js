@@ -41,7 +41,7 @@ const msg = i => `#textchat .message[data-messageid="-m${String(i).padStart(3, '
 (async () => {
   const b = await chromium.launch();
   const { p, errs } = await setup(b);
-  const bar = () => p.$eval('#r20-scb', e => e.hidden ? '(숨김)' : e.className + ': ' + e.textContent).catch(() => '(없음)');
+  const bar = () => p.evaluate(() => { const b = document.getElementById('r20-scb'), t = document.querySelector('#aio-toasts .aio-t:last-child'); return (b && !b.hidden ? b.className + ': ' + b.textContent : '(띠 숨김)') + (t ? ' · 알림: ' + t.querySelector('.m').textContent + (t.querySelector('button.a') ? ' [되돌리기]' : '') : ''); });   // v1.131.3 잠깐 알림은 공용 알림 자리
   const dlgV = () => p.$eval('#r20-scd', e => e.hidden ? '(닫힘)' : e.querySelector('.nm').value + ' | ' + e.querySelector('.info').textContent);
   console.log('단추줄 (위 → 아래):', await p.evaluate(() => ['r20-mapshot', 'r20-bebtn', 'r20-scnbtn', 'r20-snbtn', 'r20-qfbtn'].map(id => { const e = document.getElementById(id); return e ? id.replace('r20-', '') + '@' + Math.round(e.getBoundingClientRect().top) : id.replace('r20-', '') + '(없음)'; }).join('  ')));
   await p.click('#r20-snbtn'); await p.waitForTimeout(150);

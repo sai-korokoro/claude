@@ -41,7 +41,7 @@ const tocT = p => p.$$eval('#r20-sn .lc .tr[data-s]', rs => rs.map(r => '·'.rep
   let n = 100;
   const say = (who, html) => p.evaluate(([id, who, html]) => document.querySelector('#textchat .content').insertAdjacentHTML('beforeend', `<div class="message general" data-messageid="${id}" style="padding:4px 8px"><span class="by">${who}:</span> ${html}</div>`), ['-x' + (n++), who, html]);
   const OPEN = t => `<img src="https://files.d20.io/images/111/abc/max.png?999"> ${t}`, CLOSE = '<img src="https://files.d20.io/images/222/def/med.png"> 장면 닫힘';
-  const bar = () => p.$eval('#r20-scb', e => e.hidden ? '(숨김)' : e.textContent).catch(() => '(없음)');
+  const bar = () => p.evaluate(() => { const b = document.getElementById('r20-scb'), t = document.querySelector('#aio-toasts .aio-t:last-child'); return (b && !b.hidden ? b.className + ': ' + b.textContent : '(띠 숨김)') + (t ? ' · 알림: ' + t.querySelector('.m').textContent + (t.querySelector('button.a') ? ' [되돌리기]' : '') : ''); });   // v1.131.3 잠깐 알림은 공용 알림 자리
   const spans = () => p.evaluate(() => [...document.querySelectorAll('#r20-sn .lc .tr[data-s]')].map(r => r.title.replace('\n', ' ')).join(' | '));
   await p.click('#r20-snbtn'); await p.waitForTimeout(200); if (await p.$eval('#r20-sn .lc', e => e.hidden)) await p.click('#r20-sn .br[data-b="scn"]'); await p.waitForTimeout(100);
   await p.click('#r20-sn [data-a="cfg"]');
@@ -57,7 +57,7 @@ const tocT = p => p.$$eval('#r20-sn .lc .tr[data-s]', rs => rs.map(r => '·'.rep
   console.log('닫기 →', await bar(), '| 목차:', await tocT(p));
   await say('레이', '아 잠깐, 감정 판정 하나만!'); await say('니레 (GM)', '(감정 처리)'); await say('니레 (GM)', CLOSE); await p.waitForTimeout(450);
   console.log('다시 닫기 →', await bar(), '|', await spans());
-  await p.click('#r20-scb .undo'); await p.waitForTimeout(450); console.log('되돌리기 →', await spans());
+  await p.click('#aio-toasts button:has-text("되돌리기")'); await p.waitForTimeout(450); console.log('되돌리기 →', await spans());
   await say('니레 (GM)', CLOSE); await p.waitForTimeout(450); console.log('또 닫기 →', await bar(), '|', await spans());
   // 다음 장면 열기 → 앞 장면 확정 · 새 장면 닫기
   await say('니레 (GM)', OPEN('🎬 1사이클 2번째 장면 — 뒷문')); await p.waitForTimeout(450); await p.keyboard.press('Escape');
