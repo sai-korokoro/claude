@@ -160,22 +160,21 @@ function r20i_map_bloodmoon($A, $char) {
     $gap = array();
     foreach (array('a', 'b', 'c', 'd', 'e') as $i => $x) if (r20i_on($A, 'gap_' . $x)) $gap[] = (string)$i;
     $d['sk'] = array('got' => $got, 'fear' => array(), 'gap' => $gap, 'dead' => array());
-    /* 어빌리티 — 개요(flavor)는 효과 뒤에 · 레벨은 이름 칸에 안 넣고 효과 맨 앞에 (Lv n) */
+    /* 어빌리티 — 개요(flavor)는 개요 칸(desc — 틀의 eff2, 12-06) · 레벨은 이름 칸에 안 넣고 효과 맨 앞에 (Lv n) */
     $ab = array();
     foreach (r20i_rows($A, 'abilities', $char) as $r) {
-        if (r20i_blank($r, array('name', 'effect'))) continue;
+        if (r20i_blank($r, array('name', 'effect', 'flavor'))) continue;
         $eff = r20i_rv($r, 'effect');
         if (r20i_rv($r, 'lv') !== '') $eff = '(Lv ' . r20i_rv($r, 'lv') . ')' . ($eff !== '' ? ' ' . $eff : '');
-        if (r20i_rv($r, 'flavor') !== '') $eff = trim($eff . "\n\n" . r20i_rv($r, 'flavor'));
         $ab[] = array('_id' => sht_uid(), 'name' => r20i_rv($r, 'name'), 'group' => r20i_rv($r, 'group'), 'type' => r20i_rv($r, 'type'),
-            'cost' => r20i_rv($r, 'cost'), 'skill' => r20i_rv($r, 'skill'), 'eff' => $eff);
+            'cost' => r20i_rv($r, 'cost'), 'skill' => r20i_rv($r, 'skill'), 'eff' => $eff, 'desc' => r20i_rv($r, 'flavor'));
     }
     $d['abil'] = $ab;
-    /* 아이템 */
+    /* 아이템 — 개요(flavor, Roll20 시트 12-06 판)는 개요 칸(desc) */
     $it = array();
     foreach (r20i_rows($A, 'items', $char) as $r) {
-        if (r20i_blank($r, array('name', 'effect'))) continue;
-        $row = array('_id' => sht_uid(), 'name' => r20i_rv($r, 'name'), 'kind' => r20i_rv($r, 'kind'), 'eff' => r20i_rv($r, 'effect'));
+        if (r20i_blank($r, array('name', 'effect', 'flavor'))) continue;
+        $row = array('_id' => sht_uid(), 'name' => r20i_rv($r, 'name'), 'kind' => r20i_rv($r, 'kind'), 'eff' => r20i_rv($r, 'effect'), 'desc' => r20i_rv($r, 'flavor'));
         if (r20i_rv($r, 'count') !== '') $row['n'] = r20i_num(r20i_rv($r, 'count'));
         $it[] = $row;
     }

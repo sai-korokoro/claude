@@ -56,7 +56,7 @@
         ["쉬기", "일상", "숨기", "기다리기", "나타나기", "인맥", "포획하기", "열기", "도망치기", "퇴로", "쉬지 않기"]
       ]
     },
-    { "kind": "rows", "k": "abil", "label": "어빌리티", "layout": "lines", "eff": "eff", "data": "ability", "add": "어빌리티",
+    { "kind": "rows", "k": "abil", "label": "어빌리티", "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "개요", "data": "ability", "add": "어빌리티",
       "total": [ { "col": "cost", "label": "상주 코스트", "where": { "type": "상주" } } ],
       "cols": [
         { "k": "name", "label": "이름", "main": true, "sub": "ruby", "subLabel": "원어", "aka": ["이름"] },
@@ -69,7 +69,7 @@
         { "name": "경증광기", "type": "상주", "cost": "×", "skill": "없음" },
         { "name": "중증광기", "type": "상주", "cost": "×", "skill": "없음" }
       ] },
-    { "kind": "rows", "k": "items", "label": "아이템", "span": 6, "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "설명", "data": "item", "add": "아이템",
+    { "kind": "rows", "k": "items", "label": "아이템", "span": 6, "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "개요", "data": "item", "add": "아이템",
       "cols": [
         { "k": "name", "label": "아이템", "main": true, "aka": ["아이템명", "이름"] },
         { "k": "kind", "label": "분류", "chip": true, "aka": ["분류"] },

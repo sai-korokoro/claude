@@ -39,8 +39,8 @@
 | `insane` | 인세인 특기 · 어빌리티 | name, type, skill, effect, enemy |
 | `shinobigami` | 시노비가미 인법 | name, group(유파), type, skill, range, cost, effect, enemy |
 | `magicalogia` | 마기카로기아 마법(장서) | name, type, skill, target, cost, charge, effect, recite, enemy |
-| `bloodmoon` | 블러드문 어빌리티 | name, group, type, lv, skill, cost, effect, flavor(개요), enemy |
-| `bloodmoon_item` | 블러드문 아이템 | name, kind, effect, flavor(개요) |
+| `bloodmoon` | 블러드문 어빌리티 | name, group, type, lv, skill, cost, effect, flavor 또는 desc(개요), enemy |
+| `bloodmoon_item` | 블러드문 아이템 | name, kind, effect, flavor 또는 desc(개요) |
 | `bloodmoon_follower` | 블러드문 팔로워 종별 | name, desc(개요), special(특수능력), upper(상위특수능력) |
 | `futari_action` | 둘이서 수사 액션 | name, group(탐정 · 조수 · 둘이서 · 게스트 · 클래스), class, book, type, cost, effect |
 | `futari_class` | 둘이서 수사 클래스 | name, group(탐정 · 조수 · 형사), book, skills, actions(자동 습득 액션 이름 ' / ' 로), pick(둘 중 하나면 1) |
@@ -51,7 +51,7 @@
 | `redblack_crest` · `redblack_lineage` · `redblack_law` | 적과 흑 문장 · 계보 · 반면 법칙 | name, group, effect / hp, restore, mana_b, mana_r, basic, noble, magic, systems |
 
 - `type` · `skill` 은 시트 드롭다운에 보이는 글자 그대로 (예: "공격", "폭력").
-- 블러드문 개요(플레이버)는 `flavor` — `bloodmoon` · `bloodmoon_item` 목록에서는 붙여 넣기 머리줄 **개요 · 설명**을 `flavor` 로 읽는다 (팔로워 종별 `bloodmoon_follower` 의 개요는 그대로 `desc`). Roll20 쪽은 `flavor` 가 없으면 `desc` 도 개요로 읽으므로, 이미 `desc` 로 들어간 레코드는 그대로 둬도 된다 (2026-12-06).
+- 블러드문 개요(플레이버): 홈페이지는 틀(`tpl/bloodmoon.json`)의 둘째 칸 `eff2: desc`(이름 '개요')에 둔다 — 어빌리티 · 아이템 모두 (2026-12-06 틀에서 어빌리티에도 생김). Roll20 자동완성은 `flavor` 가 없으면 `desc` 를 개요로 읽으므로 키를 바꾸지 않아도 된다. 붙여 넣기 머리줄은 '개요'.
 - `enemy` 는 **에너미 전용**(룰북에서 에너미만 쓰는 어빌리티 · 장서 · 인법)이면 `1`, 아니면 키를 뺀다. 따로 목록을 만들지 않고 **같은 목록 안에** 둔다 (Roll20 쪽이 읽는 주소 · 목록이 그대로이게).
 - 같은 목록 안에서 `name` 은 겹치지 않게 (겹치면 저장할 때 알려 주기).
 

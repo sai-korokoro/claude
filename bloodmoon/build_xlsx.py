@@ -55,7 +55,7 @@ for n, it in enumerate(d['items'], 1):
     rows.append([n, it['name'], cat, it['effect'], it['flavor'], it['note'], BOOK])
 for it in gw['items']:
     rows.append([len(rows) + 1, it['name'], it['cat'], it['effect'], it['flavor'], it['note'], GW_BOOK])
-sheet(wb.create_sheet('아이템(룰북)'), ['no', '아이템명', '분류', '효과', '설명', '비고', '룰북'], rows,
+sheet(wb.create_sheet('아이템(룰북)'), ['no', '아이템명', '분류', '효과', '개요', '비고', '룰북'], rows,       # 개요 = 홈페이지 틀 아이템 eff2 이름
       {'A': 6.5, 'B': 17.1, 'C': 8.9, 'D': 48.2, 'E': 40, 'F': 26.6, 'G': 11}, 'FCE5CD', 'ABC')
 
 wb.save(out)
