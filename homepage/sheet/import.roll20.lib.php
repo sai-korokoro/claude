@@ -389,10 +389,10 @@ function r20i_map_shinobigami($A, $char) {
     $img = r20i_img($char);
     if ($img !== '') $d['img'] = $img;
     $d['sk'] = r20i_grid($L, false, 'ninpo');
-    /* 인법 — 고정 6줄 + 반복(acitems). Clan(그 인법의 유파)은 틀에 칸이 없어 뺀다(원본에 남음) */
+    /* 인법 — 고정 6줄 + 반복(acitems). Clan(그 인법의 유파)은 틀에 칸이 없어 뺀다(원본에 남음) · 개요(한국어 시트 Flavor)는 개요 칸(desc, 12-06) */
     $np = array_merge(
-        r20i_fixed($L, 6, array('name' => 'Ninpo_%s_Name', 'type' => 'Ninpo_%s_Types', 'skill' => 'Ninpo_%s_Assigned_Skill', 'range' => 'Ninpo_%s_Range', 'cost' => 'Ninpo_%s_Cost', 'eff' => 'Ninpo_%s_Effect')),
-        r20i_rep($A, 'acitems', $char, array('name' => 'ninpo_name', 'type' => 'ninpo_types', 'skill' => 'ninpo_assigned_skill', 'range' => 'ninpo_range', 'cost' => 'ninpo_cost', 'eff' => 'ninpo_effect')));
+        r20i_fixed($L, 6, array('name' => 'Ninpo_%s_Name', 'type' => 'Ninpo_%s_Types', 'skill' => 'Ninpo_%s_Assigned_Skill', 'range' => 'Ninpo_%s_Range', 'cost' => 'Ninpo_%s_Cost', 'eff' => 'Ninpo_%s_Effect', 'desc' => 'Ninpo_%s_Flavor')),
+        r20i_rep($A, 'acitems', $char, array('name' => 'ninpo_name', 'type' => 'ninpo_types', 'skill' => 'ninpo_assigned_skill', 'range' => 'ninpo_range', 'cost' => 'ninpo_cost', 'eff' => 'ninpo_effect', 'desc' => 'ninpo_flavor')));
     foreach ($np as $i => $r) { $np[$i]['name'] = r20i_val('shinobigami', $r['name']); $np[$i]['type'] = r20i_val('shinobigami', $r['type']); $np[$i]['skill'] = r20i_val('shinobigami', $r['skill']); }
     $d['ninpo'] = r20i_named($np);
     /* 배경 — 고정 5줄 + 반복. 長處 → 장점 · 短處 → 단점 */

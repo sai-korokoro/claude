@@ -16,11 +16,13 @@
     { "kind": "head", "img": true, "sub": "ruby",
       "fields": [
         { "k": "school", "label": "유파", "span": 4, "type": "select", "free": true, "mates": true, "opts": ["하스바 인군", "쿠라마 신류", "하구레모노", "히라사카 기관", "사립 오토기 학원", "오니의 혈통"],
-          "optCols": [ { "k": "law", "label": "법식", "multi": true }, { "k": "enemy", "label": "숙적", "of": "school" } ],
+          "optCols": [ { "k": "law", "label": "법식", "multi": true }, { "k": "enemy", "label": "숙적", "of": "school" },
+                       { "k": "logo", "label": "로고 주소" }, { "k": "aka", "label": "다른 이름" } ],
           "fill": { "law": "law", "enemy": "enemy" } },
         { "k": "subschool", "label": "하위유파", "span": 4, "mates": true,
           "optCols": [ { "k": "parent", "label": "상위 유파", "of": "school" }, { "k": "law", "label": "법식", "multi": true },
-                       { "k": "enemy", "label": "숙적", "of": "subschool" }, { "k": "cond", "label": "조건", "multi": true } ],
+                       { "k": "enemy", "label": "숙적", "of": "subschool" }, { "k": "cond", "label": "조건", "multi": true },
+                       { "k": "logo", "label": "로고 주소" }, { "k": "aka", "label": "다른 이름" } ],
           "filter": { "parent": "school" },
           "fill": { "school": "parent", "sublaw": "law", "subenemy": "enemy", "cond": "cond" } },
         { "k": "rank", "label": "계급", "span": 4 },
@@ -52,7 +54,7 @@
         ["이형화", "소환술", "사령술", "결계술", "봉인술", "언령술", "환술", "동술", "천리안", "빙의술", "주술"]
       ]
     },
-    { "kind": "rows", "k": "ninpo", "label": "인법 리스트", "layout": "lines", "eff": "eff", "data": "ninpo", "add": "인법",
+    { "kind": "rows", "k": "ninpo", "label": "인법 리스트", "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "개요", "eff2Dash": true, "data": "ninpo", "add": "인법",
       "src": "https://docs.google.com/spreadsheets/d/15PgQX2gla9x_GgRPZoZJiyuyQZ_5sOLsVTOAoFaiptM/edit#gid=386770789",
       "cols": [
         { "k": "name", "label": "인법명", "main": true, "aka": ["인법명", "인법", "이름"] },

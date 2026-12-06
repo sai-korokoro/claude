@@ -37,7 +37,8 @@
 | 목록 키 | 무엇 | 레코드 키 |
 |---|---|---|
 | `insane` | 인세인 특기 · 어빌리티 | name, type, skill, effect, enemy |
-| `shinobigami` | 시노비가미 인법 | name, group(유파), type, skill, range, cost, effect, enemy |
+| `shinobigami` | 시노비가미 인법 | name, group(유파), type, skill, range, cost, effect, desc(개요 — 12-06 틀 eff2), enemy |
+| `shinobigami_clan` | 시노비가미 유파 로고 (12-06) | name(시트 유파 칸에 들어갈 글), group(하위유파면 상위 유파), logo(그림 주소), aka(다른 이름 — 쉼표로) |
 | `magicalogia` | 마기카로기아 마법(장서) | name, type, skill, target, cost, charge, effect, recite, enemy |
 | `bloodmoon` | 블러드문 어빌리티 | name, group, type, lv, skill, cost, effect, flavor 또는 desc(개요), enemy |
 | `bloodmoon_item` | 블러드문 아이템 | name, kind, effect, flavor 또는 desc(개요) |
@@ -51,6 +52,8 @@
 | `redblack_crest` · `redblack_lineage` · `redblack_law` | 적과 흑 문장 · 계보 · 반면 법칙 | name, group, effect / hp, restore, mana_b, mana_r, basic, noble, magic, systems |
 
 - `type` · `skill` 은 시트 드롭다운에 보이는 글자 그대로 (예: "공격", "폭력").
+- `shinobigami_clan` 은 룰 데이터의 **칸 목록**(시노비가미 › 유파 · 하위유파)에서 만든다 — 틀 `tpl/shinobigami.json` 의 유파 · 하위유파 optCols 에 `logo`(로고 주소) · `aka`(다른 이름)를 더했다. 말 = name, 하위유파의 상위 유파(parent) = group. 로고가 없는 말은 빼도 된다. 내보내기는 `sheet.lib.php` 의 `sht_r20_data`.
+- 시노비가미 인법 개요: 틀 인법 줄에 `eff2: desc`(개요) · `eff2Dash` — 룰 데이터 넣기(ruledata.php `rdp_dash`)가 효과의 마지막 `———` 줄부터 끝까지를 개요로 뗀다. [다시 받기] 한 번이면 지금 데이터도 나뉜다.
 - 블러드문 개요(플레이버): 홈페이지는 틀(`tpl/bloodmoon.json`)의 둘째 칸 `eff2: desc`(이름 '개요')에 둔다 — 어빌리티 · 아이템 모두 (2026-12-06 틀에서 어빌리티에도 생김). Roll20 자동완성은 `flavor` 가 없으면 `desc` 를 개요로 읽으므로 키를 바꾸지 않아도 된다. 붙여 넣기 머리줄은 '개요'.
 - `enemy` 는 **에너미 전용**(룰북에서 에너미만 쓰는 어빌리티 · 장서 · 인법)이면 `1`, 아니면 키를 뺀다. 따로 목록을 만들지 않고 **같은 목록 안에** 둔다 (Roll20 쪽이 읽는 주소 · 목록이 그대로이게).
 - 같은 목록 안에서 `name` 은 겹치지 않게 (겹치면 저장할 때 알려 주기).

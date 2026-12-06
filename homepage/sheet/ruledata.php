@@ -259,6 +259,20 @@ function rdp_spec(&$v, $def, $targets, $main, $effk) {
     }
     if ($used) { array_shift($lines); $v[$effk] = trim(implode("\n", $lines)); }
 }
+/* [개요 떼기] 틀의 eff2Dash(시노비가미 인법) — 효과에 줄표(——— · 두 개 이상)가 든 줄이 있으면 마지막 그 줄부터 끝까지를 둘째 칸(개요)으로.
+   ('범용 인법 ——— …' · '유파 : 히라사카 기관 ——— …' 머리째로 — Roll20 올인원 자동완성이 나누던 규칙과 같다)
+   둘째 칸을 따로 맞춰 값이 있으면 두지 않는다 · 첫 줄은 효과로 남긴다 (12-06) */
+function rdp_dash(&$v, $def, $effk) {
+    if ($effk === '' || empty($def['eff2']) || empty($def['eff2Dash'])) return;
+    $k2 = $def['eff2'];
+    if (!isset($v[$effk]) || $v[$effk] === '' || (isset($v[$k2]) && $v[$k2] !== '')) return;
+    $lines = explode("\n", $v[$effk]);
+    $at = -1;
+    foreach ($lines as $i => $l) if ($i > 0 && preg_match('/[\x{2014}\x{2015}\x{2500}]{2,}/u', $l)) $at = $i;
+    if ($at < 0) return;
+    $v[$k2] = trim(implode("\n", array_slice($lines, $at)));
+    $v[$effk] = trim(implode("\n", array_slice($lines, 0, $at)));
+}
 /* 맞춘 대로 넣는다(갈아 끼우기 · 더하기 — 아래) — 이름이 빈 줄은 건너뛴다. 이름 칸이 여러 줄이면 마지막 줄이 이름, 앞줄은 읽는 법.
    [머리줄이 또 나오면] 건너뛴다. [구획 줄] 이름 · 룰북이 비고 짧은 글 하나가 있는 줄(하스바 인군 · 공격 인법 …)은
    다음 줄들의 묶음 이름이 된다 — 룰 데이터 찾기에서 유파 이름으로 찾아진다(_grp).
@@ -333,6 +347,7 @@ function rdp_import($rule, $kind, $def, $rows, $map, $mode = 'swap', $dup = 'ski
         }
         if ($main !== '') $v[$main] = $name;
         rdp_spec($v, $def, $targets, $main, $effk);
+        rdp_dash($v, $def, $effk);
         $cols = array();
         foreach ($v as $k => $x) { if ($k === $main || $k === $sub || $k === '_book' || $k === 'enemy' || $x === '') continue; $cols[$k] = $x; }
         if ($all_enemy || (isset($v['enemy']) && rdp_flag($v['enemy']))) $cols['enemy'] = 1;
