@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.128.0
+// @version      1.129.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.128.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.129.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -263,7 +263,7 @@ const AIO_KEYS = [
     ["빠른 찾기", [["Ctrl+F", "열기 — > 로 시작하면 명령"], ["↑ ↓ · Enter", "고르기 · 실행"], ["Shift+Enter", "일괄 편집기에서 열기 (GM)"], ["Tab", "찾을 곳 고르기"], ["Ctrl+C", "장면 찾기에서 고른 묶음 복사"]]],
     ["창", [["Esc", "닫기"], ["머리줄 두 번 누르기", "접기 · 펴기"], ["머리줄 끌기", "옮기기"], ["손잡이 두 번 누르기", "기본 크기로"]]],
     ["일괄 편집기 (GM)", [["Ctrl+S", "저장"], ["Alt+↑ ↓", "다음 · 앞 문서"], ["두 번 누르기", "이름 바꾸기"], ["Shift+체크", "범위로 고르기"]]],
-    ["그 밖", [["대화 캡처", "메시지 누르기 · Shift 범위 · Esc 그만두기"], ["주크박스 서랍", "Shift+Enter 미리듣기 (나만)"], ["?", "이 창 (입력칸 밖에서)"]]],
+    ["그 밖", [["대화 캡처", "메시지 누르기 · Shift 범위 · Esc 그만두기"], ["주크박스 서랍", "Shift+Enter 미리듣기 (나만)"], ["주크박스 곡 Alt+누르기", "단독 재생 — 다른 곡은 멈춤 (미니 재생 줄 🔒 은 그대로)"], ["?", "이 창 (입력칸 밖에서)"]]],
 ];
 const showKeys = () => {
     const d = aioModal("aio-keys", "단축키", () => { if (d.open) d.close(); d.remove(); });
@@ -1121,6 +1121,10 @@ const aioUnesc = v => { v = String(v || ""); if (/[<>]/.test(v) || !/%(?:[0-9A-F
 // 이 방의 다른 플레이어 (나 빼고 · 접속한 사람 먼저 · 이름 순)
 const aioPlayers = () => (window.Campaign?.players?.models || []).filter(p => p.id !== window.currentPlayer?.id)
     .sort((a, b) => !!b.get("online") - !!a.get("online") || String(a.get("displayname") || "").localeCompare(String(b.get("displayname") || ""), "ko"));
+// 주크박스 잠근 곡 (🔒 미니 재생 줄): Alt+클릭 단독 재생 때 멈추지 않는다 — 이 브라우저에 곡 id 로
+const JB_LOCK = "r20_jb_lock";
+const jbLocks = () => { try { return new Set(JSON.parse(aioPref.get(JB_LOCK) || "[]")); } catch (e) { return new Set(); } };
+const jbLockToggle = id => { const s = jbLocks(); if (s.has(id)) s.delete(id); else s.add(id); aioPref.set(JB_LOCK, JSON.stringify([...s].slice(-60))); return s.has(id); };
 // 주크박스 목록의 곡 줄
 const aioJbRow = id => document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(id)}"]`);
 // ───────── 공용 알림 (UX 원칙 2): 저장 · 복사 · 실패를 같은 자리 · 같은 모양으로 ─────────
@@ -1359,7 +1363,7 @@ const DIRTY = { all: true, set: new Set() };
 // vw · vh 는 확대되지 않으므로 이 창들의 CSS 에선 var(--aio-z) 로 나눠 쓴다. (Roll20 창 안에 붙는 것 · 맵 위 단추줄은 제외)
 const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-keys, #r20-fmt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
 // 올인원이 만든 요소의 뿌리 (확대 안 받는 것 포함) — 숨김 · 체크박스 등 공용 규칙의 범위
-const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
+const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-jbx, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 설명) + 값 고르기 막대 .aio-seg — opts [[값, 글], …] · get() → 지금 값 · set(값) 뒤에 표시를 다시 맞춘다
 function aioSegRow(label, tip, opts, get, set) {
     const mk = aioMk;
@@ -2022,6 +2026,33 @@ const jukeboxRow = (() => {
         walk(list);
         return ids;
     };
+    // ── 목록 위 한 줄: 구분선(빈 재생목록) 바로가기 칩 · #태그 칩(누르면 서랍 찾기 칸에) — 바뀔 때만 다시 그림, 둘 다 없으면 숨김
+    let jbx = null, jbxSig = "", jbxT = 0;
+    const drawJbx = () => {
+        jbxT = 0;
+        const root = document.getElementById("jukeboxfolderroot");
+        if (!btnVisible.jbrow || !isGM() || !root) { jbx?.remove(); jbx = null; jbxSig = ""; return; }
+        const seps = [...root.querySelectorAll("li.dd-folder.r20jb-sep")].map(f => [f.dataset.globalfolderid, f.querySelector(":scope > .dd-content .folder-title")?.textContent.trim() || ""]).filter(x => x[1]);
+        const cnt = new Map();
+        if (btnVisible.jbdrawer) (window.Jukebox?.playlist?.models || []).forEach(m => tagList(m.get("tags")).forEach(t => cnt.set(t, (cnt.get(t) || 0) + 1)));
+        const tags = [...cnt].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko")).slice(0, 12);
+        const sig = JSON.stringify([seps, tags]);
+        if (jbx?.isConnected && jbx.nextElementSibling === root && sig === jbxSig) return;
+        jbxSig = sig;
+        if (!jbx) {
+            jbx = Object.assign(document.createElement("div"), { id: "r20-jbx" });
+            jbx.addEventListener("click", e => {
+                const b = e.target.closest("button");
+                if (b?.dataset.sep) return document.querySelector(`#jukeboxfolderroot li.dd-folder[data-globalfolderid="${CSS.escape(b.dataset.sep)}"]`)?.scrollIntoView({ block: "start" });
+                if (b?.dataset.tag != null) { const k = "#" + b.dataset.tag; FEAT.jbDrawer?.search?.(v => v.trim() === k ? "" : k); }
+            });
+        }
+        jbx.hidden = !seps.length && !tags.length;
+        jbx.innerHTML = (seps.length ? `<div class="rw" role="group" aria-label="구분선으로 가기">${seps.map(([id, n]) => `<button type="button" class="aio-chip sep" data-sep="${escAttr(id)}" title="'${escAttr(n)}' 로 가기">${escAttr(n)}</button>`).join("")}</div>` : "")
+            + (tags.length ? `<div class="rw" role="group" aria-label="태그로 찾기">${tags.map(([t, n]) => `<button type="button" class="aio-chip" data-tag="${escAttr(t)}" title="#${escAttr(t)} 곡 찾기 (${n}곡) — 서랍 찾기 칸에 · 다시 누르면 지우기">#${escAttr(t)}</button>`).join("")}</div>` : "");
+        if (jbx.nextElementSibling !== root) root.before(jbx);
+    };
+    const jbxSoon = () => { if (!jbxT) jbxT = setTimeout(drawJbx, 150); };
     let sepRaw = null, sepIds = new Set();
     const markSeps = () => {
         const raw = window.Campaign?.get?.("jukeboxfolder") || "[]";
@@ -2030,6 +2061,7 @@ const jukeboxRow = (() => {
             const on = sepIds.has(f.dataset.globalfolderid);
             if (f.classList.contains("r20jb-sep") !== on) f.classList.toggle("r20jb-sep", on);
         });
+        jbxSoon();
     };
     // 저널도 빈 폴더는 구분선으로 (폴더 몇십 개의 class 만 보므로 가볍다)
     let jSepRaw = null, jSepIds = new Set();
@@ -2145,6 +2177,7 @@ const jukeboxRow = (() => {
                 const label = document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(m.id)}"] .r20jb-vol span`);
                 if (label) label.textContent = Math.round(Number(m.get("volume")) || 0);
             });
+            window.Jukebox.playlist.on("change:tags add remove reset", jbxSoon);
             window.Jukebox.playlist.on("change:tags", m => {
                 const li = document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(m.id)}"]`);
                 if (li) tagOne(li);
@@ -2203,7 +2236,7 @@ const jukeboxRow = (() => {
     }, true);
     document.addEventListener("click", e => {
         const ti = btnVisible.jbrow && e.isTrusted && e.target.closest?.(TITLE);
-        if (ti) { e.preventDefault(); e.stopPropagation(); if (performance.now() - dropT > 300) playOf(ti); return; }      // 끌어 놓은 직후 click 은 무시
+        if (ti) { e.preventDefault(); e.stopPropagation(); if (performance.now() - dropT > 300) { if (e.altKey) solo(ti.closest("li.jukeboxitem").dataset.itemid); else playOf(ti); } return; }      // 끌어 놓은 직후 click 은 무시
         // 재생목록 제목 줄을 누르면 Roll20 의 +/− 단추를 대신 눌러 하위 트랙을 펼치거나 접는다 (구분선은 그대로)
         const head = btnVisible.jbrow && e.target.closest?.("#jukeboxfolderroot li.dd-folder:not(.r20jb-sep) > .dd-content");
         if (head && !e.target.closest(".playlistcontrols")) {
@@ -2254,6 +2287,7 @@ const jukeboxRow = (() => {
         document.body.classList.toggle("r20jb-on", on);
         if (on) { inject(); jbWatch.all().forEach(decorate); markSeps(); }
         else {
+            drawJbx();
             closeMenu();
             menu?.btn.remove();
             document.querySelectorAll("#jukebox .r20jb-hid").forEach(b => b.classList.remove("r20jb-hid"));
@@ -2265,13 +2299,30 @@ const jukeboxRow = (() => {
     setEnabled(btnVisible.jbrow);
     // 빠른 찾기가 쓴다: 곡 하나 재생 ↔ 정지 (줄이 없으면 false) · 지금 재생 중인지
     const toggle = id => { const li = aioJbRow(id); if (!li) return false; playOf(li); return true; };
+    // 단독 재생 (곡 이름 · 서랍 찾은 곡 Alt+클릭): 잠그지 않은 다른 곡을 멈추고 이 곡을 재생 — 곡마다 한 번씩만 저장
+    const solo = id => {
+        if (!isGM()) return;
+        const lock = jbLocks(), on = m => m.get("playing") && !m.get("softstop");
+        const stops = (window.Jukebox?.playlist?.models || []).filter(m => m.id !== id && on(m) && !lock.has(m.id));
+        stops.forEach(m => { if (!toggle(m.id)) m.save({ playing: false, softstop: false }); });
+        const me = window.Jukebox?.playlist?.get(id);
+        if (me && !on(me) && !toggle(id)) me.save({ playing: true, softstop: false });
+        aioToast(`단독 재생 · ${me?.get("title") || "곡"}${stops.length ? ` — ${stops.length}곡 멈춤` : ""}${lock.size ? " (🔒 잠근 곡은 그대로)" : ""}`, { kind: "ok", id: "jbsolo" });
+    };
     // 미니 재생 줄 · 서랍 곡 찾기에서 쓰는 길 (줄이 있어야 함 — 없으면 false)
     const fade = id => { const li = aioJbRow(id); if (li) fadeOut(li); return !!li; };
     const setVol = (id, v) => { const li = aioJbRow(id); if (li) setVolTo(li, v); return !!li; };
-    return { inject, setEnabled, toggle, playing: id => isPlaying(aioJbRow(id)), fade, setVol };
+    return { inject, setEnabled, toggle, solo, playing: id => isPlaying(aioJbRow(id)), fade, setVol };
 })();
 
 addCss(`
+        /* 주크박스 목록 위: 구분선 바로가기 · #태그 칩 (가로로 넘기기) */
+        #r20-jbx { display:flex; flex-direction:column; gap:3px; padding:4px 6px; border-bottom:1px solid var(--aio-line-3); }
+        #r20-jbx {
+            & .rw { display:flex; gap:3px; overflow-x:auto; padding-bottom:2px; }
+            & .aio-chip { flex:none; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+            & .sep { font-weight:700; }
+        }
         .r20-bgm-pv { cursor:pointer; margin-right:4px; font-size:var(--aio-fs-md); opacity:.6; text-decoration:none !important; user-select:none; }
         .r20-bgm-pv:hover, .r20-bgm-pv:focus-visible { opacity:1; }
         .r20-bgm-pv.on { opacity:1; filter:drop-shadow(0 0 2px var(--aio-accent)); }
@@ -2684,7 +2735,7 @@ const makeDrawer = cfg => {
         res.setAttribute("aria-label", "찾은 곡");
         res.hidden = true;
         res.addEventListener("mousedown", e => e.preventDefault());       // 입력칸 포커스 그대로
-        res.addEventListener("click", e => { const r = e.target.closest("[data-id]"); if (r) { at = +r.dataset.i; (e.target.closest(".pv") ? preview : play)(r.dataset.id); } });
+        res.addEventListener("click", e => { const r = e.target.closest("[data-id]"); if (r) { at = +r.dataset.i; if (e.altKey && !e.target.closest(".pv")) { FEAT.jukeboxRow?.solo?.(r.dataset.id); setTimeout(draw, 250); } else (e.target.closest(".pv") ? preview : play)(r.dataset.id); } });
         FEAT.bgmPreview?.onChange(syncPv);
         document.body.append(res);
     };
@@ -2794,7 +2845,14 @@ const makeDrawer = cfg => {
     window.addEventListener("resize", () => { if (on) { place(); FEAT.screenUI?.place(); } });
     const setEnabled = v => { if (!v) close(); };
     const halfTop = () => { if (!on || !half()) return null; const r = sideRect(); return r ? topOf(r) : null; };
-    const self = { setEnabled, leftEdge, halfTop, dockBottom, isOpen: () => on, open, close, show };
+    // 찾기 칸에 글 (값 또는 지금 글 → 새 글): 닫혀 있으면 연다
+    const search = v => {
+        if (!cfg.search || (!on && !open())) return;
+        const q = hd.querySelector(".q");
+        q.value = typeof v === "function" ? v(q.value) : v;
+        at = 0; find(); q.focus();
+    };
+    const self = { setEnabled, leftEdge, halfTop, dockBottom, isOpen: () => on, open, close, show, search };
     DRAWERS.push(self);
     return self;
 };
@@ -2893,6 +2951,7 @@ const jbMini = (() => {
             if (a === "show") return FEAT.jbDrawer?.show?.(id);
             if (a === "stop") { if (!FEAT.jukeboxRow?.toggle?.(id)) aioJbRow(id)?.querySelector("a.play")?.click(); return schedule(); }
             if (a === "fade") { FEAT.jukeboxRow?.fade?.(id); return schedule(); }
+            if (a === "lock") { const on = jbLockToggle(id); b.setAttribute("aria-pressed", String(on)); b.title = on ? "잠금 풀기 — Alt+클릭 단독 재생 때 이 곡도 멈춤" : "잠그기 — Alt+클릭 단독 재생 때 이 곡은 그대로 (환경음 등)"; return; }
         });
         bar.addEventListener("input", e => { const s = e.target.closest("input[type=range]"); if (s) s.nextElementSibling.textContent = s.value; });
         bar.addEventListener("change", e => {
@@ -2918,6 +2977,7 @@ const jbMini = (() => {
                 const name = track(id)?.get("title") || aioJbRow(id)?.querySelector(".title")?.textContent.trim() || "(제목 없음)", v = volOf(id);
                 return `<div class="r" data-id="${escAttr(id)}"><button type="button" data-a="show" class="nm" title="${escAttr(name)} — 서랍에서 보기">♪ ${escAttr(name)}</button>`
                     + '<button type="button" data-a="stop" class="ib" title="정지" aria-label="정지">■</button>'
+                    + `<button type="button" data-a="lock" class="ib lk" aria-pressed="${jbLocks().has(id)}" aria-label="${escAttr(name)} 잠금" title="${jbLocks().has(id) ? "잠금 풀기 — Alt+클릭 단독 재생 때 이 곡도 멈춤" : "잠그기 — Alt+클릭 단독 재생 때 이 곡은 그대로 (환경음 등)"}">🔒</button>`
                     + '<button type="button" data-a="fade" class="fd" title="페이드 아웃 — 정한 초 동안 0 까지 (정지는 직접) · 줄이는 중에 다시 누르면 멈춤">페이드</button>'
                     + `<input type="range" min="0" max="100" step="1" value="${v}" aria-label="${escAttr(name)} 볼륨"><span class="v">${v}</span>`
                     + (i === 0 ? '<button type="button" data-a="drawer" class="ib" title="주크박스 서랍 열기 · 닫기" aria-label="주크박스 서랍">▾</button>' : '<span class="ib"></span>') + "</div>";
@@ -2952,6 +3012,7 @@ addBundle({ place: "main", order: 1.06, group: "play", label: "주크박스 미�
     members: [["jbmini", "jbMini"]] });
 addCss(`
         /* 미니 재생 줄: 채팅(스크롤되는 #textchat) 맨 위에 붙어 있음 */
+        #r20-jbm .lk[aria-pressed="false"] { opacity:.35; filter:grayscale(1); }
         #r20-jbm { position:sticky; top:0; z-index:5; padding:2px 4px; border-bottom:1px solid var(--aio-line-4); background:var(--aio-accent-bg); color:var(--aio-ink-2); font:12px/1.4 sans-serif; }
         #r20-jbm {
             & .r { display:flex; align-items:center; gap:3px; height:var(--aio-h-sm); }
