@@ -1,0 +1,100 @@
+{
+  "rule": "shinobigami",
+  "name": "시노비가미",
+  "aliases": ["시노비가미", "시노비", "忍神", "Shinobigami", "SHINOBIGAMI"],
+  "theme": { "band": "#1c1f2e", "ink": "#f3eee6", "accent": "#d0453a", "word": "SHINOBIGAMI" },
+  "rdata": [
+    { "data": "ogimod", "label": "오의 개조", "eff": "eff", "effLabel": "내용",
+      "src": "https://docs.google.com/spreadsheets/d/15PgQX2gla9x_GgRPZoZJiyuyQZ_5sOLsVTOAoFaiptM/edit#gid=1142920535",
+      "cols": [
+        { "k": "name", "label": "개조", "main": true, "aka": ["이름", "개발 이름"] },
+        { "k": "type", "label": "장단", "type": "select", "opts": ["강점", "결점"] },
+        { "k": "target", "label": "추가 가능 오의" }
+      ] }
+  ],
+  "sections": [
+    { "kind": "head", "img": true, "sub": "ruby",
+      "fields": [
+        { "k": "school", "label": "유파", "span": 4, "type": "select", "free": true, "mates": true, "opts": ["하스바 인군", "쿠라마 신류", "하구레모노", "히라사카 기관", "사립 오토기 학원", "오니의 혈통"],
+          "optCols": [ { "k": "law", "label": "법식", "multi": true }, { "k": "enemy", "label": "숙적", "of": "school" } ],
+          "fill": { "law": "law", "enemy": "enemy" } },
+        { "k": "subschool", "label": "하위유파", "span": 4, "mates": true,
+          "optCols": [ { "k": "parent", "label": "상위 유파", "of": "school" }, { "k": "law", "label": "법식", "multi": true },
+                       { "k": "enemy", "label": "숙적", "of": "subschool" }, { "k": "cond", "label": "조건", "multi": true } ],
+          "filter": { "parent": "school" },
+          "fill": { "school": "parent", "sublaw": "law", "subenemy": "enemy", "cond": "cond" } },
+        { "k": "rank", "label": "계급", "span": 4 },
+        { "k": "age", "label": "나이", "span": 2 },
+        { "k": "sex", "label": "성별", "span": 2 },
+        { "k": "cover", "label": "사회적 신분", "span": 5 },
+        { "k": "belief", "label": "신념", "span": 3 },
+        { "k": "merit", "label": "공적", "span": 3, "type": "num" },
+        { "label": "생명력", "span": 3, "from": "sk", "part": "alive" }
+      ]
+    },
+    { "kind": "fields", "label": "법식 · 숙적 · 조건", "tip": true,
+      "fields": [
+        { "k": "law", "label": "유파 법식", "type": "multi", "span": 6 },
+        { "k": "sublaw", "label": "하위유파 법식", "type": "multi", "span": 6 },
+        { "k": "enemy", "label": "유파 숙적", "span": 6 },
+        { "k": "subenemy", "label": "하위유파 숙적", "span": 6 },
+        { "k": "cond", "label": "조건", "type": "multi", "span": 12 }
+      ] },
+    { "kind": "skills", "k": "sk", "gapSide": "left", "label": "특기 리스트", "wrap": true, "hiFrom": "school",
+      "hiMap": { "하스바": "기술", "쿠라마": "체술", "하구레모노": "인술", "히라사카": "모술", "오토기": "전술", "오니": "요술" },
+      "heads": ["기술", "체술", "인술", "모술", "전술", "요술"],
+      "cols": [
+        ["기기술", "불의 술", "물의 술", "침술", "암기", "의상술", "포승술", "등반술", "고문술", "손괴술", "굴삭술"],
+        ["기승술", "포술", "수리검술", "손놀림", "신체조작", "보법", "주법", "비행술", "격투술", "도검술", "괴력"],
+        ["생존술", "잠복술", "도주술", "도청술", "복화술", "은형술", "변장술", "향술", "분신술", "은폐술", "제육감"],
+        ["의술", "독술", "함정술", "조사술", "사기술", "대인술", "예능", "미인계", "괴뢰술", "유언비어", "경제력"],
+        ["병량술", "동물사역", "야전술", "지형활용", "의지", "용병술", "기억술", "색적술", "암호술", "전달술", "인맥"],
+        ["이형화", "소환술", "사령술", "결계술", "봉인술", "언령술", "환술", "동술", "천리안", "빙의술", "주술"]
+      ]
+    },
+    { "kind": "rows", "k": "ninpo", "label": "인법 리스트", "layout": "lines", "eff": "eff", "data": "ninpo", "add": "인법",
+      "src": "https://docs.google.com/spreadsheets/d/15PgQX2gla9x_GgRPZoZJiyuyQZ_5sOLsVTOAoFaiptM/edit#gid=386770789",
+      "cols": [
+        { "k": "name", "label": "인법명", "main": true, "aka": ["인법명", "인법", "이름"] },
+        { "k": "type", "label": "타입", "chip": true, "type": "select", "free": true, "opts": ["공격", "서포트", "장비"] },
+        { "k": "skill", "label": "지정 특기", "type": "skill" },
+        { "k": "range", "label": "간격" },
+        { "k": "cost", "label": "코스트" }
+      ],
+      "defaults": [ { "name": "접근전 공격", "type": "공격", "skill": "자유", "range": "1", "cost": "없음" } ]
+    },
+    { "kind": "rows", "k": "bg", "label": "배경", "span": 6, "layout": "lines", "eff": "eff", "data": "background", "add": "배경",
+      "src": "https://docs.google.com/spreadsheets/d/15PgQX2gla9x_GgRPZoZJiyuyQZ_5sOLsVTOAoFaiptM/edit#gid=431825956",
+      "cols": [
+        { "k": "name", "label": "배경", "main": true, "aka": ["배경명", "이름"] },
+        { "k": "kind", "label": "종류", "chip": true, "type": "select", "free": true, "opts": ["장점", "단점"] },
+        { "k": "merit", "label": "공적점" }
+      ] },
+    { "kind": "rows", "k": "ogi", "label": "오의", "span": 6, "layout": "lines", "eff": "eff", "effLabel": "설명", "add": "오의", "max": 2,
+      "cols": [
+        { "k": "name", "label": "오의명", "main": true, "aka": ["오의명", "오의"] },
+        { "k": "kind", "label": "오의효과", "chip": true, "type": "select", "free": true, "opts": ["크리티컬 히트", "범위 공격", "불사신", "절대 방어", "판정 방해", "추가 행동", "완전 성공", "지원 공격", "생환", "혼전"] },
+        { "k": "skill", "label": "지정 특기", "type": "skill" },
+        { "k": "mod", "label": "개조 장/단", "words": "ogimod" }
+      ] },
+    { "kind": "counters", "k": "tools", "label": "닌자도구", "span": 4, "items": ["병량환", "신통환", "둔갑부"] },
+    { "kind": "rows", "k": "emo", "label": "인물란", "span": 8, "layout": "table", "add": "인물",
+      "eff": "desc", "effLabel": "설명", "effPub": true,
+      "cols": [
+        { "k": "name", "label": "인물명", "main": true, "find": ["character"] },
+        { "k": "where", "label": "거처", "type": "check", "w": "36px" },
+        { "k": "sec", "label": "비밀", "type": "check", "w": "36px" },
+        { "k": "ogi", "label": "오의", "type": "check", "w": "36px" },
+        { "k": "emo", "label": "감정", "type": "select", "free": true, "opts": ["공감", "불신", "우정", "분노", "애정", "질투", "충성", "모멸", "동경", "열등감", "광신", "살의"] },
+        { "k": "dir", "label": "+/−", "type": "sign", "w": "40px" }
+      ] },
+    { "kind": "stack", "span": 6, "sections": [
+      { "kind": "text", "k": "mission", "label": "사명", "vis": "pub", "visSel": true },
+      { "kind": "text", "k": "secret", "label": "비밀", "vis": "cur", "visSel": true, "lines": 3 }
+    ] },
+    { "kind": "stack", "span": 6, "sections": [
+      { "kind": "text", "k": "memo", "label": "메모", "vis": "pub", "visSel": true },
+      { "kind": "sessions", "label": "참가 세션" }
+    ] }
+  ]
+}
