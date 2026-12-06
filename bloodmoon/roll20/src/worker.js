@@ -250,9 +250,9 @@ on('clicked:repeating_followers:roll clicked:repeating_followers:ab1 clicked:rep
 });
 
 // 목록 줄 채팅 출력: 아이템 · 행복&배덕 · 관계 · 지배력 (설명은 플레이버로)
-on('clicked:repeating_items:say', e => { const row = rowOf(e, 'items'); if (row) getAttrs(['name', 'kind', 'count', 'effect'].map(k => row + k), v => {
-  const a = pickRow(row, v, ['name', 'kind', 'count', 'effect']), rare = /레어/.test(a.kind);
-  post('&{template:bloodmoon}' + field('title', a.name || '아이템') + field(rare ? 'sub' : 'item', rare ? '레어아이템' : '아이템') + field('count', a.count) + field('effect', a.effect));
+on('clicked:repeating_items:say', e => { const row = rowOf(e, 'items'); if (row) getAttrs(['name', 'kind', 'count', 'effect', 'flavor'].map(k => row + k), v => {
+  const a = pickRow(row, v, ['name', 'kind', 'count', 'effect', 'flavor']), rare = /레어/.test(a.kind);       // 개요(flavor)는 어빌리티처럼 흐린 글로
+  post('&{template:bloodmoon}' + field('title', a.name || '아이템') + field(rare ? 'sub' : 'item', rare ? '레어아이템' : '아이템') + field('count', a.count) + field('effect', a.effect) + field('flavor', a.flavor));
 }); });
 on('clicked:repeating_happiness:say', e => { const row = rowOf(e, 'happiness'); if (row) getAttrs(['kind', 'name', 'link', 'power', 'flavor'].map(k => row + k), v => { const a = pickRow(row, v, ['kind', 'name', 'link', 'power', 'flavor']); info(`【${a.kind || '행복'}】 ${a.name}`, '', [['링크', a.link && `《${a.link}》`], ['강도', a.power]], '', a.flavor); }); });
 on('clicked:repeating_dominance:say', e => { const row = rowOf(e, 'dominance'); if (row) getAttrs(['name', 'link', 'power', 'flavor'].map(k => row + k), v => { const a = pickRow(row, v, ['name', 'link', 'power', 'flavor']); info(`【지배력】 ${a.name}`, '', [['링크', a.link && `《${a.link}》`], ['강도', a.power]], '', a.flavor); }); });

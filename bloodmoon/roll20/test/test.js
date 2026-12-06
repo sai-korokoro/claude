@@ -217,6 +217,10 @@ const has = (name, s, sub) => { const ok = String(s).includes(sub); ok ? pass++ 
   s.set(`${it}_kind`, '레어아이템'); await s.settle(); s.click('say', it); await s.settle();
   has('rare item card', last().macro, '{{title=붕대}} {{sub=레어아이템}} {{count=2}}');
   has('user text sanitized', last().macro, '{{effect=회복 ｛｛x｝｝ [ [1d6] ]}}');
+  eq('item without flavor: no flavor field', /\{\{flavor=/.test(last().macro), false);
+  s.set(`${it}_flavor`, '심연여학원의 교칙'); await s.settle(); s.click('say', it); await s.settle();
+  has('item flavor after effect', last().macro, '{{effect=회복 ｛｛x｝｝ [ [1d6] ]}} {{flavor=심연여학원의 교칙}}');
+  has('item row has its own flavor box', HTML, 'name="attr_flavor" placeholder="개요…"');
   s.set(`${h1}_name`, '가족'); s.set(`${h1}_link`, '일상'); await s.settle(); s.click('say', h1); await s.settle();
   has('happiness card', last().macro, '{{title=【행복】 가족}} {{k1=링크}} {{v1=《일상》}} {{k2=강도}} {{v2=1}}');
 

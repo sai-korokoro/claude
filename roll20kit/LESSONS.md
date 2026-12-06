@@ -65,7 +65,7 @@
 
 
 - 폴더: `<시트 이름>/` 에 html · css · sheet.json · 미리보기 png (+ images/)
-- 미리보기 png 는 **견본 값 없는 빈 시트**로 찍는다 (견본 값은 AI 가 만든 티가 난다 — 2026-11-28 사용자 요청). 가상 Roll20(view.js)의 시트 iframe 을 내용 높이만큼, 폭 870px
+- 미리보기 png 는 **견본 값 없는 빈 시트**로 찍는다 (견본 값은 AI 가 만든 티가 난다 — 2026-11-28 사용자 요청). 가상 Roll20(view.js)의 시트 iframe 을 내용 높이만큼, 폭 870px — `roll20kit/preview.js`
 - ✔ sheet.json: html · css · authors · roll20userid · preview · instructions · legacy
 - 포크 `sai-korokoro/Blood-Moon-Korean-` 에 upstream master 에서 새 브랜치 → 사용자가 compare 링크로 PR
 - 커밋 제목 꼴: `[시트 이름] New Sheet: …` · `[시트 이름] Bugfix: …`

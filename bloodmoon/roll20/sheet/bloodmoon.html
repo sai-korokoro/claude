@@ -244,7 +244,7 @@
       <div class="lh it"><span></span><span>아이템</span><span>분류</span><span>개수</span></div>
       <fieldset class="repeating_items">
         <div class="li it"><input type="hidden" name="attr_row" value=""><button type="action" name="act_say" class="say" title="채팅에 출력"></button><input type="text" name="attr_name" placeholder="아이템"><select class="pill" name="attr_kind"><option value="아이템" selected>아이템</option><option value="레어아이템">레어아이템</option></select><input type="number" name="attr_count" min="0">
-          <div class="auto"><span class="mir eff" name="attr_effect"></span><textarea class="at eff" name="attr_effect" placeholder="효과…" rows="1"></textarea></div></div>
+          <div class="auto"><span class="mir eff" name="attr_effect"></span><textarea class="at eff" name="attr_effect" placeholder="효과…" rows="1"></textarea></div><div class="auto"><span class="mir eff fl" name="attr_flavor"></span><textarea class="at eff fl" name="attr_flavor" placeholder="개요…" rows="1"></textarea></div></div>
       </fieldset>
     </div>
     <div>
@@ -645,9 +645,9 @@ on('clicked:repeating_followers:roll clicked:repeating_followers:ab1 clicked:rep
 });
 
 // 목록 줄 채팅 출력: 아이템 · 행복&배덕 · 관계 · 지배력 (설명은 플레이버로)
-on('clicked:repeating_items:say', e => { const row = rowOf(e, 'items'); if (row) getAttrs(['name', 'kind', 'count', 'effect'].map(k => row + k), v => {
-  const a = pickRow(row, v, ['name', 'kind', 'count', 'effect']), rare = /레어/.test(a.kind);
-  post('&{template:bloodmoon}' + field('title', a.name || '아이템') + field(rare ? 'sub' : 'item', rare ? '레어아이템' : '아이템') + field('count', a.count) + field('effect', a.effect));
+on('clicked:repeating_items:say', e => { const row = rowOf(e, 'items'); if (row) getAttrs(['name', 'kind', 'count', 'effect', 'flavor'].map(k => row + k), v => {
+  const a = pickRow(row, v, ['name', 'kind', 'count', 'effect', 'flavor']), rare = /레어/.test(a.kind);       // 개요(flavor)는 어빌리티처럼 흐린 글로
+  post('&{template:bloodmoon}' + field('title', a.name || '아이템') + field(rare ? 'sub' : 'item', rare ? '레어아이템' : '아이템') + field('count', a.count) + field('effect', a.effect) + field('flavor', a.flavor));
 }); });
 on('clicked:repeating_happiness:say', e => { const row = rowOf(e, 'happiness'); if (row) getAttrs(['kind', 'name', 'link', 'power', 'flavor'].map(k => row + k), v => { const a = pickRow(row, v, ['kind', 'name', 'link', 'power', 'flavor']); info(`【${a.kind || '행복'}】 ${a.name}`, '', [['링크', a.link && `《${a.link}》`], ['강도', a.power]], '', a.flavor); }); });
 on('clicked:repeating_dominance:say', e => { const row = rowOf(e, 'dominance'); if (row) getAttrs(['name', 'link', 'power', 'flavor'].map(k => row + k), v => { const a = pickRow(row, v, ['name', 'link', 'power', 'flavor']); info(`【지배력】 ${a.name}`, '', [['링크', a.link && `《${a.link}》`], ['강도', a.power]], '', a.flavor); }); });
