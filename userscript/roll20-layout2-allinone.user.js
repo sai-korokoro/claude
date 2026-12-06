@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.127.0
+// @version      1.128.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.127.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.128.0";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -177,10 +177,7 @@ function updateSadamButtonStyle(btn) {
 // ── 귓속말 모드: [귓] 을 켜면 입력칸 위에 대상 칩 → 보낼 때 /w "이름" 을 붙인다 (desc · 사담 · 커스텀 단추와는 하나만)
 // 대상 = 이 방 플레이어(나 빼고 · 접속한 사람 먼저) + GM(내가 GM 이 아니면). 대상을 안 골랐으면 보내지 않고 알린다 (모두에게 잘못 보내지 않게)
 const whisperTargets = () => {
-    const me = window.currentPlayer?.id;
-    const ps = (window.Campaign?.players?.models || []).filter(p => p.id !== me)
-        .map(p => ({ id: p.id, name: String(p.get("displayname") || "").replace(/"/g, "").trim(), on: !!p.get("online") }))
-        .filter(p => p.name).sort((a, b) => (b.on - a.on) || a.name.localeCompare(b.name, "ko"));
+    const ps = aioPlayers().map(p => ({ id: p.id, name: String(p.get("displayname") || "").replace(/"/g, "").trim(), on: !!p.get("online") })).filter(p => p.name);
     return isGM() ? ps : [...ps, { id: "gm", name: "GM", gm: true }];
 };
 const whisperName = () => {
@@ -1121,6 +1118,9 @@ const aioBlob = (m, f, ms = 8000) => new Promise(ok => {
 });
 // 옛 escape() 글 풀기 — HTML(< >)이거나 %xx 가 없으면 그대로 (이미 풀린 글을 다시 풀어 깨지 않게)
 const aioUnesc = v => { v = String(v || ""); if (/[<>]/.test(v) || !/%(?:[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})/.test(v)) return v; try { return unescape(v); } catch (e) { return v; } };
+// 이 방의 다른 플레이어 (나 빼고 · 접속한 사람 먼저 · 이름 순)
+const aioPlayers = () => (window.Campaign?.players?.models || []).filter(p => p.id !== window.currentPlayer?.id)
+    .sort((a, b) => !!b.get("online") - !!a.get("online") || String(a.get("displayname") || "").localeCompare(String(b.get("displayname") || ""), "ko"));
 // 주크박스 목록의 곡 줄
 const aioJbRow = id => document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(id)}"]`);
 // ───────── 공용 알림 (UX 원칙 2): 저장 · 복사 · 실패를 같은 자리 · 같은 모양으로 ─────────
@@ -11383,6 +11383,24 @@ const scenNav = (() => {
     let win = null, cur = null, heads = [], chs = [], selId = null, spyT = 0, posT = 0, hitAt = -1, hits = [], picked = "";
     // 장면 갈래 (GM): view = 오른쪽에 무엇을 (scen 시나리오 본문 · scn 장면 로그)
     const FOLD = "r20_sn_fold";
+    // 클릭 넣기: 켜 두면 본문 문단(p · 인용 · 목록 줄)을 눌러 채팅 입력칸에 넣는다(보내지는 않음). 넣은 문단은 흐리게 + ✓ —
+    // 핸드아웃마다 문단 글의 짧은 지문으로 기억 (새로고침해도 남고, 핸드아웃을 고쳐도 같은 글이면 그대로)
+    const CLK = "r20_sn_click", SENT = "r20_sn_sent", PARA = ":is(.cb, .gm) :is(p, blockquote, li)";
+    const clickOn = () => aioPref.get(CLK) === "1";
+    const sentAll = () => { try { return JSON.parse(aioPref.get(SENT) || "{}") || {}; } catch (e) { return {}; } };
+    const paraKey = el => { let h = 5381; for (const ch of el.textContent.replace(/\s+/g, " ").trim()) h = (h * 33 ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
+    const markSent = sec => {
+        const got = new Set(sentAll()[sec.dataset.id] || []);
+        let any = false;
+        sec.querySelectorAll(PARA).forEach(el => { const on = got.has(paraKey(el)); el.classList.toggle("sent", on); any ||= on; });
+        sec.classList.toggle("has-sent", any);
+    };
+    const setSent = (sec, keys) => {
+        const all = sentAll();
+        if (keys?.length) all[sec.dataset.id] = keys.slice(-500); else delete all[sec.dataset.id];
+        aioPref.set(SENT, JSON.stringify(all));
+        markSent(sec);
+    };
     let view = "scen", scnId = null, lgRows = [], lgAt = -1, bdPos = 0, subbed = false, permSub = false;
     const SA = () => FEAT.quickFind?.scene;
     const gmScn = () => isGM() && !!SA();
@@ -11395,13 +11413,19 @@ const scenNav = (() => {
         const old = recent().find(r => r.path === path) || {};
         aioPref.set(REC, JSON.stringify([{ ...old, path, at: Date.now(), ...extra }, ...recent().filter(r => r.path !== path)].slice(0, 12)));
     };
+    const putChat = t => {
+        const ta = document.querySelector("#textchat-input textarea");
+        if (!ta) return;
+        ta.value = ta.value ? ta.value.replace(/\s*$/, "") + "\n" + t : t;
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    };
     const canSee = m => isGM() || String(m.get("inplayerjournals") || "").split(",").some(x => x === "all" || x === window.currentPlayer?.id);
     const shared = m => !!String(m.get("inplayerjournals") || "").trim();
     // ── 보는 사람 (GM): 핸드아웃 보기 권한(inplayerjournals) 칩 · 📢 보여주기 · ↗ Roll20 창 · 목차 줄의 동그라미 ──
     const H = id => window.Campaign?.handouts?.get?.(id);
     const seeList = m => String(m.get("inplayerjournals") || "").split(",").map(x => x.trim()).filter(Boolean);
-    const people = () => (window.Campaign?.players?.models || []).filter(p => p.id !== window.currentPlayer?.id)
-        .sort((a, b) => !!b.get("online") - !!a.get("online") || String(a.get("displayname") || "").localeCompare(String(b.get("displayname") || ""), "ko"));
+    const people = aioPlayers;
     const pcol = p => /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(p.get("color") || "") ? p.get("color") : "#888888";
     const pnm = p => String(p.get("displayname") || "?").trim();
     // 목차 줄 오른쪽: 볼 수 있는 사람 — 저널 탭처럼 플레이어 색 점 (모두 공개면 모든 플레이어)
@@ -11682,6 +11706,7 @@ const scenNav = (() => {
         win.innerHTML = '<div class="hd"><span class="aio-drag" aria-hidden="true" title="끌어서 옮기기">⠿</span><button type="button" data-a="toc" class="ib aio-ib tg" title="목차 접기 · 펴기" aria-label="목차">☰</button><b class="nm">시나리오</b><span class="mt"></span>'
             + '<button type="button" data-a="warn" class="ib aio-ib warn" hidden title="플레이어에게 공개된 핸드아웃이 있어요">⚠</button>'
             + '<button type="button" data-a="cfg" class="ib aio-ib cfgb" hidden aria-pressed="false" title="장면 매크로 연결" aria-label="장면 매크로 연결">⚙</button>'
+            + '<button type="button" data-a="clk" class="ib aio-ib clk" aria-pressed="false" aria-label="클릭 넣기" title="클릭 넣기 — 켜면 본문 문단을 눌러 채팅 입력칸에 넣어요 (보내지는 않음). 넣은 문단은 흐리게 · ✓">☝</button>'
             + '<button type="button" data-a="pick" class="ib aio-ib" title="시나리오(저널 폴더) 고르기" aria-label="시나리오 고르기">📁</button>'
             + '<span class="dkw"></span>'
             + '<button type="button" data-a="pin" class="ib aio-ib pin" title="이 자리 · 크기 기억" aria-pressed="false">📌</button><button type="button" data-a="x" class="ib aio-ib" aria-label="닫기">✕</button></div>'
@@ -11758,19 +11783,29 @@ const scenNav = (() => {
             }
             if (a === "pin") { const on = !pinned(); aioPref.set(PIN, String(on)); b.setAttribute("aria-pressed", String(on)); return on ? keep() : place(); }
             if (a === "warn") return aioToast("플레이어에게 공개된 핸드아웃:\n" + (cur?.items || []).filter(it => it.m && shared(it.m)).map(it => "· " + it.m.get("name")).join("\n"), { kind: "info", ms: 8000 });
+            if (a === "clk") { const on = !clickOn(); aioPref.set(CLK, on ? "1" : ""); win.classList.toggle("clk", on); b.setAttribute("aria-pressed", String(on)); return; }
+            if (a === "unsent") { const sec = b.closest("section.ch"); if (sec) setSent(sec, []); return; }
             if (a === "put" || a === "copy") {
                 const t = picked;           // 고를 때 잡아 둔 글 (그사이 다른 곳을 눌러도)
                 $(".fl").hidden = true;
                 if (win.contains(getSelection().anchorNode)) getSelection().removeAllRanges();
                 if (!t) return;
                 if (a === "copy") return copyText(t);
-                const ta = document.querySelector("#textchat-input textarea");
-                if (!ta) return;
-                ta.value = ta.value ? ta.value.replace(/\s*$/, "") + "\n" + t : t;
-                ta.dispatchEvent(new Event("input", { bubbles: true }));
-                ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+                putChat(t);
             }
         });
+        // 클릭 넣기: 문단을 누르면 (글을 끌어 고른 때 · 링크 · 단추는 빼고)
+        $(".bd").addEventListener("click", e => {
+            if (!clickOn() || !getSelection()?.isCollapsed || e.target.closest("a, button, input, select, textarea")) return;
+            const el = e.target.closest(PARA), sec = el?.closest("section.ch");
+            const t = el?.innerText.replace(/\n{3,}/g, "\n\n").trim();
+            if (!t || !sec) return;
+            putChat(t);
+            const k = paraKey(el), keys = (sentAll()[sec.dataset.id] || []).filter(x => x !== k);
+            setSent(sec, [...keys, k]);
+        });
+        win.classList.toggle("clk", clickOn());
+        win.querySelector('[data-a="clk"]').setAttribute("aria-pressed", String(clickOn()));
         // 글을 끌어 고르면 그 위에 [입력칸에 넣기] [복사]
         win.addEventListener("mouseup", () => setTimeout(() => {
             const sel = getSelection(), fl = $(".fl"), bd = $(".bd");
@@ -11870,6 +11905,7 @@ const scenNav = (() => {
             const h = document.createElement("h3");
             h.className = "cht";
             h.append(Object.assign(document.createElement("span"), { className: "cn", textContent: it.m.get("name") || "(이름 없음)" }));
+            h.insertAdjacentHTML("beforeend", '<button type="button" class="rs aio-ib" data-a="unsent" title="이 장의 넣은 표시 지우기" aria-label="넣은 표시 지우기">↺</button>');
             if (isGM()) h.insertAdjacentHTML("beforeend", headHtml(it.m));
             sec.append(h);
             chs.push({ id: it.id, sec, key: !!it.key, name: it.m.get("name") || "" });
@@ -11892,6 +11928,7 @@ const scenNav = (() => {
                 g.append(Object.assign(document.createElement("div"), { className: "gmt", textContent: "GM 메모" }), clean(aioUnesc(gm)));
                 secs[k].append(g);
             }
+            markSent(secs[k]);
         }));
         if (cur !== f) return;
         // 목차: 장 이름만 (v1.112.3 — 본문에서 제목 줄을 뽑던 것은 핸드아웃마다 서식이 달라 자주 어긋나서 뺐다)
@@ -12217,6 +12254,14 @@ addCss(`
         #r20-sn { position:fixed; z-index:calc(var(--aio-z-win) + 1); display:flex; flex-direction:column; min-width:200px; min-height:140px; color:var(--aio-ink-2); font:12px/1.6 sans-serif; overflow:hidden; resize:both; box-sizing:border-box; }
         #r20-sn {
             & > *, & .hd *, & .tb *, & .toc *, & .pk *, & .fl * { box-sizing:border-box; }
+            /* 클릭 넣기: 문단에 마우스를 올리면 옅게 · 넣은 문단은 흐리게 + ✓ · 장 제목 옆 ↺ (넣은 것이 있을 때만) */
+            &.clk .bd :is(.cb, .gm) :is(p, blockquote, li) { cursor:pointer; border-radius:var(--aio-r-sm); }
+            &.clk .bd :is(.cb, .gm) :is(p, blockquote, li):hover { background:color-mix(in srgb, var(--aio-accent) 8%, transparent); }
+            & .bd .sent { opacity:.55; }
+            & .bd .sent::before { content:"✓ "; color:var(--aio-ok); font-weight:700; }
+            & .cht .rs { display:none; margin-left:2px; }
+            & .hd .clk[aria-pressed="true"] { background:var(--aio-accent-bg); color:var(--aio-accent); box-shadow:var(--aio-ring-in); }
+            &.clk section.has-sent .cht .rs { display:inline-flex; }
             &:focus { outline:none; }
             & .hd { cursor:move; touch-action:none; user-select:none; }
             & .nm { flex:0 1 auto; min-width:0; max-width:40%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--aio-fs-md); }
@@ -16593,19 +16638,51 @@ const valueBoard = (() => {
         if (!rows.length) return hide();
         if (!box) {
             box = document.createElement("div");
-            box.id = "r20-vb"; box.setAttribute("role", "status"); box.title = "끌어서 옮기기 · 두 번 누르면 포트레이트 옆으로";
-            box.addEventListener("pointerdown", e => aioDragFrom(box, e, (x, y) => { aioPref.set(POS, JSON.stringify([x, y])); }));
-            box.addEventListener("dblclick", () => { aioPref.del(POS); place(); });
+            box.id = "r20-vb"; box.setAttribute("role", "group"); box.title = "끌어서 옮기기 · 두 번 누르면 포트레이트 옆으로 · 값에 마우스를 올리면 − +";
+            box.addEventListener("pointerdown", e => { if (!e.target.closest("button, input, i[role]")) aioDragFrom(box, e, (x, y) => { aioPref.set(POS, JSON.stringify([x, y])); }); });
+            box.addEventListener("dblclick", e => { if (e.target.closest("button, input, i[role]")) return; aioPref.del(POS); place(); });
+            box.addEventListener("click", e => {
+                const d = e.target.closest("button.dn"), i = e.target.closest("i[role]");
+                if (d) {
+                    const n = d.closest("span[data-n]").dataset.n, a = boardC && aioAttrs.find(boardC, n), v = +(a?.get("current") ?? NaN);
+                    if (Number.isFinite(v)) setVal(n, v + (+d.dataset.d) * (e.shiftKey ? 5 : 1));
+                } else if (i) editAt(i);
+            });
+            box.addEventListener("keydown", e => { const i = e.target.closest("i[role]"); if (i && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); editAt(i); } });
             document.body.appendChild(box);
         }
+        if (editing) return;            // 고치는 중에는 다시 그리지 않는다 (입력칸이 사라지지 않게)
+        boardC = c;
         const av = c.get("avatar"), nm = c.get("name") || "";
         box.setAttribute("aria-label", `${nm}의 값`);
         box.innerHTML = (av ? `<img class="aio-th" src="${escAttr(sizedUrl ? sizedUrl(av, "thumb") : av)}" alt="" draggable="false">` : "")
             + `<div class="vs">` + rows.map(([n, l]) => {
-                const a = aioAttrs.find(c, n), v = String(a?.get("current") ?? ""), x = String(a?.get("max") ?? "");
-                return `<span><b>${escAttr(l)}</b><i>${escAttr(v === "" ? "–" : v)}${x !== "" ? "/" + escAttr(x) : ""}</i></span>`;
+                const a = aioAttrs.find(c, n), v = String(a?.get("current") ?? ""), x = String(a?.get("max") ?? ""), num = a && v.trim() !== "" && Number.isFinite(+v);
+                return `<span data-n="${escAttr(n)}"><b>${escAttr(l)}</b>${num ? `<button type="button" class="dn" data-d="-1" title="1 빼기 (Shift: 5)" aria-label="${escAttr(l)} 1 빼기">−</button>` : ""}`
+                    + `<i${a ? ` tabindex="0" role="button" title="눌러서 고치기" aria-label="${escAttr(l)} 고치기"` : ""}>${escAttr(v === "" ? "–" : v)}</i>${x !== "" ? `<u>/${escAttr(x)}</u>` : ""}`
+                    + `${num ? `<button type="button" class="dn" data-d="1" title="1 더하기 (Shift: 5)" aria-label="${escAttr(l)} 1 더하기">+</button>` : ""}</span>`;
             }).join("") + "</div>";
         place();
+    };
+    // 값 바꾸기: 시트 속성의 current 를 바로 저장 (Roll20 이 방 모두에게 맞춘다)
+    let editing = false, boardC = null;
+    const setVal = (n, v) => { const a = boardC && aioAttrs.find(boardC, n); if (a) a.save({ current: v }); };
+    const editAt = i => {
+        const span = i.closest("span[data-n]"), n = span?.dataset.n, a = boardC && aioAttrs.find(boardC, n);
+        if (!a) return;
+        editing = true;
+        const v0 = String(a.get("current") ?? ""), inp = aioMk("input", "aio-in sm");
+        inp.value = v0; inp.setAttribute("aria-label", "값");
+        i.replaceWith(inp); inp.focus(); inp.select();
+        let done = false;
+        const end = save => {
+            if (done) return; done = true; editing = false;
+            const v = inp.value.trim();
+            if (save && v !== v0) setVal(n, v !== "" && Number.isFinite(+v) && Number.isFinite(+v0) ? +v : v);
+            draw(boardC);
+        };
+        inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.isComposing) return; if (e.key === "Enter") { e.preventDefault(); end(true); } else if (e.key === "Escape") { e.preventDefault(); end(false); } });
+        inp.addEventListener("blur", () => end(false));
     };
     // 자리: 끌어 옮긴 자리가 있으면 그 자리 (두 번 누르면 풀림). 없으면 내 포트레이트에 붙인다 —
     // 포트레이트가 세로로 늘어서 있으면 오른쪽 위, 가로로 늘어서 있으면 위(왼쪽 아래 자리) · 아래(왼쪽 위 자리)
@@ -16649,6 +16726,16 @@ addCss(`
             & span { display:flex; justify-content:space-between; gap:8px; height:15px; padding:0 4px; background:var(--aio-float); }
             & b { max-width:76px; overflow:hidden; font-weight:700; white-space:nowrap; text-overflow:ellipsis; }
             & i { font-style:normal; font-variant-numeric:tabular-nums; white-space:nowrap; }
+            /* − + 는 마우스를 올린 줄에만 (자리는 늘 잡아 두어 판이 흔들리지 않게) · 숫자를 누르면 그 자리에서 고치기 */
+            & span { align-items:center; gap:2px; }
+            & b { margin-right:auto; padding-right:6px; }
+            & .dn { visibility:hidden; display:inline-flex; align-items:center; justify-content:center; width:13px; height:13px; margin:0; padding:0; border:0; border-radius:var(--aio-r-sm); background:var(--aio-bg-4); color:var(--aio-ink-3); font:700 11px/13px sans-serif; cursor:pointer; }
+            & span:is(:hover, :focus-within) .dn { visibility:visible; }
+            & .dn:hover { background:var(--aio-accent); color:var(--aio-ink-inv); }
+            & i[role] { cursor:text; }
+            & i[role]:hover { text-decoration:underline dotted; }
+            & u { text-decoration:none; color:var(--aio-ink-4); font-variant-numeric:tabular-nums; }
+            & input { width:52px; height:15px; margin:0; padding:0 3px; font-size:var(--aio-fs-sm); }
         }
 `);
 addFeature("valueBoard", valueBoard);
