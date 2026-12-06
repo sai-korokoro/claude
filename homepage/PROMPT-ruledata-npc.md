@@ -39,8 +39,8 @@
 | `insane` | 인세인 특기 · 어빌리티 | name, type, skill, effect, enemy |
 | `shinobigami` | 시노비가미 인법 | name, group(유파), type, skill, range, cost, effect, enemy |
 | `magicalogia` | 마기카로기아 마법(장서) | name, type, skill, target, cost, charge, effect, recite, enemy |
-| `bloodmoon` | 블러드문 어빌리티 | name, group, type, lv, skill, cost, effect, flavor, enemy |
-| `bloodmoon_item` | 블러드문 아이템 | name, kind, effect |
+| `bloodmoon` | 블러드문 어빌리티 | name, group, type, lv, skill, cost, effect, flavor(개요), enemy |
+| `bloodmoon_item` | 블러드문 아이템 | name, kind, effect, flavor(개요) |
 | `bloodmoon_follower` | 블러드문 팔로워 종별 | name, desc(개요), special(특수능력), upper(상위특수능력) |
 | `futari_action` | 둘이서 수사 액션 | name, group(탐정 · 조수 · 둘이서 · 게스트 · 클래스), class, book, type, cost, effect |
 | `futari_class` | 둘이서 수사 클래스 | name, group(탐정 · 조수 · 형사), book, skills, actions(자동 습득 액션 이름 ' / ' 로), pick(둘 중 하나면 1) |
@@ -51,6 +51,7 @@
 | `redblack_crest` · `redblack_lineage` · `redblack_law` | 적과 흑 문장 · 계보 · 반면 법칙 | name, group, effect / hp, restore, mana_b, mana_r, basic, noble, magic, systems |
 
 - `type` · `skill` 은 시트 드롭다운에 보이는 글자 그대로 (예: "공격", "폭력").
+- 블러드문 개요(플레이버)는 `flavor` — `bloodmoon` · `bloodmoon_item` 목록에서는 붙여 넣기 머리줄 **개요 · 설명**을 `flavor` 로 읽는다 (팔로워 종별 `bloodmoon_follower` 의 개요는 그대로 `desc`). Roll20 쪽은 `flavor` 가 없으면 `desc` 도 개요로 읽으므로, 이미 `desc` 로 들어간 레코드는 그대로 둬도 된다 (2026-12-06).
 - `enemy` 는 **에너미 전용**(룰북에서 에너미만 쓰는 어빌리티 · 장서 · 인법)이면 `1`, 아니면 키를 뺀다. 따로 목록을 만들지 않고 **같은 목록 안에** 둔다 (Roll20 쪽이 읽는 주소 · 목록이 그대로이게).
 - 같은 목록 안에서 `name` 은 겹치지 않게 (겹치면 저장할 때 알려 주기).
 
@@ -70,7 +71,7 @@
 ### 관리 화면 `ruledata.admin.php`
 
 - 위쪽 탭: 목록마다 하나 (목록은 코드 한 곳의 표에서 — 새 목록은 그 표에 한 줄만 더하면 되게). 탭마다 그 목록의 레코드 표 + 찾기(이름 · 효과 글자 일부)
-- 줄을 누르면 고치기 칸(목록마다 위 표의 키만 · effect · desc · special · upper 는 여러 줄 글칸 · enemy 는 [에너미 전용] 체크) · 저장 · 지우기(확인) · 복제
+- 줄을 누르면 고치기 칸(목록마다 위 표의 키만 · effect · desc · flavor · special · upper 는 여러 줄 글칸 · enemy 는 [에너미 전용] 체크) · 저장 · 지우기(확인) · 복제
 - 표 위에 걸러 보기 [전체 / 일반 / 에너미 전용] · 표에서 에너미 전용 줄은 꼬리표로 표시
 - **붙여 넣기로 한꺼번에 넣기**: 엑셀 · 구글 시트에서 복사한 표(탭 구분)를 붙여 넣으면 첫 줄을 머리(키 이름 또는 한국어 머리: 이름 · 유파 · 그룹 · 타입 · 지정특기 · 간격 · 목표 · 코스트 · 충전 · 효과 · 주문 · 분류 · 개요 · 특수능력 · 상위특수능력 · 레벨 · 에너미 · 에너미전용)로 읽어 미리보기 → [넣기]. 이름이 같은 것은 [덮어쓰기 / 건너뛰기] 고르기
   - 에너미 칸 값은 `1 · O · ○ · Y · 예 · TRUE · 에너미` 를 1 로, 빈 칸 · 그 밖은 일반으로

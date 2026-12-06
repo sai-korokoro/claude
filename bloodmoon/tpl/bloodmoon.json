@@ -62,7 +62,7 @@
         { "name": "경증광기", "type": "상주", "cost": "×", "skill": "없음" },
         { "name": "중증광기", "type": "상주", "cost": "×", "skill": "없음" }
       ] },
-    { "kind": "rows", "k": "items", "label": "아이템", "span": 6, "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "설명", "data": "item", "add": "아이템",
+    { "kind": "rows", "k": "items", "label": "아이템", "span": 6, "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "개요", "data": "item", "add": "아이템",
       "cols": [
         { "k": "name", "label": "아이템", "main": true, "aka": ["아이템명", "이름"] },
         { "k": "kind", "label": "분류", "chip": true, "aka": ["분류"] },

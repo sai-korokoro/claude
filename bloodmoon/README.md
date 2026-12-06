@@ -13,5 +13,6 @@
 - 이름은 `원어⏎이름` 두 줄 — 홈페이지 넣기가 마지막 줄을 이름, 앞줄을 원어(ruby)로 나눈다.
 - `룰북` 열(기본룰북 · 길티 위치즈)은 룰 데이터 찾기의 룰북 거르기가 된다.
 - 룰 데이터 넣기는 그 종류를 통째로 갈아 끼우므로 서플리먼트도 같은 탭에 둔다.
-- `개요`(플레이버)는 어빌리티 줄의 둘째 줄(`eff2: desc`)로 들어간다 — 서버 `skin/board/character/sheet/tpl/bloodmoon.json` 을 `tpl/bloodmoon.json` 으로 바꿔 올린다.
+- `개요`(플레이버)는 어빌리티 · 아이템 줄의 둘째 줄(`eff2: desc`, 이름 '개요')로 들어간다 — 서버 `skin/board/character/sheet/tpl/bloodmoon.json` 을 `tpl/bloodmoon.json` 으로 바꿔 올린다.
+- 룰 데이터(자동완성)의 개요 키는 `flavor` (아이템 엑셀의 '설명' 열도 개요) — `homepage/PROMPT-ruledata-npc.md`.
 - `레벨제한` · `비고` 열은 틀에 칸이 없어 넣지 않는다.
