@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.131.3
+// @version      1.132.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.131.3";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.132.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -15324,13 +15324,28 @@ const bulkEditor = (() => {
     // Roll20 굴림 질문 ?{…|…} 안에 넣을 글: | · } (comma 면 , 도) 를 HTML 문자 번호로
     const qEsc = (v, comma = true) => { v = String(v).replace(/\|/g, "&#124;").replace(/\}/g, "&#125;"); return comma ? v.replace(/,/g, "&#44;") : v; };
     const DIVIDER = /^-{3,}$/;
-    const buildRollMacro = (question, text) => {
+    // card = { tpl, title, res } 면 채팅 카드: 고른 값에 '보이는 이름}} {{결과 칸=[[1t[표]]]' 를 넣어 제목이 보이는 이름이 되게
+    //   (} { 는 HTML 문자 번호 — Roll20 이 질문을 고른 값으로 바꾼 뒤 풀어서 칸 두 개가 된다)
+    const buildRollMacro = (question, text, card) => {
         const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
         const split = l => { const i = l.lastIndexOf(","); return i < 0 ? [l, l] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; };
         const tables = lines.filter(l => !DIVIDER.test(l));
-        if (tables.length === 1 && lines.length === 1) return `[[1t[${split(lines[0])[1]}]]]`;
-        return `[[1t[?{${qEsc(question)}|` + lines.map(l => DIVIDER.test(l) ? "------------------------------" : split(l).map(x => qEsc(x)).join(",")).join("|") + "}]]]";
+        const one = tables.length === 1 && lines.length === 1;
+        if (!card) {
+            if (one) return `[[1t[${split(lines[0])[1]}]]]`;
+            return `[[1t[?{${qEsc(question)}|` + lines.map(l => DIVIDER.test(l) ? "------------------------------" : split(l).map(x => qEsc(x)).join(",")).join("|") + "}]]]";
+        }
+        const T = `&{template:${card.tpl}} `;
+        if (one) { const [n, t] = split(lines[0]); return `${T}{{${card.title}=${n}}} {{${card.res}=[[1t[${t}]]]}}`; }
+        return `${T}{{${card.title}=?{${qEsc(question)}|` + lines.map(l => {
+            if (DIVIDER.test(l)) return "------------------------------";
+            const [n, t] = split(l);
+            return `${qEsc(n)},${qEsc(n)}&#125;&#125; &#123;&#123;${qEsc(card.res)}=[[1t[${qEsc(t)}]]]`;
+        }).join("|") + "}}}";
     };
+    // 채팅 카드 틀 미리 채움 [틀, 보일 이름, 제목 칸, 결과 칸] · 고른 값은 이 방에 기억
+    const CARD_PRE = [["default", "Roll20 기본", "name", "결과"], ["bloodmoon", "블러드문", "title", "effect"]];
+    const cardKey = () => "r20_be_rmcard_" + (window.campaign_id || "");
     const openRollMacro = list => {
         const t = cur(), tables = t.roots.filter(x => list.includes(x) && !x.deleted);       // 목록 순서대로
         const nameIn = el("input", { class: "aio-in r20be-in", value: "표굴림", "aria-label": "매크로 이름" });
@@ -15338,11 +15353,33 @@ const bulkEditor = (() => {
         const ta = el("textarea", { class: "aio-in r20be-in mono", "aria-label": "목록", value: tables.map(x => `${x.cur.name}, ${x.cur.name}`).join("\n") });
         const tokCb = el("input", { type: "checkbox" });
         const prev = el("div", { class: "r20be-mprev" });
-        const draw = () => { prev.textContent = buildRollMacro(qIn.value, ta.value); };
+        // 모양: 굴림만 · 채팅 카드
+        let sv = {};
+        try { sv = JSON.parse(aioPref.get(cardKey()) || "{}") || {}; } catch (e) { /* 처음 */ }
+        let isCard = !!sv.on;
+        const tplIn = el("input", { class: "aio-in r20be-in", value: sv.tpl || "default", "aria-label": "카드 틀 이름 (시트의 rolltemplate)" });
+        const tIn = el("input", { class: "aio-in r20be-in", value: sv.title || "name", "aria-label": "제목 칸" });
+        const rIn = el("input", { class: "aio-in r20be-in", value: sv.res || "결과", "aria-label": "결과 칸" });
+        const tplSel = el("select", { class: "aio-in r20be-in", "aria-label": "카드 틀" }, ...CARD_PRE.map(([v, l]) => el("option", { value: v }, l)), el("option", { value: "" }, "직접 입력"));
+        const syncSel = () => { const pre = CARD_PRE.find(([v, , a, b]) => v === tplIn.value.trim() && a === tIn.value.trim() && b === rIn.value.trim()); tplSel.value = pre ? pre[0] : ""; tplIn.hidden = !!pre; };
+        tplSel.addEventListener("change", () => { const pre = CARD_PRE.find(([v]) => v === tplSel.value); if (pre) [tplIn.value, , tIn.value, rIn.value] = pre; tplIn.hidden = !!pre; if (!pre) tplIn.focus(); draw(); });
+        const cardRow = el("div", { class: "r20be-grid r20be-rmcard" }, field("카드 틀", el("span", { class: "r20be-rmtpl" }, tplSel, tplIn)), el("div", { class: "r20be-grid" }, field("제목 칸", tIn), field("결과 칸", rIn)));
+        const segBtns = [["roll", "굴림만"], ["card", "채팅 카드"]].map(([v, l]) => el("button", { type: "button", role: "radio", "data-v": v, onclick: () => { isCard = v === "card"; draw(); } }, l));
+        const shape = el("div", { class: "qe-mode" }, el("span", { class: "r20be-lb" }, "모양"), el("div", { class: "aio-seg", role: "radiogroup", "aria-label": "모양" }, ...segBtns));
+        const card = () => isCard && tplIn.value.trim() && tIn.value.trim() && rIn.value.trim() ? { tpl: tplIn.value.trim(), title: tIn.value.trim(), res: rIn.value.trim() } : null;
+        const keep = () => aioPref.set(cardKey(), JSON.stringify({ on: isCard, tpl: tplIn.value.trim(), title: tIn.value.trim(), res: rIn.value.trim() }));
+        const draw = () => {
+            segBtns.forEach(b => { const on = (b.dataset.v === "card") === isCard; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+            cardRow.hidden = !isCard;
+            prev.textContent = buildRollMacro(qIn.value, ta.value, card());
+        };
         [qIn, ta].forEach(x => x.addEventListener("input", draw));
+        [tplIn, tIn, rIn].forEach(x => x.addEventListener("input", () => { syncSel(); draw(); }));
+        syncSel();
         openDialog("굴림 매크로 만들기", close => [
             el("span", { class: "r20be-note" }, `고른 굴림표 ${tables.length}개 · 한 줄에 '보이는 이름, 표 이름' · 줄 순서 = 메뉴 순서 · '---' 줄은 구분선`),
             el("div", { class: "r20be-grid" }, field("매크로 이름", nameIn), field("질문 문구", qIn)),
+            shape, cardRow,
             field("목록", ta),
             el("div", { class: "r20be-fld" }, el("span", { class: "r20be-lb" }, "미리보기"), prev),
             el("div", { class: "r20be-acts" },
@@ -15350,12 +15387,14 @@ const bulkEditor = (() => {
                 el("span", { class: "r20be-flex" }),
                 el("button", { type: "button", class: "aio-btn r20be-sec", onclick: close }, "취소"),
                 el("button", { type: "button", class: "aio-btn r20be-sec", onclick: async () => {
+                    keep();
                     const ok = await copyText(prev.textContent);
                     setStatus(ok ? "매크로 내용을 복사했습니다" : "복사하지 못했습니다 — 미리보기를 직접 복사해 주세요", ok ? "ok" : "err");
                 } }, "복사만"),
                 el("button", { type: "button", class: "aio-btn pri r20be-pri", onclick: () => {
                     if (!macrosColl()) { setStatus("매크로를 아직 불러오지 못했습니다 — [복사만]을 써 주세요", "err"); return; }
                     if (!S.macros) S.macros = buildTab("macros");
+                    keep();
                     const m = mkNode("new:" + uid(), "macro", null, { name: nameIn.value.trim() || "표굴림", action: prev.textContent, share: "", token: tokCb.checked });
                     m.isNew = true; m.loaded = true;
                     S.macros.roots.push(m);
@@ -16261,6 +16300,8 @@ addCss(`
             & .r20be-ta.mono { font-family:Consolas, monospace; font-size:var(--aio-fs-md); }
             /* 매크로 선택지 편집 (?{…} 표) */
             & .qe-mode { display:flex; align-items:center; gap:10px; } & .qe-mode .r20be-lb { margin:0; }
+            /* 굴림 매크로 만들기 › 채팅 카드: 틀 고르기(+ 직접 입력 칸) · 제목 칸 · 결과 칸 */
+            & .r20be-rmtpl { display:flex; gap:6px; } & .r20be-rmtpl > * { flex:1; min-width:0; }
             & .r20be-qe { display:flex; flex-direction:column; gap:8px; }
             & .qe-info { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); }
             & .qe-info .qe-s { width:auto; height:var(--aio-h-sm); padding:0 6px; font-family:Consolas, monospace; font-size:var(--aio-fs-md); }
