@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.125.4
+// @version      1.125.5
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.125.4";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.125.5";     // @version 과 같이 올린다
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -930,6 +930,23 @@ const aioMk = (tag, cls, txt) => Object.assign(document.createElement(tag), cls 
 // 잠깐 기다리기 (await aioSleep(80)) · 이 브라우저에서 겹치지 않는 짧은 id (앞머리 + 시각 + 무작위 n글자)
 const aioSleep = ms => new Promise(r => setTimeout(r, ms));
 const aioId = (pre = "", n = 4) => pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 2 + n);
+// 한글 초성: aioCho("하루카") → "ㅎㄹㅋ" (한글 음절이 아닌 글자는 그대로)
+const AIO_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const aioCho = t => [...t].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k <= 11171 ? AIO_CHO[Math.floor(k / 588)] : c; }).join("");
+// Roll20 그림 주소를 크기(thumb · med · max · original) · 물음표 뒤 · http(s) 를 뺀 키로 — 같은 그림인지 견줄 때
+const aioImgKey = u => r20img(u).replace(/^https?:/i, "").replace(/[?#].*$/, "").replace(/\/(?:thumb|med|max|original)\.[a-z0-9]+$/i, "");
+// Roll20 모델 값 숫자로 (없거나 숫자가 아니면 d) · 지금 페이지
+const aioNum = (m, k, d = 0) => { const v = parseFloat(m.get(k)); return Number.isFinite(v) ? v : d; };
+const aioPage = () => window.Campaign?.activePage?.() || null;
+// 핸드아웃 · 캐릭터의 긴 글(notes · gmnotes · bio …) 받기 → 글, 시간 초과(ms) · 오류면 null (빈 글 "" 과 다르게)
+const aioBlob = (m, f, ms = 8000) => new Promise(ok => {
+    const t = setTimeout(() => ok(null), ms);
+    try { m._getLatestBlob(f, v => { clearTimeout(t); ok(v ?? ""); }); } catch (e) { clearTimeout(t); ok(null); }
+});
+// 옛 escape() 글 풀기 — HTML(< >)이거나 %xx 가 없으면 그대로 (이미 풀린 글을 다시 풀어 깨지 않게)
+const aioUnesc = v => { v = String(v || ""); if (/[<>]/.test(v) || !/%(?:[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})/.test(v)) return v; try { return unescape(v); } catch (e) { return v; } };
+// 주크박스 목록의 곡 줄
+const aioJbRow = id => document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(id)}"]`);
 // ───────── 공용 알림 (UX 원칙 2): 저장 · 복사 · 실패를 같은 자리 · 같은 모양으로 ─────────
 // aioToast(글, { kind:"ok"|"info"|"err"|"busy", id, undo:fn, act:[{ label, fn }], ms, prog:[n, 전체] }) → { set(글, 옵션), close() }
 // 맵 아래 가운데(채팅 판 왼쪽까지) · 최대 3개 · 같은 id 는 그 자리에서 바꿈 · ok/info 는 5초 뒤 사라짐(마우스를 올리면 멈춤) · err/busy 는 닫을 때까지
@@ -1297,6 +1314,7 @@ const CORE_CSS = `
         :is(${AIO_ROOTS})[hidden], :is(${AIO_ROOTS}) [hidden] { display:none !important; }
         @media (prefers-reduced-motion: reduce) {
             .r20jb-fade.on, #r20-jbm .fd.on, .r20home.busy, :is(#r20-mapshot, #custom-capture-copy, .ui-dialog-titlebar .r20shot) .spin, #textchat .content > .message.r20qf-flash, .r20wm-pin.flash { animation:none !important; }
+            #r20-mapshot .tray { transition:none !important; }
             :is(${AIO_ZOOMED}), :is(${AIO_ZOOMED}) *, :is(${AIO_ZOOMED}) *::before, :is(${AIO_ZOOMED}) *::after, body.r20lt-on .master-toolbar-outer, .aio-t { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
         }
         /* 공용 알림 (aioToast) — 맵 아래 가운데, 위로 쌓임 */
@@ -1314,7 +1332,6 @@ const CORE_CSS = `
             & button:focus-visible { outline:2px solid var(--aio-accent-mid); outline-offset:1px; }
         }
         @keyframes aio-t-in { from { opacity:0; transform:translateY(6px); } }
-        @media (prefers-reduced-motion: reduce) { .aio-t { animation:none; } }
         /* 공용 부품: − + 한 쌍 (썸네일 · 아이콘 크기) — 기본 26px, .sm 22px
            앞의 :is(…) 는 Roll20 대화창 · 메뉴 안 단추 규칙보다 세게 하려는 것 (id 가 섞여 있어 우선순위가 올라감) */
         .aio-pm { display:inline-flex; flex-shrink:0; gap:2px; }
@@ -1527,7 +1544,7 @@ const CORE_CSS = `
 // 받는 쪽: fn(곡 줄 목록, 재생목록 구조가 바뀌었을 수 있음)
 const jbWatch = (() => {
     const subs = new Set();
-    const OWN = ".r20jb-vol, .r20jb-loop, .r20-bgm-pv, .r20jb-step";       // 우리가 붙인 것은 무시
+    const OWN = ".r20jb-vol, .r20jb-loop, .r20-bgm-pv";       // 우리가 붙인 것은 무시
     let watched = null;
     const all = () => [...document.querySelectorAll("#jukebox li.jukeboxitem")];
     const run = (lis, folders) => subs.forEach(fn => { try { fn(lis, folders); } catch (e) { aioErr("주크박스 처리", e); } });
@@ -1677,7 +1694,6 @@ const jukeboxRow = (() => {
     const held = (() => { try { return new Map(Object.entries(JSON.parse(aioPref.get("r20jb_held") || "{}"))); } catch (e) { return new Map(); } })();
     const keepHeld = () => { aioPref.set("r20jb_held", JSON.stringify(Object.fromEntries(held))); };
     const fading = new Map();       // 곡 id → 페이드 멈추기
-    const rowOf = id => document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(id)}"]`);
     const isPlaying = li => li?.querySelector("a.play")?.dataset.isplaying === "true";
     // Roll20 슬라이더 값을 바꿔 원래 처리기를 태우고, 안 먹으면 모델에 직접 저장
     const step = (li, dir) => {
@@ -1710,10 +1726,10 @@ const jukeboxRow = (() => {
         if (!held.has(id)) { held.set(id, v0); keepHeld(); }
         const steps = Math.max(1, Math.round(FADE * 5));
         let i = 0;
-        const mark = on => rowOf(id)?.querySelector(".r20jb-fade")?.classList.toggle("on", on);
+        const mark = on => aioJbRow(id)?.querySelector(".r20jb-fade")?.classList.toggle("on", on);
         const stop = () => { clearInterval(t); fading.delete(id); mark(false); };
         const t = setInterval(() => {
-            const row = rowOf(id) || li;            // Roll20 이 줄을 다시 그려도 지금 줄로
+            const row = aioJbRow(id) || li;            // Roll20 이 줄을 다시 그려도 지금 줄로
             if (!isPlaying(row)) return stop();     // 그사이 정지를 누르면 거기서 끝
             i++;
             setVolTo(row, Math.round(v0 * (1 - i / steps)));
@@ -1801,39 +1817,10 @@ const jukeboxRow = (() => {
     const markSeps = () => {
         const raw = window.Campaign?.get?.("jukeboxfolder") || "[]";
         if (raw !== sepRaw) { sepRaw = raw; sepIds = emptyFolders(raw); }
-        let changed = false;
         document.querySelectorAll("#jukeboxfolderroot li.dd-folder[data-globalfolderid]").forEach(f => {
             const on = sepIds.has(f.dataset.globalfolderid);
-            if (f.classList.contains("r20jb-sep") !== on) { f.classList.toggle("r20jb-sep", on); changed = true; }
+            if (f.classList.contains("r20jb-sep") !== on) f.classList.toggle("r20jb-sep", on);
         });
-        watchRoot();
-        if (changed) { measured = false; if (rootShown) measureSoon(); }
-    };
-    // 안의 곡을 재생목록 제목 글자 자리까지 들여 쓰도록 실제 위치를 한 번 잰다 (Roll20 여백이 바뀌어도 맞게).
-    // 위치 읽기는 화면 계산을 강제하므로, 목록이 보일 때(ResizeObserver) 한 번만 재서 #jukeboxfolderroot 에 넣는다
-    let measured = false, rootShown = false, roRoot = null, mPending = false;
-    const measure = () => {
-        mPending = false;
-        const root = document.getElementById("jukeboxfolderroot");
-        if (measured || !btnVisible.jbrow || !root) return;
-        const t = root.querySelector("li.dd-folder:not(.r20jb-sep) > .dd-content .folder-title");
-        const r = t?.getBoundingClientRect();
-        if (!r?.width) return;
-        const ind = Math.round(r.left - t.closest("li.dd-folder").getBoundingClientRect().left) + "px";
-        if (root.style.getPropertyValue("--r20jb-ind") !== ind) root.style.setProperty("--r20jb-ind", ind);
-        measured = true;
-    };
-    const measureSoon = () => { if (!mPending) { mPending = true; requestAnimationFrame(measure); } };
-    const ro = new ResizeObserver(es => {
-        rootShown = es[es.length - 1].contentRect.width > 0;
-        if (rootShown && !measured) measure();
-    });
-    const watchRoot = () => {
-        const root = document.getElementById("jukeboxfolderroot");
-        if (!root || root === roRoot) return;
-        if (roRoot) ro.unobserve(roRoot);
-        roRoot = root; measured = false; rootShown = false;
-        ro.observe(root);
     };
     // 저널도 빈 폴더는 구분선으로 (폴더 몇십 개의 class 만 보므로 가볍다)
     let jSepRaw = null, jSepIds = new Set();
@@ -1999,7 +1986,7 @@ const jukeboxRow = (() => {
     // 볼륨을 되돌리면 Roll20 이 그 줄을 다시 그려 손에 든 재생 단추가 문서에서 떨어진다 → 조금 뒤 지금 줄의 단추를 누른다
     const playOf = ti => {
         const li = ti.closest("li.jukeboxitem"), id = li.dataset.itemid;
-        const press = () => (rowOf(id) || li).querySelector("a.play")?.click();
+        const press = () => (aioJbRow(id) || li).querySelector("a.play")?.click();
         if (restoreHeld(li)) setTimeout(press, 60); else press();
     };
     document.addEventListener("keydown", e => {
@@ -2056,7 +2043,7 @@ const jukeboxRow = (() => {
     };
     const setEnabled = on => {
         document.body.classList.toggle("r20jb-on", on);
-        if (on) { inject(); jbWatch.all().forEach(decorate); markSeps(); measured = false; if (rootShown) measureSoon(); }
+        if (on) { inject(); jbWatch.all().forEach(decorate); markSeps(); }
         else {
             closeMenu();
             menu?.btn.remove();
@@ -2068,11 +2055,11 @@ const jukeboxRow = (() => {
     };
     setEnabled(btnVisible.jbrow);
     // 빠른 찾기가 쓴다: 곡 하나 재생 ↔ 정지 (줄이 없으면 false) · 지금 재생 중인지
-    const toggle = id => { const li = rowOf(id); if (!li) return false; playOf(li); return true; };
+    const toggle = id => { const li = aioJbRow(id); if (!li) return false; playOf(li); return true; };
     // 미니 재생 줄 · 서랍 곡 찾기에서 쓰는 길 (줄이 있어야 함 — 없으면 false)
-    const fade = id => { const li = rowOf(id); if (li) fadeOut(li); return !!li; };
-    const setVol = (id, v) => { const li = rowOf(id); if (li) setVolTo(li, v); return !!li; };
-    return { inject, setEnabled, toggle, playing: id => isPlaying(rowOf(id)), fade, setVol };
+    const fade = id => { const li = aioJbRow(id); if (li) fadeOut(li); return !!li; };
+    const setVol = (id, v) => { const li = aioJbRow(id); if (li) setVolTo(li, v); return !!li; };
+    return { inject, setEnabled, toggle, playing: id => isPlaying(aioJbRow(id)), fade, setVol };
 })();
 
 addCss(`
@@ -2083,7 +2070,6 @@ addCss(`
         /* 주크박스 한 줄 보기: Roll20 요소는 그대로 두고 배치·크기만 바꾼다 (.playbackcontrol 을 풀어 한 줄 flex 로) */
         body.r20jb-on #jukebox .instructions { display:none !important; }
         body.r20jb-on #jukebox .secondarycontrols { display:flex !important; align-items:center; gap:8px; margin:2px 0 6px !important; }
-        .r20jb-step { display:none; }
         /* 폴더 닫기 단추 (저널 · 주크박스) */
         body.r20jb-on :is(#jukebox, #journal) .r20-fold { height:var(--aio-h-sm); margin:0 !important; padding:0 6px !important; font-size:9px; line-height:20px; white-space:nowrap; }
         /* ☰ 주크박스 설정 · 숨긴 Roll20 단추 · 위쪽(제목 · 지금 재생 중) 여백 줄이기 */
@@ -2161,7 +2147,7 @@ addCss(`
                 & li.jukeboxitem { position:relative !important; min-height:0 !important; height:auto !important; margin:0 !important; padding:0 !important; }
                 /* 끌기 손잡이(☰)는 안 보이게 두고, 곡 줄을 길게 누르면 jukeboxRow 가 대신 눌러 순서 바꾸기를 시작한다 */
                 & li.jukeboxitem > .dd-handle { position:absolute !important; left:0 !important; top:0 !important; bottom:0 !important; width:0 !important; opacity:0 !important; pointer-events:none !important; height:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:none !important; transform:none !important; overflow:hidden !important; text-indent:0 !important; font-size:0 !important; display:flex !important; align-items:center; justify-content:center; cursor:grab; }
-                & li.jukeboxitem > .dd-handle::before { display:none !important; content:"" !important; position:static !important; display:block !important; margin:0 !important; font-size:9px !important; line-height:1 !important; color:var(--aio-ink-5) !important; opacity:0; }
+                & li.jukeboxitem > .dd-handle::before { content:"" !important; position:static !important; display:block !important; margin:0 !important; font-size:9px !important; line-height:1 !important; color:var(--aio-ink-5) !important; opacity:0; }
                 & li.jukeboxitem > .dd-handle::after { display:none !important; }
                 & li.jukeboxitem > .dd-content { user-select:none; display:flex !important; align-items:center !important; gap:0; float:none !important; position:relative !important; left:auto !important; width:auto !important; height:auto !important; min-height:26px !important; margin:0 !important; padding:0 !important; border:0 !important; border-bottom:1px solid rgba(128,128,128,0.12) !important; background:none; }
                 & li.jukeboxitem.r20jb-lift > .dd-content { background:color-mix(in srgb, var(--aio-accent) 10%, transparent) !important; }
@@ -2535,7 +2521,7 @@ const makeDrawer = cfg => {
     };
     const play = id => {
         if (FEAT.bgmPreview?.current()) FEAT.bgmPreview.stop();         // 모두에게 재생하면 미리듣기는 멈춤
-        const li = document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(id)}"]`);
+        const li = aioJbRow(id);
         if (!FEAT.jukeboxRow?.toggle?.(id)) li?.querySelector("a.play")?.click();
         setTimeout(draw, 250);         // Roll20 이 재생 표시를 바꾼 뒤
     };
@@ -2568,7 +2554,7 @@ const makeDrawer = cfg => {
     // 곡 하나를 서랍에서 보여 주기 (미니 재생 줄의 곡 이름)
     const show = id => {
         if (!on && !open()) return;
-        const li = document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(id)}"]`);
+        const li = aioJbRow(id);
         if (!li?.getClientRects().length) return;
         li.scrollIntoView({ block: "center" });
         li.classList.add("r20jbd-flash");
@@ -2675,7 +2661,6 @@ const jbMini = (() => {
     let bar = null, t = 0, sig = "", busy = false, bound = false, mo = null, watched = false;
     const onJb = () => schedule();
     const track = id => window.Jukebox?.playlist?.get?.(id);
-    const rowOf = id => document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(id)}"]`);
     // 지금 나오는 곡: 주크박스 줄의 재생 표시(Roll20 이 그린 것) — 줄이 아직 없으면 곡 모델로
     const playingIds = () => {
         if (document.querySelector("#jukebox li.jukeboxitem"))
@@ -2683,7 +2668,7 @@ const jbMini = (() => {
         return (window.Jukebox?.playlist?.models || []).filter(m => m.get("playing") && !m.get("softstop")).map(m => m.id);
     };
     const volOf = id => Math.round(Number(track(id)?.get("volume")) || 0);
-    const fadingOf = id => !!rowOf(id)?.querySelector(".r20jb-fade.on");
+    const fadingOf = id => !!aioJbRow(id)?.querySelector(".r20jb-fade.on");
     const build = () => {
         bar = document.createElement("div");
         bar.id = "r20-jbm";
@@ -2697,7 +2682,7 @@ const jbMini = (() => {
             if (a === "drawer") { const D = FEAT.jbDrawer; return D?.isOpen() ? D.close() : D?.open(); }
             if (!id) return;
             if (a === "show") return FEAT.jbDrawer?.show?.(id);
-            if (a === "stop") { if (!FEAT.jukeboxRow?.toggle?.(id)) rowOf(id)?.querySelector("a.play")?.click(); return schedule(); }
+            if (a === "stop") { if (!FEAT.jukeboxRow?.toggle?.(id)) aioJbRow(id)?.querySelector("a.play")?.click(); return schedule(); }
             if (a === "fade") { FEAT.jukeboxRow?.fade?.(id); return schedule(); }
         });
         bar.addEventListener("input", e => { const s = e.target.closest("input[type=range]"); if (s) s.nextElementSibling.textContent = s.value; });
@@ -2721,7 +2706,7 @@ const jbMini = (() => {
         if (s !== sig) {
             sig = s;
             bar.innerHTML = shown.map((id, i) => {
-                const name = track(id)?.get("title") || rowOf(id)?.querySelector(".title")?.textContent.trim() || "(제목 없음)", v = volOf(id);
+                const name = track(id)?.get("title") || aioJbRow(id)?.querySelector(".title")?.textContent.trim() || "(제목 없음)", v = volOf(id);
                 return `<div class="r" data-id="${escAttr(id)}"><button type="button" data-a="show" class="nm" title="${escAttr(name)} — 서랍에서 보기">♪ ${escAttr(name)}</button>`
                     + '<button type="button" data-a="stop" class="ib" title="정지" aria-label="정지">■</button>'
                     + '<button type="button" data-a="fade" class="fd" title="페이드 아웃 — 정한 초 동안 0 까지 (정지는 직접) · 줄이는 중에 다시 누르면 멈춤">페이드</button>'
@@ -2873,11 +2858,9 @@ const domShot = (() => {
         return dataCache.get(url);
     };
     const inlineUrls = async (css, base = location.href) => {
-        const urls = [...css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map(m => m[1]).filter(u => !u.startsWith("data:"));
-        for (const u of new Set(urls)) {
-            const d = await toData(new URL(u, base).href);
-            css = css.split(u).join(d || "");
-        }
+        const urls = [...new Set([...css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map(m => m[1]).filter(u => !u.startsWith("data:")))];
+        const ds = await Promise.all(urls.map(u => toData(new URL(u, base).href)));
+        urls.forEach((u, i) => { css = css.split(u).join(ds[i] || ""); });
         return css;
     };
     // ── 글꼴 ──
@@ -2996,12 +2979,12 @@ const domShot = (() => {
     // ── 그리기: 복제를 PNG 로. scaleFor(w, h) 가 배율을 정한다
     const paint = async ({ wrap, rules, families, used, doc }, scaleFor) => {
         // 그림 · 배경 그림 → 데이터
-        for (const img of wrap.querySelectorAll("img[data-src]")) {
+        await Promise.all([...wrap.querySelectorAll("img[data-src]")].map(async img => {
             const d = await toData(img.getAttribute("data-src"));
             img.removeAttribute("data-src");
             if (d) img.setAttribute("src", d); else { img.removeAttribute("src"); img.style.visibility = "hidden"; }
-        }
-        for (const el of [wrap, ...wrap.querySelectorAll("[style*='url(']")]) el.setAttribute("style", await inlineUrls(el.getAttribute("style")));
+        }));
+        await Promise.all([wrap, ...wrap.querySelectorAll("[style*='url(']")].map(async el => el.setAttribute("style", await inlineUrls(el.getAttribute("style")))));
         const style = document.createElement("style");
         style.textContent = (await fontFaces(families, doc, used)) + "\n" + (await inlineUrls(rules.join("\n")));
         wrap.prepend(style);
@@ -3452,10 +3435,7 @@ const homeExport = (() => {
         const t = await r.text();
         try { return JSON.parse(t); } catch (e) { throw new Error(`홈페이지 응답을 읽지 못했어요 (${r.status})`); }
     };
-    const blob = (m, f) => new Promise(ok => {
-        const t = setTimeout(() => ok(""), 6000);
-        try { m._getLatestBlob(f, v => { clearTimeout(t); ok(v ?? ""); }); } catch (e) { clearTimeout(t); ok(""); }
-    });
+    const blob = (m, f) => aioBlob(m, f, 6000).then(v => v ?? "");       // 못 받으면 빈 글
     // 캐릭터 한 명 모으기 — 속성은 시트를 연 적이 있어야 들어 있다
     const collect = async m => {
         const attrs = (m.attribs?.models || []).map(a => [a.get("name"), String(a.get("current") ?? ""), String(a.get("max") ?? "")]).filter(a => a[0]);
@@ -4081,11 +4061,10 @@ const mapShot = (() => {
         failed.push(u);
         return null;
     };
-    const num = (m, k, d = 0) => { const v = parseFloat(m.get(k)); return Number.isFinite(v) ? v : d; };
     const usable = c => c && c !== "transparent" && c !== "none";
     const paint = (ctx, p) => {
         if (usable(p.get("fill"))) { ctx.fillStyle = p.get("fill"); ctx.fill(); }
-        const sw = num(p, "stroke_width", 0);
+        const sw = aioNum(p, "stroke_width", 0);
         if (sw > 0 && usable(p.get("stroke"))) { ctx.lineWidth = sw; ctx.strokeStyle = p.get("stroke"); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke(); }
     };
     // 새 선: 점들 상자의 가운데가 (x, y). rec · eli 는 두 점이 상자 모서리, pol 은 꺾은선, free 는 점 사이 가운데를 지나는 부드러운 곡선
@@ -4093,9 +4072,9 @@ const mapShot = (() => {
     const drawPathV2 = (ctx, p, pts) => {
         const b = ptsBox(pts), shape = p.get("shape"), n = pts.length;
         ctx.save();
-        ctx.translate(num(p, "x"), num(p, "y"));
-        ctx.rotate(num(p, "rotation") * Math.PI / 180);
-        ctx.scale(num(p, "scaleX", 1), num(p, "scaleY", 1));
+        ctx.translate(aioNum(p, "x"), aioNum(p, "y"));
+        ctx.rotate(aioNum(p, "rotation") * Math.PI / 180);
+        ctx.scale(aioNum(p, "scaleX", 1), aioNum(p, "scaleY", 1));
         ctx.translate(-(b.x0 + b.x1) / 2, -(b.y0 + b.y1) / 2);
         ctx.beginPath();
         if (shape === "rec") ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
@@ -4112,14 +4091,14 @@ const mapShot = (() => {
         ctx.restore();
     };
     // 글자(T 도구): (left, top) 이 글자 덩어리의 가운데. 여러 줄은 덩어리 안에서 왼쪽 맞춤, 줄 간격은 글자 크기의 1.2배
-    const fontOf = t => `${t.get("font_style") || ""} ${t.get("font_weight") || ""} ${num(t, "font_size", 16)}px "${t.get("font_family") || "Arial"}", sans-serif`.trim();
+    const fontOf = t => `${t.get("font_style") || ""} ${t.get("font_weight") || ""} ${aioNum(t, "font_size", 16)}px "${t.get("font_family") || "Arial"}", sans-serif`.trim();
     const drawText = (ctx, t) => {
         const lines = String(t.get("text") ?? "").split(/\r?\n/);
         if (!lines.some(s => s.trim())) return;
-        const fs = num(t, "font_size", 16), lh = fs * 1.2, st = t.get("stroke");
+        const fs = aioNum(t, "font_size", 16), lh = fs * 1.2, st = t.get("stroke");
         ctx.save();
-        ctx.translate(num(t, "left"), num(t, "top"));
-        ctx.rotate(num(t, "rotation") * Math.PI / 180);
+        ctx.translate(aioNum(t, "left"), aioNum(t, "top"));
+        ctx.rotate(aioNum(t, "rotation") * Math.PI / 180);
         ctx.font = fontOf(t);
         ctx.textAlign = "left"; ctx.textBaseline = "middle";
         const x0 = -Math.max(...lines.map(s => ctx.measureText(s).width)) / 2, y0 = -(lines.length - 1) * lh / 2;
@@ -4141,9 +4120,9 @@ const mapShot = (() => {
         cmds.forEach(([, ...a]) => a.forEach((v, i) => (i % 2 ? ys : xs).push(+v)));
         if (!xs.length) return;
         ctx.save();
-        ctx.translate(num(p, "left"), num(p, "top"));
-        ctx.rotate(num(p, "rotation") * Math.PI / 180);
-        ctx.scale(num(p, "scaleX", 1), num(p, "scaleY", 1));
+        ctx.translate(aioNum(p, "left"), aioNum(p, "top"));
+        ctx.rotate(aioNum(p, "rotation") * Math.PI / 180);
+        ctx.scale(aioNum(p, "scaleX", 1), aioNum(p, "scaleY", 1));
         ctx.translate(-(Math.min(...xs) + Math.max(...xs)) / 2, -(Math.min(...ys) + Math.max(...ys)) / 2);
         ctx.beginPath();
         cmds.forEach(([c, ...a]) => {
@@ -4158,12 +4137,12 @@ const mapShot = (() => {
         ctx.restore();
     };
     const drawImg = (ctx, g, im) => {
-        const w = num(g, "width"), h = num(g, "height");
+        const w = aioNum(g, "width"), h = aioNum(g, "height");
         ctx.save();
-        ctx.translate(num(g, "left"), num(g, "top"));
-        ctx.rotate(num(g, "rotation") * Math.PI / 180);
+        ctx.translate(aioNum(g, "left"), aioNum(g, "top"));
+        ctx.rotate(aioNum(g, "rotation") * Math.PI / 180);
         ctx.scale(g.get("fliph") ? -1 : 1, g.get("flipv") ? -1 : 1);
-        ctx.globalAlpha = Math.max(0, Math.min(1, num(g, "baseOpacity", 1)));
+        ctx.globalAlpha = Math.max(0, Math.min(1, aioNum(g, "baseOpacity", 1)));
         ctx.drawImage(tinted(im, g.get("tint_color"), w, h) || im, -w / 2, -h / 2, w, h);
         ctx.restore();
     };
@@ -4224,7 +4203,7 @@ const mapShot = (() => {
         ctx.fillStyle = "#fff"; ctx.fillText(s, x, y);
     };
     const drawInfo = (ctx, g, marks) => {
-        const w = num(g, "width"), h = num(g, "height"), cx = num(g, "left"), cy = num(g, "top");
+        const w = aioNum(g, "width"), h = aioNum(g, "height"), cx = aioNum(g, "left"), cy = aioNum(g, "top");
         const L = cx - w / 2, T = cy - h / 2, R = cx + w / 2, B = cy + h / 2;
         ctx.save();
         // 죽음 표시(dead): 토큰 위에 빨간 X
@@ -4251,7 +4230,7 @@ const mapShot = (() => {
         const stack = bars.length ? bars.length * bh + (bars.length - 1) * gap : 0;
         const y0 = loc === "overlap_top" ? T + 2 : loc === "overlap_bottom" ? B - 2 - stack : loc === "below" ? B + 3 : T - 3 - stack;
         bars.forEach((n, i) => {
-            const y = y0 + i * (bh + gap), v = num(g, `bar${n}_value`), mx = num(g, `bar${n}_max`);
+            const y = y0 + i * (bh + gap), v = aioNum(g, `bar${n}_value`), mx = aioNum(g, `bar${n}_max`);
             rrect(ctx, L, y, w, bh, bh / 2); ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
             const f = mx > 0 ? Math.max(0, Math.min(1, v / mx)) : 0;
             if (f > 0) { rrect(ctx, L, y, w * f, bh, bh / 2); ctx.fillStyle = barCol(n); ctx.fill(); }
@@ -4271,14 +4250,14 @@ const mapShot = (() => {
     const render = async () => {
         const pg = Campaign.activePage?.() || Campaign.pages?.get(Campaign.get("playerpageid"));
         if (!pg?.thegraphics) throw new Error("페이지를 아직 불러오지 않았어요");
-        const W = num(pg, "width", 25) * 70, H = num(pg, "height", 25) * 70;
+        const W = aioNum(pg, "width", 25) * 70, H = aioNum(pg, "height", 25) * 70;
         const k = Math.min(1, 8192 / Math.max(W, H));             // 브라우저 캔버스 한도 안으로
         const z = new Map(String(pg.get("zorder") || "").split(",").map((id, i) => [id, i]));
         const texts = new Set(pg.thetexts?.models || []);
         const objs = [...pg.thegraphics.models.filter(g => g.get("imgsrc")), ...(pg.thepaths?.models || []), ...texts];
         // 맵 레이어 먼저, 그다음 토큰 레이어. 같은 레이어 안에서는 Roll20 의 앞뒤 순서(zorder)대로
         const list = ["map", "objects"].flatMap(layer => objs.filter(o => o.get("layer") === layer)
-            .sort((a, b) => (z.get(a.id) ?? num(a, "z_index", 1e9)) - (z.get(b.id) ?? num(b, "z_index", 1e9))));
+            .sort((a, b) => (z.get(a.id) ?? aioNum(a, "z_index", 1e9)) - (z.get(b.id) ?? aioNum(b, "z_index", 1e9))));
         failed = [];
         const imgs = await Promise.all(list.map(o => o.get("imgsrc") ? load(o.get("imgsrc")) : null));
         // 토큰 정보는 토큰 레이어의 그림 토큰만. 상태 마커 그림은 따로 받아 둔다 (못 받으면 첫 글자 동그라미)
@@ -4720,9 +4699,8 @@ const ccfImport = (() => {
         for (const type of ["dragenter", "dragover", "drop"])
             cv.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: y }));
     });
-    const page = () => (typeof window.Campaign?.activePage === "function" ? window.Campaign.activePage() : null);
     const run = async () => {
-        const pg = page(), sc = scenes[sel];
+        const pg = aioPage(), sc = scenes[sel];
         if (!pg?.thegraphics || !sc) return prog("지금 페이지를 못 찾았어요");
         const L = await layout(sc);
         if (!L.items.length) return prog("놓을 패널이 없어요");
@@ -4808,7 +4786,7 @@ const ccfImport = (() => {
     const skipSc = new Set();        // 맵 장면으로 만들지 않을 장면 (기본: 전부 만든다)
     const pickedScenes = () => sceneList().filter(c => !skipSc.has(c));
     const runScenes = async () => {
-        const pg = page(), list = pickedScenes();
+        const pg = aioPage(), list = pickedScenes();
         if (!pg?.thegraphics || !list.length) return prog("지금 페이지를 못 찾았어요");
         busy = true; stop = false; paint();
         $(".warn").textContent = "가져오는 동안 Roll20 에서 다른 페이지로 옮기지 마세요";
@@ -4869,7 +4847,7 @@ const ccfImport = (() => {
         if (made.length) { const at = tray.anchor(); close(); mapScenes.open(at, mapWas ? null : made[0]); }        // 맵 층이 비어 있었으면 첫 장면을 바로 놓는다
     };
     const runPack = async () => {
-        const pg = page();
+        const pg = aioPage();
         if (!pg?.thegraphics) return prog("지금 페이지를 못 찾았어요");
         busy = true; stop = false; paint();
         $(".warn").textContent = "올리는 동안 Roll20 에서 다른 페이지로 옮기지 마세요";
@@ -4910,13 +4888,12 @@ const ccfImport = (() => {
         const nw = Math.max(W, Math.ceil((s.r + 35) / 70)), nh = Math.max(H, Math.ceil((s.b + 35) / 70));
         if (nw !== W || nh !== H) { pg.save({ width: nw, height: nh }); return [nw, nh]; }
     };
-    const urlKey = u => String(u || "").replace(/[?#].*$/, "").replace(/\/(?:thumb|med|max|original)\.[a-z0-9]+$/i, "");
     const runPackAll = async pg => {
         let up = 0, reused = 0, conved = 0, convFail = 0, redo = 0, i = 0, slot = null;
         const fail = [], mine = new Set(), kept = new Set(), before = new Set(pg.thegraphics.models.map(m => m.id));
         // g: Roll20 이 떨어뜨린 그림(새로 올린 것) · src: 이미 올려 둔 주소 — 늘어놓거나, 끈 경우엔 지운다
         const put = (g, src, dims) => {
-            mine.add(urlKey(src));
+            mine.add(aioImgKey(src));
             if (!lay) { if (g) try { g.destroy(); } catch (e) { console.warn("[그림 올리기] 테이블 그림을 못 지움:", e); } return; }
             if (!slot) {        // 첫 그림이 떨어진 자리(보고 있는 화면 가운데)부터, 모르면 페이지 왼쪽 위
                 const l = +g?.get("left") - (+g?.get("width") || 0) / 2, t = +g?.get("top") - (+g?.get("height") || 0) / 2;
@@ -4955,7 +4932,7 @@ const ccfImport = (() => {
             put(g, upMap[key], dims);
         }
         // 이번에 테이블에 생긴 그 그림 중 늘어놓은 것 말고 남은 것(Roll20 이 하나 더 만든 것 등)은 지운다
-        if (mine.size) pg.thegraphics.models.filter(m => !before.has(m.id) && !kept.has(m.id) && mine.has(urlKey(m.get("imgsrc"))))
+        if (mine.size) pg.thegraphics.models.filter(m => !before.has(m.id) && !kept.has(m.id) && mine.has(aioImgKey(m.get("imgsrc"))))
             .forEach(m => { try { m.destroy(); } catch (e) { console.warn("[그림 올리기] 테이블 그림을 못 지움:", e); } });
         const grown = lay ? growTo(pg, slot) : null;
         prog((stop ? `멈췄어요 — ${i}/${pack.length}` : lay ? "다 올리고 늘어놓았어요" : "다 올렸어요") + (grown ? ` · 페이지를 ${grown[0]}×${grown[1]}칸으로 늘렸어요` : "") + ` · 새로 올린 그림 ${up} · 이미 올린 그림 ${reused}` + (redo ? ` (옛 주소가 안 열려 다시 올린 그림 ${redo})` : "") + (conved ? ` · webm 으로 바꾼 그림 ${conved}` : "")
@@ -5115,7 +5092,7 @@ const ccfImport = (() => {
             + (L.skipped ? ` · 그림 없는 패널 ${L.skipped}개 빼요` : "") + (other ? ` · 캐릭터 ${other}명은 아직 안 옮겨요` : "");
         $(".pg").innerHTML = L.items.length ? `지금 페이지 → <b>${L.pw}×${L.ph}</b> · 칸 너비 ${+(cell / 70).toFixed(3)}`
             + (L.color ? ` · 배경색 <i style="background:${escAttr(L.color)}"></i>${escAttr(L.color)}` : "") : "";
-        const n = page()?.thegraphics?.models?.length || 0;
+        const n = aioPage()?.thegraphics?.models?.length || 0;
         $(".warn").textContent = n ? `지금 페이지에 그림이 ${n}개 있어요 — 그 위에 겹쳐 놓여요` : "";
         drawPreview(sc, L);
     };
@@ -5209,9 +5186,7 @@ const mapFit = (() => {
     const st = Object.assign({ mode: "fit", ratio: "free", margin: 1, layers: ["map", "objects"], far: false }, (() => { try { return JSON.parse(aioPref.get(KEY) || "{}"); } catch (e) { return {}; } })());
     const saveSt = () => { aioPref.set(KEY, JSON.stringify(st)); };
     let pop = null, undo = null;
-    const num = (m, k, d = 0) => { const v = parseFloat(m.get(k)); return Number.isFinite(v) ? v : d; };
-    const page = () => window.Campaign?.activePage?.() || null;
-    const cellOf = pg => 70 * (num(pg, "snapping_increment", 1) > 0 ? num(pg, "snapping_increment", 1) : 1);
+    const cellOf = pg => 70 * (aioNum(pg, "snapping_increment", 1) > 0 ? aioNum(pg, "snapping_increment", 1) : 1);
     const mod = (a, b) => ((a % b) + b) % b;
 
     // ── 페이지 위의 것들: { m, kind, layer, box:{x0,y0,x1,y1} } ──
@@ -5222,14 +5197,14 @@ const mapFit = (() => {
             const W = w * c + h * s, H = w * s + h * c;
             return { x0: cx - W / 2, y0: cy - H / 2, x1: cx + W / 2, y1: cy + H / 2 };
         };
-        (pg.thegraphics?.models || []).forEach(m => out.push({ m, kind: "g", layer: m.get("layer") || "", box: box(num(m, "left"), num(m, "top"), num(m, "width"), num(m, "height"), num(m, "rotation")) }));
+        (pg.thegraphics?.models || []).forEach(m => out.push({ m, kind: "g", layer: m.get("layer") || "", box: box(aioNum(m, "left"), aioNum(m, "top"), aioNum(m, "width"), aioNum(m, "height"), aioNum(m, "rotation")) }));
         (pg.thepaths?.models || []).forEach(m => {
-            const pts = pathPts(m), b = pts && ptsBox(pts), sx = Math.abs(num(m, "scaleX", 1)), sy = Math.abs(num(m, "scaleY", 1));
+            const pts = pathPts(m), b = pts && ptsBox(pts), sx = Math.abs(aioNum(m, "scaleX", 1)), sy = Math.abs(aioNum(m, "scaleY", 1));
             out.push({ m, kind: "p", v2: !!pts, layer: m.get("layer") || "",       // 새 선은 (x, y) 가 가운데, 크기는 점들 상자
-                box: pts ? box(num(m, "x"), num(m, "y"), (b.x1 - b.x0) * sx, (b.y1 - b.y0) * sy, num(m, "rotation"))
-                    : box(num(m, "left"), num(m, "top"), num(m, "width") * sx, num(m, "height") * sy, num(m, "rotation")) });
+                box: pts ? box(aioNum(m, "x"), aioNum(m, "y"), (b.x1 - b.x0) * sx, (b.y1 - b.y0) * sy, aioNum(m, "rotation"))
+                    : box(aioNum(m, "left"), aioNum(m, "top"), aioNum(m, "width") * sx, aioNum(m, "height") * sy, aioNum(m, "rotation")) });
         });
-        (pg.thetexts?.models || []).forEach(m => out.push({ m, kind: "t", layer: m.get("layer") || "", box: box(num(m, "left"), num(m, "top"), num(m, "width"), num(m, "height"), num(m, "rotation")) }));
+        (pg.thetexts?.models || []).forEach(m => out.push({ m, kind: "t", layer: m.get("layer") || "", box: box(aioNum(m, "left"), aioNum(m, "top"), aioNum(m, "width"), aioNum(m, "height"), aioNum(m, "rotation")) }));
         return out;
     };
     // 못 옮기는 다른 것들 (Jumpgate 의 문 · 창문 같은 모음) — 세기만 한다
@@ -5258,7 +5233,7 @@ const mapFit = (() => {
     };
     // ── 격자: 칸에 딱 맞는 크기의 토큰(90° 단위로만 돈 것)들이 격자에서 얼마나 밀려 있나 ──
     const gridInfo = (list, cell) => {
-        const toks = list.filter(t => t.kind === "g" && t.layer !== "gmlayer" && mod(num(t.m, "rotation"), 90) < 0.5)
+        const toks = list.filter(t => t.kind === "g" && t.layer !== "gmlayer" && mod(aioNum(t.m, "rotation"), 90) < 0.5)
             .filter(t => { const w = t.box.x1 - t.box.x0, h = t.box.y1 - t.box.y0; return w >= cell - 0.5 && h >= cell - 0.5 && Math.abs(w / cell - Math.round(w / cell)) < 0.01 && Math.abs(h / cell - Math.round(h / cell)) < 0.01; });
         const offs = toks.map(t => { let ox = mod(Math.round(t.box.x0), cell), oy = mod(Math.round(t.box.y0), cell); if (ox > cell - 1) ox = 0; if (oy > cell - 1) oy = 0; return { t, ox, oy }; });
         // 가장 많은 밀림 (1px 안쪽은 같은 것으로)
@@ -5291,10 +5266,10 @@ const mapFit = (() => {
         return best || [W, H];
     };
     const plan = () => {
-        const pg = page();
+        const pg = aioPage();
         if (!pg?.thegraphics) return { err: "페이지를 아직 불러오지 않았어요" };
         const cell = cellOf(pg), all = things(pg), layered = all.filter(t => st.layers.includes(t.layer));
-        const W0px = num(pg, "width", 25) * 70, H0px = num(pg, "height", 25) * 70;
+        const W0px = aioNum(pg, "width", 25) * 70, H0px = aioNum(pg, "height", 25) * 70;
         const hits = (bx, W, H) => bx.x1 > 0.5 && bx.y1 > 0.5 && bx.x0 < W - 0.5 && bx.y0 < H - 0.5;
         // 내용 = 지금 맵과 겹치는 것. 맵 밖에 둔 것(예비 리소스 묶음 · 멀리 둔 메모)은 범위에서 뺀다 (11-03 실제 Roll20:
         // 맵 아래에 쌓아 둔 묶음이 시트보다 많아서 '가장 큰 덩어리'로 고르면 시트가 밀려났다). 맵 안에 아무것도 없으면 가장 큰 덩어리
@@ -5303,7 +5278,7 @@ const mapFit = (() => {
         const b0 = bboxOf(counted);
         if (!b0) return { err: "고른 층에 놓인 것이 없어요" };
         // 여백 · 크기는 맵과 같은 70px 칸으로 센다 (격자 한 칸이 7px 인 촘촘한 페이지도 있다). 옮기는 거리만 격자 칸 단위
-        const W0 = num(pg, "width", 25), H0 = num(pg, "height", 25), m = Math.max(0, +st.margin || 0) * 70;
+        const W0 = aioNum(pg, "width", 25), H0 = aioNum(pg, "height", 25), m = Math.max(0, +st.margin || 0) * 70;
         // 여백을 넣을 쪽만 (안 고른 쪽은 0)
         const sd = String(st.sides ?? "lrtb"), ml = sd.includes("l") ? m : 0, mr = sd.includes("r") ? m : 0, mt = sd.includes("t") ? m : 0, mb = sd.includes("b") ? m : 0;
         let k = 1, b = b0;
@@ -5353,11 +5328,11 @@ const mapFit = (() => {
     // ── 적용 · 되돌리기 ──
     const snap = (t) => ({ m: t.m, a: Object.fromEntries(["left", "top", "x", "y", "width", "height", "scaleX", "scaleY", "font_size"].filter(k => t.m.get(k) !== undefined).map(k => [k, t.m.get(k)])) });
     const moveAll = (all, dx, dy, k = 1) => all.forEach(t => {
-        const a = t.v2 ? { x: num(t.m, "x") * k + dx, y: num(t.m, "y") * k + dy } : { left: num(t.m, "left") * k + dx, top: num(t.m, "top") * k + dy };
+        const a = t.v2 ? { x: aioNum(t.m, "x") * k + dx, y: aioNum(t.m, "y") * k + dy } : { left: aioNum(t.m, "left") * k + dx, top: aioNum(t.m, "top") * k + dy };
         if (k !== 1) {
-            if (t.kind === "g") { a.width = num(t.m, "width") * k; a.height = num(t.m, "height") * k; }
-            if (t.kind === "p") { a.scaleX = num(t.m, "scaleX", 1) * k; a.scaleY = num(t.m, "scaleY", 1) * k; }
-            if (t.kind === "t" && t.m.get("font_size") !== undefined) a.font_size = Math.round(num(t.m, "font_size", 16) * k);
+            if (t.kind === "g") { a.width = aioNum(t.m, "width") * k; a.height = aioNum(t.m, "height") * k; }
+            if (t.kind === "p") { a.scaleX = aioNum(t.m, "scaleX", 1) * k; a.scaleY = aioNum(t.m, "scaleY", 1) * k; }
+            if (t.kind === "t" && t.m.get("font_size") !== undefined) a.font_size = Math.round(aioNum(t.m, "font_size", 16) * k);
         }
         t.m.save(a);
     });
@@ -5390,7 +5365,7 @@ const mapFit = (() => {
         remember(p.pg, s.map(o => o.t));
         // 다른 토큰들과 같은 밀림으로 — 가까운 쪽 격자선으로 (크기는 그대로)
         const near = d => { d = mod(d, p.cell); return d <= p.cell / 2 ? -d : p.cell - d; };
-        s.forEach(({ t, ox, oy }) => t.m.save({ left: num(t.m, "left") + near(ox - p.grid.ox), top: num(t.m, "top") + near(oy - p.grid.oy) }));
+        s.forEach(({ t, ox, oy }) => t.m.save({ left: aioNum(t.m, "left") + near(ox - p.grid.ox), top: aioNum(t.m, "top") + near(oy - p.grid.oy) }));
         say(`따로 어긋난 토큰 ${s.length}개를 격자에 붙였어요 (크기는 그대로)${s.length > 3 ? " — 일부러 놓은 배치였다면 [되돌리기]" : ""}`);
         draw();
     };
@@ -5503,14 +5478,8 @@ const mapScenes = (() => {
     const DROP = new Set(["id", "_id", "page_id", "_pageid", "lastmove", "_lastmove"]);       // 새로 만들 때 Roll20 이 정하는 것
     let pop = null, data = null, dataVer = null, loading = null, acts = null, seen = "", tick = 0;
     const $ = s => pop.querySelector(s);
-    const page = () => window.Campaign?.activePage?.() || null;
     const leave = () => aioPref.get(LEAVE_KEY) === "true";
     const handout = () => (window.Campaign?.handouts?.models || []).find(m => m.get("name") === NAME);
-    const getBlob = (m, f) => new Promise(ok => {
-        const t = setTimeout(() => ok(null), 8000);       // 시간 초과 · 오류 = null (빈 글과 다르게)
-        try { m._getLatestBlob(f, v => { clearTimeout(t); ok(v ?? ""); }); } catch (e) { clearTimeout(t); ok(null); }
-    });
-    const unesc = v => { try { return unescape(String(v || "")); } catch (e) { return String(v || ""); } };
     // 저장 글: JSON 을 gzip 으로 줄여 base64 로 ("gz1:" 머리). 예전 판은 escape(JSON) — 따옴표 · 한글이 3~6배로 불어나
     // 장면이 쌓이면 수 MB 가 되고, 그걸 장면을 바꿀 때마다 다시 만들어 올려 브라우저가 멈췄다. 읽기는 둘 다
     const GZ = "gz1:", CAN_GZ = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
@@ -5519,7 +5488,7 @@ const mapScenes = (() => {
     const packData = async d => { const json = JSON.stringify(d); return CAN_GZ ? GZ + toB64(await gzPipe(new TextEncoder().encode(json), CompressionStream)) : escape(json); };
     const unpackData = async raw => {
         raw = String(raw || "");
-        return raw.startsWith(GZ) ? new TextDecoder().decode(await gzPipe(Uint8Array.from(atob(raw.slice(GZ.length)), c => c.charCodeAt(0)), DecompressionStream)) : unesc(raw);
+        return raw.startsWith(GZ) ? new TextDecoder().decode(await gzPipe(Uint8Array.from(atob(raw.slice(GZ.length)), c => c.charCodeAt(0)), DecompressionStream)) : aioUnesc(raw);
     };
     // '지금 장면' 표시는 이 브라우저에만 (페이지 id → 장면 id) — 핸드아웃에 넣으면 장면을 바꿀 때마다 전체를 다시 올려야 한다
     const CUR_KEY = "r20_mscn_cur";
@@ -5533,7 +5502,7 @@ const mapScenes = (() => {
         const m = handout(), ver = m ? String(m.get("gmnotes") ?? "") : "";
         if (data && readOk && ver === dataVer) return Promise.resolve();
         if (!m) { if (!readOk || dataVer !== "∅") data = { v: 1, pages: {} }; dataVer = "∅"; readOk = true; return Promise.resolve(); }
-        return loading || (loading = getBlob(m, "gmnotes").then(async raw => {
+        return loading || (loading = aioBlob(m, "gmnotes").then(async raw => {
             let d = null;
             try { d = raw ? JSON.parse(await unpackData(raw) || "{}") : null; } catch (e) { /* 데이터가 아니면 아래에서 실패로 */ }
             if (!d?.pages) {        // 이 핸드아웃은 늘 데이터가 있다 → 비었거나 못 읽은 것은 실패로 (다음에 다시)
@@ -5642,7 +5611,7 @@ const mapScenes = (() => {
         return n;
     };
     const go = async id => {
-        const pg = page();
+        const pg = aioPage();
         if (!pg || !isGM()) return;
         if (busy) return;
         busy = true;
@@ -5673,7 +5642,7 @@ const mapScenes = (() => {
         s.page?.width ? `${s.page.width}×${s.page.height}` : ""].filter(Boolean).join(" · ");
     const draw = () => {
         if (!isOpen()) return;
-        const pg = page(), ls = $(".ls");
+        const pg = aioPage(), ls = $(".ls");
         seen = pg?.id || "";
         $(".pg").textContent = pg ? "· " + (pg.get("name") || "이름 없는 페이지") : "";
         $(".leave").checked = leave();
@@ -5693,7 +5662,7 @@ const mapScenes = (() => {
     };
     // 저장 칸: 층마다 몇 개인지 보여 주고 고르게
     const showForm = () => {
-        const pg = page();
+        const pg = aioPage();
         if (!pg || !data) return;
         if (!readOk) return aioToast("맵 장면 기록을 아직 못 읽었어요 — 잠시 뒤 다시 해 주세요", { kind: "info", id: "mscn" });
         const n = k => objsOf(pg, [k], false).length, pcs = objsOf(pg, ["objects"], false).filter(o => o.k === "g" && isPC(o.m)).length;
@@ -5711,7 +5680,7 @@ const mapScenes = (() => {
     };
     const hideForm = () => { $(".fm").hidden = true; $(".fm").textContent = ""; $(".add").hidden = false; };
     const addScene = f => {
-        const pg = page();
+        const pg = aioPage();
         if (!pg) return;
         const layers = [...f.querySelectorAll('[name="L"]:checked')].map(x => x.value);
         if (!layers.length) { aioToast("담을 층을 하나 이상 골라 주세요", { kind: "info", id: "mscn" }); return; }
@@ -5722,7 +5691,7 @@ const mapScenes = (() => {
         hideForm(); draw();
     };
     const act = async (a, id) => {
-        const pg = page(), p = pg && P(pg), i = p ? p.list.findIndex(s => s.id === id) : -1, sc = p?.list[i];
+        const pg = aioPage(), p = pg && P(pg), i = p ? p.list.findIndex(s => s.id === id) : -1, sc = p?.list[i];
         if (!sc) return;
         // 되돌리기: 장면 목록을 바꾸기 전 모양으로 (지금 장면 표시까지)
         const back = (list, cur) => () => { p.list = list; setCur(pg, cur); store(); draw(); btn.refresh(); aioToast("되돌렸어요", { kind: "ok" }); };
@@ -5771,7 +5740,7 @@ const mapScenes = (() => {
         hideForm(); draw();
         load().then(draw);
         clearInterval(tick);
-        tick = setInterval(() => { if (!isOpen()) return clearInterval(tick); if (!readOk) load().then(draw); if ((page()?.id || "") !== seen) { acts = null; hideForm(); draw(); } }, 1500);      // GM 이 다른 페이지로 가면
+        tick = setInterval(() => { if (!isOpen()) return clearInterval(tick); if (!readOk) load().then(draw); if ((aioPage()?.id || "") !== seen) { acts = null; hideForm(); draw(); } }, 1500);      // GM 이 다른 페이지로 가면
     }, () => clearInterval(tick));
     // 코코포리아 장면 가져오기에서: 다 만든 장면을 이 페이지 목록 끝에 (썸네일 · 개수는 여기서)
     const addScenes = async (pg, list) => {
@@ -5791,7 +5760,7 @@ const mapScenes = (() => {
         let b = null, asked = 0, was = "";
         const t0 = Date.now();
         const refresh = () => {
-            const pg = page(), on = isGM() && btnVisible.mapshot && !!pg && !!data?.pages?.[pg.id]?.list.length;
+            const pg = aioPage(), on = isGM() && btnVisible.mapshot && !!pg && !!data?.pages?.[pg.id]?.list.length;
             if (on && !b && document.getElementById("sidebarcontrol")) {
                 b = document.createElement("button");
                 b.type = "button"; b.id = "r20-mscnbtn"; b.className = "r20-dockbtn"; b.title = "맵 장면 고르기"; b.setAttribute("aria-label", "맵 장면");
@@ -5806,7 +5775,7 @@ const mapScenes = (() => {
             if (!gmKnown() || !isGM() || !window.Campaign?.handouts?.models) return;
             const ready = window.Campaign.handouts.models.length || Date.now() - t0 > 30000;
             if (ready && !readOk && Date.now() - asked > 15000) { asked = Date.now(); load().then(refresh).catch(() => { /* 다음에 다시 */ }); }
-            const id = page()?.id || "";
+            const id = aioPage()?.id || "";
             if (id !== was) { was = id; refresh(); }
         };
         return { refresh, inject };
@@ -5880,7 +5849,6 @@ addCss(`
             & .shot[data-state=bad] { color:var(--aio-bad); }
         }
         #r20-mapshot .spin, #custom-capture-copy .spin, .ui-dialog-titlebar .r20shot .spin { transform-origin:12px 12px; animation:r20cap-spin .8s linear infinite; }
-        @media (prefers-reduced-motion: reduce) { #r20-mapshot .tray { transition:none; } }
         /* 코코포리아 맵 가져오기 판 (맵 단추 밑) */
         #r20-ccf { position:fixed; z-index:calc(var(--aio-z-win) + 3); display:flex; flex-direction:column; width:320px; max-width:calc((100vw - 32px) / var(--aio-z, 1)); max-height:calc(80vh / var(--aio-z, 1)); font:12px/1.5 sans-serif; color:var(--aio-ink-2); }
         #r20-ccf {
@@ -6011,9 +5979,8 @@ const sidePicker = (() => {
     // 굴림표 토큰이면 면을 굴림표 묶음('――― 이름 ―――' 항목)으로 나눈다 → [{name, sides:[면 번호…]}] · 표 id
     // 면 수가 항목 수(또는 그림 있는 항목 수)와 같고 그림이 차례대로 맞으면 차례로, 아니면 그림 주소로 맞춘다
     const GRP_KEY = "r20_cs_grp";      // 굴림표 id → 마지막에 고른 묶음 이름
-    const keyOf = u => r20img(u).replace(/^https?:/i, "").replace(/[?#].*$/, "").replace(/\/(?:thumb|med|max|original)\.[a-z0-9]+$/i, "");
     const sideGroups = list => {
-        const srcs = list.map(c => { const m = c.querySelector("img, video"); return m ? keyOf(m.getAttribute("src") || "") : ""; });
+        const srcs = list.map(c => { const m = c.querySelector("img, video"); return m ? aioImgKey(m.getAttribute("src") || "") : ""; });
         const need = Math.max(1, Math.ceil(srcs.filter(Boolean).length * 0.6));
         const tabs = (window.Campaign || window.d20?.Campaign)?.rollabletables?.models || [];
         let best = null;
@@ -6023,7 +5990,7 @@ const sidePicker = (() => {
             if (!S.some(x => x.head)) return;
             const gOf = new Map();
             S.forEach((x, k) => { if (x.head) gOf.set(x.head, -1); x.items.forEach(m => gOf.set(m, k)); });
-            const ak = m => keyOf(m.get("avatar") || "");
+            const ak = m => aioImgKey(m.get("avatar") || "");
             const tries = [items, items.filter(m => m.get("avatar"))].filter(a => a.length === list.length).map(a => {
                 const score = a.reduce((n, m, i) => n + (srcs[i] && srcs[i] === ak(m) ? 1 : 0), 0);
                 return { score, g: a.map(m => gOf.get(m)) };
@@ -6721,20 +6688,19 @@ const tokenMenu = (() => {
         if (r.unsure || !r.gs.length) { aioToast(r.unsure ? NOT_SURE(r.gs.length) : NOT_FOUND, { kind: "info", ms: 8000 }); return; }
         const pg = window.Campaign?.activePage?.();
         if (!pg) return;
-        const n = (m, k, d = 0) => { const v = parseFloat(m.get(k)); return Number.isFinite(v) ? v : d; };
         const box = g => {
-            const rad = n(g, "rotation") * Math.PI / 180, c = Math.abs(Math.cos(rad)), sn = Math.abs(Math.sin(rad));
-            const w = n(g, "width") * c + n(g, "height") * sn, h = n(g, "width") * sn + n(g, "height") * c;
-            return [n(g, "left") - w / 2, n(g, "top") - h / 2, n(g, "left") + w / 2, n(g, "top") + h / 2];
+            const rad = aioNum(g, "rotation") * Math.PI / 180, c = Math.abs(Math.cos(rad)), sn = Math.abs(Math.sin(rad));
+            const w = aioNum(g, "width") * c + aioNum(g, "height") * sn, h = aioNum(g, "width") * sn + aioNum(g, "height") * c;
+            return [aioNum(g, "left") - w / 2, aioNum(g, "top") - h / 2, aioNum(g, "left") + w / 2, aioNum(g, "top") + h / 2];
         };
         const bs = r.gs.map(box);
         const x0 = Math.min(...bs.map(b => b[0])), y0 = Math.min(...bs.map(b => b[1])), x1 = Math.max(...bs.map(b => b[2])), y1 = Math.max(...bs.map(b => b[3]));
-        const snap = n(pg, "snapping_increment", 1), cell = 70 * (snap > 0 ? snap : 1);
+        const snap = aioNum(pg, "snapping_increment", 1), cell = 70 * (snap > 0 ? snap : 1);
         const step = v => cell >= 35 ? Math.floor(v / cell + 0.5 - 1e-9) * cell : Math.round(v);       // 반 칸이면 작은 쪽(남는 칸은 오른쪽 · 아래)
-        const dx = axis === "y" ? 0 : step(n(pg, "width", 25) * 70 / 2 - (x0 + x1) / 2);
-        const dy = axis === "x" ? 0 : step(n(pg, "height", 25) * 70 / 2 - (y0 + y1) / 2);
+        const dx = axis === "y" ? 0 : step(aioNum(pg, "width", 25) * 70 / 2 - (x0 + x1) / 2);
+        const dy = axis === "x" ? 0 : step(aioNum(pg, "height", 25) * 70 / 2 - (y0 + y1) / 2);
         if (!dx && !dy) return;
-        r.gs.forEach(g => g.save({ left: n(g, "left") + dx, top: n(g, "top") + dy }));
+        r.gs.forEach(g => g.save({ left: aioNum(g, "left") + dx, top: aioNum(g, "top") + dy }));
     };
     // ── 고급 변환 안 '맵 크기로 늘리기' · '비율 유지하며 맵에 맞추기' (GM): 고른 그림을 하나씩 페이지 한가운데에 ──
     // (맵 도구의 '맵 맞추기'는 반대로 페이지를 내용에 맞춘다) · 90° · 270° 로 돌아간 그림은 가로 · 세로를 바꿔서 맞춘다 · 알림에 되돌리기
@@ -6764,12 +6730,11 @@ const tokenMenu = (() => {
         if (r.unsure || !r.gs.length) { aioToast(r.unsure ? NOT_SURE(r.gs.length) : NOT_FOUND, { kind: "info", ms: 8000 }); return; }
         const pg = window.Campaign?.activePage?.();
         if (!pg) return;
-        const n = (m, k, d = 0) => { const v = parseFloat(m.get(k)); return Number.isFinite(v) ? v : d; };
-        const PW = n(pg, "width", 25) * 70, PH = n(pg, "height", 25) * 70;
+        const PW = aioNum(pg, "width", 25) * 70, PH = aioNum(pg, "height", 25) * 70;
         const before = r.gs.map(g => [g, Object.fromEntries(["left", "top", "width", "height"].map(k => [k, g.get(k)]))]);
         r.gs.forEach(g => {
-            const turned = Math.abs(((n(g, "rotation") % 180) + 180) % 180 - 90) < 1;
-            const W = turned ? PH : PW, H = turned ? PW : PH, ratio = n(g, "width", 70) / Math.max(1, n(g, "height", 70));
+            const turned = Math.abs(((aioNum(g, "rotation") % 180) + 180) % 180 - 90) < 1;
+            const W = turned ? PH : PW, H = turned ? PW : PH, ratio = aioNum(g, "width", 70) / Math.max(1, aioNum(g, "height", 70));
             let w = W, h = H;
             if (mode === "fit") { if (W / H > ratio) w = H * ratio; else h = W / ratio; }
             g.save({ width: Math.round(w), height: Math.round(h), left: Math.round(PW / 2), top: Math.round(PH / 2) });
@@ -8365,7 +8330,6 @@ const roomImages = (() => {
     const norm = s => String(s || "").replace(/\s+/g, "").toLowerCase();
     // files.d20.io 그림은 …/thumb|med|max|original.확장자 로 크기만 다르다 → 크기 부분을 뺀 주소로 같은 그림을 묶는다
     const sized = sizedUrl;
-    const keyOf = u => r20img(u).replace(/^https?:/i, "").replace(/[?#].*$/, "").replace(/\/(?:thumb|med|max|original)\.[a-z0-9]+$/i, "");
 
     let size = Math.max(48, Math.min(160, parseInt(aioPref.get("r20_ri_size"), 10) || 72));
     let mode = aioPref.get("r20_ri_mode");
@@ -8382,7 +8346,7 @@ const roomImages = (() => {
         const group = (kind, name, key) => { const g = { kind, name, key, list: [], has: new Set() }; groups.push(g); return g; };
         const add = (g, url, name, use) => {
             if (typeof url !== "string" || !/^(?:https?:)?\/\//i.test(url)) return;
-            const k = keyOf(url);
+            const k = aioImgKey(url);
             let it = items.get(k);
             if (!it) items.set(k, it = { k, url, name: "", img: "", uses: [] });
             if (!it.name && name) it.name = name;
@@ -9036,8 +9000,6 @@ const quickJournal = (() => {
     const ORD = "r20_char_order", REC = "r20_speak_recent", VIEW = "r20_cj_view", PIN = "r20_cj_pin", SIZE = "r20_cj_size", W = 264;
     // 붙이기(기본) ↔ 띄우기(독립 창) · 붙였을 때 너비 · 높이 · 띄운 창 자리와 크기
     const DOCK = "r20_cj_dock", DW = "r20_cj_w", DH = "r20_cj_h", GEO = "r20_cj_geo";
-    const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
-    const cho = t => [...t].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k <= 11171 ? CHO[Math.floor(k / 588)] : c; }).join("");
     const sel = () => document.getElementById("speakingas");
     const grid = () => aioPref.get(VIEW) === "grid";
     const pinned = () => aioPref.get(PIN) === "true";
@@ -9066,7 +9028,7 @@ const quickJournal = (() => {
     };
     const recent = () => { try { const a = JSON.parse(aioPref.get(REC) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
     const remember = v => { if (v) aioPref.set(REC, JSON.stringify([v, ...recent().filter(x => x !== v)].slice(0, 5))); };
-    const hit = (c, q) => { const n = c.name.toLowerCase().replace(/\s+/g, ""); return !q || n.includes(q) || cho(n).includes(q); };
+    const hit = (c, q) => { const n = c.name.toLowerCase().replace(/\s+/g, ""); return !q || n.includes(q) || aioCho(n).includes(q); };
 
     const draw = () => {
         if (!pop) return;
@@ -9451,7 +9413,6 @@ addBundle({ place: "main", order: 3, group: "play", label: "이미지 · 매크�
 // 장면(GM): 채팅에서 '여기부터 → 여기까지'로 구간을 찍어 이름을 붙인 목차 · 누르면 그 구간 채팅만 장면 로그 창에
 // 플레이어는 자기에게 보이는 핸드아웃 · 캐릭터와 자기 매크로만 (주크박스 · GM 메모는 GM 만)
 const quickFind = (() => {
-    const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
     const JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
     // 찾을 곳 (켠 것만 · 이 브라우저에 기억). journal = 핸드아웃 · 캐릭터 이름
     const CATS = [["journal", "이름"], ["body", "본문"], ["bgm", "BGM"], ["macro", "매크로"], ["chat", "채팅"], ["scene", "장면"]];
@@ -9468,12 +9429,12 @@ const quickFind = (() => {
     const ordOld = () => aioPref.get(ORD_KEY) === "old";       // 채팅 묶음: 최신순(기본) / 오래된순
 
     // ── 맞추기: 한 글자씩 앞에서부터. 자음만 친 글자는 그 초성으로 시작하는 음절과 맞는다 ──
-    const choOf = c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k <= 11171 ? CHO[Math.floor(k / 588)] : null; };
-    const same = (n, q) => n === q || (CHO.includes(q) && choOf(n) === q);
+    const choOf = c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k <= 11171 ? AIO_CHO[Math.floor(k / 588)] : null; };
+    const same = (n, q) => n === q || (AIO_CHO.includes(q) && choOf(n) === q);
     // 치는 중인 마지막 음절의 받침은 다음 글자의 초성일 수 있다 ('만' → '마' + 'ㄴ')
     const splitLast = q => {
         const c = q[q.length - 1], k = c ? c.charCodeAt(0) - 0xAC00 : -1, j = k >= 0 && k <= 11171 ? k % 28 : 0;
-        return j && CHO.includes(JONG[j]) ? q.slice(0, -1) + String.fromCharCode(c.charCodeAt(0) - j) + JONG[j] : null;
+        return j && AIO_CHO.includes(JONG[j]) ? q.slice(0, -1) + String.fromCharCode(c.charCodeAt(0) - j) + JONG[j] : null;
     };
     // 이름에서 공백을 뺀 글자들과 맞춘다 → { score, hits: 원래 이름의 글자 자리 }
     const matchOne = (name, q) => {
@@ -9581,7 +9542,6 @@ const quickFind = (() => {
     const bodyOf = new Map();           // "k:id" → { ver, at, lines: [{ f, t, l }], all }
     let bodyRun = false, bodyDone = 0, bodyAll = 0;
     // escape() 형식(%uB9D1…)으로 저장된 것은 풀어서 (일괄 편집기와 같은 규칙)
-    const unesc = v => { v = String(v || ""); if (/[<>]/.test(v) || !/%(?:[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})/.test(v)) return v; try { return unescape(v); } catch (e) { return v; } };
     // HTML → 글자 (줄 바꿈은 살림). 태그를 떼고 &amp; 같은 것만 textarea 로 푼다 (요소는 만들지 않음)
     const entBox = document.createElement("textarea");
     const plain = html => {
@@ -9590,11 +9550,8 @@ const quickFind = (() => {
         return v.replace(/ /g, " ");
     };
     const lower = t => { const l = t.toLowerCase(); return l === t ? t : l; };
-    const blobLines = (raw, f) => plain(unesc(raw)).split("\n").map(t => t.replace(/[ \t]+/g, " ").trim()).filter(Boolean).map(t => ({ f, t, l: lower(t) }));
-    const getBlob = (m, name) => new Promise(ok => {
-        const t = setTimeout(() => ok(""), 8000);
-        try { m._getLatestBlob(name, v => { clearTimeout(t); ok(v ?? ""); }); } catch (e) { clearTimeout(t); ok(""); }
-    });
+    const blobLines = (raw, f) => plain(aioUnesc(raw)).split("\n").map(t => t.replace(/[ \t]+/g, " ").trim()).filter(Boolean).map(t => ({ f, t, l: lower(t) }));
+    const getBlob = (m, f) => aioBlob(m, f).then(v => v ?? "");       // 못 받으면 빈 글
     const fieldsOf = it => (BLOBS[it.k] || []).filter(f => f !== "gmnotes" || isGM());
     const verOf = it => fieldsOf(it).map(f => { const v = it.m.get?.(f); return typeof v === "string" && v.length > 40 ? v.length + ":" + v.slice(-24) : String(v ?? ""); }).join("|");
     const loadBody = () => {
@@ -10039,7 +9996,7 @@ const quickFind = (() => {
         if (scn && ver === scnVer) return null;
         scnRun = getBlob(m, "gmnotes").then(raw => {
             let list = [];
-            try { const o = JSON.parse(unesc(raw) || "{}"); if (Array.isArray(o.list)) list = o.list.filter(r => r && r.id && r.a); } catch (e) { /* 데이터가 아니면 빈 목차 */ }
+            try { const o = JSON.parse(aioUnesc(raw) || "{}"); if (Array.isArray(o.list)) list = o.list.filter(r => r && r.id && r.a); } catch (e) { /* 데이터가 아니면 빈 목차 */ }
             const mine = (scn || []).filter(r => !list.some(x => x.id === r.id));       // 읽는 사이 만든 것
             scn = list.concat(mine); scnVer = ver;
             if (mine.length) saveScenes();
@@ -11322,7 +11279,6 @@ const scenNav = (() => {
         const k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).toLowerCase();
         return !/^(position|z-index|behavior|-moz-binding|pointer-events)$/.test(k) && !/url\s*\(|expression|javascript:|@import/.test(v);
     }).join(";");
-    const unesc = v => { v = String(v || ""); if (/[<>]/.test(v) || !/%(?:[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})/.test(v)) return v; try { return unescape(v); } catch (e) { return v; } };
     const clean = html => {
         const doc = new DOMParser().parseFromString(String(html || ""), "text/html"), frag = document.createDocumentFragment();
         const copy = (src, dst) => src.childNodes.forEach(n => {
@@ -11395,10 +11351,7 @@ const scenNav = (() => {
         else { const i = SZS.indexOf(szNow()) + d; if (SZS[i]) aioPref.set(SZ, String(SZS[i])); }
         applySz();
     };
-    const getBlob = (m, f) => new Promise(ok => {
-        const t = setTimeout(() => ok(""), 8000);
-        try { m._getLatestBlob(f, v => { clearTimeout(t); ok(v ?? ""); }); } catch (e) { clearTimeout(t); ok(""); }
-    });
+    const getBlob = (m, f) => aioBlob(m, f).then(v => v ?? "");       // 못 받으면 빈 글
 
     // ── 창 ──
     const pinned = () => aioPref.get(PIN) === "true";
@@ -11628,19 +11581,17 @@ const scenNav = (() => {
     };
 
     // ── 시나리오 고르기: 최근 + 핸드아웃이 든 모든 폴더 (이름 · 초성으로 찾기) ──
-    const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
-    const cho = t => [...t].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k <= 11171 ? CHO[Math.floor(k / 588)] : c; }).join("");
     let fcache = [];
     const showPick = on => { $(".pk").hidden = !on; $(".sp").hidden = on; if (on) { fcache = folders(); $(".pq").value = ""; drawPick(); $(".pq").focus(); } };
     const drawPick = () => {
         const q = $(".pq").value.trim().toLowerCase().replace(/\s+/g, ""), all = fcache, byPath = new Map(all.map(f => [f.path, f]));
-        const hit = f => !q || f.path.toLowerCase().replace(/\s+/g, "").includes(q) || cho(f.path.replace(/\s+/g, "")).includes(q);
+        const hit = f => !q || f.path.toLowerCase().replace(/\s+/g, "").includes(q) || aioCho(f.path.replace(/\s+/g, "")).includes(q);
         const row = (f, last) => {
             const n = f.items.filter(it => it.m).length, key = f.items.filter(it => it.m && KEY_RE.test(it.m.get("name") || "")).length, sh = isGM() ? f.items.filter(it => it.m && shared(it.m)).length : 0;
             return `<div class="pr" role="option" data-p="${escAttr(f.path)}"><span class="pn">${escAttr(f.name)}<small>${escAttr(f.path)} · 핸드아웃 ${n}${key ? ` · ▶ ${key}` : ""}${last ? " · 마지막: " + escAttr(last) : ""}${sh ? ` · <em>⚠ ${sh}개 공개됨</em>` : ""}</small></span></div>`;
         };
         const rec = recent().map(r => byPath.get(r.path) && hit(byPath.get(r.path)) ? row(byPath.get(r.path), r.where) : "").join("");
-        const nameHit = f => !q || f.name.toLowerCase().replace(/\s+/g, "").includes(q) || cho(f.name.replace(/\s+/g, "")).includes(q);
+        const nameHit = f => !q || f.name.toLowerCase().replace(/\s+/g, "").includes(q) || aioCho(f.name.replace(/\s+/g, "")).includes(q);
         const rest = all.filter(hit).sort((a, b) => nameHit(b) - nameHit(a)).slice(0, 200).map(f => row(f)).join("");      // 이름이 맞는 폴더 먼저
         $(".pl").innerHTML = (rec ? '<div class="pg">최근</div>' + rec : "") + (rest ? '<div class="pg">모든 폴더</div>' + rest : "")
             || `<div class="msg">${all.length ? "찾는 폴더가 없어요" : "핸드아웃이 든 저널 폴더가 없어요 — 저널에 폴더를 만들고 핸드아웃에 시나리오를 붙여 넣으세요"}</div>`;
@@ -11688,12 +11639,12 @@ const scenNav = (() => {
             const body = document.createElement("div");
             body.className = "cb";
             body.append(Object.assign(document.createElement("div"), { className: "cz" }));          // 줄여 보일 때 크기를 맡는 겹 (본문 칸 .cb 는 넘치면 옆으로 넘기는 칸)
-            body.lastChild.append(clean(unesc(notes)));
+            body.lastChild.append(clean(aioUnesc(notes)));
             secs[k].append(body);
             if (gm && String(gm).trim()) {
                 const g = document.createElement("div");
                 g.className = "gm";
-                g.append(Object.assign(document.createElement("div"), { className: "gmt", textContent: "GM 메모" }), clean(unesc(gm)));
+                g.append(Object.assign(document.createElement("div"), { className: "gmt", textContent: "GM 메모" }), clean(aioUnesc(gm)));
                 secs[k].append(g);
             }
         }));
@@ -12258,11 +12209,7 @@ const bulkEditor = (() => {
         try { return { html: unescape(s), enc: true }; } catch (e) { return { html: s, enc: false }; }
     };
 
-    const getBlob = (m, name, ms = 8000) => new Promise((ok, no) => {
-        const t = setTimeout(() => no(new Error("blob timeout: " + name)), ms);
-        try { m._getLatestBlob(name, v => { clearTimeout(t); ok(v ?? ""); }); }
-        catch (e) { clearTimeout(t); no(e); }
-    });
+    const getBlob = (m, name) => aioBlob(m, name).then(v => v ?? Promise.reject(new Error("blob 못 받음: " + name)));      // 못 받으면 실패로 (읽기 오류 표시)
 
     // ── 작업용 트리 ──
     const TABS = ["journal", "bgm", "macros", "decks", "tables", "images", "map", "pages", "links"];
@@ -14186,7 +14133,6 @@ const bulkEditor = (() => {
     const linkRe = /https?:\/\/[^\s"'<>|}\])\\]+/gi;
     const isImgLink = u => /\.(?:png|jpe?g|gif|webp|apng|avif|bmp|svg|webm|mp4)(?=$|[?#])/i.test(u) || /#[^#]*\.(?:png|jpe?g|gif|webp)$/i.test(u)
         || /^https?:\/\/(?:i\.imgur\.com|files\.d20\.io\/images|s3\.amazonaws\.com\/files\.d20\.io|cdn\.discordapp\.com\/attachments|media\.discordapp\.net\/attachments)\//i.test(u);
-    const unesc = s => { try { return unescape(s); } catch (e) { return s; } };
     const linksIn = s => [...new Set((String(s || "").match(linkRe) || []).map(u => u.replace(/&amp;/g, "&").replace(/[.,;:!?]+$/, "")).filter(isImgLink))];
     // 매크로 글에서 주소가 ?{…} 몇 번째 선택지인지 · 그 선택지 이름
     const optWhere = (txt, i) => {
@@ -14272,7 +14218,7 @@ const bulkEditor = (() => {
         (C.pages?.models || []).forEach(p => (p.thegraphics?.models || []).forEach(g => {
             const w = `맵 '${nm(p)}' · ${nm(g) || "이름 없는 그림"}`;
             add(g.get("imgsrc"), w, nm(g), { m: g, type: "attr", f: "imgsrc", lib: true, kind: "gfx", base: w });
-            String(g.get("sides") || "").split("|").filter(Boolean).forEach((s, k) => add(unesc(s), `${w} · ${k + 1}번 면`, nm(g), { m: g, type: "sides", f: "sides", lib: true, base: w }));
+            String(g.get("sides") || "").split("|").filter(Boolean).forEach((s, k) => add(aioUnesc(s), `${w} · ${k + 1}번 면`, nm(g), { m: g, type: "sides", f: "sides", lib: true, base: w }));
         }));
         // 핸드아웃 · 캐릭터: 그림 칸 + 글(본문 · GM 노트 · 기본 토큰) — 글은 Roll20 에서 하나씩 받아 온다
         const docs = [];
@@ -14288,7 +14234,7 @@ const bulkEditor = (() => {
         await pool(docs, 4, async ([m, f, where]) => {
             if (t.stop) return;
             const raw = await getBlob(m, f).catch(() => "");
-            const s = f === "defaulttoken" ? raw + " " + unesc(raw) : decodeBlob(raw).html;
+            const s = f === "defaulttoken" ? raw + " " + aioUnesc(raw) : decodeBlob(raw).html;
             linksIn(s).forEach(u => add(u, where, nm(m), { m, type: "blob", f, lib: f === "defaulttoken" }));
             step(++read, docs.length);
         });
@@ -14509,7 +14455,7 @@ const bulkEditor = (() => {
         }));
         gfx.forEach(({ gone, where }, m) => {
             if (!gone.has(m.get("imgsrc"))) return;     // 지금 얼굴은 멀쩡 → 면만 뺀다
-            if (!String(m.get("sides") || "").split("|").some(x => x && !gone.has(unesc(x)))) out.set(m, where);
+            if (!String(m.get("sides") || "").split("|").some(x => x && !gone.has(aioUnesc(x)))) out.set(m, where);
         });
         return out;
     };
@@ -14546,7 +14492,7 @@ const bulkEditor = (() => {
         for (const { r, label, P, D } of byKey.values()) {
             let ok = false;
             await attempt("링크 · " + label, async () => {
-                if (r.type === "sides") r.m.save({ sides: String(r.m.get("sides") || "").split("|").map(s => { const hit = P.find(([o]) => o === unesc(s)); return hit ? escape(hit[1]) : s; }).join("|") });
+                if (r.type === "sides") r.m.save({ sides: String(r.m.get("sides") || "").split("|").map(s => { const hit = P.find(([o]) => o === aioUnesc(s)); return hit ? escape(hit[1]) : s; }).join("|") });
                 else if (r.type === "blob") {
                     const raw = await getBlob(r.m, r.f);
                     if (r.f === "defaulttoken") { const out = linkSwap(raw, P); if (out !== raw) r.m.updateBlobs({ defaulttoken: out }); }
@@ -14568,10 +14514,10 @@ const bulkEditor = (() => {
         for (const [m, { label, gone }] of gfx) {
             let ok = false;
             await attempt("링크 · " + label, () => {
-                const sides = String(m.get("sides") || "").split("|").filter(Boolean), keep = sides.filter(x => !gone.has(unesc(x)));
+                const sides = String(m.get("sides") || "").split("|").filter(Boolean), keep = sides.filter(x => !gone.has(aioUnesc(x)));
                 const o = {};
                 if (keep.length !== sides.length) { const c = keep.indexOf(sides[+m.get("currentSide") || 0]); o.sides = keep.join("|"); o.currentSide = Math.max(0, c); }
-                if (gone.has(m.get("imgsrc")) && keep.length) { const k = keep[Math.max(0, keep.indexOf(sides[+m.get("currentSide") || 0]))]; try { o.imgsrc = decodeURIComponent(k); } catch (e) { o.imgsrc = unesc(k); } }
+                if (gone.has(m.get("imgsrc")) && keep.length) { const k = keep[Math.max(0, keep.indexOf(sides[+m.get("currentSide") || 0]))]; try { o.imgsrc = decodeURIComponent(k); } catch (e) { o.imgsrc = aioUnesc(k); } }
                 if (Object.keys(o).length) { undo.push({ m, attrs: Object.fromEntries(Object.keys(o).map(k => [k, m.get(k)])) }); m.save(o); }
                 ok = true;
             });
@@ -17629,14 +17575,14 @@ const emojiPalette = (() => {
         pop.querySelector(".head").textContent = note || (q ? `'${q}' 찾기` : g?.name || "") + (tab === "mine" && !q ? " · 우클릭으로 빼기" : "");
         const grid = pop.querySelector(".grid");
         grid.textContent = "";
+        const mineSet = new Set(read(MINE).map(x => x[0]));
         items.forEach(([t, n]) => {
             const b = document.createElement("button");
             b.type = "button";
             b.className = "it " + (isEmoji(t) ? "e" : "t");
             b.dataset.t = t;
             b.textContent = t;
-            const mine = read(MINE).some(x => x[0] === t);
-            b.title = (n ? n + " · " : "") + (mine ? "클릭: 넣기 · 우클릭: 내 것에서 빼기" : "클릭: 넣기 · 우클릭: 내 것에 넣기");
+            b.title = (n ? n + " · " : "") + (mineSet.has(t) ? "클릭: 넣기 · 우클릭: 내 것에서 빼기" : "클릭: 넣기 · 우클릭: 내 것에 넣기");
             b.setAttribute("aria-label", n || t);
             grid.appendChild(b);
         });

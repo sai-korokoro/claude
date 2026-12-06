@@ -104,6 +104,18 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   console.log('sent:', JSON.stringify(sent));
   ok('F: other name → /as, same name → plain', JSON.stringify(sent) === JSON.stringify(['/as "엑스트라" 안녕', '그냥']));
 
+  // ── 리뷰 반영 (v1.125.5): 같은 작은 도구는 하나 · 안 쓰는 재기 · 죽은 CSS 없음
+  const once = re => (us.match(re) || []).length;
+  ok('R: one chosung / image key / num / page / blob / unescape / jukebox row helper',
+    once(/"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"/g) === 1 && once(/\/\(\?:thumb\|med\|max\|original\)\\\.\[a-z0-9\]\+\$\/i, ""\)/g) === 1
+    && once(/parseFloat\(m\.get\(k\)\)/g) === 1 && once(/_getLatestBlob\(/g) === 1 && !/const unesc = /.test(us) && once(/li\.jukeboxitem\[data-itemid="\$\{CSS\.escape\(id\)\}"\]/g) === 1);
+  ok('R: no unused jukebox indent measuring, no dead .r20jb-step', !/--r20jb-ind"|ResizeObserver\(es => \{\n\s+rootShown|\.r20jb-step/.test(us));
+  // 이모지 창: 그리기 (내 것 목록은 한 번만 읽음)
+  await p.evaluate(() => document.getElementById('custom-emoji-toggle')?.click()); await p.waitForTimeout(200);
+  const emo = await p.evaluate(() => { const its = [...document.querySelectorAll('#r20-emoji .grid .it')]; return { n: its.length, title: its[0]?.title || '' }; });
+  console.log('emoji:', JSON.stringify(emo));
+  ok('R: emoji palette draws its items', emo.n > 10 && /클릭: 넣기/.test(emo.title));
+
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();
