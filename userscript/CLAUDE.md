@@ -103,7 +103,7 @@
 
 - 기능 하나 = FEAT 모듈 (`inject` · `setEnabled` · `watch`). 묶음은 `addBundle`.
 - 새 창은 `AIO_ZOOMED`에 넣는다 (글자 크기 확대가 먹게).
-- 공용 함수를 먼저 쓴다: `aioToast`(알림) · `aioAsk`(확인 · 입력 창) · `aioModal`(모달 창 틀) · `aioTrayPop`(맵 서랍 옆 창) · `aioMk`(요소 하나) · `aioSleep`(기다리기) · `aioId`(짧은 id) · `el` · `escAttr` · `copyText` · `r20img` · `sizedUrl` · `grpDrop` · `tblHead` · `tblSections` · `aioErr` · `btnVisible`.
+- 공용 함수를 먼저 쓴다: `aioToast`(알림) · `aioTip`(말풍선) · `aioAsk`(확인 · 입력 창) · `aioModal`(모달 창 틀) · `aioTrayPop`(맵 서랍 옆 창) · `aioMk`(요소 하나) · `aioSleep`(기다리기) · `aioId`(짧은 id) · `el` · `escAttr` · `copyText` · `r20img` · `sizedUrl` · `grpDrop` · `tblHead` · `tblSections` · `aioErr` · `btnVisible`.
   - 캐릭터 시트 값: `aioAttrs.load(캐릭터)` (시트를 연 적 없는 캐릭터는 속성이 비어 있다 → 받아 온 뒤에 읽는다) · `aioAttrs.find(캐릭터, 이름)`.
   - 채팅에 대신 올리기: `chatPost(글)` (쓰던 글 · 한글 조합을 지킨다) · 값은 `chatPost.safe(값)` 으로 풀어서 넣는다.
 - 이름 앞머리: 기능별 `r20xx-`, 공용 부품은 `aio-`.

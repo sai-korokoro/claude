@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.131.1
+// @version      1.131.2
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.131.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.131.2";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -533,18 +533,8 @@ function applyCocofoliaLayout() {
             return row;
         };
         const sep = () => Object.assign(document.createElement("div"), { className: "cs-sep" });
-        let csTip = null;
-        settingsPopup.addEventListener("mouseover", e => {
-            const t = e.target.closest?.(".cs-text[data-tip]");
-            if (!t) return;
-            if (!csTip) { csTip = document.createElement("div"); csTip.className = "cs-tip"; csTip.setAttribute("role", "tooltip"); }
-            csTip.textContent = t.dataset.tip;
-            document.body.appendChild(csTip);
-            const r = t.getBoundingClientRect(), { width: w, height: h } = csTip.getBoundingClientRect();
-            csTip.style.left = zpx(Math.max(4, Math.min(r.left, innerWidth - w - 4)));
-            csTip.style.top = zpx(r.bottom + 4 + h > innerHeight ? r.top - h - 4 : r.bottom + 4);
-        });
-        settingsPopup.addEventListener("mouseout", e => { const t = e.target.closest?.(".cs-text[data-tip]"); if (t && !t.contains(e.relatedTarget)) csTip?.remove(); });
+        settingsPopup.addEventListener("mouseover", e => { const t = e.target.closest?.(".cs-text[data-tip]"); if (t) aioTip.show(t, t.dataset.tip); });
+        settingsPopup.addEventListener("mouseout", e => { const t = e.target.closest?.(".cs-text[data-tip]"); if (t && !t.contains(e.relatedTarget)) aioTip.hide(); });
         // 기능 묶음: 스위치 하나로 묶음 안 기능을 다 켜고 끈다 (기능마다 켜짐 값은 따로 저장해 둔다)
         const bundleRows = b => {
             const row = switchRow(b.label, b.sub, b.members.every(([k]) => btnVisible[k]), on => {
@@ -1198,6 +1188,20 @@ const aioToast = (() => {
     };
     return show;
 })();
+// 말풍선 하나 (설정 설명 · 주크박스 태그 · 토큰 메뉴 아이콘이 같이 쓴다): 앵커 아래 — 화면 밑이 모자라면 위로 · mid 면 가운데 맞춤
+const aioTip = (() => {
+    let el = null;
+    const hide = () => { el?.remove(); };
+    const show = (a, text, mid) => {
+        if (!el) { el = aioMk("div", "aio-tip"); el.setAttribute("role", "tooltip"); }
+        el.textContent = text;
+        document.body.appendChild(el);
+        const r = a.getBoundingClientRect(), { width: w, height: h } = el.getBoundingClientRect();
+        el.style.left = zpx(Math.max(4, Math.min(mid ? r.left + r.width / 2 - w / 2 : r.left, innerWidth - w - 4)));
+        el.style.top = zpx(r.bottom + 4 + h > innerHeight ? r.top - h - 4 : r.bottom + 4);
+    };
+    return { show, hide };
+})();
 // ───────── 공용 확인 · 입력 창 (UX 원칙 2, v1.125.0): 브라우저 기본 confirm · prompt 대신 ─────────
 // Chrome <dialog> 의 showModal 로 띄워 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기를 브라우저가 맡는다. 창 바깥(배경)을 눌러도 취소.
 // 공용 모달 틀: <dialog id> 에 머리줄(제목 · ✕)만 달아 돌려준다 — 몸통은 부른 쪽이 붙이고 document.body 에 넣어 showModal().
@@ -1367,7 +1371,7 @@ const DIRTY = { all: true, set: new Set() };
 // ── 글자 크기: 올인원이 띄우는 창을 CSS zoom 으로 한꺼번에 키운다 (설정 ⚙ 맨 위 · 일괄 편집기 머리줄) ──
 // 확대된 창은 left · top 같은 길이도 같이 커지므로, 화면 좌표(getBoundingClientRect · clientX)를 넣을 땐 zpx() 로 넣는다.
 // vw · vh 는 확대되지 않으므로 이 창들의 CSS 에선 var(--aio-z) 로 나눠 쓴다. (Roll20 창 안에 붙는 것 · 맵 위 단추줄은 제외)
-const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-keys, #r20-fmt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
+const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-keys, #r20-fmt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .aio-tip, #custom-journal-popup, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
 // 올인원이 만든 요소의 뿌리 (확대 안 받는 것 포함) — 숨김 · 체크박스 등 공용 규칙의 범위
 const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 설명) + 값 고르기 막대 .aio-seg — opts [[값, 글], …] · get() → 지금 값 · set(값) 뒤에 표시를 다시 맞춘다
@@ -1516,6 +1520,8 @@ const CORE_CSS = `
         }
         /* 공용 알림 (aioToast) — 맵 아래 가운데, 위로 쌓임 */
         #aio-toasts { position:fixed; left:0; bottom:16px; z-index:var(--aio-z-toast); display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; }
+        /* 공용 말풍선 (aioTip) */
+        .aio-tip { position:fixed; z-index:calc(var(--aio-z-tip) + 6); max-width:260px; padding:4px 8px; border-radius:var(--aio-r-sm); background:var(--aio-tip); color:var(--aio-ink-inv); font-size:var(--aio-fs-sm); line-height:1.45; pointer-events:none; word-break:keep-all; box-shadow:var(--aio-shadow-sm); }
         .aio-t { display:flex; align-items:center; gap:10px; min-width:260px; max-width:min(560px, 90vw); padding:7px 8px 7px 12px; border-radius:var(--aio-r-lg); background:var(--aio-tip); color:var(--aio-ink-inv); font-size:var(--aio-fs-md); line-height:1.4; box-shadow:var(--aio-shadow-lg); pointer-events:auto; animation:aio-t-in .16s ease-out; }
         .aio-t.err { background:var(--aio-tip-bad); }
         .aio-t {
@@ -1755,7 +1761,6 @@ const CORE_CSS = `
         .cs-side-cancel:hover { background:var(--aio-bg-4); }
         .cs-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; padding-right:8px; }
         .cs-name { font-size:var(--aio-fs-md); color:var(--aio-ink-2); }
-        .cs-tip { position:fixed; z-index:calc(var(--aio-z-tip) + 5); max-width:240px; padding:4px 8px; border-radius:var(--aio-r-sm); background:var(--aio-tip); color:var(--aio-ink-inv); font-size:var(--aio-fs-sm); line-height:1.45; pointer-events:none; word-break:keep-all; box-shadow:var(--aio-shadow-sm); }
         .cs-sep { flex-shrink:0; height:0; margin:3px 0; border-top:1px solid var(--aio-line-2); }
 `;
 
@@ -2010,20 +2015,10 @@ const jukeboxRow = (() => {
         if (txt) { if (ti.dataset.r20jbTags !== txt) ti.dataset.r20jbTags = txt; }
         else if (ti.dataset.r20jbTags) delete ti.dataset.r20jbTags;
     });
-    let tip = null;
     const TAGGED = "#jukebox .title[data-r20jb-tags]";
-    document.addEventListener("mouseover", e => {
-        const ti = btnVisible.jbrow && e.target.closest?.(TAGGED);
-        if (!ti) return;
-        if (!tip) { tip = document.createElement("div"); tip.className = "r20jb-tip"; tip.setAttribute("role", "tooltip"); }
-        tip.textContent = ti.dataset.r20jbTags;
-        document.body.appendChild(tip);
-        const r = ti.getBoundingClientRect(), { width: w, height: h } = tip.getBoundingClientRect();
-        tip.style.left = zpx(Math.max(4, Math.min(r.left, innerWidth - w - 4)));
-        tip.style.top = zpx(r.bottom + 4 + h > innerHeight ? r.top - h - 4 : r.bottom + 4);
-    });
-    document.addEventListener("mouseout", e => { const ti = e.target.closest?.(TAGGED); if (ti && !ti.contains(e.relatedTarget)) tip?.remove(); });
-    document.addEventListener("wheel", () => tip?.remove(), { capture: true, passive: true });
+    document.addEventListener("mouseover", e => { const ti = btnVisible.jbrow && e.target.closest?.(TAGGED); if (ti) aioTip.show(ti, ti.dataset.r20jbTags); });
+    document.addEventListener("mouseout", e => { const ti = e.target.closest?.(TAGGED); if (ti && !ti.contains(e.relatedTarget)) aioTip.hide(); });
+    document.addEventListener("wheel", aioTip.hide, { capture: true, passive: true });
     // 트랙이 없는 재생목록은 구분선으로 쓴다 → 표시만 붙이고 모양은 CSS.
     // 화면이 아니라 Roll20 폴더 구조로 판단해서, 접혀 있는 목록도 틀리지 않는다
     // 폴더 구조(JSON) → 안이 빈 폴더 id (주크박스 · 저널이 같이 쓴다)
@@ -2409,7 +2404,6 @@ addCss(`
             & .loopcontainer { display:none !important; }
             & .r20jb-loop { order:0; display:none; align-items:center; justify-content:center; flex-shrink:0; width:12px; height:var(--aio-h-sm); margin:0 2px 0 0; padding:0; border:0; background:none; color:var(--aio-ink-5); font-size:var(--aio-fs-md); line-height:22px; cursor:pointer; }
         }
-        .r20jb-tip { position:fixed; z-index:calc(var(--aio-z-tip) + 5); max-width:260px; padding:4px 8px; border-radius:var(--aio-r-sm); background:var(--aio-tip); color:var(--aio-ink-inv); font-size:var(--aio-fs-sm); line-height:1.45; pointer-events:none; word-break:keep-all; box-shadow:var(--aio-shadow-sm); }
         body.r20jb-on #jukebox li.jukeboxitem:has(a.play[data-isplaying="true"]) {
             & .r20jb-loop { display:inline-flex; }
             & .r20-bgm-pv { display:none !important; }
@@ -2802,7 +2796,7 @@ const makeDrawer = cfg => {
         if (!open()) { pass = true; try { t.querySelector("a")?.click(); } finally { pass = false; } }
     }, true);
     // 다른 데 누르면 닫기 (📌 면 그대로) — Roll20 창(오디오 관리 · 곡 설정 · 시트 · 핸드아웃) · 메뉴와 올인원 말풍선 · 미니 재생 줄은 빼고
-    const KEEP = `#${cfg.pane}, #r20-${P}-hd, #r20-${P}-res, #r20-${P}-grip, #r20-${P}-hgrip, ${cfg.keep}, .ui-dialog, .ui-widget-overlay, .ui-menu, .ui-autocomplete, .r20jb-tip, .r20jb-menu, #aio-toasts`;
+    const KEEP = `#${cfg.pane}, #r20-${P}-hd, #r20-${P}-res, #r20-${P}-grip, #r20-${P}-hgrip, ${cfg.keep}, .ui-dialog, .ui-widget-overlay, .ui-menu, .ui-autocomplete, .aio-tip, .r20jb-menu, #aio-toasts`;
     document.addEventListener("pointerdown", e => {
         if (!on || pinned() || !e.isTrusted) return;        // 스크립트가 보낸 누르기(⛶ 화면 맞춤이 배율 메뉴를 닫을 때 등)는 무시
         if (e.target.closest?.(KEEP)) return;
@@ -6620,7 +6614,7 @@ const tokenMenu = (() => {
         return L.items.map(x => x.icons ? { icons: x.icons.filter(([p]) => has(menu, p)) } : x)
             .filter(x => x.icons ? x.icons.length : has(menu, x[0]) && !(cur && x[0] === "레이어 변경>" + cur));
     };
-    // 아이콘 한 줄(3칸): 이름은 마우스를 올리면 뜨는 말풍선(.r20tm-tip)과 aria-label 로. 위치 고정은 고정된 토큰이면 눌린 모양
+    // 아이콘 한 줄(3칸): 이름은 마우스를 올리면 뜨는 공용 말풍선(aioTip)과 aria-label 로. 위치 고정은 고정된 토큰이면 눌린 모양
     const iconRow = (menu, list) => {
         const row = document.createElement("div");
         row.className = "r20tm-irow";
@@ -7085,19 +7079,12 @@ const tokenMenu = (() => {
     });
     const run = (menu, spec) => spec.face ? runFace(menu, spec.face) : spec.path.startsWith("@") ? runAct(menu, spec.path.slice(1)) : runPath(menu, spec.path);
     // 아이콘 단추 말풍선: 하위 메뉴 판 밖으로 나가도 잘리지 않게 body 에 띄운다
-    let tip = null;
-    const hideTip = () => { tip?.remove(); };
+    // (공용이라 다른 곳에선 닫는다 — 설정 · 주크박스 말풍선은 그 뒤 버블 단계에서 다시 띄우므로 괜찮다)
     document.addEventListener("mouseover", e => {
         const b = e.target.closest?.(".context-menu .r20tm-ib, .r20ta-pop [data-tip]");
-        if (!b) return hideTip();
-        tip ||= Object.assign(document.createElement("div"), { className: "r20tm-tip" });
-        tip.textContent = b.dataset.tip || "";
-        document.body.appendChild(tip);
-        const r = b.getBoundingClientRect(), w = tip.getBoundingClientRect().width;
-        tip.style.left = zpx(Math.max(4, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 4)));
-        tip.style.top = zpx(r.bottom + 4);
+        if (b) aioTip.show(b, b.dataset.tip || "", true); else aioTip.hide();
     }, true);
-    document.addEventListener("pointerdown", hideTip, true);
+    document.addEventListener("pointerdown", aioTip.hide, true);
     // 메뉴가 뜬 순간 붙인다(instant) — 100ms 뒤면 원래 메뉴가 잠깐 보인다. 감시는 시작 쪽 본체 감시자가 한다
     return { inject, watch: ".context-menu", instant: true, info, run };
 })();
@@ -7181,7 +7168,7 @@ const tokenActs = (() => {
         if (info?.token || list.length) open(at, info?.token ? info : null, list);
     });
     // ── 메뉴 판: [카드 뒤집기 · ‹면 선택› · 레이어] [토큰 설정 · 캐릭터 시트 · 시선 집중 핑] ─ 토큰 액션 ──
-    // 못 쓰는 칸은 지우지 않고 흐리게(자리가 늘 같게). 이름은 마우스를 올리면 말풍선(tokenMenu 의 .r20tm-tip)
+    // 못 쓰는 칸은 지우지 않고 흐리게(자리가 늘 같게). 이름은 마우스를 올리면 공용 말풍선(aioTip)
     const SVG = {
         flip: '<rect x="3" y="5" width="10" height="14" rx="2"/><path d="M16 8h3a2 2 0 0 1 2 2v7M18 15l3 3 3-3"/>',
         face: '<rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/>',
@@ -8171,7 +8158,6 @@ addCss(`
             }
             & .r20tm-ib:focus-visible, & button[data-r20tm]:focus-visible, & button[data-r20tm-g]:focus-visible, & .r20tm-sub > button:focus-visible { outline:2px solid var(--aio-accent); outline-offset:-2px; }
         }
-        .r20tm-tip { position:fixed; z-index:calc(var(--aio-z-tip) + 6); padding:3px 8px; border-radius:var(--aio-r-sm); background:var(--aio-tip); color:var(--aio-ink-inv); font:11px/1.4 sans-serif; white-space:nowrap; pointer-events:none; }
         /* 덱 창: 반투명 판에 카드 더미만 (폭 70px, 높이는 그림 비율대로). 메뉴(이름 + 돌리기·선택·회수·섞기·숨기기)는 마우스를 올릴 때 카드 왼쪽에 띄운다 */
         /* Roll20 은 메뉴를 판 안 40px 폭에 넣어서 글자가 한 자씩 꺾였다 → position:fixed 로 판 밖에 (자리는 deckView 가 잡는다) */
         #showndecks.r20dk-on { width:auto !important; padding:6px !important; overflow-x:hidden !important; overflow-y:auto !important; background:rgba(255,255,255,0.22) !important; border-radius:var(--aio-r-lg); box-sizing:border-box; }
@@ -16690,6 +16676,8 @@ const valueBoard = (() => {
         box.style.left = (p ? Math.max(0, Math.min(p[0], innerWidth - 60)) : 64) + "px";
         box.style.top = (p ? Math.max(0, Math.min(p[1], innerHeight - 20)) : 8) + "px";
     };
+    let ro = null, sig = "", sigAt = 0, praf = 0;
+    const placeSoon = () => { cancelAnimationFrame(praf); praf = requestAnimationFrame(place); };
     const show = async force => {
         const v = document.getElementById("speakingas")?.value || "", id = v.startsWith("character|") ? v.slice(10) : "";
         if (id === curId && !force) return;
@@ -16705,7 +16693,15 @@ const valueBoard = (() => {
     };
     return {
         list, save, common, setCommon, suggest, MAX,
-        inject() { show(); place(); },       // 말하는 사람이 바뀌었는지만 본다 (값은 위에서 듣는다) · 포트레이트가 옮겨졌으면 따라간다
+        // 말하는 사람이 바뀌었는지만 본다 (값은 위에서 듣는다) · 자리는 바뀔 만할 때만 잰다 (재는 것 = 화면 다시 계산이라 틱마다 하지 않는다)
+        inject() {
+            show();
+            if (!box) return;
+            const ac = document.getElementById("avatarContainer"), pz = document.getElementById("playerzone");
+            if (ac && ro?.el !== ac) { ro?.disconnect(); ro = new ResizeObserver(placeSoon); ro.observe(ac); ro.el = ac; }       // 포트레이트가 늘고 줄 때
+            const s = [aioPref.get(POS), document.body.className, innerWidth, innerHeight, ac?.childElementCount, pz?.style.cssText].join("|");      // 옮긴 자리 · 포트레이트 자리 · 방향 · 창 크기 · 도구 줄 옆 자리
+            if (s !== sig || Date.now() - sigAt > 2000) { sig = s; sigAt = Date.now(); placeSoon(); }        // 그 밖에 옮겨진 것도 2초 안엔 따라간다
+        },
         setEnabled() { show(true); }
     };
 })();
@@ -18102,38 +18098,6 @@ const selfCheck = (() => {
     // 진단용 시험 (캐릭터 값 연결 · 값 변화 알림 준비 — [다시 점검]을 누를 때만, GM 만):
     // 시트 창을 연 적 없는 캐릭터는 속성 목록이 비어 있다 → Roll20 이 시트를 열 때 하는 방식으로 읽히는지 한 캐릭터에 해 보고 진단 글에 적는다
     let attrProbe = "아직 ([다시 점검]을 누르면 해 봐요)";
-    // 페이지 폴더가 Roll20 저장소(Firebase)에 어떤 모양으로 있는지 — 읽기만 · 칸 이름과 모양만 적는다
-    let fbProbe = "아직";
-    const probeFolders = async () => {
-        if (!isGM()) { fbProbe = "GM 이 아님"; return; }
-        const out = [];
-        try {
-            const fb = window.firebase, base = window.campaign_storage_path, C = window.Campaign;
-            const ids = s2 => String(s2).replace(/-?[\w-]{15,}/g, "<id>").replace(/\d{5,}/g, "<n>");
-            // 페이지 메뉴가 폴더를 받아 오는 주소 (경로만 — 앞부분 · 물음표 뒤는 뺀다)
-            try {
-                const urls = [...new Set(performance.getEntriesByType("resource").map(e => e.name).filter(u => /folder|pagemenu|page-menu|pages?\//i.test(u) && !/\.(js|css|png|jpe?g|webp|gif|svg|woff2?|mp3|ogg|webm)(\?|$)/i.test(u))
-                    .map(u => { try { const x = new URL(u); return x.hostname.split(".").slice(-2).join(".") + ids(x.pathname); } catch (e) { return ""; } }).filter(Boolean))].slice(0, 8);
-                out.push("주소[" + (urls.join(" ") || "없음") + "]");
-            } catch (e) { out.push("주소:오류"); }
-            if (typeof fb?.database !== "function" || !base) { fbProbe = out.concat(`firebase=${typeof fb?.database} 경로=${typeof base}`).join(" · "); return; }
-            const db = fb.database();
-            const once = ref => Promise.race([ref.once("value"), new Promise((_, no) => setTimeout(() => no(new Error("시간 초과")), 8000))]);
-            const keys = v => v && typeof v === "object" ? "{" + Object.keys(v).sort().slice(0, 20).map(k => `${/^-?[\w-]{15,}$/.test(k) ? "<id>" : k}:${shape(v[k]).slice(0, 24)}`).join(",") + "}" : shape(v);
-            // 한 곳씩 따로: 거부 · 없음 · 모양
-            const look = async (label, ref, full) => {
-                try { const v = (await once(ref)).val(); out.push(`${label}=${v == null ? "없음" : full ? keys(v) : shape(v).slice(0, 60)}`); }
-                catch (e) { out.push(`${label}=${/permission/i.test(e?.message || "") ? "거부" : "오류"}`); }
-            };
-            const fid = ((C?.pages?.models || []).map(pg => String(pg.get("path") || "")).find(x => /[^,]/.test(x)) || "").split(",").filter(Boolean)[0];
-            const pid = C?.pages?.models?.[0]?.id;
-            if (fid) await look("pages/<폴더>", db.ref(base + "/pages/" + fid), true);
-            if (pid) await look("pages/<페이지>", db.ref(base + "/pages/" + pid + "/path"), false);
-            for (const k of ["pagefolders", "pageFolders", "page_folders", "folders", "pagefolder"]) await look(k, db.ref(base + "/" + k).limitToFirst(1), false);
-            if (fid) await look("folders/<폴더>", db.ref(base + "/folders/" + fid), true);
-        } catch (e) { out.push("오류 " + String(e?.message || e).slice(0, 60)); }
-        fbProbe = out.join(" · ") || "못 찾음";
-    };
     const probeAttribs = () => {
         if (!isGM()) { attrProbe = "GM 이 아님"; return; }
         const cs = window.Campaign?.characters?.models || [], BF = window.BackboneFirebase;
@@ -18162,88 +18126,8 @@ const selfCheck = (() => {
             `켠 기능 ${on.length}/${all}: ${on.join(", ")}`,
             res ? `점검 ${res.total} 중 ${res.total - res.fail.length} 정상${res.fail.map(([a, b]) => `\n  ✗ ${a} — ${b}`).join("")}` : "점검 전",
             `최근 오류 (${AIO_ERRS.length})${AIO_ERRS.map(e => `\n  ${hm(e.t)} ${e.w}: ${e.m}${e.n > 1 ? ` (×${e.n})` : ""}`).join("") || ": 없음"}`,
-            `캐릭터 속성 시험: ${attrProbe}`,
-            `페이지 폴더 찾기: ${pageProbe()}`,
-            `페이지 폴더 저장소: ${fbProbe}`
+            `캐릭터 속성 시험: ${attrProbe}`
         ].join("\n");
-    };
-    // 페이지 메뉴의 폴더 · 순서가 방 데이터의 어디에 있는지 (공개 문서가 없다) — 이름 · 모양 · 길이만 (내용 글자는 안 적는다)
-    const shape = (v, d = 0) => {
-        if (Array.isArray(v)) return `[${v.length}${v.length ? ": " + shape(v[0], d + 1) : ""}]`;
-        if (v && typeof v === "object") { const ks = Object.keys(v); return d > 2 ? `{${ks.length}}` : `{${ks.slice(0, 8).map(k => `${/^-?[\w-]{15,}$/.test(k) ? "<id>" : k}:${shape(v[k], d + 1)}`).join(",")}${ks.length > 8 ? ",…" + ks.length : ""}}`; }
-        if (typeof v === "string") { if (d < 3 && /^[[{]/.test(v)) { try { return "json" + shape(JSON.parse(v), d + 1); } catch (e) { /* 그냥 글 */ } } return /^-?[\w-]{15,}$/.test(v) ? "<id>" : /^(-?[\w-]{15,},)+-?[\w-]{15,}$/.test(v) ? `ids${v.split(",").length}` : `s${v.length}`; }
-        return typeof v === "number" ? "n" : typeof v === "boolean" ? "b" : String(v);
-    };
-    // 폴더 아이디가 어디에 또 있는지 찾는다 (폴더 이름이 같이 있을 곳): 방 데이터 · Vue 상태 · 전역 · 저장소 · 화면
-    const findIn = (root, id, max = 6) => {
-        const seen = new WeakSet(), hits = [];
-        let budget = 30000;         // 큰 것을 끝없이 훑지 않게
-        const walk = (v, path, d) => {
-            if (hits.length >= 3 || d > max || v == null || --budget < 0) return;
-            if (typeof v === "string") { if (v.includes(id)) hits.push(path); return; }
-            if (typeof v !== "object" || seen.has(v) || v instanceof Node || v === window) return;
-            seen.add(v);
-            let ks;
-            try { ks = Array.isArray(v) ? v.map((_, i) => i).slice(0, 400) : Object.keys(v).slice(0, 400); } catch (e) { return; }
-            for (const k of ks) {
-                if (String(k) === id) { hits.push(path + "." + "<id>(키)"); continue; }
-                let x; try { x = v[k]; } catch (e) { continue; }
-                walk(x, path + "." + (/^-?[\w-]{15,}$/.test(String(k)) ? "<id>" : k), d + 1);
-            }
-        };
-        walk(root, "", 0);
-        return hits;
-    };
-    const pageProbe = () => {
-        try {
-            const C = window.Campaign, ps = C?.pages?.models || [];
-            const mask = v => typeof v === "string" && !/^[[{]/.test(v) ? (/^https?:/.test(v) ? v.replace(/^(https?:\/\/[^/]+).*$/, "$1/…") : v.replace(/[^/|,\s]+/g, m => /^-?[\w-]{15,}$/.test(m) ? "<id>" : "s" + m.length)) : shape(v);
-            const tally = k => { const m = new Map(); ps.forEach(pg => { const t = mask(pg.get(k)); m.set(t, (m.get(t) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t, n]) => `${t}×${n}`).join(" ") + (m.size > 4 ? ` …(${m.size}종)` : ""); };
-            const fid = (ps.map(pg => String(pg.get("path") || "")).find(x => /[^,]/.test(x)) || "").split(",").filter(Boolean)[0];
-            if (!fid) return `path[${tally("path")}] · 폴더 아이디 없음`;
-            const out = [];
-            try { const h = findIn(C.attributes, fid, 3); if (h.length) out.push("방" + h.join("|")); } catch (e) { /* 넘어감 */ }
-            // Vue 앱 (페이지 메뉴는 Vue) — 앱 전역 · Pinia · Vuex
-            document.querySelectorAll("[data-v-app]").forEach((el, i) => {
-                const app = el.__vue_app__, gp = app?.config?.globalProperties;
-                if (!gp) return;
-                [["pinia", gp.$pinia?.state?.value], ["vuex", gp.$store?.state], ["prov", app._context?.provides]].forEach(([nm, root]) => {
-                    if (!root) return;
-                    try { const h = findIn(root, fid, 7); if (h.length) out.push(`vue${i}.${nm}${h.join("|")}`); } catch (e) { out.push(`vue${i}.${nm}:오류`); }
-                });
-            });
-            const vapps = document.querySelectorAll("[data-v-app]").length;
-            // 전역 (Campaign 은 위에서) — 큰 것은 얕게
-            Object.keys(window).forEach(k => {
-                if (out.length > 8 || /^(Campaign|document|window|self|top|parent|frames|jQuery|\$|_|webkit.*)$/.test(k)) return;
-                let v; try { v = window[k]; } catch (e) { return; }
-                if (!v || typeof v !== "object" || v instanceof Node) return;
-                try { const h = findIn(v, fid, 4); if (h.length) out.push("win." + k + h.join("|")); } catch (e) { /* 넘어감 */ }
-            });
-            try { Object.keys(localStorage).forEach(k => { if (String(aioPref.get(k) || "").includes(fid)) out.push("ls." + k.replace(/-?[\w-]{15,}/g, "<id>")); }); } catch (e) { /* 넘어감 */ }
-            const dom = [...document.querySelectorAll("*")].filter(e => [...e.attributes].some(a => a.value === fid)).slice(0, 3).map(e => e.tagName.toLowerCase() + "." + String(e.className || "").split(" ")[0] + "[" + [...e.attributes].filter(a => a.value === fid).map(a => a.name).join(",") + "]");
-            const pm = document.querySelector(".vtt-page-card-menu") ? "열림" : "닫힘";
-            // 폴더를 다루는 Roll20 자체 기능 찾기: Pinia 스토어의 함수 이름 · 폴더 카드의 Vue 속성 모양
-            const fnNames = o => { const ks = new Set(); for (let x = o, i = 0; x && x !== Object.prototype && i < 3; x = Object.getPrototypeOf(x), i++) Object.getOwnPropertyNames(x).forEach(k => { try { if (typeof o[k] === "function") ks.add(k); } catch (e) { /* 넘어감 */ } }); return [...ks]; };
-            const stores = [];
-            const app = [...document.querySelectorAll("[data-v-app]")].map(el => el.__vue_app__).find(a => a?.config?.globalProperties?.$pinia);
-            app?.config.globalProperties.$pinia._s?.forEach((st, id) => {
-                const fs = fnNames(st).filter(k => /folder|page|move|reorder|archive/i.test(k) && !/^\$|^_/.test(k));
-                const ss = Object.keys(st.$state || {}).filter(k => /folder|page/i.test(k)).map(k => `${k}=${shape(st.$state[k])}`);
-                if (fs.length || ss.length) stores.push(`${id}{${fs.join(",")}${ss.length ? " | " + ss.join(",") : ""}}`);
-            });
-            const card = [...document.querySelectorAll(".vtt-page-card-wrapper[data-page-id]")].find(w => !C.pages?.get?.(w.dataset.pageId));
-            const comps = [];
-            for (let c = card?.__vueParentComponent, i = 0; c && i < 5; c = c.parent, i++) {
-                const nm = c.type?.name || c.type?.__name || "?";
-                const props = Object.entries(c.props || {}).map(([k, v]) => {
-                    if (v && typeof v === "object" && (v.id ?? v.get?.("id")) === card.dataset.pageId) return `${k}=폴더{${Object.keys(v.attributes || v).slice(0, 12).join(",")}}·fn[${fnNames(v).filter(f => /save|destroy|set|update|rename|delete|remove|move|add|create/i.test(f)).slice(0, 12).join(",")}]`;
-                    return `${k}:${shape(v).slice(0, 30)}`;
-                }).slice(0, 8).join(";");
-                comps.push(`${nm}(${props})`);
-            }
-            return `path[${tally("path")}] · 페이지 메뉴 ${pm} · 스토어[${stores.join(" ") || "-"}] · 폴더 카드[${comps.join(" ← ") || "메뉴를 열어 주세요"}]`;
-        } catch (e) { return "오류 " + String(e?.message || e).slice(0, 60); }
     };
     // 설정 창을 열 때 맨 위 줄을 새로 · 그 줄의 단추
     document.addEventListener("click", e => {
@@ -18251,14 +18135,14 @@ const selfCheck = (() => {
         const b = e.target.closest?.("#custom-settings-popup .cs-check button");
         if (!b) return;
         e.stopPropagation();
-        if (b.dataset.a === "re") { run(); probeAttribs(); probeFolders(); return; }
+        if (b.dataset.a === "re") { run(); probeAttribs(); return; }
         copyText(report()).then(ok => { b.textContent = ok ? "✓ 복사했어요" : "못 했어요"; setTimeout(() => { if (b.isConnected) b.textContent = "진단 복사"; }, 1500); });
     }, true);
     // Roll20 이 다 뜨기를 기다렸다가 (채팅 칸 · 방 데이터 + 4초, 길어도 60초 뒤엔)
     if (!IS_ARCHIVE) {
         const t0 = Date.now();
         const wait = () => {
-            if ((document.querySelector("#textchat .content") && window.Campaign?.handouts) || Date.now() - t0 > 20000) { setTimeout(run, 4000); setTimeout(probeFolders, 5000); }
+            if ((document.querySelector("#textchat .content") && window.Campaign?.handouts) || Date.now() - t0 > 20000) { setTimeout(run, 4000); }
             else setTimeout(wait, 2000);
         };
         setTimeout(wait, 2000);

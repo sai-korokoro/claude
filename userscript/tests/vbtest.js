@@ -58,6 +58,21 @@ const SHOT = process.env.SHOT;
   console.log('끌어 옮긴 자리:', await at());
   await p.$eval('#r20-vb', e => e.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))); await p.waitForTimeout(100);
   console.log('두 번 누름 → 다시 옆:', await at());
+  // v1.131.2 자리는 바뀔 만할 때만 잰다: 화면이 계속 바뀌어도 포트레이트 위치를 틱마다 재지 않고 · 포트레이트가 옮겨지면 따라간다
+  const reads = await p.evaluate(async () => {
+    const me = document.getElementById('player_me'), orig = me.getBoundingClientRect.bind(me); let n = 0;
+    me.getBoundingClientRect = () => { n++; return orig(); };
+    for (let i = 0; i < 12; i++) { document.getElementById('sidebarcontrol').append(document.createElement('i')); await new Promise(r => setTimeout(r, 160)); }       // 160ms: 본체 감시는 100ms 쉬면 돈다
+    delete me.getBoundingClientRect; return n;
+  });
+  console.log((reads <= 2 ? '✓' : '✗') + ' portrait measured ' + reads + 'x in 12 page changes (was every tick)');
+  const tickN = async n => { for (let i = 0; i < n; i++) { await p.evaluate(() => document.getElementById('sidebarcontrol').append(document.createElement('i'))); await p.waitForTimeout(160); } };
+  // 포트레이트가 늘거나 줄면(사람이 들어옴) 바로 · 그 밖에 옮겨진 것은 2초 안에
+  await p.evaluate(() => { document.getElementById('player_me').style.top = '300px'; document.getElementById('avatarContainer').append(Object.assign(document.createElement('div'), { className: 'player', id: 'player_x' })); });
+  await tickN(3); const at2 = await at();
+  await p.evaluate(() => { document.getElementById('player_me').style.top = '50px'; });
+  await tickN(2); const at3 = await at(); await tickN(14); const at4 = await at();
+  console.log((at2 === '20,424' && at4 === '20,174' ? '✓' : '✗') + ' follows the portrait: someone joins ' + at2 + ' · moved only → ' + at3 + ' then within 2s ' + at4);
   // 포트레이트 설정 창의 '값': 모든 캐릭터 공통 (− ＋ · 6개까지) · 속성 이름 고르기 목록은 말하는 캐릭터의 값
   await p.evaluate(() => { localStorage.removeItem('r20_vb_pos'); document.querySelector('#player_me').innerHTML = '<div class="video" style="width:120px;height:120px"></div>'; window.currentPlayer.id = 'me'; });
   await p.evaluate(() => document.querySelector('#r20be')?.classList.remove('r20be-show'));
