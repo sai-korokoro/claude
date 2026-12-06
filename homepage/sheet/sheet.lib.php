@@ -753,6 +753,7 @@ function sht_rd_extra($tpl) {
  *   aim(목표) → target · chant(주구) → recite · eff → effect · 묶음(_grp '유파 · 작은 묶음')의 첫 마디 → group.
  *   블러드문은 그룹 · 분류 칸이 따로 있고, 둘째 줄(어빌리티 개요 · 아이템 설명)은 flavor 로 싣는다.
  *   팔로워 종별은 desc(개요) · special(특수능력) · upper(상위특수능력) 그대로 — 스크립트가 LV 6 이상일 때만 상위를 붙인다.
+ *   시노비가미 인법 개요(desc)도 flavor 로(12-06). 유파 로고는 칸 목록에서 shinobigami_clan 으로 따로 낸다(sht_r20_data 끝).
  *   에너미 전용(rd_cols.enemy = 1 — ruledata.php 에서 표시)은 enemy: 1 — 같은 목록 안에서 스크립트가 고르는 목록에 표시한다.
  *   루비 · 룰북 · 홈페이지 관리 표시(_man · _src)는 스크립트가 받는 칸이 없어 안 싣는다.
  * [v] 데이터 판 = 내는 목록 전부의 MAX(rd_id) — 다시 받으면(지우고 새로 넣으니) 바뀐다. 레일에 보이기만 한다(주소에는 안 붙인다).
@@ -805,6 +806,7 @@ function sht_r20_data() {
     /* 목록마다 더 싣는 칸 — 나가는 이름으로(같은 룰이라도 목록마다 desc 의 뜻이 다르다) */
     $MORE = array('bloodmoon'          => array('group' => 'group', 'kind' => 'kind', 'desc' => 'flavor'),
                   'bloodmoon_item'     => array('group' => 'group', 'kind' => 'kind', 'desc' => 'flavor'),
+                  'shinobigami'        => array('desc' => 'flavor'),                  /* 인법 개요(틀 eff2 · 12-06) */
                   'bloodmoon_follower' => array('desc' => 'desc', 'special' => 'special', 'upper' => 'upper'));
     $out = array();
     foreach (sht_r20_lists() as $name => $rk) {
@@ -825,6 +827,20 @@ function sht_r20_data() {
         }
         $out[$name] = $list;
     }
+    /* 시노비가미 유파 로고(12-06) — 칸 목록 유파 · 하위유파의 말 중 로고 주소(딸린 칸 logo)가 있는 것.
+       name = 말(시트 유파 칸에 들어갈 글) · group = 하위유파의 상위 유파(parent) · aka = 다른 이름(쉼표로) — 스크립트가 유파 칸 · 문장 주소 칸에서 고르게 한다 */
+    $cl = array();
+    $r = sql_query("SELECT rd_name, rd_cols FROM `{$T['rd']}` WHERE rd_rule = 'shinobigami' AND rd_kind = '_opt' AND rd_sub IN ('school', 'subschool')
+                     ORDER BY rd_sub = 'subschool', rd_order, rd_id", false);
+    while ($r && ($x = sql_fetch_array($r))) {
+        $c = json_decode((string)$x['rd_cols'], true);
+        if (!is_array($c) || empty($c['logo']) || (string)$x['rd_name'] === '') continue;
+        $rec = array('name' => (string)$x['rd_name'], 'logo' => trim((string)$c['logo']));
+        if (!empty($c['parent'])) $rec['group'] = (string)$c['parent'];
+        if (!empty($c['aka'])) $rec['aka'] = (string)$c['aka'];
+        $cl[] = $rec;
+    }
+    $out['shinobigami_clan'] = $cl;
     return $out;
 }
 }
