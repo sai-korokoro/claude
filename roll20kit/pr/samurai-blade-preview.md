@@ -1,8 +1,8 @@
-<!-- 제목: [Samurai Blade] Bugfix: Empty preview, text fields grow, shorter instructions
+<!-- 제목: [Samurai Blade] Bugfix: Updated skill names, empty preview, text fields grow
      링크: https://github.com/Roll20/roll20-character-sheets/compare/master...sai-korokoro:Blood-Moon-Korean-:samurai-blade-preview?expand=1 -->
 ## Title
 
-[Samurai Blade] Bugfix: Empty preview, text fields grow, shorter instructions
+[Samurai Blade] Bugfix: Updated skill names, empty preview, text fields grow
 
 ## Checklist (all required)
 
@@ -13,6 +13,7 @@
 
 ## Description
 
+- Skill names: 14 names follow an updated Korean translation. Abilities that still name an old skill roll the renamed one.
 - Preview image re-taken as an empty sheet.
 - Text boxes grow while typing.
 - Instructions: shortened (the terminology note is removed).
