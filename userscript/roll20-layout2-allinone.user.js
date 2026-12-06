@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.129.0
+// @version      1.130.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,8 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.129.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.130.0";     // @version 과 같이 올린다
+const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
 const aioPref = {
@@ -214,56 +215,47 @@ function setWhisper(on) {
     }
     updateWhisperUI();
 }
-// ── 서식 막대: 입력칸에서 글을 끌어 고르면 위에 뜬다 — Roll20 채팅 문법(**굵게** · *기울임* · [[굴림]])과
-// 사담과 같은 링크 꾸밈([글](#"style="…"))으로 취소선 · 글자색 (Roll20 은 ~~취소선~~ 문법이 없다)
+// ── 서식 (Aa 단추 → 펼침): Roll20 채팅 문법(**굵게** · *기울임* · [[굴림]])과 사담과 같은 링크 꾸밈([글](#"style="…"))으로
+// 취소선 · 글자색 (Roll20 은 ~~취소선~~ 문법이 없다). 입력칸에서 고른 글을 감싸고, 고른 글이 없으면 빈 틀을 넣고 커서를 가운데에
 const FMT = [["B", "굵게", t => `**${t}**`], ["I", "기울임", t => `*${t}*`], ["S", "취소선", t => `[${t}](#"style="text-decoration:line-through")`], ["🎲", "굴림 [[ ]]", t => `[[${t}]]`]];
-let fmtBar = null, fmtAt = null;
-// 자리: 입력칸 위 · 누른 곳 가로 가운데 — 색 고르기를 펼쳐도 아래 끝이 입력칸 위에 머물게 다시 잰다
-const placeFmt = () => {
-    if (!fmtBar || fmtBar.hidden || !fmtAt) return;
-    const r = fmtAt.ta.getBoundingClientRect(), w = fmtBar.offsetWidth * aioZoom.get(), h = fmtBar.offsetHeight * aioZoom.get();
-    fmtBar.style.left = zpx(Math.round(Math.max(4, Math.min(innerWidth - w - 4, (fmtAt.x ?? r.left + 20) - w / 2))));
-    fmtBar.style.top = zpx(Math.round(Math.max(4, r.top - h - 4)));
-};
-const hideFmt = () => { if (fmtBar) fmtBar.hidden = true; };
+let fmtPop = null;
+const hideFmt = () => { if (fmtPop && !fmtPop.hidden) { fmtPop.hidden = true; document.getElementById("custom-fmt-toggle")?.setAttribute("aria-expanded", "false"); } };
 const fmtWrap = fn => {
     const ta = document.querySelector("#textchat-input textarea");
     if (!ta) return;
     const s0 = ta.selectionStart, e0 = ta.selectionEnd;
-    if (s0 === e0) return hideFmt();
     const m = ta.value.slice(s0, e0).match(/^(\s*)([\s\S]*?)(\s*)$/), out = m[1] + fn(m[2]) + m[3];      // 앞뒤 빈칸은 감싸지 않는다 (** 글 ** 은 안 먹음)
     ta.focus(); ta.setSelectionRange(s0, e0);
     if (!document.execCommand("insertText", false, out)) ta.setRangeText(out, s0, e0, "end");      // insertText: Ctrl+Z 로 되돌릴 수 있게
+    if (!m[2]) { const c = s0 + m[1].length + fn("\u0000").indexOf("\u0000"); ta.setSelectionRange(c, c); }        // 빈 틀: 가운데에 커서
     hideFmt();
 };
-const showFmt = (ta, x) => {
-    if (!btnVisible.fmtbar || ta.selectionStart === ta.selectionEnd) return hideFmt();
-    if (!fmtBar) {
-        fmtBar = aioMk("div");
-        fmtBar.id = "r20-fmt"; fmtBar.setAttribute("role", "toolbar"); fmtBar.setAttribute("aria-label", "서식");
-        FMT.forEach(([t, name, fn]) => { const b = aioMk("button", "", t); b.type = "button"; b.title = b.ariaLabel = name; b.onclick = () => fmtWrap(fn); fmtBar.append(b); });
-        const cb = aioMk("button", "clr", "색 ▾"), pal = aioMk("span", "pal");
-        cb.type = "button"; cb.title = "글자색"; cb.setAttribute("aria-expanded", "false");
-        cb.onclick = () => { pal.hidden = !pal.hidden; cb.setAttribute("aria-expanded", String(!pal.hidden)); placeFmt(); };
-        pal.hidden = true;
-        BTN_COLORS.filter(([, hex]) => hex).forEach(([name, hex]) => { const b = aioMk("button"); b.type = "button"; b.title = b.ariaLabel = name; b.style.background = hex; b.onclick = () => fmtWrap(t => `[${t}](#"style="color:${hex}")`); pal.append(b); });
-        fmtBar.append(cb, pal);
-        fmtBar.addEventListener("mousedown", e => e.preventDefault());       // 누를 때 입력칸 고른 글이 풀리지 않게
-        document.body.append(fmtBar);
+const toggleFmt = btn => {
+    if (fmtPop && !fmtPop.hidden) return hideFmt();
+    if (!fmtPop) {
+        fmtPop = aioMk("div");
+        fmtPop.id = "r20-fmt"; fmtPop.setAttribute("role", "toolbar"); fmtPop.setAttribute("aria-label", "서식");
+        const row = aioMk("span", "rw"), pal = aioMk("span", "pal");
+        FMT.forEach(([t, name, fn]) => { const b = aioMk("button", "", t); b.type = "button"; b.title = b.ariaLabel = name; b.onclick = () => fmtWrap(fn); row.append(b); });
+        BTN_COLORS.filter(([, hex]) => hex).forEach(([name, hex]) => { const b = aioMk("button"); b.type = "button"; b.title = b.ariaLabel = "글자색 " + name; b.style.background = hex; b.onclick = () => fmtWrap(t => `[${t}](#"style="color:${hex}")`); pal.append(b); });
+        fmtPop.append(row, pal);
+        fmtPop.addEventListener("mousedown", e => e.preventDefault());       // 누를 때 입력칸 고른 글이 풀리지 않게
+        document.body.append(fmtPop);
+        document.addEventListener("pointerdown", e => { if (!e.target.closest?.("#r20-fmt, #custom-fmt-toggle")) hideFmt(); }, true);
     }
-    fmtBar.querySelector(".pal").hidden = true;
-    fmtBar.querySelector(".clr").setAttribute("aria-expanded", "false");
-    fmtBar.hidden = false;
-    fmtAt = { ta, x };
-    placeFmt();
+    fmtPop.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    const r = btn.getBoundingClientRect(), z = aioZoom.get(), w = fmtPop.offsetWidth * z, h = fmtPop.offsetHeight * z;
+    fmtPop.style.left = zpx(Math.round(Math.max(4, Math.min(innerWidth - w - 4, r.right - w))));
+    fmtPop.style.top = zpx(Math.round(Math.max(4, r.top - h - 4)));
 };
 // ── 단축키 모음 (? · 빠른 찾기 · 설정): 이 스크립트에 실제로 있는 단축키
 const AIO_KEYS = [
-    ["채팅 입력칸", [["Enter", "보내기 — desc · 사담 · 귓속말 · 다른 이름 머리말을 붙여서"], ["↑", "방금 보낸 글 (머리말은 빼고)"], ["Alt+D", "desc 켜고 끄기"], ["Alt+S", "사담"], ["Alt+W", "귓속말"], ["Alt+1 ~ 9", "커스텀 단추 1~9번"], ["글 끌어 고르기", "서식 막대 (굵게 · 기울임 · 취소선 · 굴림 · 색)"]]],
+    ["채팅 입력칸", [["Enter", "보내기 — desc · 사담 · 귓속말 · 다른 이름 머리말을 붙여서"], ["↑", "방금 보낸 글 (머리말은 빼고)"], ["Alt+D", "desc 켜고 끄기"], ["Alt+S", "사담"], ["Alt+W", "귓속말"], ["Alt+1 ~ 9", "커스텀 단추 1~9번"], ["Aa 단추", "서식 — 고른 글을 굵게 · 기울임 · 취소선 · 굴림 · 색 (고른 글이 없으면 빈 틀)"]]],
     ["빠른 찾기", [["Ctrl+F", "열기 — > 로 시작하면 명령"], ["↑ ↓ · Enter", "고르기 · 실행"], ["Shift+Enter", "일괄 편집기에서 열기 (GM)"], ["Tab", "찾을 곳 고르기"], ["Ctrl+C", "장면 찾기에서 고른 묶음 복사"]]],
     ["창", [["Esc", "닫기"], ["머리줄 두 번 누르기", "접기 · 펴기"], ["머리줄 끌기", "옮기기"], ["손잡이 두 번 누르기", "기본 크기로"]]],
     ["일괄 편집기 (GM)", [["Ctrl+S", "저장"], ["Alt+↑ ↓", "다음 · 앞 문서"], ["두 번 누르기", "이름 바꾸기"], ["Shift+체크", "범위로 고르기"]]],
-    ["그 밖", [["대화 캡처", "메시지 누르기 · Shift 범위 · Esc 그만두기"], ["주크박스 서랍", "Shift+Enter 미리듣기 (나만)"], ["주크박스 곡 Alt+누르기", "단독 재생 — 다른 곡은 멈춤 (미니 재생 줄 🔒 은 그대로)"], ["?", "이 창 (입력칸 밖에서)"]]],
+    ["그 밖", [["대화 캡처", "메시지 누르기 · Shift 범위 · Esc 그만두기"], ["주크박스 서랍", "Shift+Enter 미리듣기 (나만)"], ["주크박스 곡 Alt+누르기", "단독 재생 — 다른 곡은 멈추고 이 곡만"], ["?", "이 창 (입력칸 밖에서)"]]],
 ];
 const showKeys = () => {
     const d = aioModal("aio-keys", "단축키", () => { if (d.open) d.close(); d.remove(); });
@@ -601,9 +593,11 @@ function applyCocofoliaLayout() {
             if (w) w.style.display = on ? "" : "none";
             if (!on) setWhisper(false);
         }));
-        settingsPopup.appendChild(switchRow("서식 막대", "입력칸에서 글을 끌어 고르면 굵게 · 기울임 · 취소선 · 굴림 · 글자색", btnVisible.fmtbar, on => {
+        settingsPopup.appendChild(switchRow("서식 (Aa)", "고른 글을 굵게 · 기울임 · 취소선 · 굴림 · 글자색으로 — 전송 옆 단추", btnVisible.fmtbar, on => {
             btnVisible.fmtbar = on;
             aioPref.set("r20_show_fmtbar", String(on));
+            const f = document.getElementById("custom-fmt-toggle");
+            if (f) f.style.display = on ? "" : "none";
             if (!on) hideFmt();
         }));
         // 사담 단추: 끔 · 오너 · 캐릭터 중 하나
@@ -795,18 +789,29 @@ function applyCocofoliaLayout() {
         updateWhisperUI(); textarea.focus();
     });
     window.Campaign?.players?.on?.("change:online change:displayname add remove", () => { if (isWhisperMode) updateWhisperUI(); });
-    // 서식 막대: 글을 끌어 고른 뒤 (마우스 · Shift+방향키)
-    textarea.addEventListener("mouseup", e => setTimeout(() => showFmt(textarea, e.clientX), 0));
-    textarea.addEventListener("keyup", e => { if (e.shiftKey || e.key === "Shift") showFmt(textarea); else if (textarea.selectionStart === textarea.selectionEnd) hideFmt(); });
-    textarea.addEventListener("input", hideFmt);
-    textarea.addEventListener("blur", hideFmt);
+    let fmtBtn = document.getElementById("custom-fmt-toggle");
+    if (!fmtBtn) {
+        fmtBtn = document.createElement("button");
+        fmtBtn.id = "custom-fmt-toggle";
+        fmtBtn.type = "button";
+        fmtBtn.className = "r20ci-btn";
+        fmtBtn.textContent = "Aa";
+        fmtBtn.title = "서식 — 입력칸에서 고른 글을 굵게 · 기울임 · 취소선 · 굴림 · 글자색 (고른 글이 없으면 빈 틀)";
+        fmtBtn.setAttribute("aria-label", "서식");
+        fmtBtn.setAttribute("aria-haspopup", "true");
+        fmtBtn.setAttribute("aria-expanded", "false");
+        if (!btnVisible.fmtbar) fmtBtn.style.display = "none";
+        fmtBtn.addEventListener("mousedown", e => e.preventDefault());        // 입력칸에서 고른 글이 그대로 남게
+        fmtBtn.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleFmt(fmtBtn); };
+    }
 
     leftBtnGroup.id = "custom-left-group";
     leftBtnGroup.appendChild(sadamBtn);
     leftBtnGroup.appendChild(toggleBtn);
-    leftBtnGroup.appendChild(whisperBtn);
 
     buttonRow.appendChild(leftBtnGroup);
+    buttonRow.appendChild(fmtBtn);
+    buttonRow.appendChild(whisperBtn);
     buttonRow.appendChild(sendBtn);
 
     const resizer = document.createElement("div");
@@ -1121,10 +1126,6 @@ const aioUnesc = v => { v = String(v || ""); if (/[<>]/.test(v) || !/%(?:[0-9A-F
 // 이 방의 다른 플레이어 (나 빼고 · 접속한 사람 먼저 · 이름 순)
 const aioPlayers = () => (window.Campaign?.players?.models || []).filter(p => p.id !== window.currentPlayer?.id)
     .sort((a, b) => !!b.get("online") - !!a.get("online") || String(a.get("displayname") || "").localeCompare(String(b.get("displayname") || ""), "ko"));
-// 주크박스 잠근 곡 (🔒 미니 재생 줄): Alt+클릭 단독 재생 때 멈추지 않는다 — 이 브라우저에 곡 id 로
-const JB_LOCK = "r20_jb_lock";
-const jbLocks = () => { try { return new Set(JSON.parse(aioPref.get(JB_LOCK) || "[]")); } catch (e) { return new Set(); } };
-const jbLockToggle = id => { const s = jbLocks(); if (s.has(id)) s.delete(id); else s.add(id); aioPref.set(JB_LOCK, JSON.stringify([...s].slice(-60))); return s.has(id); };
 // 주크박스 목록의 곡 줄
 const aioJbRow = id => document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(id)}"]`);
 // ───────── 공용 알림 (UX 원칙 2): 저장 · 복사 · 실패를 같은 자리 · 같은 모양으로 ─────────
@@ -1297,8 +1298,13 @@ const aioSrcOf = () => {
     const m = (new Error().stack || "").split("\n").map(l => l.match(/((?:https?|chrome-extension|moz-extension|safari-web-extension|blob|file):[^()\s]*?):\d+:\d+\)?\s*$/)).find(Boolean);
     return (aioSrc = m && !m[1].startsWith(location.origin) ? m[1] : "");       // 페이지 안에 글로 들어간 경우엔 Roll20 오류와 못 가르므로 끔
 };
-window.addEventListener("error", e => { const st = e.error?.stack || "", src = (st || e.filename) && aioSrcOf(); if (src && (st.includes(src) || e.filename === src)) aioErr("잡히지 않은", e.error || e.message, true); });
-window.addEventListener("unhandledrejection", e => { const st = e.reason?.stack || "", src = st && aioSrcOf(); if (src && st.includes(src)) aioErr("잡히지 않은(약속)", e.reason, true); });
+// 오류 난 곳: 이 파일의 함수 이름 · 원본 줄 (앞 두 단계) — 진단 복사에 같이 적어 실제 방에서 난 오류도 바로 찾게
+const aioWhere = st => String(st || "").split("\n").filter(l => aioSrc && l.includes(aioSrc)).slice(0, 2).map(l => {
+    const m = l.match(/at (?:async )?(\S+) \(.*:(\d+):\d+\)\s*$/) || l.match(/at ()\S*:(\d+):\d+\s*$/);
+    return m ? `${m[1] ? m[1] + " " : ""}L${+m[2] - AIO_LINE_OFF}` : "";
+}).filter(Boolean).join(" ← ");
+window.addEventListener("error", e => { const st = e.error?.stack || "", src = (st || e.filename) && aioSrcOf(); if (src && (st.includes(src) || e.filename === src)) { const w = aioWhere(st) || (e.lineno ? "L" + (e.lineno - AIO_LINE_OFF) : ""); aioErr("잡히지 않은" + (w ? " · " + w : ""), e.error || e.message, true); } });
+window.addEventListener("unhandledrejection", e => { const st = e.reason?.stack || "", src = st && aioSrcOf(); if (src && st.includes(src)) { const w = aioWhere(st); aioErr("잡히지 않은(약속)" + (w ? " · " + w : ""), e.reason, true); } });
 // 캐릭터 속성 읽기: Roll20 은 시트 창을 열기 전에는 그 캐릭터의 속성을 받아 오지 않는다 → 필요한 캐릭터만 직접 연결해 받는다
 // (실제 방에서 확인: new BackboneFirebase(c.attribs) 로 0 → 249개). 연결은 캐릭터마다 한 번만 건다
 const aioAttrs = (() => {
@@ -1363,7 +1369,7 @@ const DIRTY = { all: true, set: new Set() };
 // vw · vh 는 확대되지 않으므로 이 창들의 CSS 에선 var(--aio-z) 로 나눠 쓴다. (Roll20 창 안에 붙는 것 · 맵 위 단추줄은 제외)
 const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-keys, #r20-fmt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .cs-tip, #custom-journal-popup, .r20jb-tip, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20tm-tip, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
 // 올인원이 만든 요소의 뿌리 (확대 안 받는 것 포함) — 숨김 · 체크박스 등 공용 규칙의 범위
-const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-jbx, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
+const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-home-toast, #r20-scb, #r20-scd, #r20-scq, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 설명) + 값 고르기 막대 .aio-seg — opts [[값, 글], …] · get() → 지금 값 · set(값) 뒤에 표시를 다시 맞춘다
 function aioSegRow(label, tip, opts, get, set) {
     const mk = aioMk;
@@ -1670,7 +1676,9 @@ const CORE_CSS = `
             & #custom-sadam-toggle { --c:var(--aio-ink-3); display:inline-flex; align-items:center; justify-content:center; padding:1px 4px !important; }
             & [data-custom-btn] { min-width:36px !important; }
             & #custom-left-group.many > [data-custom-btn] { min-width:28px !important; padding:1px 4px !important; font-size:var(--aio-fs-xs) !important; }
-            & #custom-emoji-toggle { display:inline-flex; align-items:center; justify-content:center; margin-left:auto !important; margin-right:4px !important; padding:1px 5px !important; }
+            /* 오른쪽 묶음: [Aa 서식] [☺ 이모지] [귓] [Send] — 왼쪽 묶음이 남는 자리를 가진다 */
+            & #custom-left-group { margin-right:auto !important; }
+            & :is(#custom-fmt-toggle, #custom-emoji-toggle, #custom-whisper-toggle) { display:inline-flex; align-items:center; justify-content:center; margin:0 4px 0 0 !important; padding:1px 5px !important; }
             /* 귓속말: [귓] · 대상 칩 줄 · 입력칸 테두리 (보라 --aio-alt) */
             & #custom-whisper-toggle { --c:var(--aio-alt); }
             & #custom-whisper-bar:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:3px; margin:0 0 3px; }
@@ -1685,15 +1693,14 @@ const CORE_CSS = `
             & button:focus-visible { outline:2px solid var(--aio-accent) !important; outline-offset:1px; }
             & #chatSendBtn { height:auto !important; min-height:0 !important; margin:0 !important; padding:1px 10px !important; font-size:var(--aio-fs-md) !important; line-height:1.5 !important; }
         }
-        /* 서식 막대: 입력칸에서 글을 끌어 고르면 위에 */
-        #r20-fmt { position:fixed; z-index:var(--aio-z-tip); display:flex; flex-wrap:wrap; align-items:center; gap:2px; max-width:260px; padding:3px; border-radius:14px; background:var(--aio-tip); box-shadow:var(--aio-shadow-md); }
+        /* 서식 (Aa) 펼침: 단추 위에 — 글 모양 줄 + 글자색 줄 */
+        #r20-fmt { position:fixed; z-index:var(--aio-z-tip); display:flex; flex-direction:column; gap:4px; padding:5px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg); box-shadow:var(--aio-shadow-md); }
         #r20-fmt {
-            & button { min-width:22px; height:var(--aio-h-sm); margin:0; padding:0 5px; border:1px solid rgba(255,255,255,0.35); border-radius:var(--aio-r-pill); background:none; color:var(--aio-ink-inv); font-size:var(--aio-fs-md); line-height:1; cursor:pointer; }
-            & button:hover { background:rgba(255,255,255,0.12); }
-            & button:nth-child(1) { font-weight:700; } & button:nth-child(2) { font-style:italic; } & button:nth-child(3) { text-decoration:line-through; }
-            & .pal { display:flex; flex-wrap:wrap; gap:3px; width:100%; padding:3px 2px 1px; }
-            & .pal[hidden] { display:none; }
-            & .pal button { width:18px; min-width:18px; height:18px; padding:0; border-color:rgba(255,255,255,0.6); }
+            & .rw, & .pal { display:flex; gap:3px; }
+            & .rw button { min-width:26px; height:var(--aio-h-sm); margin:0; padding:0 6px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); color:var(--aio-ink-2); font-size:var(--aio-fs-md); line-height:1; cursor:pointer; }
+            & .rw button:hover { border-color:var(--aio-accent); color:var(--aio-accent); }
+            & .rw button:nth-child(1) { font-weight:700; } & .rw button:nth-child(2) { font-style:italic; } & .rw button:nth-child(3) { text-decoration:line-through; }
+            & .pal button { width:18px; height:18px; margin:0; padding:0; border:1px solid rgba(0,0,0,0.15); border-radius:50%; cursor:pointer; }
         }
         #custom-settings-popup {
             & .cs-qrow { display:flex; gap:6px; align-items:center; }
@@ -2026,33 +2033,6 @@ const jukeboxRow = (() => {
         walk(list);
         return ids;
     };
-    // ── 목록 위 한 줄: 구분선(빈 재생목록) 바로가기 칩 · #태그 칩(누르면 서랍 찾기 칸에) — 바뀔 때만 다시 그림, 둘 다 없으면 숨김
-    let jbx = null, jbxSig = "", jbxT = 0;
-    const drawJbx = () => {
-        jbxT = 0;
-        const root = document.getElementById("jukeboxfolderroot");
-        if (!btnVisible.jbrow || !isGM() || !root) { jbx?.remove(); jbx = null; jbxSig = ""; return; }
-        const seps = [...root.querySelectorAll("li.dd-folder.r20jb-sep")].map(f => [f.dataset.globalfolderid, f.querySelector(":scope > .dd-content .folder-title")?.textContent.trim() || ""]).filter(x => x[1]);
-        const cnt = new Map();
-        if (btnVisible.jbdrawer) (window.Jukebox?.playlist?.models || []).forEach(m => tagList(m.get("tags")).forEach(t => cnt.set(t, (cnt.get(t) || 0) + 1)));
-        const tags = [...cnt].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko")).slice(0, 12);
-        const sig = JSON.stringify([seps, tags]);
-        if (jbx?.isConnected && jbx.nextElementSibling === root && sig === jbxSig) return;
-        jbxSig = sig;
-        if (!jbx) {
-            jbx = Object.assign(document.createElement("div"), { id: "r20-jbx" });
-            jbx.addEventListener("click", e => {
-                const b = e.target.closest("button");
-                if (b?.dataset.sep) return document.querySelector(`#jukeboxfolderroot li.dd-folder[data-globalfolderid="${CSS.escape(b.dataset.sep)}"]`)?.scrollIntoView({ block: "start" });
-                if (b?.dataset.tag != null) { const k = "#" + b.dataset.tag; FEAT.jbDrawer?.search?.(v => v.trim() === k ? "" : k); }
-            });
-        }
-        jbx.hidden = !seps.length && !tags.length;
-        jbx.innerHTML = (seps.length ? `<div class="rw" role="group" aria-label="구분선으로 가기">${seps.map(([id, n]) => `<button type="button" class="aio-chip sep" data-sep="${escAttr(id)}" title="'${escAttr(n)}' 로 가기">${escAttr(n)}</button>`).join("")}</div>` : "")
-            + (tags.length ? `<div class="rw" role="group" aria-label="태그로 찾기">${tags.map(([t, n]) => `<button type="button" class="aio-chip" data-tag="${escAttr(t)}" title="#${escAttr(t)} 곡 찾기 (${n}곡) — 서랍 찾기 칸에 · 다시 누르면 지우기">#${escAttr(t)}</button>`).join("")}</div>` : "");
-        if (jbx.nextElementSibling !== root) root.before(jbx);
-    };
-    const jbxSoon = () => { if (!jbxT) jbxT = setTimeout(drawJbx, 150); };
     let sepRaw = null, sepIds = new Set();
     const markSeps = () => {
         const raw = window.Campaign?.get?.("jukeboxfolder") || "[]";
@@ -2061,7 +2041,6 @@ const jukeboxRow = (() => {
             const on = sepIds.has(f.dataset.globalfolderid);
             if (f.classList.contains("r20jb-sep") !== on) f.classList.toggle("r20jb-sep", on);
         });
-        jbxSoon();
     };
     // 저널도 빈 폴더는 구분선으로 (폴더 몇십 개의 class 만 보므로 가볍다)
     let jSepRaw = null, jSepIds = new Set();
@@ -2177,7 +2156,6 @@ const jukeboxRow = (() => {
                 const label = document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(m.id)}"] .r20jb-vol span`);
                 if (label) label.textContent = Math.round(Number(m.get("volume")) || 0);
             });
-            window.Jukebox.playlist.on("change:tags add remove reset", jbxSoon);
             window.Jukebox.playlist.on("change:tags", m => {
                 const li = document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(m.id)}"]`);
                 if (li) tagOne(li);
@@ -2287,7 +2265,6 @@ const jukeboxRow = (() => {
         document.body.classList.toggle("r20jb-on", on);
         if (on) { inject(); jbWatch.all().forEach(decorate); markSeps(); }
         else {
-            drawJbx();
             closeMenu();
             menu?.btn.remove();
             document.querySelectorAll("#jukebox .r20jb-hid").forEach(b => b.classList.remove("r20jb-hid"));
@@ -2299,15 +2276,15 @@ const jukeboxRow = (() => {
     setEnabled(btnVisible.jbrow);
     // 빠른 찾기가 쓴다: 곡 하나 재생 ↔ 정지 (줄이 없으면 false) · 지금 재생 중인지
     const toggle = id => { const li = aioJbRow(id); if (!li) return false; playOf(li); return true; };
-    // 단독 재생 (곡 이름 · 서랍 찾은 곡 Alt+클릭): 잠그지 않은 다른 곡을 멈추고 이 곡을 재생 — 곡마다 한 번씩만 저장
+    // 단독 재생 (곡 이름 · 서랍 찾은 곡 Alt+클릭): 다른 곡을 멈추고 이 곡을 재생 — 곡마다 한 번씩만 저장
     const solo = id => {
         if (!isGM()) return;
-        const lock = jbLocks(), on = m => m.get("playing") && !m.get("softstop");
-        const stops = (window.Jukebox?.playlist?.models || []).filter(m => m.id !== id && on(m) && !lock.has(m.id));
+        const on = m => m.get("playing") && !m.get("softstop");
+        const stops = (window.Jukebox?.playlist?.models || []).filter(m => m.id !== id && on(m));
         stops.forEach(m => { if (!toggle(m.id)) m.save({ playing: false, softstop: false }); });
         const me = window.Jukebox?.playlist?.get(id);
         if (me && !on(me) && !toggle(id)) me.save({ playing: true, softstop: false });
-        aioToast(`단독 재생 · ${me?.get("title") || "곡"}${stops.length ? ` — ${stops.length}곡 멈춤` : ""}${lock.size ? " (🔒 잠근 곡은 그대로)" : ""}`, { kind: "ok", id: "jbsolo" });
+        aioToast(`단독 재생 · ${me?.get("title") || "곡"}${stops.length ? ` — ${stops.length}곡 멈춤` : ""}`, { kind: "ok", id: "jbsolo" });
     };
     // 미니 재생 줄 · 서랍 곡 찾기에서 쓰는 길 (줄이 있어야 함 — 없으면 false)
     const fade = id => { const li = aioJbRow(id); if (li) fadeOut(li); return !!li; };
@@ -2316,13 +2293,6 @@ const jukeboxRow = (() => {
 })();
 
 addCss(`
-        /* 주크박스 목록 위: 구분선 바로가기 · #태그 칩 (가로로 넘기기) */
-        #r20-jbx { display:flex; flex-direction:column; gap:3px; padding:4px 6px; border-bottom:1px solid var(--aio-line-3); }
-        #r20-jbx {
-            & .rw { display:flex; gap:3px; overflow-x:auto; padding-bottom:2px; }
-            & .aio-chip { flex:none; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-            & .sep { font-weight:700; }
-        }
         .r20-bgm-pv { cursor:pointer; margin-right:4px; font-size:var(--aio-fs-md); opacity:.6; text-decoration:none !important; user-select:none; }
         .r20-bgm-pv:hover, .r20-bgm-pv:focus-visible { opacity:1; }
         .r20-bgm-pv.on { opacity:1; filter:drop-shadow(0 0 2px var(--aio-accent)); }
@@ -2845,14 +2815,7 @@ const makeDrawer = cfg => {
     window.addEventListener("resize", () => { if (on) { place(); FEAT.screenUI?.place(); } });
     const setEnabled = v => { if (!v) close(); };
     const halfTop = () => { if (!on || !half()) return null; const r = sideRect(); return r ? topOf(r) : null; };
-    // 찾기 칸에 글 (값 또는 지금 글 → 새 글): 닫혀 있으면 연다
-    const search = v => {
-        if (!cfg.search || (!on && !open())) return;
-        const q = hd.querySelector(".q");
-        q.value = typeof v === "function" ? v(q.value) : v;
-        at = 0; find(); q.focus();
-    };
-    const self = { setEnabled, leftEdge, halfTop, dockBottom, isOpen: () => on, open, close, show, search };
+    const self = { setEnabled, leftEdge, halfTop, dockBottom, isOpen: () => on, open, close, show };
     DRAWERS.push(self);
     return self;
 };
@@ -2951,7 +2914,6 @@ const jbMini = (() => {
             if (a === "show") return FEAT.jbDrawer?.show?.(id);
             if (a === "stop") { if (!FEAT.jukeboxRow?.toggle?.(id)) aioJbRow(id)?.querySelector("a.play")?.click(); return schedule(); }
             if (a === "fade") { FEAT.jukeboxRow?.fade?.(id); return schedule(); }
-            if (a === "lock") { const on = jbLockToggle(id); b.setAttribute("aria-pressed", String(on)); b.title = on ? "잠금 풀기 — Alt+클릭 단독 재생 때 이 곡도 멈춤" : "잠그기 — Alt+클릭 단독 재생 때 이 곡은 그대로 (환경음 등)"; return; }
         });
         bar.addEventListener("input", e => { const s = e.target.closest("input[type=range]"); if (s) s.nextElementSibling.textContent = s.value; });
         bar.addEventListener("change", e => {
@@ -2977,7 +2939,6 @@ const jbMini = (() => {
                 const name = track(id)?.get("title") || aioJbRow(id)?.querySelector(".title")?.textContent.trim() || "(제목 없음)", v = volOf(id);
                 return `<div class="r" data-id="${escAttr(id)}"><button type="button" data-a="show" class="nm" title="${escAttr(name)} — 서랍에서 보기">♪ ${escAttr(name)}</button>`
                     + '<button type="button" data-a="stop" class="ib" title="정지" aria-label="정지">■</button>'
-                    + `<button type="button" data-a="lock" class="ib lk" aria-pressed="${jbLocks().has(id)}" aria-label="${escAttr(name)} 잠금" title="${jbLocks().has(id) ? "잠금 풀기 — Alt+클릭 단독 재생 때 이 곡도 멈춤" : "잠그기 — Alt+클릭 단독 재생 때 이 곡은 그대로 (환경음 등)"}">🔒</button>`
                     + '<button type="button" data-a="fade" class="fd" title="페이드 아웃 — 정한 초 동안 0 까지 (정지는 직접) · 줄이는 중에 다시 누르면 멈춤">페이드</button>'
                     + `<input type="range" min="0" max="100" step="1" value="${v}" aria-label="${escAttr(name)} 볼륨"><span class="v">${v}</span>`
                     + (i === 0 ? '<button type="button" data-a="drawer" class="ib" title="주크박스 서랍 열기 · 닫기" aria-label="주크박스 서랍">▾</button>' : '<span class="ib"></span>') + "</div>";
@@ -3012,7 +2973,6 @@ addBundle({ place: "main", order: 1.06, group: "play", label: "주크박스 미�
     members: [["jbmini", "jbMini"]] });
 addCss(`
         /* 미니 재생 줄: 채팅(스크롤되는 #textchat) 맨 위에 붙어 있음 */
-        #r20-jbm .lk[aria-pressed="false"] { opacity:.35; filter:grayscale(1); }
         #r20-jbm { position:sticky; top:0; z-index:5; padding:2px 4px; border-bottom:1px solid var(--aio-line-4); background:var(--aio-accent-bg); color:var(--aio-ink-2); font:12px/1.4 sans-serif; }
         #r20-jbm {
             & .r { display:flex; align-items:center; gap:3px; height:var(--aio-h-sm); }
@@ -16699,16 +16659,10 @@ const valueBoard = (() => {
         if (!rows.length) return hide();
         if (!box) {
             box = document.createElement("div");
-            box.id = "r20-vb"; box.setAttribute("role", "group"); box.title = "끌어서 옮기기 · 두 번 누르면 포트레이트 옆으로 · 값에 마우스를 올리면 − +";
-            box.addEventListener("pointerdown", e => { if (!e.target.closest("button, input, i[role]")) aioDragFrom(box, e, (x, y) => { aioPref.set(POS, JSON.stringify([x, y])); }); });
-            box.addEventListener("dblclick", e => { if (e.target.closest("button, input, i[role]")) return; aioPref.del(POS); place(); });
-            box.addEventListener("click", e => {
-                const d = e.target.closest("button.dn"), i = e.target.closest("i[role]");
-                if (d) {
-                    const n = d.closest("span[data-n]").dataset.n, a = boardC && aioAttrs.find(boardC, n), v = +(a?.get("current") ?? NaN);
-                    if (Number.isFinite(v)) setVal(n, v + (+d.dataset.d) * (e.shiftKey ? 5 : 1));
-                } else if (i) editAt(i);
-            });
+            box.id = "r20-vb"; box.setAttribute("role", "group"); box.title = "끌어서 옮기기 · 두 번 누르면 포트레이트 옆으로 · 숫자를 누르면 고치기";
+            box.addEventListener("pointerdown", e => { if (!e.target.closest("input, i[role]")) aioDragFrom(box, e, (x, y) => { aioPref.set(POS, JSON.stringify([x, y])); }); });
+            box.addEventListener("dblclick", e => { if (e.target.closest("input, i[role]")) return; aioPref.del(POS); place(); });
+            box.addEventListener("click", e => { const i = e.target.closest("i[role]"); if (i) editAt(i); });
             box.addEventListener("keydown", e => { const i = e.target.closest("i[role]"); if (i && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); editAt(i); } });
             document.body.appendChild(box);
         }
@@ -16718,10 +16672,9 @@ const valueBoard = (() => {
         box.setAttribute("aria-label", `${nm}의 값`);
         box.innerHTML = (av ? `<img class="aio-th" src="${escAttr(sizedUrl ? sizedUrl(av, "thumb") : av)}" alt="" draggable="false">` : "")
             + `<div class="vs">` + rows.map(([n, l]) => {
-                const a = aioAttrs.find(c, n), v = String(a?.get("current") ?? ""), x = String(a?.get("max") ?? ""), num = a && v.trim() !== "" && Number.isFinite(+v);
-                return `<span data-n="${escAttr(n)}"><b>${escAttr(l)}</b>${num ? `<button type="button" class="dn" data-d="-1" title="1 빼기 (Shift: 5)" aria-label="${escAttr(l)} 1 빼기">−</button>` : ""}`
-                    + `<i${a ? ` tabindex="0" role="button" title="눌러서 고치기" aria-label="${escAttr(l)} 고치기"` : ""}>${escAttr(v === "" ? "–" : v)}</i>${x !== "" ? `<u>/${escAttr(x)}</u>` : ""}`
-                    + `${num ? `<button type="button" class="dn" data-d="1" title="1 더하기 (Shift: 5)" aria-label="${escAttr(l)} 1 더하기">+</button>` : ""}</span>`;
+                const a = aioAttrs.find(c, n), v = String(a?.get("current") ?? ""), x = String(a?.get("max") ?? "");
+                return `<span data-n="${escAttr(n)}"><b>${escAttr(l)}</b>`
+                    + `<i${a ? ` tabindex="0" role="button" title="눌러서 고치기" aria-label="${escAttr(l)} 고치기"` : ""}>${escAttr(v === "" ? "–" : v)}</i>${x !== "" ? `<u>/${escAttr(x)}</u>` : ""}</span>`;
             }).join("") + "</div>";
         place();
     };
@@ -16787,12 +16740,9 @@ addCss(`
             & span { display:flex; justify-content:space-between; gap:8px; height:15px; padding:0 4px; background:var(--aio-float); }
             & b { max-width:76px; overflow:hidden; font-weight:700; white-space:nowrap; text-overflow:ellipsis; }
             & i { font-style:normal; font-variant-numeric:tabular-nums; white-space:nowrap; }
-            /* − + 는 마우스를 올린 줄에만 (자리는 늘 잡아 두어 판이 흔들리지 않게) · 숫자를 누르면 그 자리에서 고치기 */
+            /* 숫자를 누르면 그 자리에서 고치기 */
             & span { align-items:center; gap:2px; }
             & b { margin-right:auto; padding-right:6px; }
-            & .dn { visibility:hidden; display:inline-flex; align-items:center; justify-content:center; width:13px; height:13px; margin:0; padding:0; border:0; border-radius:var(--aio-r-sm); background:var(--aio-bg-4); color:var(--aio-ink-3); font:700 11px/13px sans-serif; cursor:pointer; }
-            & span:is(:hover, :focus-within) .dn { visibility:visible; }
-            & .dn:hover { background:var(--aio-accent); color:var(--aio-ink-inv); }
             & i[role] { cursor:text; }
             & i[role]:hover { text-decoration:underline dotted; }
             & u { text-decoration:none; color:var(--aio-ink-4); font-variant-numeric:tabular-nums; }
@@ -18078,7 +18028,7 @@ const emojiPalette = (() => {
         b.className = "r20ci-btn";
         b.addEventListener("mousedown", e => e.preventDefault());
         b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); isOpen() ? close() : open(); });
-        send.before(b);
+        (document.getElementById("custom-whisper-toggle") || send).before(b);         // 서식 · 이모지 · 귓 · 전송 차례
         paintBtn();
     };
     const setEnabled = v => {

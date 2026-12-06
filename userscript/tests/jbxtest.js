@@ -1,4 +1,4 @@
-// v1.129.0 주크박스: 목록 위 구분선 바로가기 칩 · #태그 칩(서랍 찾기 칸에) · 곡 이름 Alt+클릭 단독 재생 · 미니 재생 줄 🔒 잠금
+// v1.129.0 주크박스 곡 이름 · 서랍 찾은 곡 Alt+클릭 = 단독 재생 (v1.130.0: 칩 줄 · 🔒 잠금은 뺌 — 없는지도 본다)
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 (async () => {
@@ -36,34 +36,19 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(800);
   await p.click('#jukeboxtab a'); await p.waitForTimeout(400);
-  // ── 목록 위 칩
-  const jbx = await p.evaluate(() => { const x = document.getElementById('r20-jbx'); return x && { before: x.nextElementSibling?.id, seps: [...x.querySelectorAll('[data-sep]')].map(b => b.textContent), tags: [...x.querySelectorAll('[data-tag]')].map(b => b.textContent) }; });
-  console.log('칩 줄:', JSON.stringify(jbx));
-  ok('separator chips above the list', !!jbx && jbx.before === 'jukeboxfolderroot' && JSON.stringify(jbx.seps) === '["━ 도입 ━","━ 전투 ━"]');
-  ok('tag chips by count', !!jbx && JSON.stringify(jbx.tags) === '["#battle","#env","#town"]');
-  await p.click('#r20-jbx [data-sep="f3"]'); await p.waitForTimeout(100);
-  ok('separator chip scrolls to it', (await p.evaluate(() => __scrolled.slice(-1)[0])) === 'f3');
-  await p.click('#r20-jbx [data-tag="battle"]'); await p.waitForTimeout(250);
-  const q = await p.$eval('#r20-jbd-hd .q', e => e.value).catch(() => null), res = await p.$$eval('#r20-jbd-res .r .nm', rs => rs.map(r => r.textContent)).catch(() => []);
-  console.log('태그 → 찾기:', q, JSON.stringify(res));
-  ok('tag chip fills the drawer search', q === '#battle' && res.length === 2 && res.every(t => /전투|보스/.test(t)));
-  await p.click('#r20-jbx [data-tag="battle"]'); await p.waitForTimeout(150);
-  ok('same tag again clears', (await p.$eval('#r20-jbd-hd .q', e => e.value)) === '');
-
+  ok('no chip row above the list, no lock button', !(await p.$('#r20-jbx')) && !(await p.$('#r20-jbm [data-a="lock"]')));
   // ── 단독 재생 · 잠금
   const playing = () => p.evaluate(() => Jukebox.playlist.models.filter(m => m.get('playing')).map(m => m.id).join(','));
   await p.$eval('li[data-itemid="t0"] a.play', a => a.click()); await p.$eval('li[data-itemid="t2"] a.play', a => a.click()); await p.waitForTimeout(500);
   console.log('재생 중:', await playing(), '| 미니 줄:', await p.$$eval('#r20-jbm .r .nm', rs => rs.map(r => r.textContent).join(' / ')).catch(() => '-'));
-  await p.click('#r20-jbm .r[data-id="t0"] [data-a="lock"]'); await p.waitForTimeout(80);
-  ok('lock toggles and is remembered', await p.$eval('#r20-jbm .r[data-id="t0"] [data-a="lock"]', b => b.getAttribute('aria-pressed')) === 'true' && JSON.parse(await p.evaluate(() => localStorage.getItem('r20_jb_lock'))).includes('t0'));
   await p.click('li[data-itemid="t1"] .title', { modifiers: ['Alt'] }); await p.waitForTimeout(300);
   console.log('Alt+클릭 뒤:', await playing(), '|', await p.$eval('#aio-toasts', e => e.textContent).catch(() => ''));
-  ok('Alt+click: others stop, locked one stays, picked one plays', (await playing()) === 't0,t1');
+  ok('Alt+click: others stop, picked one plays', (await playing()) === 't1');
   // 찾은 곡 Alt+클릭도 같게
-  await p.$eval('#r20-jbm .r[data-id="t0"] [data-a="lock"]', b => b.click()); await p.waitForTimeout(50);
+  await p.$eval('li[data-itemid="t0"] a.play', a => a.click()); await p.waitForTimeout(300);
   await p.click('#r20-jbd-hd .q'); await p.fill('#r20-jbd-hd .q', '보스'); await p.waitForTimeout(150);
   await p.click('#r20-jbd-res .r .nm', { modifiers: ['Alt'] }); await p.waitForTimeout(300);
-  ok('Alt+click in drawer search does the same (unlocked → all others stop)', (await playing()) === 't3');
+  ok('Alt+click in drawer search does the same', (await playing()) === 't3');
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();

@@ -1,4 +1,4 @@
-// v1.128.0 시나리오 내비게이터 '클릭 넣기'(문단 눌러 입력칸에 · 넣은 표시는 핸드아웃마다 기억) · 캐릭터 값 판 − + · 그 자리 고치기
+// v1.128.0 시나리오 내비게이터 '클릭 넣기'(문단 눌러 입력칸에 · 넣은 표시는 핸드아웃마다 기억) · 캐릭터 값 판 숫자 눌러 고치기 (− + 는 v1.130.0 에서 뺌)
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 const NOTES = { h1: '<p>마을에 도착한다.</p><blockquote>“어서 오세요.”</blockquote><ul><li>단서 하나</li><li>단서 둘</li></ul><p>분수대가 있다.</p>', h2: '<p>꽃집 주인.</p>' };
@@ -68,24 +68,17 @@ const setup = (p, keep) => p.evaluate(([NOTES, keep]) => {
   await p.mouse.move(box.x + 1, box.y + box.h / 2); await p.mouse.down(); await p.mouse.move(box.x + 30, box.y + box.h / 2, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(100);
   ok('dragging to select does not insert', await p.$eval(ta, e => e.value) === '');
 
-  // ── 캐릭터 값 판: 하루카로 말하면 판 → + · Shift − · 숫자 눌러 고치기 · 글 값은 − + 없음
+  // ── 캐릭터 값 판: 하루카로 말하면 판 → 숫자 눌러 고치기 (− + 단추는 없음)
   await p.selectOption('#speakingas', 'character|c1'); await p.waitForTimeout(300);
   const val = () => p.evaluate(() => __c1.attribs.models.find(a => a.get('name') === 'blood').get('current'));
   const row = 'span[data-n="blood"]';
-  await p.hover('#r20-vb ' + row); await p.waitForTimeout(50);
-  ok('− + show on hover', await p.$eval('#r20-vb ' + row + ' .dn', e => getComputedStyle(e).visibility === 'visible'));
-  await p.click('#r20-vb ' + row + ' .dn[data-d="1"]'); await p.waitForTimeout(80);
-  const v1 = await val();
-  await p.click('#r20-vb ' + row + ' .dn[data-d="-1"]', { modifiers: ['Shift'] }); await p.waitForTimeout(80);
-  const v2 = await val();
-  console.log('+ →', v1, '| Shift − →', v2, '| 판:', await p.$eval('#r20-vb ' + row, e => e.textContent));
-  ok('+1 and Shift −5 save the sheet value', v1 === 13 && v2 === 8 && (await p.$eval('#r20-vb ' + row + ' i', e => e.textContent)) === '8');
+  ok('no − + buttons', !(await p.$('#r20-vb .dn')));
   await p.click('#r20-vb ' + row + ' i'); await p.waitForTimeout(50);
   await p.keyboard.press('Control+A'); await p.keyboard.type('20'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
   ok('click the number, type, Enter saves', await val() === 20 && (await p.$eval('#r20-vb ' + row + ' i', e => e.textContent)) === '20');
   await p.click('#r20-vb ' + row + ' i'); await p.keyboard.type('99'); await p.keyboard.press('Escape'); await p.waitForTimeout(80);
   ok('Esc cancels', await val() === 20 && !!(await p.$('#r20-vb ' + row + ' i')));
-  ok('text values: no − +, still editable', !(await p.$('#r20-vb span[data-n="memo"] .dn')) && !!(await p.$('#r20-vb span[data-n="memo"] i[role]')));
+  ok('text values editable too', !!(await p.$('#r20-vb span[data-n="memo"] i[role]')));
   await p.click('#r20-vb span[data-n="memo"] i'); await p.keyboard.press('Control+A'); await p.keyboard.type('편지'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
   ok('text value saved as text', await p.evaluate(() => __c1.attribs.models.find(a => a.get('name') === 'memo').get('current')) === '편지');
   console.log('errors:', JSON.stringify(errs));

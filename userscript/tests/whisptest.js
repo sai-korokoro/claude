@@ -1,4 +1,4 @@
-// v1.127.0 채팅 입력칸: 귓속말 모드(대상 칩 · /w 머리말 · 대상 없으면 안 보냄) · 서식 막대 · Alt 말머리 단축키 · 단축키 모음(?)
+// v1.127.0~1.130.0 채팅 입력칸: 귓속말 모드(대상 칩 · /w 머리말 · 대상 없으면 안 보냄) · 서식(Aa 단추) · Alt 말머리 단축키 · 단축키 모음(?)
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 (async () => {
@@ -27,7 +27,8 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
 
   // ── 귓속말: 단추 자리 · 켜면 대상 칩(접속한 사람 먼저, 나 빼고, GM 은 끝) · 입력칸 테두리
   console.log('단추줄:', await p.$$eval('#custom-left-group > button', bs => bs.map(b => b.id || b.textContent).join(' ')));
-  ok('whisper button after desc', await p.evaluate(() => document.getElementById('custom-desc-toggle').nextElementSibling?.id === 'custom-whisper-toggle'));
+  console.log('오른쪽 묶음:', await p.$$eval('#custom-btn-row > :not(#custom-left-group)', bs => bs.map(b => b.id || b.textContent).join(' ')));
+  ok('right group: Aa · emoji · whisper · Send', await p.$$eval('#custom-btn-row > :not(#custom-left-group)', bs => bs.map(b => b.id).join(' ')) === 'custom-fmt-toggle custom-emoji-toggle custom-whisper-toggle chatSendBtn');
   await p.click('#custom-whisper-toggle'); await p.waitForTimeout(80);
   console.log('칩:', JSON.stringify(await chips()));
   ok('target chips: online first, me excluded, GM last', JSON.stringify(await chips()) === '["하루카","렌(off)","GM"]');
@@ -61,28 +62,23 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   ok('Alt+W / Alt+D / Alt+1 toggle the modes', w1 && d1 && !w2 && c1);
   await p.keyboard.press('Alt+Digit1');
 
-  // ── 서식 막대: 끌어 고르면 뜨고, B · 색으로 감싼다 (앞뒤 빈칸은 밖에)
-  await p.fill(ta, '문이 천천히 열린다');
-  const box = await p.$eval(ta, e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y }; });
-  await p.evaluate(() => { const t = document.querySelector('#textchat-input textarea'); t.focus(); t.setSelectionRange(2, 10); });
-  await p.mouse.move(box.x + 60, box.y + 10); await p.mouse.up().catch(() => {});
-  await p.evaluate(() => document.querySelector('#textchat-input textarea').dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 200 })));
-  await p.waitForTimeout(80);
-  const bar = await p.$eval('#r20-fmt', e => !e.hidden && e.getBoundingClientRect().bottom <= document.querySelector('#textchat-input textarea').getBoundingClientRect().top + 1).catch(() => false);
-  ok('format bar appears above the input', bar);
-  await p.click('#r20-fmt button:has-text("B")'); await p.waitForTimeout(50);
+  // ── 서식 (Aa): 고른 글을 감싸고 (앞뒤 빈칸은 밖에) · 고른 글이 없으면 빈 틀에 커서 · 색
+  const fmt = async (pick, sel) => { await p.evaluate(([v, a, z]) => { const t = document.querySelector('#textchat-input textarea'); t.value = v; t.focus(); t.setSelectionRange(a, z); }, sel); await p.click('#custom-fmt-toggle'); await p.waitForTimeout(60); await p.click(pick); await p.waitForTimeout(50); };
+  await fmt('#r20-fmt .rw button:has-text("B")', ['문이 천천히 열린다', 2, 10]);
   console.log('굵게:', await p.$eval(ta, e => e.value));
   ok('bold wraps the picked words (spaces outside)', await p.$eval(ta, e => e.value) === '문이 **천천히 열린다**');
-  await p.evaluate(() => { const t = document.querySelector('#textchat-input textarea'); t.value = '바람이 분다'; t.focus(); t.setSelectionRange(0, 3); t.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 200 })); });
-  await p.waitForTimeout(60);
-  await p.click('#r20-fmt .clr'); await p.click('#r20-fmt .pal button:first-child'); await p.waitForTimeout(50);
+  ok('popup closes after use, above the button', await p.$eval('#r20-fmt', e => e.hidden));
+  await fmt('#r20-fmt .rw button:has-text("🎲")', ['굴림 ', 3, 3]);
+  const caret = await p.$eval(ta, e => [e.value, e.selectionStart]);
+  console.log('빈 틀:', JSON.stringify(caret));
+  ok('no selection → empty frame with the caret inside', caret[0] === '굴림 [[]]' && caret[1] === 5);
+  await fmt('#r20-fmt .pal button:first-child', ['바람이 분다', 0, 3]);
   const colored = await p.$eval(ta, e => e.value);
   console.log('색:', colored);
   ok('color wraps with the Roll20 link style', colored === '[바람이](#"style="color:#d64545") 분다');
   // ↑ (지난 글 되살리기) 가 글자색 꾸밈을 사담으로 보고 지우지 않는다
   await p.focus(ta); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(60);
   ok('ArrowUp keeps colored text', await p.$eval(ta, e => e.value) === colored);
-  ok('format bar hides after use', await p.$eval('#r20-fmt', e => e.hidden));
 
   // ── 단축키 모음: 입력칸 밖에서 ? · Esc 로 닫기
   await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press('Shift+Slash'); await p.waitForTimeout(150);

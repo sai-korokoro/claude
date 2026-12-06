@@ -116,6 +116,10 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   console.log('emoji:', JSON.stringify(emo));
   ok('R: emoji palette draws its items', emo.n > 10 && /클릭: 넣기/.test(emo.title));
 
+  // ── 진단: 잡히지 않은 오류의 줄 번호 기준(AIO_LINE_OFF)이 그 줄의 실제 번호와 같아야 한다 (줄이 밀리면 시험이 알려 줌)
+  const lo = src.findIndex(l => l.startsWith('const AIO_LINE_OFF'));
+  ok('diag: line base literal matches its own line', lo >= 0 && src[lo].includes(`l - ${lo + 1} :`) && src[lo].includes(`(${lo + 1} —`));
+
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();
