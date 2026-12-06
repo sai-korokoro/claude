@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.132.1
+// @version      1.133.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.132.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.133.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -16985,7 +16985,8 @@ addFeature("attrWatch", attrWatch);
 
 // ───────── 자동완성: 시트 인법/마법 · 어빌리티 · 아이템 목록 이름칸에 데이터명을 입력하면 그 행을 채운다 ─────────
 // 데이터: window.NIRE_RULEDATA = { insane:[…], shinobigami:[…], magicalogia:[…], bloodmoon:[…], bloodmoon_item:[…], bloodmoon_follower:[…],
-//   futari_action · futari_class · futari_background (둘이서 수사) · redblack_magic · _basic · _noble · _crest · _lineage (적과 흑) … }
+//   futari_action · futari_class · futari_background (둘이서 수사) · redblack_magic · _basic · _noble · _crest · _lineage (적과 흑) ·
+//   shinobigami_clan (유파 로고 — 한국어 시노비가미 유파 칸 · 문장 주소 칸) … }
 //   레코드에 enemy:1 이 있으면 에너미 전용 (같은 목록 · 같은 주소 — 고르는 목록에 표시만)
 //   (홈페이지 쪽 입력기 · 내보내는 주소는 homepage/PROMPT-ruledata-npc.md)
 //   — @require 로 들어오거나 설정의 '데이터 주소'에서 받아 오거나, 홈페이지가 없으면 '파일'로 고른 데이터 파일(같은 모양)을 브라우저에 넣어 둔다
@@ -16998,6 +16999,8 @@ const autofill = (() => {
     const FIELDS = {
         insane:      { name: "Name", type: "Types", skill: "Assigned_Skill", effect: "Effect" },
         shinobigami: { name: "Name", group: "Clan", type: "Types", skill: "Assigned_Skill", range: "Range", cost: "Cost", effect: "Effect", flavor: "Flavor" },   // Flavor: 한국어 시트의 개요 칸 (없는 시트는 효과 뒤에)
+        // 시노비가미 유파 로고 (한국어 시트 .sg): 유파 칸에 치면 유파 + 문장 그림 주소 · 문장 주소 칸에 치면 주소만 — 레코드 name · group(상위 유파) · logo · aka(다른 이름, 쉼표로)
+        shinobigami_clan: { name: "clan", logo: "crest_url" },
         magicalogia: { name: "Name", type: "Types", skill: "Assigned_Skill", target: "skillTarget", cost: "Cost", charge: "Charge", effect: "Effect", recite: "Recite" },
         // 블러드문 시트: 반복 줄의 칸 이름이 그대로(name …), 팔로워 어빌리티는 ab1_ ~ ab3_ 이 앞에 붙는다
         // 레벨(lv · level)은 데이터에 있을 때만 — 시트에 Lv 칸이 생긴 판부터 채워진다
@@ -17147,6 +17150,8 @@ const autofill = (() => {
             if (m) return { base: m[1], row: rb, sys: RB_SYS[m[2]] };
             return el.name === "attr_lineage" ? { base: "", row: rb, sys: "redblack_lineage" } : null;
         }
+        const sg = !el.disabled && (el.name === "attr_clan" || el.name === "attr_crest_url") && el.closest?.(".sg");
+        if (sg) return { base: "", row: sg, sys: "shinobigami_clan", urlOnly: el.name === "attr_crest_url" };
         if (BM_RE.test(el.name || "")) return el.disabled ? null : bmCtx(el);
         if (el.name === "attr_kind") { const row = !el.disabled && el.closest(".bm") && el.closest('.repcontainer[data-groupname="repeating_followers"] .repitem'); return row ? { base: "", row, sys: "bloodmoon_follower" } : null; }
         const m = el.name?.match(NAME_RE);
@@ -17175,8 +17180,10 @@ const autofill = (() => {
         for (let i = 0; i < list.length && head.length < MAX; i++) {
             if (only && !only(list[i])) continue;
             const n = sys === "futari_background" ? norm(list[i].title || list[i].name) : names[i];
-            if (n.startsWith(q)) head.push(list[i]);
-            else if (mid.length < MAX && n.includes(q)) mid.push(list[i]);
+            // 유파 로고: 다른 이름(aka — 하스바, 하스바인군 …)으로도 찾고, 상위 유파 이름이면 그 하위유파도 뒤에
+            const clan = sys === "shinobigami_clan", ks = clan && list[i].aka ? [n, ...String(list[i].aka).split(/[,，、/]/).map(norm).filter(Boolean)] : [n];
+            if (ks.some(k => k.startsWith(q))) head.push(list[i]);
+            else if (mid.length < MAX && (ks.some(k => k.includes(q)) || (clan && norm(list[i].group).includes(q)))) mid.push(list[i]);
         }
         return head.concat(mid).slice(0, MAX);
     };
@@ -17195,6 +17202,7 @@ const autofill = (() => {
             it.setAttribute("role", "option");
             const b = document.createElement("b");
             b.textContent = r.name;
+            if (r.logo && /^https?:\/\//i.test(r.logo)) it.append(Object.assign(document.createElement("img"), { className: "lg", src: r.logo, alt: "", loading: "lazy" }));      // 유파 로고 미리보기
             const s = document.createElement("small");
             s.textContent = r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [r.enemy && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.boot, r.type, r.skill, r.kind, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc)].filter(Boolean).join(" · ");
             it.append(b, s);
@@ -17326,10 +17334,13 @@ const autofill = (() => {
         }
         const c = rec && input && ctx(input), inp = input;      // inp: 채우는 동안 focusout 신호로 input 이 비워진다
         if (!c) return close();
-        const map = FIELDS[c.sys];
+        const map = c.urlOnly ? { logo: FIELDS[c.sys].logo } : FIELDS[c.sys];      // 문장 주소 칸에서 고르면 주소만
         const data = { ...rec };
         const el = field => fieldIn(c.row, c.base + field) || c.row.querySelector(`:is(input,textarea,select)[name="attr_${c.base}${field}"]`);
         if (c.sys.startsWith("redblack")) rbPrep(c, data);
+        // 개요가 desc 로 오는 데이터: 블러드문(홈페이지 붙여 넣기 '개요' · '설명' 머리줄) · 시노비가미 인법(홈페이지가 개요를 따로 둔 뒤 — 틀 eff2 desc, 12-06)
+        //   → flavor 가 없으면 desc 를 개요로 (시노비가미는 그러면 아래 ——— 나누기를 건너뛴다)
+        if ((c.sys === "bloodmoon" || c.sys === "bloodmoon_item" || c.sys === "shinobigami") && !data.flavor && data.desc) data.flavor = data.desc;
         // 시노비가미 데이터는 개요를 효과 끝의 '——— 가 든 줄'로 갖고 있다 ('유파 : 〇〇 ———' · '범용 인법 ———' · '고류 유파 외도 ———' 등)
         // → 개요 칸이 있는 시트(한국어 시트)면 마지막 ——— 줄부터 끝까지를 개요 칸에. 개요 칸이 없는 시트는 지금처럼 효과에 그대로 둔다
         if (c.sys === "shinobigami" && !data.flavor && map.flavor && el(map.flavor)) {
@@ -17337,8 +17348,6 @@ const autofill = (() => {
             const at = lines.findLastIndex(l => /[—―─]{2,}/.test(l));
             if (at > 0) { data.flavor = lines.slice(at).join("\n").trim(); data.effect = lines.slice(0, at).join("\n").trim(); }
         }
-        // 블러드문 개요: 홈페이지 룰 데이터에 '개요' · '설명' 머리줄로 붙여 넣으면 desc 로 들어간다 → flavor 가 없으면 desc 를 개요로
-        if ((c.sys === "bloodmoon" || c.sys === "bloodmoon_item") && !data.flavor && data.desc) data.flavor = data.desc;
         // 플레이버 칸이 없는 시트 · 줄(팔로워 어빌리티 · 예전 아이템 줄)은 효과 뒤에 붙인다
         if (data.flavor && !(map.flavor && el(map.flavor))) data.effect = [data.effect, data.flavor].filter(Boolean).join("\n\n");
         if (c.sys === "bloodmoon_follower" && data.upper && (parseInt(el("lv")?.value, 10) || 0) >= 6) data.special = [data.special, "상위특수능력: " + data.upper].filter(Boolean).join("\n");
@@ -17460,6 +17469,7 @@ addCss(`
         .r20-ac-item {
             & b { font-weight:700; overflow:hidden; text-overflow:clip; }
             & small { color:var(--aio-ink-5); font-size:var(--aio-fs-xs); overflow:hidden; text-overflow:clip; }
+            & img.lg { flex:none; align-self:center; width:20px; height:20px; object-fit:contain; }
             &.on, &:hover { background:var(--aio-accent-bg); }
         }
 `);
