@@ -3,7 +3,8 @@
 // 덤: 한쪽에서 앞 줄 찌꺼기 등으로 규칙이 깨져 브라우저가 버리면 펼친 규칙 수가 달라져 드러난다.
 const { chromium } = require('playwright'); const fs = require('fs');
 const blocks = f => { const src = fs.readFileSync(f, 'utf8'), out = [], re = /const CORE_CSS = `|addCss\(`/g; let m;
-  while ((m = re.exec(src))) { const s = m.index + m[0].length; out.push(src.slice(s, src.indexOf('`', s)).replace(/\$\{[^}]*\}/g, 'X')); } return out; };
+  const tokens = (src.match(/const AIO_TOKENS = `([^`]*)`/) || [])[1] || '';       // v1.125.4: 이름표(:root)는 CORE_CSS 밖 AIO_TOKENS 에
+  while ((m = re.exec(src))) { const s = m.index + m[0].length; out.push(src.slice(s, src.indexOf('`', s)).replace('${AIO_TOKENS}', tokens).replace(/\$\{[^}]*\}/g, 'X')); } return out; };
 (async () => {
   const [A, B] = [blocks(process.argv[2]), blocks(process.argv[3])];
   const b = await chromium.launch(); const p = await b.newPage();

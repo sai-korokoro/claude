@@ -3,7 +3,8 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const src = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 const re = /const CORE_CSS = `|addCss\(`/g; let m, css = '';
-while ((m = re.exec(src))) { const s = m.index + m[0].length; css += src.slice(s, src.indexOf('`', s)).replace(/\$\{[^}]*\}/g, '#__x') + '\n'; }
+const tokens = (src.match(/const AIO_TOKENS = `([^`]*)`/) || [])[1] || '';       // v1.125.4: 이름표(:root)는 CORE_CSS 밖 AIO_TOKENS 에
+while ((m = re.exec(src))) { const s = m.index + m[0].length; css += src.slice(s, src.indexOf('`', s)).replace('${AIO_TOKENS}', tokens).replace(/\$\{[^}]*\}/g, '#__x') + '\n'; }
 const pill = (id, v, u, dis) => `<div class="flex-wrapper${dis ? ' disabled' : ''}" data-testid="pageSettings-pd-tab-${id}"><div class="__container"><label class="label"><div class="pillBox${dis ? ' disabled' : ''}"><input class="__box" value="${v}">${u ? `<div class="append">${u}</div>` : ''}</div><span class="__units"></span></label></div></div>`;
 const row = (a, b, c) => `<div class="rowspacer">${a}<button class="el-button is-link multi">×</button>${b}<button class="el-button is-link plus">=</button>${c}</div>`;
 const html = `<div class="block-submenu isResizable" style="width:500px"><div class="block-submenu-header"><div class="title-area"><h4 class="title">페이지 설정</h4></div></div>
