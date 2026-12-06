@@ -3,6 +3,13 @@
   "name": "블러드문",
   "aliases": ["블러드문", "블러드 문", "블러드문 가디언 워", "BM", "BMGW", "Blood Moon", "BLOOD MOON"],
   "theme": { "band": "#2b0a10", "ink": "#f4e7e7", "accent": "#e0394b", "word": "BLOOD MOON", "chip": "#6b1420" },
+  "rdata": [
+    { "data": "follower", "label": "팔로워 종별", "eff": "special", "effLabel": "특수능력", "eff2": "upper", "eff2Label": "상위특수능력",
+      "cols": [
+        { "k": "name", "label": "종별", "main": true, "aka": ["이름", "종별", "팔로워 종별"] },
+        { "k": "desc", "label": "개요", "type": "multi", "aka": ["개요"] }
+      ] }
+  ],
   "sections": [
     { "kind": "head", "img": true, "sub": "ruby",
       "fields": [
@@ -12,8 +19,8 @@
         { "k": "lv", "label": "LV", "span": 2, "type": "num", "def": "1" },
         { "k": "exp", "label": "경험치", "span": 3, "type": "num" },
         { "k": "intro", "label": "도입 타입", "span": 3 },
-        { "k": "race", "label": "종족", "span": 3 },
-        { "k": "org", "label": "조직", "span": 3 },
+        { "k": "race", "label": "종족", "mates": true, "span": 3 },
+        { "k": "org", "label": "조직", "mates": true, "span": 3 },
         { "k": "weapon", "label": "주무장", "span": 3 }
       ],
       "stats": { "k": "traits", "span": 3, "items": [ { "k": "atk", "label": "공격력" }, { "k": "hit", "label": "타격력" }, { "k": "def", "label": "방어력" }, { "k": "act", "label": "행동력" } ] },
@@ -49,7 +56,7 @@
         ["쉬기", "일상", "숨기", "기다리기", "나타나기", "인맥", "포획하기", "열기", "도망치기", "퇴로", "쉬지 않기"]
       ]
     },
-    { "kind": "rows", "k": "abil", "label": "어빌리티", "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "개요", "data": "ability", "add": "어빌리티",
+    { "kind": "rows", "k": "abil", "label": "어빌리티", "layout": "lines", "eff": "eff", "data": "ability", "add": "어빌리티",
       "total": [ { "col": "cost", "label": "상주 코스트", "where": { "type": "상주" } } ],
       "cols": [
         { "k": "name", "label": "이름", "main": true, "sub": "ruby", "subLabel": "원어", "aka": ["이름"] },
@@ -62,7 +69,7 @@
         { "name": "경증광기", "type": "상주", "cost": "×", "skill": "없음" },
         { "name": "중증광기", "type": "상주", "cost": "×", "skill": "없음" }
       ] },
-    { "kind": "rows", "k": "items", "label": "아이템", "span": 6, "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "개요", "data": "item", "add": "아이템",
+    { "kind": "rows", "k": "items", "label": "아이템", "span": 6, "layout": "lines", "eff": "eff", "eff2": "desc", "eff2Label": "설명", "data": "item", "add": "아이템",
       "cols": [
         { "k": "name", "label": "아이템", "main": true, "aka": ["아이템명", "이름"] },
         { "k": "kind", "label": "분류", "chip": true, "aka": ["분류"] },
@@ -72,7 +79,8 @@
       { "kind": "rows", "k": "happy", "label": "행복", "layout": "table", "add": "행복", "total": [ { "col": "power", "label": "강도 합계" } ],
         "cols": [ { "k": "name", "label": "이름", "main": true }, { "k": "link", "label": "링크" }, { "k": "power", "label": "강도", "type": "num", "w": "52px" } ] },
       { "kind": "rows", "k": "rel", "label": "관계", "layout": "table", "add": "관계", "total": [ { "col": "depth", "label": "심도 합계" } ],
-        "cols": [ { "k": "name", "label": "이름", "main": true }, { "k": "attr", "label": "속성" }, { "k": "depth", "label": "심도", "type": "num", "w": "52px" } ] }
+        "eff": "desc", "effLabel": "설명", "effPub": true,
+        "cols": [ { "k": "name", "label": "이름", "main": true, "find": ["character"] }, { "k": "attr", "label": "속성" }, { "k": "depth", "label": "심도", "type": "num", "w": "52px" } ] }
     ] },
     { "kind": "text", "k": "story", "label": "캐릭터 스토리", "span": 6, "vis": "pub", "visSel": true, "lines": 3 },
     { "kind": "stack", "span": 6, "sections": [
