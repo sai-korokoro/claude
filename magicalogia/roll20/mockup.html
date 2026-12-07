@@ -2,21 +2,19 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nanum+Myeongjo:700,800|Noto+Sans+KR:400,500,700&display=swap">
 <style>
-/* 마기카로기아 Roll20 시트 목업 6판 (2026-12-06 피드백) — 디자인은 그대로, 가로 · 세로 선 맞추기
-   - 1 · 2 · 3단 모두 206 | 8 | 596 세로선. 2단은 한 격자(줄 30px)라 왼쪽 · 오른쪽 밑줄 높이가 같고, 한쪽 칸이 늘면 같은 줄이 같이 늘어남(subgrid)
-   - 관계 설정은 늘 펴 둠(한 줄, 쓰면 늘어남) · 장서 오른쪽에 사용 불가 · 주구 · 에이드 · 그림(누르면 주소 칸, 주소가 있을 때만 썸네일)
-   (아래는 5판 메모)
-   - 2단: 칸 = 일러스트 폭(206) · 로고 + 진정한 모습~상태 + 굴림표 = 특기 리스트 폭(596). 두 쪽 높이를 맞추려 줄이 고르게 늘어남(아래 빈 곳 없음)
-   - 마력 · 일시적 마력: 마름모 10개씩 줄바꿈(캐릭터 20 · 에너미 30 넘게), 숫자는 직접 입력. 에너미도 일시적 마력
-   - 관계: 앵커 이름은 한 줄(안 늘어남) · 운명 · 속성 한글 2자 · 💬 + 는 작게 세로로 · 설정은 들여쓰기 없이 한 줄 전체
-   - 장서 충전 칸 수 = 근원력(최대 8) · [에이드] = 그 마법의 충전 마소를 마력으로 · 그림 주소 칸 = 썸네일 폭
-   - 채팅 카드 색: 룰북 공격 연출 표의 상징색(별 초록 · 짐승 빨강 · 힘 파랑 · 노래 하양 · 꿈 보라 · 어둠 검정), 합계 7 = 황금 */
-:root{--paper:#fff;--ink:#141414;--sub:#5e5e5e;--line:#9a9a9a;--faint:#d9d9d9;--cell:#f2f2f2;--page:#e5e3ea;
+/* 마기카로기아 Roll20 시트 목업 7판 (2026-12-07 피드백)
+   - 세로선 206 | 596 을 위에서 아래까지: 왼쪽 열 = 일러스트 · 마력 · 일시적 마력 · 로고 · 드롭다운 · 굴림표 / 오른쪽 열 = 특기 리스트 · 칸 덩어리(임시 이름~의무 · 상태) · 장서
+   - 칸 덩어리는 2열 한 격자(줄 30px) — 한 칸이 늘면 그 줄 전체가 같이 늘어남
+   - 관계: 앞 체크 = 운명의 힘 사용. 운명 · 속성 중 하나가 '상흔' + 다른 쪽이 영역 이름이면 상흔 → 특기 리스트 그 영역 머리에 표시(특기는 씀, 그 영역 마소 · 장서는 못 씀)
+   - 상태: 봉인 · 불운은 숫자. 불운 n → 66칸 모두에 [불] → 고르면 나머지 사라짐 → 0 이나 빈칸이면 모두 풀림. 봉인 n → 장비 아닌 마법에 [봉인] → 고르면 회색(마력 2점이면 씀)
+   - 장서: 효과 · 주구 · 그림 주소는 칸 안 흐린 글로만 이름 · 주구 옆 체크(외움 → 회색) · 에이드는 아이콘, 한 번에 1점 · 썸네일은 주소를 넣을 때만
+   - 채팅 카드 색: 룰북 공격 연출 표 상징색, 합계 7 = 황금 */
+:root{--paper:#fff;--ink:#141414;--sub:#5e5e5e;--line:#9a9a9a;--faint:#d9d9d9;--ghost:#c4c4c4;--cell:#f2f2f2;--page:#e5e3ea;
   --m1:#2e7d32;--m2:#c62828;--m3:#1565c0;--m4:#ffffff;--m5:#6a1b9a;--m6:#141414;--fum:#d84315;--spc:#00838f;--gold:#a67c00;--goldbg:#c9a227;
   --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--serif:'Nanum Myeongjo','Noto Serif KR',serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1b1b1b;--ink:#e8e8e8;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--cell:#262626;--page:#111;
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1b1b1b;--ink:#e8e8e8;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--ghost:#555;--cell:#262626;--page:#111;
   --m1:#43a047;--m2:#e53935;--m3:#1e88e5;--m5:#8e24aa;--m6:#000000;--fum:#f4511e;--spc:#00acc1;--gold:#e0b84a}}
-:root[data-theme="dark"]{--paper:#1b1b1b;--ink:#e8e8e8;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--cell:#262626;--page:#111;
+:root[data-theme="dark"]{--paper:#1b1b1b;--ink:#e8e8e8;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--ghost:#555;--cell:#262626;--page:#111;
   --m1:#43a047;--m2:#e53935;--m3:#1e88e5;--m5:#8e24aa;--m6:#000000;--fum:#f4511e;--spc:#00acc1;--gold:#e0b84a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:400 13px/1.5 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
@@ -27,6 +25,7 @@ p.pg{margin:0 0 12px;color:var(--sub);font-size:12px;max-width:1150px}
 select,button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 [hidden]{display:none!important}
+::placeholder{color:var(--ghost);opacity:1}
 /* 글만큼 늘어나는 칸 (실제 시트는 사무라이 블레이드와 같은 거울 칸 방식) */
 .in{display:block;width:100%;min-width:0;border:0;background:transparent;padding:0;resize:none;field-sizing:content;min-height:1.5em;line-height:1.5;overflow:hidden}
 input.in{field-sizing:fixed;text-overflow:ellipsis}
@@ -43,21 +42,21 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .ban{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin-bottom:2px}
 .ban::before,.ban::after{content:"";height:7px;border-top:3px double var(--ink);border-bottom:1px solid var(--ink)}
 .ban b{background:var(--ink);color:var(--paper);font:700 14px/23px var(--serif);letter-spacing:.3em;padding:0 16px 0 21px;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
-/* 밑줄 칸 */
+/* 밑줄 칸 — 칸 이름은 첫 줄에, 덩어리는 밑줄 쪽에 */
 .f{display:flex;flex-wrap:wrap;align-content:flex-end;align-items:baseline;column-gap:6px;border-bottom:1px solid var(--ink);min-height:30px;padding:0 2px 3px}
 .f .in{flex:1 1 0;width:auto;min-width:24px}
 .f>b{font:500 12px var(--sans);white-space:nowrap}
 .f small{color:var(--sub);font-size:10px;white-space:nowrap}
-.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
-.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:4px}.f3 .f{flex-wrap:nowrap;column-gap:2px}.f3 .f>b{font-size:11px}.f3 .f .in{min-width:8px}
+.pr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+.pr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}
 /* 1단: 일러스트(1:1) · 마력 | 특기 리스트 */
-.r1{display:grid;grid-template-columns:206px 596px;gap:8px;align-items:stretch}
+.r1,.r2,.r3{display:grid;grid-template-columns:206px 596px;gap:8px}
+.r1{align-items:stretch}
 .lc{display:flex;flex-direction:column;gap:6px}
 .por{width:206px;aspect-ratio:1;border:3px solid var(--ink);border-radius:18px;position:relative;padding:10px;color:var(--sub);font-size:10px}
 .por::before{content:"";position:absolute;inset:5px;border:1px solid var(--ink);border-radius:13px;pointer-events:none}
 .pts{position:absolute;right:-8px;bottom:-8px;width:76px;height:76px;border:2px solid var(--ink);border-radius:50%;background:linear-gradient(to bottom right,var(--paper) calc(50% - 1px),var(--ink) calc(50% - 1px) calc(50% + 1px),var(--paper) calc(50% + 1px));font-size:9px;color:var(--ink)}
 .pts span{position:absolute;text-align:center;line-height:1.1}.pts span:first-child{left:8px;top:9px}.pts span:last-child{right:10px;bottom:9px}.pts b{display:block;font-size:14px;font-weight:500}
-/* 마력 띠: 마름모 10개씩 줄바꿈 · 숫자는 직접 */
 .rib{flex:1;display:grid;grid-template-columns:30px 110px minmax(0,1fr);align-items:center;column-gap:4px;border:2px solid var(--ink);border-radius:3px;min-height:36px;padding:4px 5px;position:relative}
 .rib::before{content:"";position:absolute;inset:2px;border:1px solid var(--faint);pointer-events:none}
 .rib>b{font:700 10.5px/1.15 var(--serif);text-align:center}
@@ -67,7 +66,9 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .mx input{width:18px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;padding:0;font:500 12px var(--sans);color:var(--ink)}
 .sk{border:3px solid var(--ink)}
 .sk table{border-collapse:collapse;width:100%;table-layout:fixed}
-.sk th{background:var(--ink);color:var(--paper);font:700 16px/26px var(--serif);text-align:right;padding-right:8px}
+.sk th{background:var(--ink);color:var(--paper);font:700 16px/26px var(--serif);text-align:right;padding-right:8px;position:relative}
+.sk th.scar{background:repeating-linear-gradient(135deg,var(--ink) 0 5px,color-mix(in srgb,var(--ink) 72%,var(--paper)) 5px 7px)}
+.sk th .hb{position:absolute;left:5px;top:6px;font:500 9.5px/13px var(--sans);padding:0 5px;border:1px solid var(--paper);border-radius:999px;background:var(--ink)}
 .sk th.n,.sk td.n{width:24px;background:var(--ink);color:var(--paper);font:500 11px var(--sans);text-align:center;padding:0}
 .sk td{border-bottom:1px solid var(--line);border-right:1px solid var(--faint);height:23px;padding:0 4px;font-size:12px;white-space:nowrap;text-align:center;position:relative}
 .sk td .ck{position:absolute;left:4px;top:5px;width:11px;height:11px}
@@ -75,61 +76,71 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .sk td em{position:absolute;right:3px;top:4px;font-style:normal;color:var(--sub);font-size:9.5px}
 .sk td.soul{background:var(--cell);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .sk td.gap{width:7px;padding:0;background:repeating-linear-gradient(135deg,var(--paper) 0 3px,var(--faint) 3px 4px)}
+/* 불운: 고르는 동안 66칸 모두에 [불], 고른 칸은 회색 + 검은 [불] */
+.sk .mb{display:none;position:absolute;right:2px;top:4px;width:14px;height:14px;border:1px solid var(--ink);background:var(--paper);font:500 9px/12px var(--sans);text-align:center;cursor:pointer;color:var(--ink)}
+.sk table.pick td:not(.gap):not(.n) .mb,.sk td.mis .mb{display:block}
+.sk table.pick td em,.sk td.mis em{visibility:hidden}
+.sk td.mis{background:var(--cell);color:var(--line)}.sk td.mis .mb{background:var(--ink);color:var(--paper)}
 .sk .ft{display:flex;justify-content:center;gap:10px;align-items:center;background:var(--ink);color:var(--paper);font:500 12px/22px var(--sans)}
 .sk .ft .ck{border-color:var(--paper);background:var(--ink)}.sk .ft .ck.on{background:var(--paper)}
-/* 2단: 칸(206) | 로고 · 진정한 모습~상태 · 굴림표(596) — 두 쪽 줄이 고르게 늘어 높이가 맞는다 */
-.r2{display:grid;grid-template-columns:206px 196px minmax(0,1fr);grid-template-rows:repeat(5,minmax(30px,auto));column-gap:8px}
-.lcol,.icol{grid-row:1/-1;display:grid;grid-template-rows:subgrid}.lcol{grid-column:1}.icol{grid-column:3;padding-left:4px}
-.icol .span4{grid-row:span 4;align-items:flex-start;align-content:flex-start;padding-top:6px}
-.icol .span4 .in{line-height:30px;background:repeating-linear-gradient(to bottom,transparent 0 29px,var(--line) 29px 30px)}
-.logo{grid-column:2;grid-row:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.logo .tr{font:700 9px/15px var(--serif);background:var(--ink);color:var(--paper);padding:0 10px;letter-spacing:.1em;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
-.logo .nm{margin-top:2px;font:800 22px/1.15 var(--serif);letter-spacing:.05em;color:var(--paper);-webkit-text-stroke:1.1px var(--ink);text-shadow:1.5px 1.5px 0 var(--ink);white-space:nowrap}
-.logo .arc{width:84%;height:7px;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%;margin-top:-3px}
-.logo select{border:0;border-bottom:1px solid var(--ink);background:transparent;font:700 10px var(--serif);letter-spacing:.1em;text-align:center;padding:1px 0;margin-top:3px;cursor:pointer;max-width:100%}
-.logo select option{font-family:var(--sans);letter-spacing:0;color:#141414;background:#fff}
-.rt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;margin-top:6px}.rt .two{display:grid;grid-template-columns:1fr 1fr;gap:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--ink);padding:0 2px;height:21px;font-size:10.5px;background:var(--paper);cursor:pointer;white-space:nowrap}
-.btn .dice{width:11px;height:11px;border-width:1px}.btn .dice::after{left:3px;top:3px;width:2px;height:2px;box-shadow:-2px -2px 0 currentColor,2px 2px 0 currentColor}
-.fs{display:flex;justify-content:center;gap:12px;font-size:11px;white-space:nowrap;margin-top:5px}
+/* 2단: 로고 · 드롭다운 · 굴림표 (206) | 칸 덩어리 (596) */
+.r2{align-items:stretch}
+.lg2{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;padding:2px 0}
+.lg2 .tr{font:700 9px/15px var(--serif);background:var(--ink);color:var(--paper);padding:0 10px;letter-spacing:.1em;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
+.lg2 .nm{font:800 24px/1.1 var(--serif);letter-spacing:.05em;color:var(--paper);-webkit-text-stroke:1.1px var(--ink);text-shadow:1.5px 1.5px 0 var(--ink);white-space:nowrap}
+.lg2 .arc{width:84%;height:7px;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%;margin-top:-6px}
+.lg2 select{border:0;border-bottom:1px solid var(--ink);background:transparent;font:700 10px var(--serif);letter-spacing:.1em;text-align:center;padding:1px 0;cursor:pointer;width:84%}
+.lg2 select option{font-family:var(--sans);letter-spacing:0;color:#141414;background:#fff}
+.rt{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}.rt .two{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--ink);padding:0 2px;height:22px;font-size:11px;background:var(--paper);cursor:pointer;white-space:nowrap}
+.fs{display:flex;justify-content:center;gap:14px;font-size:11px;white-space:nowrap}
 .fs input{width:24px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;font:700 13px var(--serif);padding:0}
-.conds{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
-.cond{font-size:11.5px;padding:0 3px;border:1px solid transparent;border-radius:999px;cursor:pointer}.cond.on{border-color:var(--ink)}
-/* 3단: 관계 · 단장 (일러스트 폭) | 장서 · 소양 · 마법 */
-.r3{display:grid;grid-template-columns:206px minmax(0,1fr);gap:8px;align-items:start}
-.hdr .l{text-align:left}
+.fb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(30px,auto);column-gap:16px;align-content:start}
+.fb .w{grid-column:1/-1}
+.fb .tall3{grid-row:span 3;align-content:flex-start;align-items:flex-start;padding-top:5px}
+.fb .tall3 .in{min-height:84px;line-height:30px;background:repeating-linear-gradient(to bottom,transparent 0 29px,var(--line) 29px 30px)}
+.conds{display:flex;gap:4px 6px;align-items:baseline;flex-wrap:wrap}
+.cond{font-size:12px;padding:0 4px;border:1px solid transparent;border-radius:999px;cursor:pointer;white-space:nowrap}.cond.on{border-color:var(--ink)}
+.cond input{width:18px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;padding:0;margin-left:2px;font:500 12px var(--sans)}
+/* 3단: 관계 · 단장 (206) | 장서 · 소양 · 마법 (596) */
+.r3{align-items:start}
 .hdr{display:grid;font-size:10px;color:var(--sub);border-bottom:1px solid var(--ink);padding:0 2px 1px;column-gap:4px;text-align:center;white-space:nowrap}
+.hdr .l{text-align:left}
 .ar{border-bottom:1px solid var(--line)}
 .a1,.anc .hdr{display:grid;grid-template-columns:13px minmax(0,1fr) 30px 32px 12px;column-gap:4px;align-items:center}
 .a1{padding:3px 2px 0;min-height:25px;font-size:12px}
 .a1 input{width:100%;min-width:0;border:0;background:transparent;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a1 .fate,.a1 .att{text-align:center;border-bottom:1px dotted var(--line)}
-.ics{display:flex;flex-direction:column;gap:2px}
-.ic{width:11px;height:10px;padding:0;border:0;background:none;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center}
-.ic svg{width:10px;height:9px}.ic:hover,.ic.on{color:var(--ink)}
-.a2{padding:0 2px 3px}.a2 .in{font-size:11.5px;color:var(--ink);border-bottom:1px dotted var(--faint)}.a2 .in::placeholder{color:var(--line)}
+.ar.scar .a1 .fate,.ar.scar .a1 .att{font-weight:700}
+.ar.scar .a1>input:nth-of-type(1){text-decoration:underline wavy var(--line)}
+.ic{width:12px;height:12px;padding:0;border:0;background:none;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ic svg{width:10px;height:9px}.ic:hover{color:var(--ink)}
+.a2{padding:0 2px 3px}.a2 .in{font-size:11.5px;border-bottom:1px dotted var(--faint)}
 .d1,.dan .hdr{display:grid;grid-template-columns:16px minmax(0,1fr) 30px 24px;column-gap:4px;align-items:center}
 .d1{padding:3px 2px 0;font-size:12px}.d1>.ck{justify-self:center}
 .d2{display:flex;gap:4px;padding:0 2px 4px 22px;font-size:11px}.d2 small{color:var(--sub);flex:none}
 .sumr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--ink);padding:4px 2px 2px;font-size:12px}
-/* 장서 한 칸 = 3줄 + 그림 */
+/* 장서 한 칸: 왼쪽 본문(1줄 + 효과 + 주구 + 그림 주소) | 오른쪽 단추 · 썸네일 */
 .mg .hdr,.m1{grid-template-columns:18px minmax(0,1fr) 90px 50px 38px 50px 98px}
-.mg .hdr{margin-right:74px}
-.mi{display:grid;grid-template-columns:minmax(0,1fr) 68px;column-gap:6px;border-bottom:1px solid var(--line);padding:4px 2px}
-.mi.off .mm{opacity:.45}.mi.off .mm .m1>.in:first-of-type{text-decoration:line-through}
+.mg .hdr{margin-right:62px}
+.mi{display:grid;grid-template-columns:minmax(0,1fr) 56px;column-gap:6px;border-bottom:1px solid var(--line);padding:4px 2px}
 .m1{display:grid;column-gap:4px;align-items:center;font-size:12px}
 .m1 .c{text-align:center}
 .chg{display:flex;gap:2px}.chg i{width:10px;height:10px;border:1px solid var(--ink);border-radius:50%;cursor:pointer}.chg i.on{background:var(--ink)}
-.sd{display:flex;flex-direction:column;align-items:center;gap:4px}
-.tg4{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
-.tgb{height:19px;border:1px solid var(--line);background:var(--paper);font-size:10px;line-height:17px;padding:0;cursor:pointer;color:var(--sub);display:flex;align-items:center;justify-content:center}
-.tgb.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}.tgb:disabled{opacity:.4;cursor:default}.tgb svg{width:13px;height:11px}
-.tgb.w{grid-column:1/-1}
-.m2{margin-top:3px;padding-left:22px}
-.mr{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;border-top:1px dotted var(--faint);padding-top:2px}
-.mr>small{color:var(--sub);font-size:10px;flex:none;width:22px;padding-top:2px}
-.th{width:52px;height:52px;border:1px solid var(--line);background:var(--cell) center/cover}
-.mr input{flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:11px;padding:0;min-width:0}
+.bd{padding-left:22px;display:flex;flex-direction:column}
+.bd .in{font-size:11.5px;border-bottom:1px dotted var(--faint)}
+.bd .url{width:100%;border:0;border-bottom:1px dotted var(--faint);background:transparent;padding:0;font-size:10.5px;color:var(--sub)}
+.jg{display:flex;align-items:flex-end;gap:6px}.jg .ck{margin-bottom:4px;width:11px;height:11px}
+.jg.done .in{color:var(--line)}
+.mi.seal .mm{opacity:.5}
+.mi.off .mm{opacity:.45}.mi.off .m1>.in:first-of-type{text-decoration:line-through}
+.sd{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tg2{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+.tgb{height:19px;border:1px solid var(--line);background:var(--paper);font-size:10px;line-height:17px;padding:0;cursor:pointer;color:var(--sub);display:flex;align-items:center;justify-content:center;width:100%}
+.tgb.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}.tgb:disabled{opacity:.35;cursor:default}
+.tgb svg{width:14px;height:12px}
+.tgb.sl{border-style:dashed;color:var(--ink)}.tgb.sl.on{border-style:solid;color:var(--paper)}
+.th{width:52px;height:52px;border:1px solid var(--line);background:var(--cell) center/cover;margin-top:2px}
 .em .hdr,.em .m1{grid-template-columns:18px 104px minmax(0,1fr) 54px 56px 40px 50px}
 .sy .hdr,.sy .m1{grid-template-columns:18px 54px minmax(0,1fr) 60px 60px 44px}.sy .hdr{margin-right:0}.sy .mi{grid-template-columns:1fr}
 .add{display:flex;gap:6px;padding:4px 0}.add span{border:1px solid var(--line);padding:0 8px;font-size:11px;cursor:pointer}
@@ -176,8 +187,8 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 .note h3{margin:0 0 6px;font-size:13px}.note ol{margin:0;padding-left:18px}.note li{margin-bottom:4px}
 </style>
 
-<h1 class="pg">마기카로기아 Roll20 시트 — 목업 5판</h1>
-<p class="pg">로고 아래 드롭다운으로 일반 · 서적경 · 예행자 · 에너미를 고릅니다. 눌러 볼 수 있는 것: 관계의 작은 <b>+</b>(설정 펴기) · 장서 충전 동그라미 · <b>[에이드]</b>(그 마법의 충전 마소를 마력으로) · <b>근원력</b> 숫자(충전 칸 수) · 마력 숫자 · 배경 띠(접고 펴기). 적힌 값은 모두 예시입니다.</p>
+<h1 class="pg">마기카로기아 Roll20 시트 — 목업 7판</h1>
+<p class="pg">눌러 볼 수 있는 것: 로고 아래 드롭다운(일반 · 서적경 · 예행자 · 에너미) · 상태의 <b>불운</b> 칸에 숫자(1, 2…)를 넣고 특기 리스트의 [불] 고르기 · <b>봉인</b> 숫자와 장서의 [봉인] · 관계의 운명이나 속성에 「상흔」 + 영역 이름 · 충전 동그라미와 에이드 아이콘(1점씩) · 주구 옆 체크 · 그림 주소 · 계제 숫자(장서 칸 수) · +Add. 적힌 값은 모두 예시입니다.</p>
 
 <div class="wrap">
 <div class="scroll">
@@ -190,22 +201,12 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <div class="rib"><b>마력</b><span class="dms" id="mp"></span><span class="mx"><input id="mpc" aria-label="마력">/<input id="mpm" aria-label="마력 최대치"></span></div>
       <div class="rib"><b>일시적<br>마력</b><span class="dms" id="tmp"></span><span class="mx"><input id="tmc" aria-label="일시적 마력"></span></div>
     </div>
-    <div class="sk"><div id="skw"></div></div>
+    <div class="sk" id="skw"></div>
   </div>
 
-  <!-- 2단: 칸 | 로고 · 굴림표 | 진정한 모습~상태 — 한 격자(줄 30px · 5줄, 칸 수를 종류마다 5개씩 맞춤) -->
+  <!-- 2단: 로고 · 드롭다운 · 굴림표 | 칸 덩어리(2열 한 격자) -->
   <div class="r2">
-    <div class="lcol">
-      <div class="f"><b><i class="fl">⚜</i><span id="nmL">임시 이름</span></b><textarea class="in" rows="1" id="nmV">시라토리 유키</textarea></div>
-      <div class="f" data-show="n b y"><b><i class="fl">⚜</i>마법명</b><textarea class="in" rows="1">《은빛 개똥지빠귀》</textarea></div>
-      <div class="f" data-show="e"><b><i class="fl">⚜</i>종류</b><textarea class="in" rows="1">금서</textarea></div>
-      <div class="f2" data-show="n b y"><div class="f"><b><i class="fl">⚜</i>성별</b><textarea class="in" rows="1">여</textarea></div><div class="f"><b><i class="fl">⚜</i>연령</b><textarea class="in" rows="1">17</textarea></div></div>
-      <div class="f" data-show="n b e"><b><i class="fl">⚜</i>계제</b><span>제</span><input class="in" id="rank" style="flex:none;width:24px;text-align:center;border-bottom:1px dotted var(--line)" value="3" aria-label="계제"><span>계제</span></div>
-      <div class="f2" data-show="y"><div class="f"><b><i class="fl">⚜</i>경력</b><textarea class="in" rows="1">방랑자</textarea></div><div class="f"><b><i class="fl">⚜</i>기관</b><textarea class="in" rows="1">무소속</textarea></div></div>
-      <div class="f3"><div class="f"><b><i class="fl">⚜</i>공격력</b><textarea class="in" rows="1">2</textarea></div><div class="f"><b><i class="fl">⚜</i>방어력</b><textarea class="in" rows="1">1</textarea></div><div class="f"><b><i class="fl">⚜</i>근원력</b><input class="in" id="src" value="3" aria-label="근원력"></div></div>
-      <div class="f" data-show="e"><b><i class="fl">⚜</i>플레이어</b><textarea class="in" rows="1">GM</textarea></div>
-    </div>
-    <div class="logo">
+    <div class="lg2">
       <span class="tr">마도서대전 TRPG</span>
       <span class="nm">마기카로기아</span>
       <span class="arc"></span>
@@ -213,39 +214,25 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <div class="rt"><span class="btn">장면 표</span><span class="btn">사건표</span><span class="btn">운명 변전 표</span><span class="btn">상태이상 표</span><span class="btn">펌블 표</span><span class="two"><span class="btn">1D6</span><span class="btn">2D6</span></span></div>
       <div class="fs"><label>펌블치 <input value="2" aria-label="펌블치"></label><label>스페셜치 <input value="12" aria-label="스페셜치"></label></div>
     </div>
-    <div class="icol">
-      <div class="f2" data-show="n"><div class="f"><b><i class="fl">⚜</i>경력</b><textarea class="in" rows="1">서경 실습생</textarea></div><div class="f"><b><i class="fl">⚜</i>기관</b><textarea class="in" rows="1">대도서관</textarea></div></div>
-      <div class="f2" data-show="b"><div class="f"><b><i class="fl">⚜</i>학파</b><textarea class="in" rows="1">양서파</textarea></div><div class="f"><b><i class="fl">⚜</i>신조</b><textarea class="in" rows="1">탐구</textarea></div></div>
-      <div class="f" data-show="n"><b><i class="fl">⚜</i>사회적 신분</b><textarea class="in" rows="1">여고생</textarea></div>
-      <div class="f2" data-show="b"><div class="f"><b><i class="fl">⚜</i>사회적 신분</b><textarea class="in" rows="1">여고생</textarea></div><div class="f"><b><i class="fl">⚜</i>특기 사항</b><textarea class="in" rows="1"></textarea></div></div>
-      <div class="f" data-show="n b"><b><i class="fl">⚜</i>진정한 모습</b><i class="ck on" title="해방"></i><textarea class="in" rows="1">은빛 날개</textarea><small>효과</small><textarea class="in" rows="1" style="max-width:110px">비행</textarea></div>
-      <div class="f" data-show="n b"><b><i class="fl">⚜</i>의무</b><textarea class="in" rows="1">금서를 봉인한다</textarea></div>
-      <div class="f" data-show="y"><b><i class="fl">⚜</i>일상</b><textarea class="in" rows="1">찻집 아르바이트</textarea></div>
-      <div class="f" data-show="y"><b><i class="fl">⚜</i>일상 특기</b><textarea class="in" rows="1">미소</textarea><small>목표치</small><span>5</span></div>
-      <div class="f" data-show="y"><b><i class="fl">⚜</i>불행</b><textarea class="in" rows="1">오래된 친구가 사라졌다</textarea></div>
-      <div class="f" data-show="y"><b><i class="fl">⚜</i>타락치</b><textarea class="in" rows="1">2</textarea></div>
-      <div class="f span4" data-show="e"><b><i class="fl">⚜</i>설명</b><textarea class="in" rows="1">재를 먹는 연대기. 도서관 지하에서 풀려났다.</textarea></div>
-      <div class="f"><b><i class="fl">⚜</i>상태</b><span class="conds"><span class="cond">봉인</span><span class="cond on">타짐</span><span class="cond">허약</span><span class="cond">병마</span><span class="cond">차단</span><span class="cond">불운</span><span class="cond" data-show="n b y">사망</span><span class="cond" data-show="n b y">소멸</span></span></div>
-    </div>
+    <div class="fb" id="fb"></div>
   </div>
 
-  <!-- 3단: 관계 · 단장 (일러스트 폭) | 장서 · 소양 · 마법 -->
+  <!-- 3단: 관계 · 단장 | 장서 · 소양 · 마법 -->
   <div class="r3">
     <div class="anc" data-show="n b y"><div class="ban"><b>관계</b></div>
-      <div class="hdr"><span>흔</span><span class="l">앵커 이름 · 설정</span><span>운명</span><span>속성</span><span></span></div>
+      <div class="hdr"><span></span><span class="l">앵커 이름 · 설정</span><span>운명</span><span>속성</span><span></span></div>
       <div id="anc"></div></div>
     <div class="dan" data-show="e"><div class="ban"><b>단장</b></div>
-      <div class="hdr"><span></span><span>단장 이름 · 빙의 대상</span><span>마력</span><span>봉인</span></div>
+      <div class="hdr"><span></span><span class="l">단장 이름 · 빙의 대상</span><span>마력</span><span>봉인</span></div>
       <div id="dan"></div>
-      <div class="sumr"><span><i class="fl">⚜</i>금서의 마력</span><span id="dsum"></span></div>
-      <p class="ty" style="margin:3px 2px 0;line-height:1.4">단장을 적으면 마력 최대치 = 단장 마력의 합. 비워 두면 마력은 직접 입력(마법사 등).</p></div>
+      <div class="sumr"><span><i class="fl">⚜</i>금서의 마력</span><span id="dsum"></span></div></div>
 
     <div class="mg" data-show="n b"><div class="ban"><b>장서</b></div>
       <div class="hdr"><span></span><span class="l">마법 이름</span><span>타입</span><span>지정특기</span><span>코스트</span><span>목표</span><span class="l">충전</span></div>
       <div id="lib"></div>
-      <div class="add"><span>Modify</span><span>+Add</span><small class="ty" style="align-self:center">칸 수 = 계제 + 2 (3계제 5칸 · 긴급 소환 포함 ~ 7계제 9칸) · 장서 효과 · 세션 중 획득분은 +Add 로</small></div></div>
+      <div class="add"><span>Modify</span><span id="addLib">+Add</span></div></div>
     <div class="mg sy" data-show="y"><div class="ban"><b>소양</b></div>
-      <div class="hdr"><span></span><span>속성</span><span>설정</span><span>설정 강도</span><span>특기</span><span>조력</span></div>
+      <div class="hdr"><span></span><span>속성</span><span class="l">설정</span><span>설정 강도</span><span>특기</span><span>조력</span></div>
       <div id="sy"></div>
       <div class="add"><span>Modify</span><span>+Add</span></div></div>
     <div class="mg em" data-show="e"><div class="ban"><b>마법</b></div>
@@ -254,11 +241,11 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <div class="add"><span>Modify</span><span>+Add</span></div></div>
   </div>
 
-  <!-- 맨 아래: 배경 (접고 펴기 · 캐릭터 시트와 겹치는 칸도 그대로) -->
+  <!-- 맨 아래: 배경 (접고 펴기) -->
   <details data-show="n b y" open><summary><div class="ban"><b>배경</b></div></summary>
     <div class="bot">
       <div>
-        <div class="f2"><div class="f"><b><i class="fl">⚜</i>임시 이름</b><textarea class="in" rows="1">시라토리 유키</textarea></div><div class="f"><b><i class="fl">⚜</i>마법명</b><textarea class="in" rows="1">《은빛 개똥지빠귀》</textarea></div></div>
+        <div class="pr2"><div class="f"><b><i class="fl">⚜</i>임시 이름</b><textarea class="in" rows="1">시라토리 유키</textarea></div><div class="f"><b><i class="fl">⚜</i>마법명</b><textarea class="in" rows="1">《은빛 개똥지빠귀》</textarea></div></div>
         <div class="q"><b><i class="fl">⚜</i>이름에 대해</b><small>(유래 등)</small><textarea class="in" rows="1"></textarea></div>
         <div class="qs">마법사로서</div>
         <div class="q"><b><i class="fl">⚜</i>혼의 특기에 대해</b><small>(유래 등)</small><textarea class="in" rows="1">어릴 적 언니가 읽어 주던 동화책.</textarea></div>
@@ -272,7 +259,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       </div>
       <div>
         <div class="qs" style="margin-top:0">개인사</div>
-        <div class="f2"><div class="f"><b><i class="fl">⚜</i>태어난 시대</b><textarea class="in" rows="1">현대</textarea></div><div class="f"><b><i class="fl">⚜</i>마법사가 된 나이</b><textarea class="in" rows="1">14 세</textarea><small>선천적</small><i class="ck" style="margin-bottom:3px"></i></div></div>
+        <div class="pr2"><div class="f"><b><i class="fl">⚜</i>태어난 시대</b><textarea class="in" rows="1">현대</textarea></div><div class="f"><b><i class="fl">⚜</i>마법사가 된 나이</b><textarea class="in" rows="1">14 세</textarea><small>선천적</small><i class="ck"></i></div></div>
         <div class="q"><b><i class="fl">⚜</i>사건</b><small>(마법사가 된 계기, 자신을 변화시킨 사건 등)</small><textarea class="in tall"></textarea></div>
         <div class="q"><b><i class="fl">⚜</i>관계자/물건</b><small>(관계 깊은 인물, 〈금서〉, 아이템과 어떤 관계인가?)</small><textarea class="in tall"></textarea></div>
       </div>
@@ -281,7 +268,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
   <!-- 맨 아래: 시나리오 메모 · NPC 관리 (에너미) -->
   <div data-show="e"><div class="ban"><b>시나리오</b></div>
     <div class="bot">
-      <div><div class="f2"><div class="f"><b><i class="fl">⚜</i>시나리오</b><textarea class="in" rows="1">잿빛 서고</textarea></div><div class="f"><b><i class="fl">⚜</i>리미트</b><textarea class="in" rows="1">3</textarea></div></div>
+      <div><div class="pr2"><div class="f"><b><i class="fl">⚜</i>시나리오</b><textarea class="in" rows="1">잿빛 서고</textarea></div><div class="f"><b><i class="fl">⚜</i>리미트</b><textarea class="in" rows="1">3</textarea></div></div>
         <div class="q"><b><i class="fl">⚜</i>도입 · 줄거리 메모</b><textarea class="in" rows="1"></textarea></div></div>
       <div><div class="q"><b><i class="fl">⚜</i>마스터 장면 · 이벤트 · 클라이맥스 메모</b><textarea class="in" rows="1"></textarea></div></div>
     </div></div>
@@ -298,6 +285,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
     <div class="rs"><span class="d6 mz c4">4</span><span class="d6 mz c4">4</span><span class="tot"><small>=</small>8</span><span class="vd ng">실패</span></div>
     <div class="tags"><span class="mtag c4">4 · 4 노래</span></div></div></div>
   <div class="card"><div class="by">시라토리 유키</div><div class="cd"><div class="ct">《은의 화살》<small>주문 · 《빛》 · 별1</small></div>
+    <div class="dn">봉인 — 【마력】 2점을 써서 사용</div>
     <div class="rs"><span class="d6 mz c6">6</span><span class="d6 mz c6">6</span><span class="tot"><small>=</small>12</span><span class="vd spc">스페셜</span></div>
     <div class="tags"><span class="mtag c6">6 · 6 어둠</span></div>
     <div class="fx">목표 1체에게 1점의 대미지를 준다.<small>목표 1체 · 충전 ●●○</small></div></div></div>
@@ -306,29 +294,26 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
     <div class="rs"><span class="d6 mz c1">1</span><span class="d6 mz c1">1</span><span class="tot"><small>=</small>2</span><span class="vd fum">펌블</span></div>
     <div class="tags"><span class="mtag c1">1 · 1 별</span></div>
     <div class="fx">목표의 【마력】을 1D6점 감소시킨다.</div></div></div>
-  <div class="card"><div class="by">시라토리 유키</div><div class="cd"><div class="ct">《눈물》 판정<small>목표치 7</small></div>
+  <div class="card"><div class="by">시라토리 유키</div><div class="cd"><div class="ct">《눈물》 판정<small>목표치 7 · 불운 −1</small></div>
     <div class="rs"><span class="d6">3</span><span class="d6">4</span><span class="tot gold"><small>=</small>7</span><span class="vd ok">성공</span></div></div></div>
   <div class="card"><div class="by">시라토리 유키</div><div class="cd"><div class="ct">에이드 · 《은의 화살》</div>
-    <div class="fx" style="border-top:0">충전 마소 2 → 【마력】 9 → 11 / 14</div></div></div>
+    <div class="fx" style="border-top:0">충전 마소 1 → 【마력】 9 → 10 / 14</div></div></div>
   <div class="note">
     <h3>색 (룰북 공격 연출 표)</h3>
     <div class="lg"><span class="c1">1·1 별</span><span class="c2">2·2 짐승</span><span class="c3">3·3 힘</span><span class="c4">4·4 노래</span><span class="c5">5·5 꿈</span><span class="c6">6·6 어둠</span>
       <span style="background:var(--goldbg)">합계 7</span><span style="background:var(--fum)">펌블</span><span style="background:var(--spc)">스페셜</span></div>
-    <p style="margin:6px 0 0;color:var(--sub);font-size:11px">같은 눈은 주사위 두 개와 꼬리표를 상징색으로(하양은 이중 테), 합계 7 은 숫자를 황금색으로. 펌블 · 스페셜은 짐승(빨강)과 겹치지 않게 주황 · 청록.</p>
-    <h3 style="margin-top:10px">6판에서 바뀐 것 (디자인 그대로, 선 맞추기)</h3>
+    <h3 style="margin-top:10px">7판에서 바뀐 것</h3>
     <ol>
-      <li>1 · 2 · 3단 세로선을 206 | 596 으로 통일. 1단 왼쪽(일러스트 · 마력)과 특기 리스트 아래끝을 맞춤.</li>
-      <li>2단은 한 격자(줄 30px · 5줄): 왼쪽 · 오른쪽 밑줄 높이가 같고, 한쪽 칸이 길어지면 같은 줄이 같이 늘어남. 칸 이름은 첫 줄에 붙음.</li>
-      <li>굴림표는 로고 밑 3 × 2, 펌블치 · 스페셜치는 그 아래.</li>
-      <li>관계 10줄, 설정은 늘 펴 둠(한 줄, 쓰면 늘어남).</li>
-      <li>장서: 칸 수 = 계제 + 2, +Add 로 더 · 오른쪽에 불가 · 주구 · 에이드 · 그림(누르면 주소 칸, 주소를 넣어야 썸네일). 불가를 켜면 그 줄이 흐려짐.</li>
-      <li>배경 칸은 한 줄(쓰면 늘어남), 사건 · 관계자/물건만 길게.</li>
+      <li>세로선 206 | 596 을 위에서 아래까지: 왼쪽 열에 로고 · 드롭다운 · 굴림표, 오른쪽 열에 칸 덩어리(임시 이름~의무 · 상태, 2열 한 격자).</li>
+      <li>관계 앞 체크 = 운명의 힘 사용. 운명 · 속성 중 하나가 「상흔」, 다른 쪽이 영역 이름이면 상흔 → 특기 리스트 그 영역 머리에 줄무늬 + 「상흔」(특기는 그대로 씀).</li>
+      <li>상태: 봉인 · 불운은 숫자. 불운 → 66칸 모두에 [불] → 고르면 나머지 사라지고 그 특기는 회색 · 그 영역 머리에 −1 → 0 이나 빈칸이면 전부 풀림. 봉인 → 장비 아닌 마법에 [봉인] → 고르면 회색만.</li>
+      <li>장서: 효과 · 주구 · 그림 주소는 칸 안 흐린 글로만, 주구 옆 체크(외움 → 회색), 에이드는 마름모 + 아이콘으로 1점씩, 썸네일은 주소를 넣을 때만, 칸 수 설명 글 뺌.</li>
     </ol>
     <h3 style="margin-top:10px">정할 것</h3>
     <ol>
-      <li><b>에이드</b>: 그 마법의 충전 마소를 【마력】에 더하고 충전을 비움, 최대치는 넘지 않게. 맞나요?</li>
-      <li><b>펌블 · 스페셜 색</b>: 주황 · 청록 괜찮을까요?</li>
-      <li>에너미 마법에도 충전 · 주구 · 에이드를 넣을까요? (지금은 불가 · 그림만)</li>
+      <li><b>에이드 아이콘</b>: 마력이 마름모라 「마름모 +」로 했어요. 하트 + · 십자(✚)가 낫다면 바꿀게요.</li>
+      <li>불운 숫자를 줄였을 때(2 → 1): 0 이 아니면 고른 칸은 남겨 두고 직접 풀게 했어요. 괜찮나요?</li>
+      <li>지난 물음: 펌블 · 스페셜 색(주황 · 청록) · 에너미 마법의 충전 · 주구 · 에이드.</li>
     </ol>
   </div>
 </div>
@@ -340,98 +325,135 @@ const FIELDS = ['별', '짐승', '힘', '노래', '꿈', '어둠'];
 const SK = [['황금','대지','숲','길','바다','정적','비','폭풍','태양','천공','이계'],['살','벌레','꽃','피','비늘','혼돈','이빨','외침','분노','날개','에로스'],
   ['중력','바람','흐름','물','파문','자유','충격','우레','불','빛','원환'],['이야기','선율','눈물','이별','미소','마음','승리','사랑','정열','치유','시간'],
   ['추억','수수께끼','거짓','불안','잠','우연','환각','광기','기도','희망','미래'],['심연','부패','배신','방황','나태','왜곡','불행','바보','악의','절망','죽음']];
-const grid = (got, soul, foot) => {
-  const tgt = (f, r) => { let b = 12; got.forEach(([gf, gr]) => { b = Math.min(b, 5 + Math.abs(r - gr) + Math.abs(f - gf) * 2); }); return Math.min(12, b); };
-  let h = '<table><thead><tr><th class="n"></th>' + FIELDS.map((f, i) => (i ? '<td class="gap"></td>' : '') + '<th>' + f + '</th>').join('') + '</tr></thead><tbody>';
-  for (let r = 0; r < 11; r++) h += '<tr><td class="n">' + (r + 2) + '</td>' + FIELDS.map((_, f) => {
-    const g = got.some(([a, b]) => a === f && b === r), so = soul && soul[0] === f && soul[1] === r;
-    return (f ? '<td class="gap"></td>' : '') + '<td class="' + (g ? 'got' : '') + (so ? ' soul' : '') + '"><i class="ck' + (g ? ' on' : '') + '"></i>' + SK[f][r] + '<em>' + tgt(f, r) + '</em></td>';
-  }).join('') + '</tr>';
-  return h + '</tbody></table>' + (foot || '');
-};
-const GRIDS = {
-  n: grid([[0, 8], [3, 0], [3, 9], [5, 3]], [3, 0], '<div class="ft">혼의 특기 ↪ <i class="ck on"></i> 이야기</div>'),
-  y: grid([[3, 4], [1, 2]], null, '<div class="ft">일상 특기 ↪ 미소 · 목표치 5</div>'),
-  e: grid([[0, 2], [1, 5], [4, 0], [5, 10]], null, '<div class="ft">단장마다 다른 특기는 마법 줄의 지정특기로</div>') };
-GRIDS.b = GRIDS.n;
 const $ = id => document.getElementById(id);
-const ta = (v, cls) => '<textarea class="in' + (cls ? ' ' + cls : '') + '" rows="1">' + (v || '') + '</textarea>';
-// 시트 종류마다 예시 값 (마력 · 근원력)
+const num = v => Math.max(0, parseInt(v, 10) || 0);
+const ta = (v, cls, ph) => '<textarea class="in' + (cls ? ' ' + cls : '') + '" rows="1"' + (ph ? ' placeholder="' + ph + '" aria-label="' + ph + '"' : '') + '>' + (v || '') + '</textarea>';
+let T = 'n';
+// ── 시트 종류마다 예시 값
 const ST = { n: { mp: 9, max: 14, tmp: 2, src: 3 }, b: { mp: 9, max: 14, tmp: 2, src: 3 }, y: { mp: 5, max: 8, tmp: 0, src: 2 }, e: { mp: 34, max: 34, tmp: 3, src: 2 } };
 let S = ST.n;
-// 마력 띠: 최대치만큼 마름모(10개씩 줄바꿈), 일시적 마력은 값만큼(최소 10칸)
-const dms = (n, on) => Array.from({ length: n }, (_, i) => '<i class="dm' + (i < on ? ' on' : '') + '"></i>').join('');
-const drawMp = () => {
-  $('mp').innerHTML = dms(Math.max(1, S.max), S.mp); $('tmp').innerHTML = dms(Math.max(10, S.tmp), S.tmp);
-  $('mpc').value = S.mp; $('mpm').value = S.max; $('tmc').value = S.tmp;
+// ── 칸 덩어리: 2열 한 격자 (w = 두 칸 차지, tall3 = 세 줄)
+const F = (lab, val, extra, cls) => '<div class="f' + (cls ? ' ' + cls : '') + '"><b><i class="fl">⚜</i>' + lab + '</b>' + ta(val) + (extra || '') + '</div>';
+const P2 = (a, b) => '<div class="pr2">' + F(...a) + F(...b) + '</div>';
+const P3 = (cls) => '<div class="pr3' + (cls ? ' ' + cls : '') + '">' + F('공격력', '2') + F('방어력', '1') + '<div class="f"><b><i class="fl">⚜</i>근원력</b><input class="in" id="src" aria-label="근원력"></div></div>';
+const RANK = '<div class="f"><b><i class="fl">⚜</i>계제</b><span>제</span><input class="in" id="rank" style="flex:none;width:24px;text-align:center;border-bottom:1px dotted var(--line)" value="3" aria-label="계제"><span>계제</span></div>';
+const STATE = pc => '<div class="f w"><b><i class="fl">⚜</i>상태</b><span class="conds"><span class="cond" id="cSeal">봉인<input id="sealN" aria-label="봉인 수"></span><span class="cond on">타짐</span><span class="cond">허약</span><span class="cond">병마</span><span class="cond">차단</span><span class="cond" id="cMis">불운<input id="misN" aria-label="불운 수"></span>'
+  + (pc ? '<span class="cond">사망</span><span class="cond">소멸</span>' : '') + '</span></div>';
+const TRUE = F('진정한 모습', '은빛 날개', '<small>효과</small><textarea class="in" rows="1" style="flex:0 1 80px">비행</textarea>').replace('</b>', '</b><i class="ck on" title="해방"></i>');
+const FB = {
+  n: [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), P2(['성별', '여'], ['연령', '17']), RANK, P2(['경력', '서경 실습생'], ['기관', '대도서관']), F('사회적 신분', '여고생'), P3(), TRUE,
+      F('의무', '금서를 봉인한다', '', 'w'), STATE(1)],
+  b: [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), P2(['성별', '여'], ['연령', '17']), RANK, P2(['학파', '양서파'], ['신조', '탐구']), F('사회적 신분', '여고생'), P3(), TRUE,
+      F('특기 사항', ''), F('의무', '금서를 봉인한다'), STATE(1)],
+  y: [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), P2(['성별', '여'], ['연령', '17']), F('일상', '찻집 아르바이트'), P2(['경력', '방랑자'], ['기관', '무소속']),
+      F('일상 특기', '미소', '<small>목표치</small><span>5</span>'), P3(), F('타락치', '2'), F('불행', '오래된 친구가 사라졌다', '', 'w'), STATE(1)],
+  e: [F('이름', '《잿빛 연대기》'), F('종류', '금서', '<small>금서 · 단장 · 마법사 · 기타</small>'), RANK, F('플레이어', 'GM'), P3('w'),
+      F('설명', '재를 먹는 연대기. 도서관 지하에서 풀려났다.', '', 'w tall3'), STATE(0)] };
+// ── 특기 리스트: 습득 · 혼의 특기 · 상흔(관계) · 불운(상태)
+const GOT = { n: [[0, 8], [3, 0], [3, 9], [5, 3]], y: [[3, 4], [1, 2]], e: [[0, 2], [1, 5], [4, 0], [5, 10]] }; GOT.b = GOT.n;
+const SOUL = { n: [3, 0], b: [3, 0] };
+const FOOT = { n: '혼의 특기 ↪ <i class="ck on"></i> 이야기', b: '혼의 특기 ↪ <i class="ck on"></i> 이야기', y: '일상 특기 ↪ 미소 · 목표치 5', e: '단장마다 다른 특기는 마법 줄의 지정특기로' };
+const MIS = new Set(); let misN = 0, SCARS = new Set();
+const drawGrid = () => {
+  const got = GOT[T], soul = SOUL[T], pick = misN > MIS.size, misF = new Set([...MIS].map(id => +id.split('-')[0])), SCAR = T === 'e' ? new Set() : SCARS;
+  const tgt = (f, r) => { let b = 12; got.forEach(([gf, gr]) => { b = Math.min(b, 5 + Math.abs(r - gr) + Math.abs(f - gf) * 2); }); return Math.min(12, b); };
+  let h = '<table class="' + (pick ? 'pick' : '') + '"><thead><tr><th class="n"></th>' + FIELDS.map((f, i) => (i ? '<td class="gap"></td>' : '')
+    + '<th class="' + (SCAR.has(i) ? 'scar' : '') + '">' + (SCAR.has(i) ? '<span class="hb">상흔</span>' : misF.has(i) ? '<span class="hb">−1</span>' : '') + f + '</th>').join('') + '</tr></thead><tbody>';
+  for (let r = 0; r < 11; r++) h += '<tr><td class="n">' + (r + 2) + '</td>' + FIELDS.map((_, f) => {
+    const id = f + '-' + r, g = got.some(([a, b]) => a === f && b === r), so = soul && soul[0] === f && soul[1] === r;
+    return (f ? '<td class="gap"></td>' : '') + '<td class="' + [g && 'got', so && 'soul', MIS.has(id) && 'mis'].filter(Boolean).join(' ') + '" data-id="' + id + '"><i class="ck' + (g ? ' on' : '') + '"></i>' + SK[f][r] + '<em>' + tgt(f, r) + '</em><b class="mb" title="불운">불</b></td>';
+  }).join('') + '</tr>';
+  $('skw').innerHTML = h + '</tbody></table><div class="ft">' + FOOT[T] + '</div>';
 };
-const num = v => Math.max(0, parseInt(v, 10) || 0);
+$('skw').addEventListener('click', e => {
+  const mb = e.target.closest('.mb'); if (!mb) return; const id = mb.parentElement.dataset.id;
+  if (MIS.has(id)) MIS.delete(id); else if (misN > MIS.size) MIS.add(id);
+  drawGrid();
+});
+// ── 마력 띠
+const dms = (n, on) => Array.from({ length: n }, (_, i) => '<i class="dm' + (i < on ? ' on' : '') + '"></i>').join('');
+const drawMp = () => { $('mp').innerHTML = dms(Math.max(1, S.max), S.mp); $('tmp').innerHTML = dms(Math.max(10, S.tmp), S.tmp); $('mpc').value = S.mp; $('mpm').value = S.max; $('tmc').value = S.tmp; };
 $('mpc').addEventListener('input', e => { S.mp = num(e.target.value); drawMp(); });
 $('mpm').addEventListener('input', e => { S.max = num(e.target.value); drawMp(); });
 $('tmc').addEventListener('input', e => { S.tmp = num(e.target.value); drawMp(); });
-// 관계: 앵커 이름 한 줄 · 운명 직접 입력 · 💬 + 작게 세로로 · + 로 설정(줄 전체)
+// ── 관계 10줄: 앞 체크 = 운명의 힘 사용 · 상흔 = 운명 · 속성 중 하나가 「상흔」 + 다른 쪽이 영역 이름
 const BUB = '<svg viewBox="0 0 10 9"><path d="M1 1h8v5H4L2 8V6H1z" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
-const PIC = '<svg viewBox="0 0 13 11"><rect x="1" y="1" width="11" height="9" fill="none" stroke="currentColor"/><path d="M2 9l3-3.5 2 2 1.5-1.5L11 9z" fill="currentColor"/><circle cx="9" cy="3.6" r="1" fill="currentColor"/></svg>';
-$('anc').innerHTML = [['시라토리 아야', 3, '혈연', '언니. 유키가 마법사가 된 걸 모른다. 둘이 같이 살고, 아침마다 도시락을 싸 준다.', 0], ['대도서관 사서 레이 선생님', 2, '존경', '스승', 0], ['잿빛 남자', 1, '숙적', '첫 마법전의 상대', 1], ...Array(7).fill(['', '', '', '', 0])]
-  .map(([n, f, a, t, s]) => '<div class="ar"><div class="a1"><i class="ck' + (s ? ' on' : '') + '" title="상흔"></i><input value="' + n + '" title="' + n + '" aria-label="앵커 이름"><input class="fate" value="' + f + '" aria-label="운명"><input class="att" value="' + a + '" aria-label="속성">'
-    + '<button class="ic" title="설정을 채팅에" aria-label="설정을 채팅에">' + BUB + '</button></div>'
-    + '<div class="a2"><textarea class="in" rows="1" placeholder="설정" aria-label="설정">' + t + '</textarea></div></div>').join('');
-// 단장: 마력 합 = 에너미 마력 최대치
+$('anc').innerHTML = [['시라토리 아야', 3, '혈연', '언니. 유키가 마법사가 된 걸 모른다. 둘이 같이 살고, 아침마다 도시락을 싸 준다.', 0], ['대도서관 사서 레이 선생님', 2, '존경', '스승', 1], ['잿빛 남자', '상흔', '꿈', '첫 마법전에서 잃은 꿈의 조각', 0], ...Array(7).fill(['', '', '', '', 0])]
+  .map(([n, f, a, t, s]) => '<div class="ar"><div class="a1"><i class="ck' + (s ? ' on' : '') + '" title="운명의 힘을 썼다"></i><input value="' + n + '" title="' + n + '" aria-label="앵커 이름"><input class="fate" value="' + f + '" aria-label="운명"><input class="att" value="' + a + '" aria-label="속성">'
+    + '<button class="ic" title="설정을 채팅에" aria-label="설정을 채팅에">' + BUB + '</button></div><div class="a2">' + ta(t, '', '설정') + '</div></div>').join('');
+const scars = () => {
+  const SCAR = SCARS = new Set();
+  document.querySelectorAll('#anc .ar').forEach(ar => { const f = ar.querySelector('.fate').value.trim(), a = ar.querySelector('.att').value.trim();
+    const fi = f === '상흔' ? FIELDS.indexOf(a) : a === '상흔' ? FIELDS.indexOf(f) : -1; ar.classList.toggle('scar', fi >= 0); if (fi >= 0) SCAR.add(fi); });
+};
+$('anc').addEventListener('input', () => { scars(); drawGrid(); });
+$('anc').addEventListener('click', e => { if (e.target.matches('.ck')) e.target.classList.toggle('on'); });
+// ── 단장
 const DAN = [['재의 표지', 9, '잿빛 남자', 0], ['잿빛 손', 9, '', 0], ['망각의 책갈피', 8, '사서 레이', 1], ['마지막 장', 8, '', 0]];
 $('dan').innerHTML = DAN.map(([n, m, p, s], i) => '<div class="ar"><div class="d1"><span>' + (i + 1) + '</span>' + ta(n) + '<input class="in" style="text-align:center;border-bottom:1px dotted var(--line)" value="' + m + '" aria-label="마력"><i class="ck' + (s ? ' on' : '') + '" title="봉인"></i></div><div class="d2"><small>빙의</small>' + ta(p) + '</div></div>').join('');
 $('dsum').innerHTML = DAN.map(d => d[1]).join(' + ') + ' = <b>' + DAN.reduce((a, d) => a + d[1], 0) + '</b>';
-// 장서: 충전 칸 = 근원력(최대 8) · [에이드] = 충전 마소를 마력으로 (최대치까지)
+// ── 장서: 칸 수 = 계제 + 2 (+Add) · 충전 칸 = 근원력(최대 8) · 에이드 1점씩 · 봉인(장비 아닌 마법) 회색 · 주구 외움 회색 · 썸네일은 주소가 있을 때만
 const tp = k => ['소환', '주문', '장비'].map((x, i) => i === k ? '<span class="circ">' + x + '</span>' : x).join('·');
 const SVG = c => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#eee"/><path d="M22 6l4 12h12l-10 8 4 12-10-8-10 8 4-12-10-8h12z" fill="' + c + '"/></svg>');
-// [이름, 타입, 지정특기, 코스트, 목표, 충전, 효과, 주구, 그림 주소, 사용 불가, 주구 사용, 주소 칸 펼침] — 기본 5칸, 그 이상은 +Add
-const LIB = [['긴급 소환', 0, '가변', '없음', '자신', 0, '1D6으로 분야, 2D6으로 특기 하나를 무작위로 정한다. 그 특기로 판정해 성공하면 그 분야의 원형 하나를 소환한다.', '', '', 0, 0, 0],
-  ['은의 화살', 1, '빛', '별1', '1체', 2, '목표 1체에게 1점의 대미지를 준다.', '은 깃털 펜', SVG('#888'), 0, 1, 0], ['수호의 깃털', 2, '날개', '없음', '자신', 1, '방어력 +1.', '', '', 1, 0, 0],
-  ['', -1, '', '', '', 0, '', '', '', 0, 0, 0], ['', -1, '', '', '', 0, '', '', '', 0, 0, 0]];
-const side = (L, i, full) => '<div class="sd"><div class="tg4"><button class="tgb offt' + (L[9] ? ' on' : '') + '" title="사용 불가(봉인 · 상태이상 · 마법 효과)">불가</button>'
-  + (full ? '<button class="tgb jg' + (L[10] ? ' on' : '') + '" title="주구 사용">주구</button><button class="tgb aid"' + (L[5] ? '' : ' disabled') + ' title="충전 마소를 마력으로">에이드</button>' : '')
-  + '<button class="tgb im' + (L[11] ? ' on' : '') + '" title="그림 주소" aria-label="그림 주소">' + PIC + '</button></div>'
-  + '<span class="th"' + (L[8] ? ' style="background-image:url(' + L[8] + ')"' : ' hidden') + '></span></div>';
-const urlRow = L => '<div class="mr"' + (L[11] ? '' : ' hidden') + ' data-url><small>그림</small><input value="' + (L[8] && !L[8].startsWith('data:') ? L[8] : L[8] ? 'https://i.imgur.com/…' : '') + '" placeholder="그림 주소 (https://…)" aria-label="그림 주소"></div>';
-let EXTRA = 0;
-const EMPTY = () => ['', -1, '', '', '', 0, '', '', '', 0, 0, 0];
-const slots = () => Math.min(7, Math.max(3, num($('rank').value) || 3)) + 2 + EXTRA;
+const AID = '<svg viewBox="0 0 14 12"><path d="M7 .8 12.2 6 7 11.2 1.8 6z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 3.6v4.8M4.6 6h4.8" stroke="currentColor" stroke-width="1.3"/></svg>';
+// [이름, 타입, 지정특기, 코스트, 목표, 충전, 효과, 주구, 그림 주소, 사용 불가, 주구 외움]
+const EMPTY = () => ['', -1, '', '', '', 0, '', '', '', 0, 0];
+const LIB = [['긴급 소환', 0, '가변', '없음', '자신', 0, '1D6으로 분야, 2D6으로 특기 하나를 무작위로 정한다. 그 특기로 판정해 성공하면 그 분야의 원형 하나를 소환한다.', '', '', 0, 0],
+  ['은의 화살', 1, '빛', '별1', '1체', 2, '목표 1체에게 1점의 대미지를 준다.', '빛이여, 은의 깃이 되어라', SVG('#888'), 0, 1], ['수호의 깃털', 2, '날개', '없음', '자신', 1, '방어력 +1.', '', '', 0, 0], EMPTY(), EMPTY()];
+const SEAL = new Set([1]); let sealN = 1, EXTRA = 0;
+const slots = () => Math.min(7, Math.max(3, num($('rank')?.value) || 3)) + 2 + EXTRA;
 const drawLib = () => {
   while (LIB.length < slots()) LIB.push(EMPTY());
-  $('lib').innerHTML = LIB.slice(0, slots()).map((L, i) => { const [n, t, s, c, g, ch, e, jg] = L;
-    return '<div class="mi' + (L[9] ? ' off' : '') + '" data-i="' + i + '"><div class="mm"><div class="m1"><span class="dice"></span>' + ta(n) + '<span class="ty c">' + tp(t) + '</span>' + ta(s, 'c') + ta(c, 'c') + ta(g, 'c')
+  const pick = sealN > SEAL.size;
+  $('lib').innerHTML = LIB.slice(0, slots()).map((L, i) => { const [n, t, s, c, g, ch, e, jg, u, off, done] = L, can = t === 0 || t === 1;
+    return '<div class="mi' + (SEAL.has(i) ? ' seal' : '') + (off ? ' off' : '') + '" data-i="' + i + '"><div class="mm">'
+      + '<div class="m1"><span class="dice"></span>' + ta(n) + '<span class="ty c">' + tp(t) + '</span>' + ta(s, 'c') + ta(c, 'c') + ta(g, 'c')
       + '<span class="chg">' + Array.from({ length: Math.min(8, S.src) }, (_, k) => '<i data-k="' + k + '"' + (k < Math.min(ch, S.src) ? ' class="on"' : '') + '></i>').join('') + '</span></div>'
-      + '<div class="m2"><div class="mr"><small>효과</small>' + ta(e) + '</div><div class="mr"><small>주구</small>' + ta(jg) + '</div>' + urlRow(L) + '</div></div>' + side(L, i, true) + '</div>'; }).join('');
+      + '<div class="bd">' + ta(e, '', '효과') + '<div class="jg' + (done ? ' done' : '') + '">' + ta(jg, '', '주구') + '<i class="ck' + (done ? ' on' : '') + '" title="주구를 외웠다"></i></div>'
+      + '<input class="url" value="' + (u ? (u.startsWith('data:') ? 'https://i.imgur.com/…' : u) : '') + '" placeholder="image url (http://...)" aria-label="그림 주소"></div></div>'
+      + '<div class="sd"><div class="tg2"><button class="tgb offt' + (off ? ' on' : '') + '" title="사용 불가">불가</button><button class="tgb aid"' + (ch ? '' : ' disabled') + ' title="에이드 — 충전 마소 1점을 【마력】으로" aria-label="에이드">' + AID + '</button></div>'
+      + (SEAL.has(i) || (pick && can) ? '<button class="tgb sl' + (SEAL.has(i) ? ' on' : '') + '" title="봉인 — 【마력】 2점을 써야 사용">봉인</button>' : '')
+      + '<span class="th"' + (u ? ' style="background-image:url(' + u + ')"' : ' hidden') + '></span></div></div>'; }).join('');
 };
 $('lib').addEventListener('click', e => {
   const mi = e.target.closest('.mi'); if (!mi) return; const i = +mi.dataset.i, L = LIB[i], b = e.target.closest('button');
-  if (e.target.matches('.chg i')) { const k = +e.target.dataset.k; L[5] = L[5] === k + 1 ? k : k + 1; drawLib(); }
-  else if (b?.matches('.offt')) { L[9] = L[9] ? 0 : 1; drawLib(); }
-  else if (b?.matches('.jg')) { L[10] = L[10] ? 0 : 1; drawLib(); }
-  else if (b?.matches('.im')) { L[11] = L[11] ? 0 : 1; drawLib(); }
-  else if (b?.matches('.aid')) { S.mp = Math.min(S.max, S.mp + L[5]); L[5] = 0; drawLib(); drawMp(); }
+  if (e.target.matches('.chg i')) { const k = +e.target.dataset.k; L[5] = L[5] === k + 1 ? k : k + 1; }
+  else if (e.target.matches('.jg .ck')) L[10] = L[10] ? 0 : 1;
+  else if (b?.matches('.offt')) L[9] = L[9] ? 0 : 1;
+  else if (b?.matches('.sl')) { if (SEAL.has(i)) SEAL.delete(i); else if (sealN > SEAL.size) SEAL.add(i); }
+  else if (b?.matches('.aid')) { if (L[5] > 0 && S.mp < S.max) { L[5]--; S.mp++; drawMp(); } }
+  else return;
+  drawLib();
 });
-// 그림 주소를 넣으면 그때 썸네일
-$('lib').addEventListener('input', e => { if (!e.target.closest('[data-url]')) return; const mi = e.target.closest('.mi'), v = e.target.value.trim(), th = mi.querySelector('.th');
-  LIB[+mi.dataset.i][8] = v; th.hidden = !v; th.style.backgroundImage = v ? 'url(' + v + ')' : ''; });
-$('src').addEventListener('input', e => { S.src = Math.min(8, num(e.target.value)); drawLib(); });
-$('rank').addEventListener('input', drawLib);
-document.querySelector('[data-show="n b"].mg .add span:nth-child(2)').addEventListener('click', () => { EXTRA++; drawLib(); });
+$('lib').addEventListener('input', e => { if (!e.target.matches('.url')) return; const mi = e.target.closest('.mi'), v = e.target.value.trim(), th = mi.querySelector('.th');
+  LIB[+mi.dataset.i][8] = v; th.hidden = !v; th.style.backgroundImage = v ? 'url("' + v + '")' : ''; });
+$('addLib').addEventListener('click', () => { EXTRA++; drawLib(); });
+// ── 소양 · 에너미 마법
 $('sy').innerHTML = [['재능', '요리 솜씨', 2, '미소', 1, '판정 +1'], ['', '', '', '', '', '']]
-  .map(([a, s, p, k, h, e]) => '<div class="mi"><div class="m1"><span class="dice"></span>' + ta(a, 'c') + ta(s) + ta(p, 'c') + ta(k, 'c') + ta(h, 'c') + '</div><div class="m2" style="grid-template-columns:1fr"><div class="mr"><small>효과</small>' + ta(e) + '</div></div></div>').join('');
+  .map(([a, s, p, k, h, e]) => '<div class="mi"><div class="mm"><div class="m1"><span class="dice"></span>' + ta(a, 'c') + ta(s) + ta(p, 'c') + ta(k, 'c') + ta(h, 'c') + '</div><div class="bd">' + ta(e, '', '효과') + '</div></div></div>').join('');
 const dtag = i => i == null ? '<span class="ty">—</span>' : '<span class="dtag' + (DAN[i][3] ? ' off' : '') + '">' + (i + 1) + ' ' + DAN[i][0] + '</span>';
-const EM = [[0, '재의 장벽', 2, '중력', '없음', '자신', '방어력 +1.', ''], [1, '잿빛 손', 0, '살', '별1', '자신', '잿빛 손을 소환한다.', SVG('#666')], [1, '망각의 장', 1, '추억', '꿈2', '1체', '목표의 【마력】을 1D6점 감소시킨다.', ''], [2, '책갈피 봉인', 1, '수수께끼', '어둠1', '1체', '목표의 마법 하나를 봉인한다.', ''], [null, '', -1, '', '', '', '', '']];
-$('emag').innerHTML = EM.map(([d, n, t, s, c, g, e, u], i) => { const L = [n, t, s, c, g, 0, e, '', u, 0, 0, 0];
-  return '<div class="mi" data-i="' + i + '"><div class="mm"><div class="m1"><span class="dice"></span><span>' + dtag(d) + '</span>' + ta(n) + '<span class="ty c">' + (t < 0 ? '' : '<span class="circ">' + ['소환', '주문', '장비'][t] + '</span>') + '</span>' + ta(s, 'c') + ta(c, 'c') + ta(g, 'c') + '</div>'
-    + '<div class="m2"><div class="mr"><small>효과</small>' + ta(e) + '</div>' + urlRow(L) + '</div></div>' + side(L, i, false) + '</div>'; }).join('');
+$('emag').innerHTML = [[0, '재의 장벽', 2, '중력', '없음', '자신', '방어력 +1.', ''], [1, '잿빛 손', 0, '살', '별1', '자신', '잿빛 손을 소환한다.', SVG('#666')], [1, '망각의 장', 1, '추억', '꿈2', '1체', '목표의 【마력】을 1D6점 감소시킨다.', ''], [2, '책갈피 봉인', 1, '수수께끼', '어둠1', '1체', '목표의 마법 하나를 봉인한다.', ''], [null, '', -1, '', '', '', '', '']]
+  .map(([d, n, t, s, c, g, e, u]) => '<div class="mi"><div class="mm"><div class="m1"><span class="dice"></span><span>' + dtag(d) + '</span>' + ta(n) + '<span class="ty c">' + (t < 0 ? '' : '<span class="circ">' + ['소환', '주문', '장비'][t] + '</span>') + '</span>' + ta(s, 'c') + ta(c, 'c') + ta(g, 'c') + '</div>'
+    + '<div class="bd">' + ta(e, '', '효과') + '<input class="url" value="' + (u ? 'https://i.imgur.com/…' : '') + '" placeholder="image url (http://...)" aria-label="그림 주소"></div></div>'
+    + '<div class="sd"><div class="tg2"><button class="tgb" title="사용 불가">불가</button></div><span class="th"' + (u ? ' style="background-image:url(' + u + ')"' : ' hidden') + '></span></div></div>').join('');
 const fate = (a, n) => a ? '<span class="pc"><small>' + a + '</small>' + n + '</span>' : '<span class="pc ty">—</span>';
 $('npcs').innerHTML = [['사서 레이', '대도서관 사서. 유키의 스승', 2, '일반', [['존경', 2], ['', 0], ['흥미', 1], ['', 0]]], ['잿빛 남자', '금서를 가진 남자', 0, '권속', [['숙적', 1], ['숙적', 1], ['', 0], ['', 0]]], ['시라토리 아야', '유키의 언니', null, '일반', [['혈연', 3], ['', 0], ['', 0], ['', 0]]], ['', '', null, '', [['', 0], ['', 0], ['', 0], ['', 0]]]]
   .map(([n, s, d, st, p]) => '<tr><td class="c"><span class="dice" title="사건표 — 이 NPC를 목표로"></span></td><td>' + ta(n) + '</td><td>' + ta(s) + '</td><td>' + (n ? dtag(d) : '') + '</td><td class="c" style="font-size:11px">' + st + '</td>' + p.map(([a, v]) => '<td>' + fate(a, v) + '</td>').join('') + '</tr>').join('');
+// ── 칸 덩어리 그리기 + 상태(봉인 · 불운 숫자)
+const condOn = () => { $('cSeal').classList.toggle('on', sealN > 0); $('cMis').classList.toggle('on', misN > 0); };
+const drawFb = () => {
+  $('fb').innerHTML = FB[T].join('');
+  $('src').value = S.src; $('sealN').value = sealN || ''; $('misN').value = misN || ''; condOn();
+  $('src').addEventListener('input', e => { S.src = Math.min(8, num(e.target.value)); drawLib(); });
+  $('rank')?.addEventListener('input', drawLib);
+  $('sealN').addEventListener('input', e => { sealN = num(e.target.value); if (!sealN) SEAL.clear(); condOn(); drawLib(); });
+  $('misN').addEventListener('input', e => { misN = num(e.target.value); if (!misN) MIS.clear(); condOn(); drawGrid(); });
+};
+$('fb').addEventListener('click', e => { const c = e.target.closest('.cond'); if (c && !c.id && e.target.tagName !== 'INPUT') c.classList.toggle('on'); });
 const set = t => {
-  S = ST[t];
+  T = t; S = ST[t];
   document.querySelectorAll('[data-show]').forEach(e => { e.hidden = !e.dataset.show.split(' ').includes(t); });
-  $('skw').innerHTML = GRIDS[t];
-  $('nmL').textContent = t === 'e' ? '이름' : '임시 이름'; $('nmV').value = t === 'e' ? '《잿빛 연대기》' : '시라토리 유키';
-  $('src').value = S.src; drawMp(); drawLib();
+  drawFb(); scars(); drawGrid(); drawMp(); drawLib();
 };
 $('type').addEventListener('change', e => set(e.target.value));
 set('n');
