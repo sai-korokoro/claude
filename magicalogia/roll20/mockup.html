@@ -51,16 +51,17 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .pr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.pr3 .f{flex-wrap:nowrap;column-gap:3px}.pr3 .f>b{font-size:12.1px}.pr3 .f .in{flex:1 1 0;min-width:10px}.pr3 .bn{flex:none}
 /* 1단: 일러스트(1:1) · 마력 | 특기 리스트 */
 .r3{display:grid;grid-template-columns:206px 596px;gap:8px}
-.r1{display:grid;grid-template-columns:116px 686px;gap:8px}
+.r1{display:grid;grid-template-columns:130px 672px;gap:8px}
+.lc1{display:flex;flex-direction:column;gap:8px}
 .r1{align-items:stretch}
-.vrs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vrs{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}
 .vr{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:3px;padding:7px 2px 6px;position:relative;min-width:0}
 .vr::before{content:"";position:absolute;inset:2px;border:1px solid var(--faint);pointer-events:none}
 .vl{font:700 12.5px/1.25 var(--serif);text-align:center;white-space:nowrap}.vl.big{font-size:15px}
-.vdm{display:flex;gap:6px;justify-content:center;align-items:flex-start;flex:1}
+.vdm{display:flex;gap:5px;justify-content:center;align-items:flex-start;flex:1}
 /* 마름모 5개 = 한 묶음, 묶음 4개(20) = 한 기둥 · 20 을 넘으면 기둥을 옆에 하나 더(60 까지) */
-.dcol{display:flex;flex-direction:column;gap:7px}.dg{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
-.gn{position:absolute;left:calc(100% + 3px);bottom:-3px;font:400 8.5px var(--sans);color:var(--sub);font-style:normal}
+.dcol{display:flex;flex-direction:column;align-items:center;gap:4px}.vdm.sm{gap:3px}.vdm.sm .dcol{gap:4px}.vdm.sm .dm{width:8px;height:8px}
+
 .vnum{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;color:var(--sub);line-height:1.1}
 .vnum input{width:30px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;padding:0;font:700 15px var(--sans);color:var(--ink)}
 .vr.nod .vdm{display:none}.vr.nod .vnum{flex:1;justify-content:center}.vr.nod .vnum input{font-size:19px}
@@ -68,18 +69,19 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .por{width:206px;min-height:206px;border:3px solid var(--ink);border-radius:18px;position:relative;padding:10px;color:var(--sub);font-size:10px}
 .por::before{content:"";position:absolute;inset:5px;border:1px solid var(--ink);border-radius:13px;pointer-events:none}
 .pts{position:absolute;right:-8px;bottom:-8px;width:76px;height:76px;border:2px solid var(--ink);border-radius:50%;background:linear-gradient(to bottom right,var(--paper) calc(50% - 1px),var(--ink) calc(50% - 1px) calc(50% + 1px),var(--paper) calc(50% + 1px));font-size:10px;color:var(--ink)}
-.pts span{position:absolute;text-align:center;line-height:1.1}.pts span:first-child{left:8px;top:9px}.pts span:last-child{right:10px;bottom:9px}.pts b{display:block;font-size:15.4px;font-weight:500}
+.pts span{position:absolute;text-align:center;line-height:1.1}.pts span:first-child{left:9px;top:10px}.pts span:last-child{right:11px;bottom:10px}.pts b{display:block;font-size:15.4px;font-weight:500}
+.pts.ptc{position:relative;right:auto;bottom:auto;align-self:center;flex:none;width:72px;height:72px}
 .rsb{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}.rsb .dice{width:16px;height:16px;border-width:1.4px}.rsb .dice::after{left:4.5px;top:4.5px;width:3px;height:3px;box-shadow:-3px -3px 0 currentColor,3px 3px 0 currentColor}
-.dm{width:7px;height:7px;transform:rotate(45deg);border:1.2px solid var(--ink);margin:0;cursor:pointer;flex:none}.dm.on{background:var(--ink)}
-.sk{border:3px solid var(--ink)}
+.dm{width:10px;height:10px;transform:rotate(45deg);border:1.3px solid var(--ink);margin:0;cursor:pointer;flex:none}.dm.on{background:var(--ink)}
+.sk{border:3px solid var(--ink);display:flex;flex-direction:column}.sk table{flex:1}
 .sk table{border-collapse:collapse;width:100%;table-layout:fixed}
-.sk th{background:var(--ink);color:var(--paper);font:700 19px/31px var(--serif);text-align:right;padding-right:10px;position:relative}
+.sk th{background:var(--ink);color:var(--paper);font:700 18px/31px var(--serif);text-align:right;padding-right:10px;position:relative}
 .sk th.scar{background:repeating-linear-gradient(135deg,var(--ink) 0 5px,color-mix(in srgb,var(--ink) 72%,var(--paper)) 5px 7px)}
 .sk th .hb{position:absolute;left:5px;top:6px;font:500 9.5px/13px var(--sans);padding:0 5px;border:1px solid var(--paper);border-radius:999px;background:var(--ink)}
 .sk th.n,.sk td.n{width:24px;background:var(--ink);color:var(--paper);font:500 11px var(--sans);text-align:center;padding:0}
-.sk td{border-bottom:1px solid var(--line);border-right:1px solid var(--faint);height:27px;padding:0 4px;font-size:14.3px;white-space:nowrap;text-align:center;position:relative}
+.sk td{border-bottom:1px solid var(--line);border-right:1px solid var(--faint);height:28px;padding:0 4px;font-size:13.2px;white-space:nowrap;text-align:center;position:relative}
 .sk td .ck{position:absolute;left:5px;top:7px;width:12px;height:12px;font:500 9px/11px var(--sans);text-align:center;font-style:normal;color:var(--ink)}
-.sk td .nmx{display:inline-block;padding:0 6px;line-height:20px;border:1.3px solid transparent;border-radius:50%}
+.sk td .nmx{display:inline-block;padding:0 6px;line-height:19px;border:1.3px solid transparent;border-radius:50%}
 .sk td.got .nmx{border-color:var(--ink)}
 .sk table.pick td:not(.mis) .ck,.sk td.mis .ck{width:15px;height:15px;left:4px;top:6px;line-height:13px}.sk table.pick td:not(.mis) .ck{border-style:dashed;background:var(--cell)}
 
@@ -163,7 +165,7 @@ details:not([open])>summary .ban b::after{content:" ▸"}
 .q{border-bottom:1px solid var(--ink);padding:3px 2px 4px}.q>b{font:500 13.2px var(--sans)}.q>small{color:var(--sub);font-size:11px;margin-left:4px}
 .q .in{font-size:13.2px}.q .in.tall{min-height:3em}
 .bot>.rcol,.bot>.lcol2{display:flex;flex-direction:column}.rcol>.q:has(.tall){flex:1 0 auto}.lcol2>.q{flex:1 0 auto}
-.bgA{display:grid;grid-template-columns:206px minmax(0,1fr);gap:8px 16px;margin-top:4px;align-items:stretch}.bgR{display:flex;flex-direction:column}.bgR>.q{flex:1 0 auto}
+.bgA{display:grid;grid-template-columns:300px minmax(0,1fr);gap:8px 16px;margin-top:4px;align-items:stretch}.bgA .por{width:300px;height:auto;aspect-ratio:1;min-height:0}.bgR{display:flex;flex-direction:column}.bgR>.q{flex:1 0 auto}
 .qs{font:700 13.2px var(--serif);letter-spacing:.2em;margin-top:6px;padding-left:2px}
 table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 .ls th{white-space:nowrap;font:400 11.5px var(--sans);color:var(--sub);padding:2px 3px;text-align:center;border-bottom:1px solid var(--ink)}
@@ -202,7 +204,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 .note table{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:4px}.note td{border-bottom:1px solid var(--faint);padding:2px 3px;vertical-align:top}.note td:first-child{white-space:nowrap;font-weight:700}
 </style>
 
-<h1 class="pg">마기카로기아 Roll20 시트 — 목업 13판</h1>
+<h1 class="pg">마기카로기아 Roll20 시트 — 목업 14판</h1>
 <p class="pg">눌러 볼 수 있는 것: 로고 아래 드롭다운(일반 · 서적경 · 예행자 · 에너미) · 상태의 불운 · 봉인 숫자 · 관계의 「상흔」 · 충전 동그라미와 에이드 네모 · 장서 아래 <b>간이 장비 규칙</b> · (에너미) <b>무한의 마소</b> · 진정한 모습 해방 2칸 · 혼의 특기 [판정]. 장서 이름이 자동 반영 목록(오른쪽 표)에 있으면 장서 왼쪽 홈에 「자동」이 켜지고 시트에 바로 반영됩니다. 적힌 값은 모두 예시입니다.</p>
 
 <div class="wrap">
@@ -211,9 +213,12 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 
   <!-- 1단: 마력 · 일시적 마력(세로 띠, 룰북처럼) | 특기 리스트 -->
   <div class="r1">
+    <div class="lc1">
     <div class="vrs">
       <div class="vr"><b class="vl big">마력</b><button type="button" class="rsb" id="mpReset" title="마력 결정 — 근원력 + 1D6 (채팅에)" aria-label="마력 결정"><i class="dice"></i></button><span class="vdm" id="mp"></span><span class="tk" id="tyak" hidden title="특약 — 추가 대미지 2">특약</span><span class="vnum"><small>현재</small><input id="mpc" aria-label="마력 현재치"><small>최대</small><input id="mpm" aria-label="마력 최대치"></span></div>
       <div class="vr"><b class="vl">일시적<br>마력</b><span class="vdm" id="tmp"></span><span class="vnum"><input id="tmc" aria-label="일시적 마력"></span></div>
+    </div>
+    <div class="pts ptc" data-show="n b y"><span>공적점<b>12</b></span><span>마화<b>3</b></span></div>
     </div>
     <div class="sk" id="skw"></div>
   </div>
@@ -258,7 +263,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
   <!-- 맨 아래: 배경 (접고 펴기) — 일러스트 · 공적점 · 마화는 여기로 -->
   <details data-show="n b y" open><summary><div class="ban"><b>배경</b></div></summary>
     <div class="bgA">
-      <div class="por">일러스트<div class="pts"><span>공적점<b>12</b></span><span>마화<b>3</b></span></div></div>
+      <div class="por">일러스트</div>
       <div class="bgR">
         <div class="pr2"><div class="f"><b><i class="fl">⚜</i>임시 이름</b><textarea class="in" rows="1">시라토리 유키</textarea></div><div class="f"><b><i class="fl">⚜</i>마법명</b><textarea class="in" rows="1">《은빛 개똥지빠귀》</textarea></div></div>
         <div class="q"><b><i class="fl">⚜</i>이름에 대해</b><small>(유래 등)</small><textarea class="in" rows="1"></textarea></div>
@@ -354,10 +359,11 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <li>시트에 없는 판정 — 조사 · 사건 · 조율 · 저항 · 운명 개입 판정 보정(비밀 열쇠 · 인맥 · 저항 · 제복 · 구제), 마법전 · 원형 관련 효과</li>
       <li>GM 판단 · 1회 제한 — 위장 · 문예 · 흉조 · 고양이 귀 · 재도전 등</li>
     </ul>
-    <h3 style="margin-top:10px">13판 (12판에서 더)</h3>
+    <h3 style="margin-top:10px">13 · 14판 (12판에서 더)</h3>
     <ol>
       <li>마력 띠를 넓히고(116px) 「마력」 글자 크게, 결정은 주사위 단추만, 현재 / 최대 표시.</li>
-      <li>마름모는 시노비가미처럼 5개씩 묶음(5 · 10 · 15 · 20 눈금), 20 을 넘으면 옆에 기둥을 더해(에너미 34 = 기둥 2개) 60 까지, 그 위는 숫자만.</li>
+      <li>마름모 칸 수는 5 단위로 올림(마력 4 → ◆◆◆◆◇), 세로 10칸이 한 줄이고 넘치면 옆 줄 — 크게(11px). 31~40 은 4줄이라 조금 작게, 40 넘으면 숫자만. 공적점 · 마화 원은 마력 띠 아래로.</li>
+      <li>배경 일러스트 300 × 300. 특기 리스트 글자 조금 작게(13px) · 줄 28px.</li>
       <li>장서 「자동」 표시 걷음(효과는 그대로 반영).</li>
       <li>불운: 체크칸에 [불], 고른 특기도 목표치가 보임.</li>
       <li>장비는 굴림 대신 💬(효과를 채팅에). 데이터 장비 150개 중 지정특기가 있는 건 「날조」(서적경 · 거짓) 하나 — 지정특기가 적힌 장비만 주사위.</li>
@@ -464,22 +470,19 @@ $('skw').addEventListener('click', e => {
   else if (S.got.has(id)) S.got.delete(id); else S.got.add(id);   // 습득
   drawGrid();
 });
-// ── 마력 띠(세로): 마름모 5개씩 묶음 · 20 마다 기둥 하나 · 60 넘으면 숫자만 · 특약 · 마력 결정
-const dms = (n, on) => { const G = Math.ceil(n / 5), cols = Math.ceil(G / 4); let h = '';
-  for (let c = 0; c < cols; c++) { h += '<span class="dcol">';
-    for (let g = c * 4; g < Math.min(G, c * 4 + 4); g++) { h += '<span class="dg">';
-      for (let i = g * 5; i < Math.min(n, g * 5 + 5); i++) h += '<i class="dm' + (i < on ? ' on' : '') + '" data-i="' + i + '"></i>';
-      h += (cols === 1 ? '<b class="gn">' + Math.min(n, g * 5 + 5) + '</b>' : '') + '</span>'; }
-    h += '</span>'; }
+// ── 마력 띠(세로): 칸 수는 5 단위로 올림, 세로 10칸 = 한 줄 · 넘치면 옆 줄(31~40 은 조금 작게) · 40 넘으면 숫자만 · 특약 · 마력 결정
+const dms = (slots, on) => { const cols = Math.ceil(slots / 10); let h = '';
+  for (let c = 0; c < cols; c++) { h += '<span class="dcol">'; for (let i = c * 10; i < Math.min(slots, c * 10 + 10); i++) h += '<i class="dm' + (i < on ? ' on' : '') + '" data-i="' + i + '"></i>'; h += '</span>'; }
   return h; };
+const slot5 = n => Math.max(5, Math.ceil(n / 5) * 5);
 const drawMp = () => {
-  const tslots = Math.max(10, Math.ceil(S.tmp / 5) * 5), a = S.max > 0 && S.max <= 60, b = tslots <= 60, o = fx();
-  $('mp').innerHTML = a ? dms(S.max, S.mp) : ''; $('mp').parentElement.classList.toggle('nod', !a);
-  $('tmp').innerHTML = b ? dms(tslots, S.tmp) : ''; $('tmp').parentElement.classList.toggle('nod', !b);
+  const ms = slot5(S.max), ts = slot5(S.tmp), a = S.max > 0 && ms <= 40, b = ts <= 40, o = fx();
+  $('mp').innerHTML = a ? dms(ms, S.mp) : ''; $('mp').classList.toggle('sm', ms > 30); $('mp').parentElement.classList.toggle('nod', !a);
+  $('tmp').innerHTML = b ? dms(ts, S.tmp) : ''; $('tmp').classList.toggle('sm', ts > 30); $('tmp').parentElement.classList.toggle('nod', !b);
   $('mpc').value = S.mp; $('mpm').value = S.max; $('tmc').value = S.tmp;
   $('tyak').hidden = !(o.tyak && S.mp + S.tmp <= Math.ceil(S.max / 2));
 };
-const dmClick = (k, e) => { const i = +e.target.dataset.i; S[k] = S[k] === i + 1 ? i : i + 1; drawMp(); };
+const dmClick = (k, e) => { const i = +e.target.dataset.i; let v = S[k] === i + 1 ? i : i + 1; if (k === 'mp') v = Math.min(v, S.max); S[k] = v; drawMp(); };
 $('mp').addEventListener('click', e => { if (e.target.matches('.dm')) dmClick('mp', e); });
 $('tmp').addEventListener('click', e => { if (e.target.matches('.dm')) dmClick('tmp', e); });
 $('mpc').addEventListener('input', e => { S.mp = num(e.target.value); drawMp(); });
