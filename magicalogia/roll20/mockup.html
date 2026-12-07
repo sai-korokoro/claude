@@ -51,13 +51,16 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .pr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.pr3 .f{flex-wrap:nowrap;column-gap:3px}.pr3 .f>b{font-size:12.1px}.pr3 .f .in{flex:1 1 0;min-width:10px}.pr3 .bn{flex:none}
 /* 1단: 일러스트(1:1) · 마력 | 특기 리스트 */
 .r3{display:grid;grid-template-columns:206px 596px;gap:8px}
-.r1{display:grid;grid-template-columns:92px 710px;gap:8px}
+.r1{display:grid;grid-template-columns:116px 686px;gap:8px}
 .r1{align-items:stretch}
 .vrs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .vr{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:3px;padding:7px 2px 6px;position:relative;min-width:0}
 .vr::before{content:"";position:absolute;inset:2px;border:1px solid var(--faint);pointer-events:none}
-.vl{font:700 11.5px/1.2 var(--serif);text-align:center;white-space:nowrap}
-.vdm{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.vl{font:700 12.5px/1.25 var(--serif);text-align:center;white-space:nowrap}.vl.big{font-size:15px}
+.vdm{display:flex;gap:6px;justify-content:center;align-items:flex-start;flex:1}
+/* 마름모 5개 = 한 묶음, 묶음 4개(20) = 한 기둥 · 20 을 넘으면 기둥을 옆에 하나 더(60 까지) */
+.dcol{display:flex;flex-direction:column;gap:7px}.dg{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.gn{position:absolute;left:calc(100% + 3px);bottom:-3px;font:400 8.5px var(--sans);color:var(--sub);font-style:normal}
 .vnum{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;color:var(--sub);line-height:1.1}
 .vnum input{width:30px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;padding:0;font:700 15px var(--sans);color:var(--ink)}
 .vr.nod .vdm{display:none}.vr.nod .vnum{flex:1;justify-content:center}.vr.nod .vnum input{font-size:19px}
@@ -66,8 +69,8 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .por::before{content:"";position:absolute;inset:5px;border:1px solid var(--ink);border-radius:13px;pointer-events:none}
 .pts{position:absolute;right:-8px;bottom:-8px;width:76px;height:76px;border:2px solid var(--ink);border-radius:50%;background:linear-gradient(to bottom right,var(--paper) calc(50% - 1px),var(--ink) calc(50% - 1px) calc(50% + 1px),var(--paper) calc(50% + 1px));font-size:10px;color:var(--ink)}
 .pts span{position:absolute;text-align:center;line-height:1.1}.pts span:first-child{left:8px;top:9px}.pts span:last-child{right:10px;bottom:9px}.pts b{display:block;font-size:15.4px;font-weight:500}
-.rsb{display:inline-flex;align-items:center;gap:2px;font:500 10px/14px var(--sans);border:1px solid var(--ink);background:var(--paper);padding:0 3px;cursor:pointer;white-space:nowrap}.rsb .dice{width:9px;height:9px;border-width:1px}.rsb .dice::after{left:2px;top:2px;width:1.5px;height:1.5px;box-shadow:-1.5px -1.5px 0 currentColor,1.5px 1.5px 0 currentColor}
-.dm{width:9px;height:9px;transform:rotate(45deg);border:1.2px solid var(--ink);margin:1px;cursor:pointer;flex:none}.dm.on{background:var(--ink)}
+.rsb{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:0;cursor:pointer;color:var(--ink)}.rsb .dice{width:16px;height:16px;border-width:1.4px}.rsb .dice::after{left:4.5px;top:4.5px;width:3px;height:3px;box-shadow:-3px -3px 0 currentColor,3px 3px 0 currentColor}
+.dm{width:7px;height:7px;transform:rotate(45deg);border:1.2px solid var(--ink);margin:0;cursor:pointer;flex:none}.dm.on{background:var(--ink)}
 .sk{border:3px solid var(--ink)}
 .sk table{border-collapse:collapse;width:100%;table-layout:fixed}
 .sk th{background:var(--ink);color:var(--paper);font:700 19px/31px var(--serif);text-align:right;padding-right:10px;position:relative}
@@ -75,17 +78,16 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .sk th .hb{position:absolute;left:5px;top:6px;font:500 9.5px/13px var(--sans);padding:0 5px;border:1px solid var(--paper);border-radius:999px;background:var(--ink)}
 .sk th.n,.sk td.n{width:24px;background:var(--ink);color:var(--paper);font:500 11px var(--sans);text-align:center;padding:0}
 .sk td{border-bottom:1px solid var(--line);border-right:1px solid var(--faint);height:27px;padding:0 4px;font-size:14.3px;white-space:nowrap;text-align:center;position:relative}
-.sk td .ck{position:absolute;left:5px;top:7px;width:12px;height:12px}
+.sk td .ck{position:absolute;left:5px;top:7px;width:12px;height:12px;font:500 9px/11px var(--sans);text-align:center;font-style:normal;color:var(--ink)}
 .sk td .nmx{display:inline-block;padding:0 6px;line-height:20px;border:1.3px solid transparent;border-radius:50%}
 .sk td.got .nmx{border-color:var(--ink)}
-.sk table.pick td:not(.mis) .ck{border-style:dashed;background:var(--cell)}
+.sk table.pick td:not(.mis) .ck,.sk td.mis .ck{width:15px;height:15px;left:4px;top:6px;line-height:13px}.sk table.pick td:not(.mis) .ck{border-style:dashed;background:var(--cell)}
 
 .sk td em{position:absolute;right:4px;top:6px;font-style:normal;color:var(--sub);font-size:11px}
 .sk td em.mod{color:var(--ink);font-weight:700;text-decoration:underline}
 .sk td.scf{background:var(--cell);color:var(--line)}.sk td.scf .ck{border-color:var(--line)}.sk td.scf em{color:var(--sub)}
 .sk td.gap{width:7px;padding:0;background:repeating-linear-gradient(135deg,var(--paper) 0 3px,var(--faint) 3px 4px)}
-.sk td.mis em{visibility:hidden}
-.sk td.mis{background:var(--cell);color:var(--line)}.sk td.mis .ck{background:var(--ink)}.sk td.mis .nmx{border-color:var(--line)}
+.sk td.mis{background:var(--cell);color:var(--line)}.sk td.mis .ck{background:var(--ink);color:var(--paper)}.sk td.mis .nmx{border-color:var(--line)}
 .sk .ft{display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border-top:2px solid var(--ink);font:500 13.2px/28px var(--sans);padding-right:8px}
 .sk .ft .lb2{align-self:stretch;background:var(--ink);color:var(--paper);padding:0 24px 0 12px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);white-space:nowrap}
 .sk .ft .soulin{width:120px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;font:700 13.2px var(--sans);padding:0}
@@ -144,7 +146,6 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .gt .dice{position:relative}.gt .dice b{position:absolute;left:10px;top:-8px;min-width:12px;height:12px;padding:0 2px;border-radius:999px;background:var(--ink);color:var(--paper);font:700 8px/12px var(--sans);text-align:center;white-space:nowrap}
 .gt .ck{width:14px;height:14px;margin-top:3px}
 .gt .sl{width:14px;height:14px;padding:0;font-size:9px;line-height:12px;margin-top:3px;border:1px dashed var(--ink);background:var(--paper);cursor:pointer}.gt .sl.on{background:var(--ink);color:var(--paper);border-style:solid}
-.gt .au{margin-top:2px;font:700 8.5px/13px var(--sans);border:1px solid var(--ink);border-radius:999px;padding:0 3px;white-space:nowrap}.gt .au.on{background:var(--ink);color:var(--paper)}
 .chg{display:flex;gap:2px;align-items:center}.chg i{width:10px;height:10px;border:1px solid var(--ink);border-radius:50%;cursor:pointer}.chg i.on{background:var(--ink)}
 .chg .inf{font-size:12px;color:var(--sub)}
 .aid{width:12px;height:12px;padding:0;border:1px solid var(--ink);border-radius:1px;background:var(--paper);color:var(--ink);cursor:pointer;margin-left:3px;display:flex;align-items:center;justify-content:center}.aid svg{width:8px;height:8px}.aid:disabled{opacity:.3;cursor:default}
@@ -152,7 +153,6 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .bx.url{width:100%;border:0;border-bottom:1px dotted var(--faint);background:transparent;padding:0;font-size:11.5px;color:var(--sub)}
 .bx.done .in{color:var(--line)}
 .mi.seal>:not(.gt){opacity:.5}
-.mi.idle .au{opacity:.6}
 .add{display:flex;gap:6px;padding:4px 0;align-items:center}.add>span{border:1px solid var(--line);padding:0 8px;font-size:11px;cursor:pointer}
 .add .opt{margin-left:auto;display:flex;gap:12px;font-size:12px;color:var(--sub)}.add .opt label{display:flex;align-items:center;gap:4px;cursor:pointer}
 /* 맨 아래 */
@@ -202,7 +202,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 .note table{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:4px}.note td{border-bottom:1px solid var(--faint);padding:2px 3px;vertical-align:top}.note td:first-child{white-space:nowrap;font-weight:700}
 </style>
 
-<h1 class="pg">마기카로기아 Roll20 시트 — 목업 12판</h1>
+<h1 class="pg">마기카로기아 Roll20 시트 — 목업 13판</h1>
 <p class="pg">눌러 볼 수 있는 것: 로고 아래 드롭다운(일반 · 서적경 · 예행자 · 에너미) · 상태의 불운 · 봉인 숫자 · 관계의 「상흔」 · 충전 동그라미와 에이드 네모 · 장서 아래 <b>간이 장비 규칙</b> · (에너미) <b>무한의 마소</b> · 진정한 모습 해방 2칸 · 혼의 특기 [판정]. 장서 이름이 자동 반영 목록(오른쪽 표)에 있으면 장서 왼쪽 홈에 「자동」이 켜지고 시트에 바로 반영됩니다. 적힌 값은 모두 예시입니다.</p>
 
 <div class="wrap">
@@ -212,7 +212,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
   <!-- 1단: 마력 · 일시적 마력(세로 띠, 룰북처럼) | 특기 리스트 -->
   <div class="r1">
     <div class="vrs">
-      <div class="vr"><b class="vl">마력</b><button type="button" class="rsb" id="mpReset" title="마력 결정 — 근원력 + 1D6 (채팅에)"><i class="dice"></i>결정</button><span class="vdm" id="mp"></span><span class="tk" id="tyak" hidden title="특약 — 추가 대미지 2">특약</span><span class="vnum"><input id="mpc" aria-label="마력"><small>최대</small><input id="mpm" aria-label="마력 최대치"></span></div>
+      <div class="vr"><b class="vl big">마력</b><button type="button" class="rsb" id="mpReset" title="마력 결정 — 근원력 + 1D6 (채팅에)" aria-label="마력 결정"><i class="dice"></i></button><span class="vdm" id="mp"></span><span class="tk" id="tyak" hidden title="특약 — 추가 대미지 2">특약</span><span class="vnum"><small>현재</small><input id="mpc" aria-label="마력 현재치"><small>최대</small><input id="mpm" aria-label="마력 최대치"></span></div>
       <div class="vr"><b class="vl">일시적<br>마력</b><span class="vdm" id="tmp"></span><span class="vnum"><input id="tmc" aria-label="일시적 마력"></span></div>
     </div>
     <div class="sk" id="skw"></div>
@@ -354,6 +354,14 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <li>시트에 없는 판정 — 조사 · 사건 · 조율 · 저항 · 운명 개입 판정 보정(비밀 열쇠 · 인맥 · 저항 · 제복 · 구제), 마법전 · 원형 관련 효과</li>
       <li>GM 판단 · 1회 제한 — 위장 · 문예 · 흉조 · 고양이 귀 · 재도전 등</li>
     </ul>
+    <h3 style="margin-top:10px">13판 (12판에서 더)</h3>
+    <ol>
+      <li>마력 띠를 넓히고(116px) 「마력」 글자 크게, 결정은 주사위 단추만, 현재 / 최대 표시.</li>
+      <li>마름모는 시노비가미처럼 5개씩 묶음(5 · 10 · 15 · 20 눈금), 20 을 넘으면 옆에 기둥을 더해(에너미 34 = 기둥 2개) 60 까지, 그 위는 숫자만.</li>
+      <li>장서 「자동」 표시 걷음(효과는 그대로 반영).</li>
+      <li>불운: 체크칸에 [불], 고른 특기도 목표치가 보임.</li>
+      <li>장비는 굴림 대신 💬(효과를 채팅에). 데이터 장비 150개 중 지정특기가 있는 건 「날조」(서적경 · 거짓) 하나 — 지정특기가 적힌 장비만 주사위.</li>
+    </ol>
     <h3 style="margin-top:10px">12판에서 바뀐 것</h3>
     <ol>
       <li>일러스트(공적점 · 마화 원 포함)는 배경 시트 위쪽으로, 에너미 일러스트는 시나리오 쪽으로.</li>
@@ -439,7 +447,7 @@ const drawGrid = () => {
     const sk = o.skill.filter(([a, b]) => a === f && b === r).reduce((a, x) => a + x[2], 0), mod = (misF.has(f) ? 1 : 0) - sk;
     const tip = [misF.has(f) && '불운 −1', sk && '성냥 +' + sk].filter(Boolean).join(' · ');
     const ckTip = MIS.has(id) ? '불운 — 누르면 풀림' : pick ? '불운으로 고르기' : '습득';
-    return (f ? '<td class="gap"></td>' : '') + '<td class="' + [g && 'got', SCAR.has(f) && 'scf', MIS.has(id) && 'mis'].filter(Boolean).join(' ') + '" data-id="' + id + '"><i class="ck" title="' + ckTip + '"></i><span class="nmx">' + SK[f][r] + '</span>'
+    return (f ? '<td class="gap"></td>' : '') + '<td class="' + [g && 'got', SCAR.has(f) && 'scf', MIS.has(id) && 'mis'].filter(Boolean).join(' ') + '" data-id="' + id + '"><i class="ck" title="' + ckTip + '">' + (pick || MIS.has(id) ? '불' : '') + '</i><span class="nmx">' + SK[f][r] + '</span>'
       + '<em' + (mod ? ' class="mod" title="' + tip + '"' : '') + '>' + (tgt(f, r) + mod) + '</em></td>';
   }).join('') + '</tr>';
   const ft = T === 'y' ? '<span class="lb2">일상 특기 ↪</span><input class="soulin" id="soulIn" value="' + S.soul + '" aria-label="일상 특기"><small>목표치 5</small>'
@@ -456,16 +464,22 @@ $('skw').addEventListener('click', e => {
   else if (S.got.has(id)) S.got.delete(id); else S.got.add(id);   // 습득
   drawGrid();
 });
-// ── 마력 띠(세로): 마름모 20 까지 · 넘으면 숫자만 · 특약 · 마력 결정
-const dms = (n, on) => Array.from({ length: n }, (_, i) => '<i class="dm' + (i < on ? ' on' : '') + '"></i>').join('');
+// ── 마력 띠(세로): 마름모 5개씩 묶음 · 20 마다 기둥 하나 · 60 넘으면 숫자만 · 특약 · 마력 결정
+const dms = (n, on) => { const G = Math.ceil(n / 5), cols = Math.ceil(G / 4); let h = '';
+  for (let c = 0; c < cols; c++) { h += '<span class="dcol">';
+    for (let g = c * 4; g < Math.min(G, c * 4 + 4); g++) { h += '<span class="dg">';
+      for (let i = g * 5; i < Math.min(n, g * 5 + 5); i++) h += '<i class="dm' + (i < on ? ' on' : '') + '" data-i="' + i + '"></i>';
+      h += (cols === 1 ? '<b class="gn">' + Math.min(n, g * 5 + 5) + '</b>' : '') + '</span>'; }
+    h += '</span>'; }
+  return h; };
 const drawMp = () => {
-  const a = S.max <= 20, b = S.tmp <= 20, o = fx();
+  const tslots = Math.max(10, Math.ceil(S.tmp / 5) * 5), a = S.max > 0 && S.max <= 60, b = tslots <= 60, o = fx();
   $('mp').innerHTML = a ? dms(S.max, S.mp) : ''; $('mp').parentElement.classList.toggle('nod', !a);
-  $('tmp').innerHTML = b ? dms(Math.max(10, S.tmp), S.tmp) : ''; $('tmp').parentElement.classList.toggle('nod', !b);
+  $('tmp').innerHTML = b ? dms(tslots, S.tmp) : ''; $('tmp').parentElement.classList.toggle('nod', !b);
   $('mpc').value = S.mp; $('mpm').value = S.max; $('tmc').value = S.tmp;
   $('tyak').hidden = !(o.tyak && S.mp + S.tmp <= Math.ceil(S.max / 2));
 };
-const dmClick = (k, e) => { const i = [...e.target.parentElement.children].indexOf(e.target); if (i < 0) return; S[k] = S[k] === i + 1 ? i : i + 1; drawMp(); };
+const dmClick = (k, e) => { const i = +e.target.dataset.i; S[k] = S[k] === i + 1 ? i : i + 1; drawMp(); };
 $('mp').addEventListener('click', e => { if (e.target.matches('.dm')) dmClick('mp', e); });
 $('tmp').addEventListener('click', e => { if (e.target.matches('.dm')) dmClick('tmp', e); });
 $('mpc').addEventListener('input', e => { S.mp = num(e.target.value); drawMp(); });
@@ -516,12 +530,12 @@ const drawSpells = key => {
   const list = LISTS[key], o = fx(), pick = sealN > SEAL.size, inf = T === 'e' && OPT.inf, srcN = Math.min(7, srcNet());
   const want = slots(key); while (list.length < want) list.push(EMPTY());
   $(key).innerHTML = list.slice(0, want).map((L, i) => {
-    const k = key + '-' + i, auto = AUTO[(L.n || '').trim()] && L.t === 2, on = auto && isOn(L), can = L.t === 0 || L.t === 1, showAu = auto && !OPT.easy && !inf;
+    const k = key + '-' + i, auto = AUTO[(L.n || '').trim()] && L.t === 2, on = auto && isOn(L), can = L.t === 0 || L.t === 1;
     const badge = [o.d3[L.t] && '3', can && o.mod[L.t] && '+' + o.mod[L.t]].filter(Boolean).join(' ');
     const chg = inf ? '<span class="inf">∞ 무한</span>' : Array.from({ length: srcN }, (_, j) => '<i data-k="' + j + '"' + (j < Math.min(L.ch, srcN) ? ' class="on"' : '') + '></i>').join('')
       + '<button class="aid"' + (L.ch ? '' : ' disabled') + ' title="에이드 — 충전 마소 1점을 【마력】으로" aria-label="에이드">' + AID + '</button>';
-    return '<div class="mi' + (SEAL.has(k) ? ' seal' : '') + (showAu && !on ? ' idle' : '') + '" data-i="' + i + '">'
-      + '<span class="gt" style="flex-direction:column;align-items:center"><span class="dice" title="판정">' + (badge ? '<b>' + badge + '</b>' : '') + '</span>' + (showAu ? '<span class="au' + (on ? ' on' : '') + '" title="' + (on ? '시트에 자동 반영 중' : '켜지지 않음 — 충전이 코스트와 같아야 함') + '">자동</span>' : '') + '</span>'
+    return '<div class="mi' + (SEAL.has(k) ? ' seal' : '') + '' + '" data-i="' + i + '">'
+      + '<span class="gt" style="flex-direction:column;align-items:center">' + (L.t === 2 && /^(없음)?$/.test((L.s || '').trim()) ? '<button type="button" class="ic" title="효과를 채팅에" aria-label="효과를 채팅에">' + BUB + '</button>' : '<span class="dice" title="판정">' + (badge ? '<b>' + badge + '</b>' : '') + '</span>') + '</span>'
       + '<div class="m1">' + (key === 'emag' ? '<span>' + dtag(L.d) + '</span>' : '') + ta(L.n) + '<span class="ty c">' + (key === 'emag' ? (L.t < 0 ? '' : '<span class="circ">' + ['소환', '주문', '장비'][L.t] + '</span>') : tp(L.t)) + '</span>' + ta(L.s, 'c') + ta(L.c, 'c') + ta(L.g, 'c')
       + '<span class="chg">' + chg + '</span></div>'
       + '<span class="gt">' + (SEAL.has(k) || (pick && can) ? '<button class="sl' + (SEAL.has(k) ? ' on' : '') + '" title="봉인 — 【마력】 2점을 써야 사용" aria-label="봉인">봉</button>' : '') + '</span>'
