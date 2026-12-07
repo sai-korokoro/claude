@@ -49,13 +49,11 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .f small{color:var(--sub);font-size:11px;white-space:nowrap}
 .pr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
 .pr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.pr3 .f{flex-wrap:nowrap;column-gap:3px}.pr3 .f>b{font-size:12.1px}.pr3 .f .in{flex:1 1 0;min-width:10px}.pr3 .bn{flex:none}
-.pr4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;column-gap:10px;margin-top:6px;border-top:1px solid var(--ink)}.pr4 .f{flex-wrap:nowrap;column-gap:4px}.pr4 .f .in{flex:0 0 22px;min-width:0;text-align:center}.pr4 .bn{flex:none}.pr4 .bn.z{color:var(--ghost);border-color:var(--faint)}
-.pr4 .eq{font:700 14px var(--sans);white-space:nowrap}.pr4 .sroll{margin-left:auto}
-.fb .st{margin-top:6px;border-top:1px solid var(--ink)}
-.sheet.ul-dash .fb .f:not(.st){border-bottom-style:dashed}.sheet.ul-dot .fb .f:not(.st){border-bottom-style:dotted}.sheet.ul-light .fb .f:not(.st){border-bottom-color:var(--line)}
-.sheet.ul-wave .fb .f:not(.st){border-bottom-color:transparent;position:relative}.sheet.ul-wave .fb .f:not(.st)::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:4px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='4'%3E%3Cpath d='M0 2q2.5-2.6 5 0t5 0' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") left center/10px 4px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='4'%3E%3Cpath d='M0 2q2.5-2.6 5 0t5 0' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") left center/10px 4px repeat-x}
-.uls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12px;color:var(--sub)}
-.uls button{border:1px solid var(--line);background:var(--paper);color:var(--ink);font:500 12px var(--sans);padding:2px 10px;cursor:pointer;border-radius:999px}.uls button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pr4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;column-gap:10px;margin-top:4px}.pr4 .f{flex-wrap:nowrap;column-gap:4px}.pr4 .f .in{flex:0 0 16px;min-width:0;text-align:center}.pr4 .bn{flex:none;border:0;padding:0;font:600 11.5px/1 var(--sans);color:var(--sub)}.pr4 .bn.z{color:var(--ghost)}
+.pr4 .eq{font:700 19px/1 var(--sans);white-space:nowrap}.pr4 .eq i{font:400 12px var(--sans);color:var(--sub);font-style:normal;margin-right:3px}.pr4 .sroll{margin-left:2px;align-self:center}.pr4 .sroll .dice{width:17px;height:17px}.pr4 .sroll .dice::after{left:5px;top:5px}
+.fb .st{margin-top:4px;border-bottom:0}
+/* 칸 밑줄: 룰북처럼 물결 (임시 이름 ~ 공방근) */
+.fb .f:not(.st){border-bottom-color:transparent;position:relative}.fb .f:not(.st)::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--sub);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5q1.5-1.7 3 0t3 0' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") left center/6px 3px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5q1.5-1.7 3 0t3 0' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") left center/6px 3px repeat-x}
 .f .tef{flex:0 0 6.5em}.f .dot{color:var(--sub)}
 /* 1단: 일러스트(1:1) · 마력 | 특기 리스트 */
 .r3{display:grid;grid-template-columns:236px 566px;gap:8px}
@@ -189,23 +187,23 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 .side{display:flex;flex-direction:column;gap:10px;width:340px;max-width:100%}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:4px;overflow:hidden;font-size:13px}
 .card .by{font-weight:700;padding:4px 8px 3px;font-size:11.5px}
-.cd{margin:0 8px 8px;background:var(--char);padding:3px;position:relative;color:#141414}
-.cd::before{content:"";position:absolute;inset:2px;border:1px solid #bdbdbd;pointer-events:none}
-.cd .ct{display:flex;align-items:baseline;gap:8px;padding:5px 10px 4px;color:#fff;font:700 15px/1.3 var(--serif);letter-spacing:.03em}
-.cd .ct::before{content:"";width:10px;height:10px;flex:none;align-self:center;border:1px solid #fff;transform:rotate(45deg);box-shadow:inset 0 0 0 2px var(--char),inset 0 0 0 5px #fff}
-.cd .ct small{margin-left:auto;font:400 11px var(--sans);color:#ddd;white-space:nowrap}
-.cd .pg2{background:#fff;margin:0 3px 3px;outline:3px double var(--char);outline-offset:-5px;padding:7px 10px 8px;display:flex;flex-direction:column;gap:6px}
-.cd .dn{font-size:11.5px;color:#5e5e5e}.cd .dn b{color:#141414;font-weight:500}
-.rs{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.d6{width:38px;height:38px;border:2px solid #9a9a9a;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font:700 24px var(--sans);background:#f0f0f0;color:#141414}
-.d6.mz{border:4px solid var(--mc)}
+.cd{margin:0 8px 8px;background:var(--char);padding:1.5px;position:relative;color:#141414}
+.cd::before{content:none}
+.cd .ct{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:7px;padding:3px 10px 3px;color:#fff;font:700 14px/1.3 var(--serif);letter-spacing:.03em;text-align:center}
+.cd .ct::before{content:"";width:7px;height:7px;flex:none;align-self:center;border:1px solid #fff;transform:rotate(45deg)}
+.cd .ct small{font:400 11px var(--sans);color:#ddd;white-space:nowrap}
+.cd .pg2{background:#fff;margin:0;outline:3px double #b4b4b4;outline-offset:-5px;padding:11px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.cd .dn{font-size:11.5px;color:#5e5e5e;text-align:center}.cd .dn b{color:#141414;font-weight:500}
+.rs{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 12px}
+.d6{display:inline-block;min-width:16px;text-align:center;font:700 25px/1.15 var(--sans);color:#141414}
+.d6.mz{border:3px solid var(--mc);border-radius:6px;padding:0 6px}
 .d6.mz.c4{border-color:#fff;box-shadow:0 0 0 1.5px #8a8a8a,inset 0 0 0 1.5px #8a8a8a}
-.tot{font:700 26px var(--sans);margin-left:4px}.tot small{font-size:14px;color:#5e5e5e;font-weight:400;margin-right:3px}
+.tot{font:700 28px/1.15 var(--sans);margin-left:2px}.tot small{font-size:14px;color:#5e5e5e;font-weight:400;margin-right:3px}
 .tot.gold{color:#a67c00}
-.lbl{font:700 11.5px var(--sans);border:1px solid #141414;border-radius:999px;padding:0 8px;line-height:20px;margin-left:auto}
-.cbtn{display:inline-flex;align-items:center;gap:5px;margin-left:auto;border:1px solid #141414;background:#fff;color:#141414;font:500 12px var(--sans);height:24px;padding:0 9px;cursor:pointer}
+.lbl{font:700 11.5px var(--sans);border:1px solid #141414;border-radius:999px;padding:0 8px;line-height:20px;align-self:center}
+.cbtn{display:inline-flex;align-items:center;gap:5px;align-self:center;border:1px solid #141414;background:#fff;color:#141414;font:500 12px var(--sans);height:24px;padding:0 9px;cursor:pointer}
 .cbtn .dice{width:12px;height:12px;border-width:1px}.cbtn .dice::after{left:3px;top:3px;width:2px;height:2px;box-shadow:-2px -2px 0 currentColor,2px 2px 0 currentColor}
-.mtag{font-size:11.5px;line-height:17px;padding:0 7px;border-radius:999px;color:#141414;background:#fff;border:2px solid var(--mc);align-self:flex-start}
+.mtag{font-size:11.5px;line-height:17px;padding:0 7px;border-radius:999px;color:#141414;background:#fff;border:2px solid var(--mc);align-self:center}
 .mtag.c4{border:3px double #8a8a8a}
 .cd .fx{font-size:12.5px;line-height:1.6;border-top:1px solid #d9d9d9;padding-top:5px}
 .cd .fx small{display:block;color:#5e5e5e;font-size:11.5px;margin-top:3px}
@@ -233,11 +231,9 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 .note table{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:4px}.note td{border-bottom:1px solid var(--faint);padding:2px 3px;vertical-align:top}.note td:first-child{white-space:nowrap;font-weight:700}
 </style>
 
-<h1 class="pg">마기카로기아 Roll20 시트 — 목업 18판</h1>
-<p class="pg">눌러 볼 수 있는 것: 로고 아래 드롭다운(일반 · 서적경 · 예행자 · 에너미) · 상태의 불운 · 봉인 숫자 · 관계의 「상흔」 · 충전 동그라미와 에이드 네모 · 장서 아래 <b>간이 장비 규칙</b> · (에너미) <b>무한의 마소</b> · 진정한 모습 해방 2칸 · 혼의 특기 [판정]. 장서 이름이 자동 반영 목록(오른쪽 표)에 있으면 시트에 바로 반영됩니다. 공격력 · 방어력 · 근원력 옆 🎲 = 최종치만큼 D6. 시트 위 단추로 칸 밑줄 모양 비교, 맨 아래에 채팅 카드 비교. 적힌 값은 모두 예시입니다.</p>
+<h1 class="pg">마기카로기아 Roll20 시트 — 목업 19판</h1>
+<p class="pg">눌러 볼 수 있는 것: 로고 아래 드롭다운(일반 · 서적경 · 예행자 · 에너미) · 상태의 불운 · 봉인 숫자 · 관계의 「상흔」 · 충전 동그라미와 에이드 네모 · 장서 아래 <b>간이 장비 규칙</b> · (에너미) <b>무한의 마소</b> · 진정한 모습 해방 2칸 · 혼의 특기 [판정]. 장서 이름이 자동 반영 목록(오른쪽 표)에 있으면 시트에 바로 반영됩니다. 공격력 · 방어력 · 근원력 옆 🎲 = 최종치만큼 D6. 맨 아래에 채팅 카드 비교. 적힌 값은 모두 예시입니다.</p>
 
-<div class="uls" role="group" aria-label="칸 밑줄 비교">칸 밑줄 비교(임시 이름 ~ 공방근):
-  <button type="button" aria-pressed="true">실선</button><button type="button" data-ul="ul-dash" aria-pressed="false">dashed</button><button type="button" data-ul="ul-dot" aria-pressed="false">dotted</button><button type="button" data-ul="ul-light" aria-pressed="false">연한 실선</button><button type="button" data-ul="ul-wave" aria-pressed="false">물결</button></div>
 <div class="wrap">
 <div class="scroll">
 <div class="sheet" id="sheet">
@@ -391,6 +387,13 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <li>시트에 없는 판정 — 조사 · 사건 · 조율 · 저항 · 운명 개입 판정 보정(비밀 열쇠 · 인맥 · 저항 · 제복 · 구제), 마법전 · 원형 관련 효과</li>
       <li>GM 판단 · 1회 제한 — 위장 · 문예 · 흉조 · 고양이 귀 · 재도전 등</li>
     </ul>
+    <h3 style="margin-top:10px">19판</h3>
+    <ol>
+      <li>칸 밑줄 = 물결(작고 촘촘하게 · 조금 연하게), 비교 단추 걷음. 공방근 · 계제 · 상태 줄의 실선은 모두 걷음.</li>
+      <li>공방근: 한 자리 기준 폭 · +n 은 테두리 없이 작게 · 최종치 크게.</li>
+      <li>배치: 왼쪽 = 인계(임시 이름 · 사회적 신분 · 성별 연령), 오른쪽 = 마법사(마법명 · 진정한 모습 · 경력 기관), 의무 두 줄은 가로 전체.</li>
+      <li>채팅 카드: 가운데 정렬, 주사위는 상자 없이 눈만(같은 눈일 때만 색 테두리), 틀을 가늘게. 효과 · 플레이버 글은 그대로.</li>
+    </ol>
     <h3 style="margin-top:10px">18판</h3>
     <ol>
       <li>공격력 · 방어력 · 근원력: 순수 [2] + 자동 보정 = 최종, 옆 🎲 는 최종치만큼 D6(합계 없이 눈만). 보정 0 은 흐린 +0.</li>
@@ -499,7 +502,7 @@ const srcNet = () => { const o = fx(); return Math.max(0, S.src + o.src + o.srcC
 const F = (lab, val, extra, cls) => '<div class="f' + (cls ? ' ' + cls : '') + '"><b><i class="fl">⚜</i>' + lab + '</b>' + ta(val) + (extra || '') + '</div>';
 const P2 = (a, b) => '<div class="pr2">' + F(...a) + F(...b) + '</div>';
 // 이어지는 둘째 줄 (의무 · 불행 두 줄)
-const F2 = (val, lab) => '<div class="f"><b style="visibility:hidden"><i class="fl">⚜</i>' + lab + '</b><span class="dot">·</span>' + ta(val) + '</div>';
+const F2 = (val, lab) => '<div class="f w"><b style="visibility:hidden"><i class="fl">⚜</i>' + lab + '</b><span class="dot">·</span>' + ta(val) + '</div>';
 // 공격력 · 방어력 · 근원력: 순수 값 + 자동 보정(장비 · 상태이상) = 최종 · 🎲 = 최종 개수만큼 D6
 const STAT = (lab, id, bn) => '<div class="f"><b><i class="fl">⚜</i>' + lab + '</b><input class="in" id="' + id + '" aria-label="' + lab + ' (순수)">'
   + (bn ? '<span class="bn" id="' + bn + '"></span><span class="eq" id="' + id + 'F"></span><button type="button" class="sroll" data-roll="' + id + '" title="' + lab + ' 최종치만큼 D6" aria-label="' + lab + ' 굴림"><i class="dice"></i></button>' : '') + '</div>';
@@ -516,12 +519,13 @@ const STATE = pc => '<div class="f w st"><b><i class="fl">⚜</i>상태</b><span
 const TRUE = () => '<div class="f"><b><i class="fl">⚜</i>진정한 모습</b>' + ta('은빛 날개') + '<i class="ck tf' + (trueN > 0 ? ' on' : '') + '" data-k="1" title="해방"></i><i class="ck tf' + (trueN > 1 ? ' on' : '') + '" data-k="2" title="두 번째 해방"></i>'
   + '<small>효과</small><textarea class="in tef" rows="1" aria-label="진정한 모습 효과">마력해방</textarea><button type="button" class="ic" title="진정한 모습을 채팅에" aria-label="진정한 모습을 채팅에">' + BUB + '</button></div>';
 const FB = {
-  n: () => [F('임시 이름', '시라토리 유키'), F('사회적 신분', '여고생'), F('마법명', '《은빛 개똥지빠귀》'), TRUE(),
-    P2(['성별', '여'], ['연령', '17']), F('의무', '· 금서를 봉인한다'), P2(['경력', '서경 실습생'], ['기관', '대도서관']), F2('', '의무'), STATS(), STATE(1)],
-  b: () => [F('임시 이름', '시라토리 유키'), F('사회적 신분', '여고생'), F('마법명', '《은빛 개똥지빠귀》'), TRUE(),
-    P2(['성별', '여'], ['연령', '17']), F('의무', '· 금서를 봉인한다'), P2(['학파', '양서파'], ['신조', '탐구']), F2('', '의무'), F('특기 사항', '', '', 'w'), STATS(), STATE(1)],
-  y: () => [F('임시 이름', '시라토리 유키'), F('일상', '찻집 아르바이트'), F('마법명', '《은빛 개똥지빠귀》'), F('일상 특기', '미소', '<small>목표치</small><span>5</span>'),
-    P2(['성별', '여'], ['연령', '17']), F('불행', '· 오래된 친구가 사라졌다'), P2(['경력', '방랑자'], ['기관', '무소속']), F2('', '불행'), STATS(STAT('타락치', 'fall')), STATE(1)],
+  // 왼쪽 = 인계에서의 모습 · 오른쪽 = 마법사로서의 모습
+  n: () => [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), F('사회적 신분', '여고생'), TRUE(),
+    P2(['성별', '여'], ['연령', '17']), P2(['경력', '서경 실습생'], ['기관', '대도서관']), F('의무', '· 금서를 봉인한다', '', 'w'), F2('', '의무'), STATS(), STATE(1)],
+  b: () => [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), F('사회적 신분', '여고생'), TRUE(),
+    P2(['성별', '여'], ['연령', '17']), P2(['학파', '양서파'], ['신조', '탐구']), F('의무', '· 금서를 봉인한다', '', 'w'), F2('', '의무'), F('특기 사항', '', '', 'w'), STATS(), STATE(1)],
+  y: () => [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), F('일상', '찻집 아르바이트'), F('일상 특기', '미소', '<small>목표치</small><span>5</span>'),
+    P2(['성별', '여'], ['연령', '17']), P2(['경력', '방랑자'], ['기관', '무소속']), F('불행', '· 오래된 친구가 사라졌다', '', 'w'), F2('', '불행'), STATS(STAT('타락치', 'fall')), STATE(1)],
   e: () => [F('이름', '《잿빛 연대기》'), F('종류', '금서', '<small>금서 · 단장 · 마법사 · 기타</small>'), F('플레이어', 'GM'), TRUE(),
     F('설명', '재를 먹는 연대기. 도서관 지하에서 풀려났다.', '', 'w tall3'), STATS(), STATE(0)] };
 // ── 특기 리스트: 체크칸 = 습득(이름에 동그라미) · 불운 숫자가 있으면 불운 체크칸 · 상흔 · 불운 −1 · 성냥 · 백화사전
@@ -642,7 +646,7 @@ const bonus = () => { const o = fx();
   [['atk', 'bnAtk', o.atk, o.atkC, '공격 수칙', '허약'], ['def', 'bnDef', o.def, o.defC, '영장', '병마'], ['src', 'bnSrc', o.src, o.srcC, '마족', '차단']].forEach(([id, bid, eq, cd, en, cn]) => {
     const b = $(bid); if (!b) return; const v = eq + cd; b.classList.toggle('z', !v); b.textContent = (v < 0 ? '−' : '+') + Math.abs(v);
     b.title = v ? '자동 보정 ' + [eq && en + ' +' + eq, cd && cn + ' ' + cd].filter(Boolean).join(' · ') : '자동 보정 없음';
-    $(id + 'F').textContent = '= ' + statF(id); }); };
+    $(id + 'F').innerHTML = '<i>=</i>' + statF(id); }); };
 // 🎲: 최종치만큼 D6 (합계 없이 눈만)
 const rollStat = id => { const n = statF(id), lab = { atk: '공격력', def: '방어력', src: '근원력' }[id], d = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 6));
   card(lab, n + 'D6', n ? '<div class="rs">' + d.map(x => '<span class="d6">' + x + '</span>').join('') + '</div>' : '<div class="dn">굴릴 주사위 없음</div>'); };
@@ -701,9 +705,6 @@ const set = t => {
 $('type').addEventListener('change', e => set(e.target.value));
 // 배경 칸: 🖼 로 그림 주소 칸 펴기 · 접기
 document.querySelectorAll('details .qi').forEach(b => b.addEventListener('click', () => { const u = b.closest('.q').querySelector('.qurl'); u.hidden = !u.hidden; b.classList.toggle('on', !u.hidden); }));
-// 칸 밑줄 비교 단추
-document.querySelectorAll('.uls button').forEach(b => b.addEventListener('click', () => { const sh = $('sheet'); ['ul-dash', 'ul-dot', 'ul-light', 'ul-wave'].forEach(c => sh.classList.remove(c));
-  if (b.dataset.ul) sh.classList.add(b.dataset.ul); document.querySelectorAll('.uls button').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
 set('n');
 }
 </script>
