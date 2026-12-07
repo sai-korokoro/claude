@@ -33,7 +33,8 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .ck{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-2px;background:var(--paper);flex:none;cursor:pointer}.ck.on{background:var(--ink)}
 .a1 .ck.on,.gt .ck.on,.f .tf.on,.jr .ck.on{background:var(--paper);position:relative}
 .a1 .ck.on::after,.gt .ck.on::after,.f .tf.on::after,.jr .ck.on::after{content:"";position:absolute;left:34%;top:2%;width:34%;height:68%;border:solid var(--ink);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
-.f .tf+.tf{margin-left:-5px}
+.tfs{display:inline-flex;gap:2px;align-self:center}
+.gt .ck.on{border-color:var(--line)}.gt .ck.on::after{border-color:var(--line)}
 .dice{display:inline-block;width:15px;height:15px;border:1.3px solid currentColor;border-radius:3px;position:relative;vertical-align:-3px;flex:none}
 .dice::after{content:"";position:absolute;left:4px;top:4px;width:3px;height:3px;border-radius:50%;background:currentColor;box-shadow:-2.5px -2.5px 0 currentColor,2.5px 2.5px 0 currentColor}
 .ty{font-size:11.5px;color:var(--sub)}
@@ -240,20 +241,30 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 .jkslot{display:flex;gap:3px}.jkslot i{width:12px;height:12px;border:1px solid var(--ink);border-radius:50%}.jkslot i.on{background:var(--ink)}.jkslot i.x{border-color:var(--faint)}.jkslot i.x.on{background:var(--m2);border-color:var(--m2)}
 .jkc b{font:700 15px var(--sans);color:var(--ink)}.jkc.over b:first-of-type{color:var(--m2)}
 .jkr{margin-left:auto;display:flex;align-items:baseline;gap:5px}.jkr input{width:70px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;font:700 13.2px var(--sans);color:var(--ink);padding:0}
-.jk .hdr,.jr{grid-template-columns:30px 30px minmax(0,1.1fr) 104px 50px 34px minmax(0,1.5fr) 50px 58px}
+.jk .hdr,.jr{grid-template-columns:30px 30px minmax(0,1fr) 50px 34px repeat(8,42px) 52px}.jk .hdr{align-items:end}.jk .hdr span{white-space:normal;word-break:keep-all;line-height:1.15;letter-spacing:-.02em}
 .jr{display:grid;column-gap:4px;row-gap:2px;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px 4px;font-size:13.2px}
-.jr input,.jr select{width:100%;min-width:0;border:0;border-bottom:1px dotted var(--line);background:transparent;padding:0;font:inherit;color:var(--ink)}
-.jr select{cursor:pointer}.jr select option{color:#141414;background:#fff}.jr .c{text-align:center}.jr>.c:first-child,.jr>.c:nth-child(2){display:flex;justify-content:center}
-.jr .jd{display:flex;align-items:baseline;justify-content:center;gap:2px}.jr .jd input{width:18px;text-align:center}.jr .jd small{color:var(--sub);font-size:11px}
+.jr input{width:100%;min-width:0;border:0;border-bottom:1px dotted var(--line);background:transparent;padding:0;font:inherit;color:var(--ink)}.jr .ef{text-align:center}
 .jr .jrs{display:flex;align-items:center;justify-content:center;gap:3px}.jr .jrs em{font:700 15px var(--sans);font-style:normal;min-width:16px;text-align:center}.jr .jrs em.w{text-decoration:underline}
-.jr .jm{grid-column:3/-1}.jr .jm .in{font-size:12.1px;color:var(--sub)}
-.jr.dead>:not(:first-child){opacity:.4}
+.jr .jm{grid-column:3/-1}.jr .jm .in{font-size:12.1px;color:var(--sub)}.jr>.c{display:flex;justify-content:center}
+/* 핸드아웃 카드 — 채팅 카드와 같은 틀 */
+.hos{display:flex;flex-direction:column;gap:4px}.hol{font:700 12px var(--sans);color:var(--sub);margin-top:4px}
+.ho{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hc{background:var(--char);padding:1.5px;display:flex;flex-direction:column;min-height:220px}
+.hc .hh{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 6px;color:#fff}
+.hc .no{flex:none;width:40px;border:0;border-radius:999px;background:#fff;color:#141414;text-align:center;font:700 12px/18px var(--serif);padding:0}
+.hc .tt{flex:1;min-width:0;border:0;background:transparent;color:#fff;font:700 13.5px var(--serif);padding:0}.hc .tt::placeholder{color:#9a9a9a}
+.hc .hh .ic{color:#bdbdbd}.hc .hh .ic:hover{color:#fff}
+.hc .hdel{display:none;border:0;background:none;color:#fff;cursor:pointer;font:700 14px var(--sans);padding:0 2px}.ho.mod .hdel{display:inline}
+.hc .hb{flex:1;display:flex;background:#fff;outline:3px double #b4b4b4;outline-offset:-5px;padding:11px 13px}
+.hc .hb textarea{flex:1;min-height:150px;border:0;resize:none;background:transparent;color:#141414;font:12.6px/1.6 var(--sans);padding:0}
+.hc .hf{padding:1px 8px 2px;color:#cfcfcf;font:italic 700 10.5px/1.5 var(--serif);letter-spacing:.14em;text-align:right}
+.hc.bk .hb{background:#f2f2f2}
 .note{background:var(--paper);border:1px solid var(--line);padding:10px 12px;font-size:12px;line-height:1.6}
 .note h3{margin:0 0 6px;font-size:13px}.note ol,.note ul{margin:0;padding-left:18px}.note li{margin-bottom:3px}
 .note table{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:4px}.note td{border-bottom:1px solid var(--faint);padding:2px 3px;vertical-align:top}.note td:first-child{white-space:nowrap;font-weight:700}
 </style>
 
-<h1 class="pg">마기카로기아 Roll20 시트 — 목업 20판</h1>
+<h1 class="pg">마기카로기아 Roll20 시트 — 목업 21판</h1>
 <p class="pg">눌러 볼 수 있는 것: 로고 아래 드롭다운(일반 · 서적경 · 예행자 · 에너미) · 상태의 불운 · 봉인 숫자 · 관계의 「상흔」 · 충전 동그라미와 에이드 네모 · 장서 아래 <b>간이 장비 규칙</b> · (에너미) <b>무한의 마소</b> · 진정한 모습 해방 2칸 · 혼의 특기 [판정]. 장서 이름이 자동 반영 목록(오른쪽 표)에 있으면 시트에 바로 반영됩니다. 공격력 · 방어력 · 근원력 옆 🎲 = 최종치만큼 D6. 맨 아래에 채팅 카드 비교. 적힌 값은 모두 예시입니다.</p>
 
 <div class="wrap">
@@ -349,7 +360,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
   <details class="jk" id="jk" open><summary><div class="ban"><b>주권</b></div></summary>
     <div class="jkh"><span class="jkslot" id="jkSlot" title="한 번에 사역할 수 있는 원형 = 【근원력】"></span><span class="jkc" id="jkC"></span>
       <label class="jkr">저항판정 — 주문의 지정특기<input id="jkSp" value="흐름" aria-label="저항할 주문의 지정특기"></label></div>
-    <div class="hdr"><span>사역</span><span>상시</span><span class="l">원형</span><span>소환 마법</span><span>특기</span><span>레벨</span><span class="l">이펙트</span><span>대미지</span><span>저항</span></div>
+    <div class="hdr"><span>사역</span><span>상시</span><span class="l">원형</span><span>특기</span><span>레벨</span><span>블록</span><span>추가 대미지</span><span>부스트</span><span>캐스트</span><span>워드</span><span>마나</span><span>플러스</span><span>마이너스</span><span>저항</span></div>
     <div id="jkl"></div>
     <div class="add"><span>Modify</span><span id="jkAdd">+Add</span></div>
   </details>
@@ -364,6 +375,10 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
         <div class="q"><b><i class="fl">⚜</i>마스터 장면 · 이벤트 · 클라이맥스 메모</b><textarea class="in" rows="1"></textarea></div>
       </div>
     </div></div>
+  <!-- 핸드아웃 (에너미 · GM): 앞면 · 뒷면 카드 — 💬 로 채팅에 -->
+  <div data-show="e"><div class="ban"><b>핸드아웃</b></div>
+    <div class="hos"><span class="hol">앞면</span><div class="ho" id="hoF"></div><div class="add"><span data-hmod="F">Modify</span><span data-hadd="F">+Add</span></div>
+      <span class="hol">뒷면</span><div class="ho" id="hoK"></div><div class="add"><span data-hmod="K">Modify</span><span data-hadd="K">+Add</span></div></div></div>
   <div data-show="e"><div class="ban"><b>NPC 관리</b></div>
     <table class="ls npc"><thead><tr><th style="width:24px"></th><th style="width:96px">이름</th><th>설정</th><th style="width:112px">빙의된 단장</th><th style="width:42px">상태</th>
       <th style="width:62px"><input value="유키" aria-label="PC 1 이름"></th><th style="width:62px"><input value="카이" aria-label="PC 2 이름"></th><th style="width:62px"><input value="미오" aria-label="PC 3 이름"></th><th style="width:62px"><input placeholder="PC4" aria-label="PC 4 이름"></th></tr></thead><tbody id="npcs"></tbody></table></div>
@@ -417,6 +432,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <tr><td>특약</td><td>(마력 + 일시적 마력) ≤ 최대치 절반(올림) → 마력 칸에 「추가 대미지 2」</td></tr>
       <tr><td>장정</td><td>[마력 결정] 때 최대치 +2</td></tr>
       <tr><td>백화사전</td><td>(금서) 특기 목표치 = 칸 수 절반(올림) + 5</td></tr>
+      <tr><td>공각</td><td>진정한 모습 해방 체크칸 +1</td></tr>
     </table>
     <h3 style="margin-top:10px">반영 못 한 것 (이유)</h3>
     <ul>
@@ -424,6 +440,15 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <li>시트에 없는 판정 — 조사 · 사건 · 조율 · 저항 · 운명 개입 판정 보정(비밀 열쇠 · 인맥 · 저항 · 제복 · 구제), 마법전 · 원형 관련 효과</li>
       <li>GM 판단 · 1회 제한 — 위장 · 문예 · 흉조 · 고양이 귀 · 재도전 등</li>
     </ul>
+    <h3 style="margin-top:10px">21판</h3>
+    <ol>
+      <li>주권: 사역 · 상시 · 원형 · 특기 · 레벨 · 이펙트 8종(블록 · 추가 대미지 · 부스트 · 캐스트 · 워드 · 마나 · 플러스 · 마이너스 칸) · 저항. 소환 마법 · 대미지 열 걷음.</li>
+      <li>원형 저항: 원형 영역(특기가 있는 영역) 양옆 갭은 셈에서 뺌 — 이계의 정령이면 별 옆 갭 없음.</li>
+      <li>에너미 칸 = PC 와 같은 틀, 의무 자리만 메모(2줄). 다른 점은 단장 · 마법 · 시나리오 · 핸드아웃 · NPC 관리.</li>
+      <li>핸드아웃(에너미): 앞면 · 뒷면 카드 기본 1장씩, +Add · Modify(×로 지우기), 💬 로 채팅 카드.</li>
+      <li>마름모: 찬 칸 누르면 그 칸부터 비움, 빈 칸 누르면 그 칸까지 채움.</li>
+      <li>주구 영창 체크하면 체크칸도 회색. 진정한 모습 체크칸 = 1 + 공각(켜진 것) 수 — 예시 장서에 공각(5계제 7칸).</li>
+    </ol>
     <h3 style="margin-top:10px">20판</h3>
     <ol>
       <li>의무 · 불행: 줄 수 고정(서적경 1줄 · 나머지 2줄). 글은 얼마든지(줄바꿈도) — 스크롤바 없이 스와이프 · 방향키로 넘겨 봄.</li>
@@ -531,15 +556,15 @@ const MIS = new Set(), SEAL = new Set(['lib-1']);
 const AUTO = {
   '괴완': { d3: 1, exact: 2 }, '환기': { d3: 0, exact: 2 }, '압창': { mod: [1, 1] }, '마술 언어': { mod: [0, 1] }, '성냥': { skill: [2, 8, 2] },
   '공격 수칙': { atk: 1 }, '영장': { def: 1 }, '마족': { src: 1 }, '야수 변화': { trueMp: 2 }, '황금률': { gold: 1 }, '화현': { hwa: 1 }, '특약': { tyak: 1 },
-  '장정': { reset: 2 }, '백화사전': { half: 1 } };
+  '장정': { reset: 2 }, '백화사전': { half: 1 }, '공각': { trueX: 1 } };
 // 장비가 켜져 있나: 간이 장비 규칙 · 무한의 마소(에너미)면 충전 없이도 · 아니면 코스트 없음 · 충전 = 코스트(괴완 · 환기는 정확히 2)
 const isOn = L => { const a = AUTO[(L.n || '').trim()]; if (!a || L.t !== 2) return false;
   if (OPT.easy || (T === 'e' && OPT.inf) || T === 'y') return true;
   const need = a.exact || num(L.c); return need ? L.ch === need : true; };
-const fx = () => { const list = T === 'e' ? EMAG : T === 'y' ? YLIB.slice(0, slots('ylib')) : LIB, o = { d3: {}, mod: { 0: 0, 1: 0 }, atk: 0, def: 0, src: 0, trueMp: 0, skill: [], gold: 0, hwa: 0, tyak: 0, reset: 0, half: 0 };
+const fx = () => { const list = T === 'e' ? EMAG : T === 'y' ? YLIB.slice(0, slots('ylib')) : LIB, o = { d3: {}, mod: { 0: 0, 1: 0 }, atk: 0, def: 0, src: 0, trueMp: 0, trueX: 0, skill: [], gold: 0, hwa: 0, tyak: 0, reset: 0, half: 0 };
   list.forEach(L => { if (!isOn(L)) return; const a = AUTO[L.n.trim()];
     if (a.d3 != null) o.d3[a.d3] = 1; if (a.mod) o.mod[a.mod[0]] += a.mod[1]; if (a.skill) o.skill.push(a.skill);
-    ['atk', 'def', 'src', 'trueMp', 'gold', 'hwa', 'tyak', 'reset', 'half'].forEach(k => { if (a[k]) o[k] += a[k]; }); });
+    ['atk', 'def', 'src', 'trueMp', 'trueX', 'gold', 'hwa', 'tyak', 'reset', 'half'].forEach(k => { if (a[k]) o[k] += a[k]; }); });
   // 상태이상: 허약 · 병마 · 차단 = 공격력 · 방어력 · 근원력 −1 (장비와 합쳐 최종 보정)
   o.atkC = CONDS.has('허약') ? -1 : 0; o.defC = CONDS.has('병마') ? -1 : 0; o.srcC = CONDS.has('차단') ? -1 : 0;
   return o; };
@@ -548,11 +573,14 @@ const srcNet = () => { const o = fx(); return Math.max(0, S.src + o.src + o.srcC
 const F = (lab, val, extra, cls) => '<div class="f' + (cls ? ' ' + cls : '') + '"><b><i class="fl">⚜</i>' + lab + '</b>' + ta(val) + (extra || '') + '</div>';
 const P2 = (a, b) => '<div class="pr2">' + F(...a) + F(...b) + '</div>';
 // 의무 · 불행: 줄 수 고정(1 · 2) — 글은 얼마든지, 스크롤바 없이 넘겨 봄
+// 해방 체크칸: 기본 1 + 공각처럼 해방 횟수를 늘리는 장서 수
+const drawTf = () => { const el = $('tfs'); if (!el) return; const n = 1 + fx().trueX; trueN = Math.min(trueN, n);
+  el.innerHTML = Array.from({ length: n }, (_, i) => '<i class="ck tf' + (trueN > i ? ' on' : '') + '" data-k="' + (i + 1) + '" title="' + (i ? (i + 1) + '번째 해방' : '해방') + '"></i>').join(''); };
 const DUTY = (lab, val, rows) => '<div class="f w duty' + (rows > 1 ? ' dl2' : '') + '"><b><i class="fl">⚜</i>' + lab + '</b><textarea class="in" rows="' + rows + '" aria-label="' + lab + '">' + val + '</textarea></div>';
 // 공격력 · 방어력 · 근원력: 순수 값 + 자동 보정(장비 · 상태이상) = 최종 · 🎲 = 최종 개수만큼 D6
 const STAT = (lab, id, bn) => '<div class="f"><b><i class="fl">⚜</i>' + lab + '</b><input class="in" id="' + id + '" aria-label="' + lab + ' (순수)">'
   + (bn ? '<span class="bn" id="' + bn + '"></span><span class="eq" id="' + id + 'F"></span><button type="button" class="sroll" data-roll="' + id + '" title="' + lab + ' 최종치만큼 D6" aria-label="' + lab + ' 굴림"><i class="dice"></i></button>' : '') + '</div>';
-const RANK = '<div class="f"><b><i class="fl">⚜</i>계제</b><span>제</span><input class="in" id="rank" style="flex:none;width:24px;text-align:center;border-bottom:1px dotted var(--line)" value="4" aria-label="계제"><span>계제</span></div>';
+const RANK = '<div class="f"><b><i class="fl">⚜</i>계제</b><span>제</span><input class="in" id="rank" style="flex:none;width:24px;text-align:center;border-bottom:1px dotted var(--line)" value="5" aria-label="계제"><span>계제</span></div>';
 // 능력치 줄: 공격력 · 방어력 · 근원력 · 계제(예행자는 타락치)
 const STATS = last => '<div class="pr4 w">' + STAT('공격력', 'atk', 'bnAtk') + STAT('방어력', 'def', 'bnDef') + STAT('근원력', 'src', 'bnSrc') + (last || RANK) + '</div>';
 const BUB = '<svg viewBox="0 0 10 9"><path d="M1 1h8v5H4L2 8V6H1z" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
@@ -562,7 +590,7 @@ const STATE = pc => '<div class="f w st"><b><i class="fl">⚜</i>상태</b><span
     : c === '불운' ? '<span class="cond" id="cMis">불운<input id="misN" aria-label="불운 수"></span>' : '<span class="cond' + (CONDS.has(c) ? ' on' : '') + '" data-c="' + c + '">' + c + '</span>').join('')
   + '<span class="rec"><select id="recSel" aria-label="회복할 상태이상"><option>전체</option>' + CONDN.filter(c => pc || (c !== '사망' && c !== '소멸')).map(c => '<option>' + c + '</option>').join('') + '</select><button type="button" id="recBtn">회복</button></span></span></div>';
 // 진정한 모습 ____ □□ 효과 ______(6자) 💬 — 해방 2칸(공각 등으로 2번 이상) · 💬 = 효과와 배경 「진정한 모습에 대해」를 채팅에
-const TRUE = () => '<div class="f"><b><i class="fl">⚜</i>진정한 모습</b>' + ta('은빛 날개') + '<i class="ck tf' + (trueN > 0 ? ' on' : '') + '" data-k="1" title="해방"></i><i class="ck tf' + (trueN > 1 ? ' on' : '') + '" data-k="2" title="두 번째 해방"></i>'
+const TRUE = v => '<div class="f"><b><i class="fl">⚜</i>진정한 모습</b>' + ta(v || '은빛 날개') + '<span class="tfs" id="tfs"></span>'
   + '<small>효과</small><textarea class="in tef" rows="1" aria-label="진정한 모습 효과">마력해방</textarea><button type="button" class="ic" title="진정한 모습을 채팅에" aria-label="진정한 모습을 채팅에">' + BUB + '</button></div>';
 const FB = {
   // 왼쪽 = 인계에서의 모습 · 오른쪽 = 마법사로서의 모습
@@ -572,8 +600,9 @@ const FB = {
     P2(['성별', '여'], ['연령', '17']), P2(['학파', '양서파'], ['신조', '탐구']), DUTY('의무', '· 금서를 봉인한다', 1), F('특기 사항', '', '', 'w'), STATS(), STATE(1)],
   y: () => [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), F('일상', '찻집 아르바이트'), F('일상 특기', '미소', '<small>목표치</small><span>5</span>'),
     P2(['성별', '여'], ['연령', '17']), P2(['경력', '방랑자'], ['기관', '무소속']), DUTY('불행', '· 오래된 친구가 사라졌다', 2), STATS(STAT('타락치', 'fall')), STATE(1)],
-  e: () => [F('이름', '《잿빛 연대기》'), F('종류', '금서', '<small>금서 · 단장 · 마법사 · 기타</small>'), F('플레이어', 'GM'), TRUE(),
-    F('설명', '재를 먹는 연대기. 도서관 지하에서 풀려났다.', '', 'w tall3'), STATS(), STATE(0)] };
+  // 에너미: PC 와 같은 틀 — 의무 자리만 메모
+  e: () => [F('임시 이름', '잿빛 남자'), F('마법명', '《잿빛 연대기》'), F('사회적 신분', '고서점 주인'), TRUE('재의 거인'),
+    P2(['성별', '남'], ['연령', '?']), P2(['경력', '금서'], ['기관', '—']), DUTY('메모', '재를 먹는 연대기. 도서관 지하에서 풀려났다.', 2), STATS(), STATE(1)] };
 // ── 특기 리스트: 체크칸 = 습득(이름에 동그라미) · 불운 숫자가 있으면 불운 체크칸 · 상흔 · 불운 −1 · 성냥 · 백화사전
 //    혼의 특기는 66 특기와 따로인 고유 특기 — 입력만 받고 칸에는 표시하지 않는다
 const drawGrid = () => {
@@ -622,8 +651,8 @@ const drawMp = () => {
   $('mpc').value = S.mp; $('mpm').value = S.max; $('tmc').value = S.tmp;
   $('tyak').hidden = !(o.tyak && S.mp + S.tmp <= Math.ceil(S.max / 2));
 };
-// 누른 마름모까지 비운다 (13번째를 누르면 12 — 「여기까지 잃었다」)
-const dmClick = (k, e) => { S[k] = +e.target.dataset.i; drawMp(); };
+// 찬 마름모를 누르면 그 칸부터 비우고(13번째 → 12), 빈 마름모를 누르면 그 칸까지 채움(15번째 → 15)
+const dmClick = (k, e) => { const i = +e.target.dataset.i; S[k] = i < S[k] ? i : i + 1; drawMp(); };
 $('mp').addEventListener('click', e => { if (e.target.matches('.dm')) dmClick('mp', e); });
 $('tmp').addEventListener('click', e => { if (e.target.matches('.dm')) dmClick('tmp', e); });
 $('mpc').addEventListener('input', e => { S.mp = num(e.target.value); drawMp(); });
@@ -663,7 +692,8 @@ const LIB = [SP('긴급 소환', 0, '가변', '없음', '자신', 0, '무작위�
   SP('괴완', 2, '없음', '짐승2', '자신', 2, '주문 판정에서 주사위를 굴릴 때, 추가로 주사위를 1개 더 굴린다. 이때 굴린 주사위 중에서 판정에 사용할 주사위 눈을 2개 선택한다.'),
   SP('압창', 2, '없음', '없음', '자신', 0, '주문 타입 마법을 사용할 때, 판정에 +1의 수정을 적용한다.'),
   SP('공격 수칙', 2, '없음', '별1', '자신', 1, '자신의 【공격력】이 1점 상승한다.'),
-  SP('황금률', 2, '없음', '꿈1', '자신', 0, '판정에서 나온 주사위 눈의 합계가 7이었을 때, 그 장면에 자기 영역의 마소가 1점 발생한다.')];
+  SP('황금률', 2, '없음', '꿈1', '자신', 0, '판정에서 나온 주사위 눈의 합계가 7이었을 때, 그 장면에 자기 영역의 마소가 1점 발생한다.'),
+  SP('공각', 2, '없음', '별1', '자신', 1, '세션 동안 자신이 【진정한 모습】을 해방할 수 있는 횟수가 1회 늘어난다(단, 같은 마법전 동안 【진정한 모습】을 두 번 해방할 수는 없다). 또, 세션을 개시할 때 【일시적 마력】을 1점 획득한다.')];
 const EMAG = [SP('재의 장벽', 2, '중력', '없음', '자신', 0, '방어력 +1.', '', '', 0, 0), SP('잿빛 손', 0, '살', '별1', '자신', 1, '잿빛 손을 소환한다.', '', SVG('#666'), 0, 1),
   SP('망각의 장', 1, '추억', '꿈2', '1체', 2, '목표의 【마력】을 1D6점 감소시킨다.', '잊어라, 잿빛 속으로', '', 0, 1), SP('책갈피 봉인', 1, '수수께끼', '어둠1', '1체', 0, '목표의 마법 하나를 봉인한다.', '', '', 0, 2),
   SP('백화사전', 2, '없음', '없음', '자신', 0, '지정특기 대신 다른 특기를 쓸 때, 목표치는 칸 수를 절반으로 나눈 값(올림)에 5를 더한 수치가 된다.', '', '', 0, null)];
@@ -702,28 +732,31 @@ const bonus = () => { const o = fx();
 // 🎲: 최종치만큼 D6 (합계 없이 눈만)
 const rollStat = id => { const n = statF(id), lab = { atk: '공격력', def: '방어력', src: '근원력' }[id], d = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 6));
   card(lab, n + 'D6', n ? '<div class="rs">' + d.map(x => '<span class="d6">' + x + '</span>').join('') + '</div>' : '<div class="dn">굴릴 주사위 없음</div>'); };
-// ── 주권: 원형 = 소환 마법이 부른 것. 특기 · 레벨 · 이펙트는 소환 마법(장서 데이터)에서 채움
-//    저항 목표치 = 5 + 원형 특기에서 주문 지정특기까지 거리(특기 리스트와 같은 셈) · 【워드X】 이고 주문이 같은 영역이면 X 와 비교해 낮은 쪽
-const G = (n, sp, s, lv, fx, on, perm, dmg, m) => ({ n, sp, s, lv, fx, on, perm, dmg: dmg || 0, m: m || '' });
-const JKS = { n: [G('바람의 정령', '정령 소환', '바람', 1, '【블록2】', 1, 1, 0, '선도자 정령 — 늘 곁에'), G('눈물의 정령', '긴급 소환', '눈물', 1, '【블록2】', 1, 0, 1), G('', '', '', '', '', 0, 0)],
-  y: [G('잿빛 손', '잿빛 손', '살', 1, '【추가 대미지1】', 1, 0)],
-  e: [G('잿빛 손', '잿빛 손', '살', 1, '【추가 대미지1】', 1, 0), G('이빨의 기사', '기사 소환', '이빨', 2, '【블록1】 【추가 대미지1】 【부스트1】', 1, 0, 0, '단장 「재의 표지」가 부름'), G('', '', '', '', '', 0, 0)] };
+// ── 주권: 원형 관리 — 사역 · 상시 · 특기 · 레벨 · 이펙트 8종
+//    저항 목표치 = 5 + 원형 특기에서 주문 지정특기까지 거리. 원형도 영역(특기가 있는 영역)이 있어 그 영역 양옆 갭은 셈에서 뺌
+//    【워드X】 이고 주문 지정특기가 원형 영역이면 X 와 비교해 낮은 쪽
+const EFX = ['블록', '추가 대미지', '부스트', '캐스트', '워드', '마나', '플러스', '마이너스'];
+const G = (n, s, lv, e, on, perm, m) => ({ n, s, lv, e: e || {}, on, perm, m: m || '' });
+const JKS = { n: [G('바람의 정령', '바람', 1, { 블록: 2 }, 1, 1, '선도자 정령 — 늘 곁에'), G('눈물의 정령', '눈물', 1, { 블록: 2 }, 1, 0), G('이계의 처녀', '이계', 2, { 블록: 1, 캐스트: 1, 워드: 7 }, 0, 0)],
+  y: [G('잿빛 손', '살', 1, { '추가 대미지': 1 }, 1, 0)],
+  e: [G('잿빛 손', '살', 1, { '추가 대미지': 1 }, 1, 0), G('이빨의 기사', '이빨', 2, { 블록: 1, '추가 대미지': 1, 부스트: 1 }, 1, 0, '단장 「재의 표지」가 부름'), G('', '', '', {}, 0, 0)] };
 JKS.b = JKS.n;
 const skPos = n => { n = String(n || '').replace(/[《》\s]/g, ''); for (let f = 0; f < 6; f++) { const r = SK[f].indexOf(n); if (r >= 0) return [f, r]; } return null; };
+// 가로 거리: 영역 하나 옆으로 = 2(칸 + 갭) — 영역 A 양옆 갭은 없는 셈(1)
+const hdist = (f1, f2, A) => { let d = 0; for (let x = Math.min(f1, f2); x < Math.max(f1, f2); x++) d += x === A || x + 1 === A ? 1 : 2; return d; };
 const resist = (g, sp) => { const a = skPos(g.s), b = skPos(sp); if (!a || !b) return null;
-  let t = Math.min(12, 5 + Math.abs(a[1] - b[1]) + Math.abs(a[0] - b[0]) * 2), w = 0; const wd = /【워드\s*(\d+)】/.exec(g.fx || '');
-  if (wd && a[0] === b[0] && +wd[1] < t) { t = +wd[1]; w = 1; } return { t, w }; };
+  let t = Math.min(12, 5 + Math.abs(a[1] - b[1]) + hdist(a[0], b[0], a[0])), w = 0; const wd = num(g.e['워드']);
+  if (wd && a[0] === b[0] && wd < t) { t = wd; w = 1; } return { t, w }; };
 const jkSpells = () => (T === 'e' ? EMAG : T === 'y' ? YLIB.slice(0, slots('ylib')) : LIB).filter(L => L.t === 0 && (L.n || '').trim());
 const drawJk = () => {
   const show = T !== 'y' || jkSpells().length > 0; $('jk').hidden = !show; if (!show) return;
-  const L = JKS[T], src = Math.min(7, srcNet()), on = L.filter(g => g.on && g.n).length, sps = jkSpells(), sp = $('jkSp').value;
+  const L = JKS[T], src = Math.min(7, srcNet()), on = L.filter(g => g.on && g.n).length, sp = $('jkSp').value;
   $('jkSlot').innerHTML = Array.from({ length: 7 }, (_, i) => '<i class="' + [i < on && 'on', i >= src && 'x'].filter(Boolean).join(' ') + '"></i>').join('');
   $('jkC').className = 'jkc' + (on > src ? ' over' : ''); $('jkC').innerHTML = '사역 <b>' + on + '</b> / 근원력 <b>' + src + '</b>';
-  $('jkl').innerHTML = L.map((g, i) => { const bl = /【블록\s*(\d+)】/.exec(g.fx || ''), dead = bl && g.dmg >= +bl[1], r = resist(g, sp);
-    const opts = ['<option value="">—</option>', ...sps.map(x => x.n), ...(g.sp && !sps.some(x => x.n === g.sp) ? [g.sp] : [])].map(x => x.startsWith('<') ? x : '<option' + (x === g.sp ? ' selected' : '') + '>' + x + '</option>').join('');
-    return '<div class="jr' + (dead ? ' dead' : '') + '" data-i="' + i + '"><span class="c"><i class="ck jon' + (g.on ? ' on' : '') + '" title="사역 중"></i></span><span class="c"><i class="ck jperm' + (g.perm ? ' on' : '') + '" title="상시 — 탈것 · 선도자 정령처럼 늘 데리고 다님"></i></span>'
-      + ta(g.n, 'jn', '원형 이름') + '<select class="jsp" aria-label="소환 마법">' + opts + '</select><input class="c js" value="' + g.s + '" aria-label="특기"><input class="c jlv" value="' + g.lv + '" aria-label="레벨"><input class="jfx" value="' + g.fx + '" aria-label="이펙트">'
-      + '<span class="jd"><input class="jdm" value="' + (g.n ? g.dmg : '') + '" aria-label="입은 대미지">' + (bl ? '<small>/' + bl[1] + '</small>' : '') + '</span>'
+  $('jkl').innerHTML = L.map((g, i) => { const r = resist(g, sp);
+    return '<div class="jr" data-i="' + i + '"><span class="c"><i class="ck jon' + (g.on ? ' on' : '') + '" title="사역 중"></i></span><span class="c"><i class="ck jperm' + (g.perm ? ' on' : '') + '" title="상시 — 탈것 · 선도자 정령처럼 늘 데리고 다님"></i></span>'
+      + ta(g.n, 'jn', '원형 이름') + '<input class="c js" value="' + g.s + '" aria-label="특기"><input class="c jlv" value="' + g.lv + '" aria-label="레벨">'
+      + EFX.map(k => k === '캐스트' ? '<span class="c"><i class="ck jcast' + (g.e[k] ? ' on' : '') + '" title="캐스트"></i></span>' : '<input class="ef" data-e="' + k + '" value="' + (g.e[k] || '') + '" aria-label="' + k + '">').join('')
       + '<span class="jrs">' + (r ? '<em' + (r.w ? ' class="w" title="워드"' : '') + '>' + r.t + '</em><button type="button" class="sroll" title="저항판정 (2D6)" aria-label="저항판정"><i class="dice"></i></button>' : '<em class="ty">—</em>') + '</span>'
       + '<div class="jm">' + ta(g.m, '', '메모 (탈것 · 선도자 정령 등)') + '</div></div>'; }).join('');
 };
@@ -733,22 +766,33 @@ const body2 = (a, b) => { const t = a + b, m = a === b ? ' mz c' + a : '';
     + (t <= FUM ? '<button class="cbtn" type="button"><i class="dice"></i>펌블 표</button>' : t >= SPC ? '<button class="cbtn" type="button"><i class="dice"></i>1D6</button>' : '') + '</div>'; };
 const d6 = () => 1 + Math.floor(Math.random() * 6);
 $('jkSp').addEventListener('input', drawJk);
-$('jkAdd').addEventListener('click', () => { JKS[T].push(G('', '', '', '', '', 0, 0)); drawJk(); });
+$('jkAdd').addEventListener('click', () => { JKS[T].push(G('', '', '', {}, 0, 0)); drawJk(); });
 $('jkl').addEventListener('click', e => { const jr = e.target.closest('.jr'); if (!jr) return; const g = JKS[T][+jr.dataset.i];
-  if (e.target.matches('.jon')) g.on = g.on ? 0 : 1; else if (e.target.matches('.jperm')) g.perm = g.perm ? 0 : 1;
+  if (e.target.matches('.jon')) g.on = g.on ? 0 : 1; else if (e.target.matches('.jperm')) g.perm = g.perm ? 0 : 1; else if (e.target.matches('.jcast')) g.e['캐스트'] = g.e['캐스트'] ? 0 : 1;
   else if (e.target.closest('.sroll')) { const r = resist(g, $('jkSp').value); card('《' + g.n + '》 저항판정', '목표치 ' + r.t + (r.w ? ' · 워드' : ''), body2(d6(), d6())); return; }
   else return; drawJk(); });
 $('jkl').addEventListener('change', e => { const jr = e.target.closest('.jr'); if (!jr) return; const g = JKS[T][+jr.dataset.i], v = e.target.value;
-  if (e.target.matches('.jsp')) { g.sp = v; const L = jkSpells().find(x => x.n === v);
-    if (L) { if (L.s && L.s !== '가변') g.s = L.s; const lv = /레벨\s*(\d+)/.exec(L.e); if (lv) g.lv = lv[1];
-      const fx = (L.e.match(/【[^】]+】/g) || []).filter(x => /블록|추가 대미지|부스트|캐스트|워드|마나|플러스|마이너스/.test(x)); if (fx.length) g.fx = fx.join(' ');
-      const nm = /「\(특기명\)의\s*([^」]+)」/.exec(L.e), base = nm ? nm[1] : v.replace(/\s*소환$/, ''); g.n = nm && g.s ? g.s + '의 ' + base : base; } }
-  else if (e.target.matches('.jn')) g.n = v; else if (e.target.matches('.js')) g.s = v; else if (e.target.matches('.jlv')) g.lv = v; else if (e.target.matches('.jfx')) g.fx = v;
-  else if (e.target.matches('.jdm')) g.dmg = num(v); else if (e.target.closest('.jm')) { g.m = v; return; } else return; drawJk(); });
+  if (e.target.matches('.jn')) g.n = v; else if (e.target.matches('.js')) g.s = v; else if (e.target.matches('.jlv')) g.lv = v; else if (e.target.matches('.ef')) g.e[e.target.dataset.e] = v.trim();
+  else if (e.target.closest('.jm')) { g.m = v; return; } else return; drawJk(); });
+// ── 핸드아웃: 앞면(F) · 뒷면(K) 카드
+const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const HO = { F: [{ no: 'PC1', t: '시라토리 유키', b: '추천 경력: 서경\n\n당신은 대도서관의 견습 서경이다. 어느 밤, 서고 깊은 곳에서 재가 흩날리는 소리를 들었다.\n\n사명: 《잿빛 연대기》를 봉인한다.' }],
+  K: [{ no: 'PC1', t: '비밀', b: '당신의 언니 아야는 《잿빛 연대기》의 단장에 빙의되어 있다.' }] };
+const drawHo = k => { $('ho' + k).innerHTML = HO[k].map((h, i) => '<div class="hc' + (k === 'K' ? ' bk' : '') + '" data-i="' + i + '"><div class="hh"><input class="no" value="' + esc(h.no) + '" aria-label="번호" placeholder="PC"><input class="tt" value="' + esc(h.t) + '" aria-label="제목" placeholder="제목">'
+  + '<button type="button" class="ic hbub" title="채팅에 올리기" aria-label="채팅에 올리기">' + BUB + '</button><button type="button" class="hdel" title="지우기" aria-label="지우기">×</button></div>'
+  + '<div class="hb"><textarea aria-label="' + (k === 'K' ? '뒷면' : '앞면') + ' 내용">' + esc(h.b) + '</textarea></div><div class="hf">' + (k === 'K' ? 'SECRET' : 'HANDOUT') + '</div></div>').join(''); };
+['F', 'K'].forEach(k => { drawHo(k);
+  $('ho' + k).addEventListener('input', e => { const hc = e.target.closest('.hc'); if (!hc) return; const h = HO[k][+hc.dataset.i];
+    if (e.target.matches('.no')) h.no = e.target.value; else if (e.target.matches('.tt')) h.t = e.target.value; else h.b = e.target.value; });
+  $('ho' + k).addEventListener('click', e => { const hc = e.target.closest('.hc'); if (!hc) return; const i = +hc.dataset.i, h = HO[k][i];
+    if (e.target.closest('.hdel')) { HO[k].splice(i, 1); drawHo(k); }
+    else if (e.target.closest('.hbub')) card(esc(h.no) + ' 핸드아웃' + (h.t ? ' · ' + esc(h.t) : ''), k === 'K' ? '뒷면' : '앞면', '<div class="fx" style="border-top:0;padding-top:0;white-space:pre-wrap">' + esc(h.b) + '</div>'); }); });
+document.querySelectorAll('[data-hadd]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.hadd; HO[k].push({ no: 'PC' + (HO[k].length + 1), t: '', b: '' }); drawHo(k); }));
+document.querySelectorAll('[data-hmod]').forEach(b => b.addEventListener('click', () => { $('ho' + b.dataset.hmod).classList.toggle('mod'); }));
 // 1D6 ~ 6D6
 document.querySelectorAll('[data-nd]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.nd, d = Array.from({ length: n }, d6);
   card(n + 'D6', '', n === 2 ? body2(d[0], d[1]) : '<div class="rs">' + d.map(x => '<span class="d6">' + x + '</span>').join('') + (n > 1 ? '<span class="tot"><small>=</small>' + d.reduce((a, x) => a + x, 0) + '</span>' : '') + '</div>'); }));
-const drawAll = () => { drawSpells('lib'); drawSpells('emag'); drawSpells('ylib'); drawGrid(); drawMp(); bonus(); drawJk(); };
+const drawAll = () => { drawSpells('lib'); drawSpells('emag'); drawSpells('ylib'); drawGrid(); drawMp(); bonus(); drawJk(); drawTf(); };
 ['lib', 'emag', 'ylib'].forEach(key => {
   $(key).addEventListener('click', e => {
     const mi = e.target.closest('.mi'); if (!mi) return; const i = +mi.dataset.i, L = LISTS[key][i], k = key + '-' + i;
