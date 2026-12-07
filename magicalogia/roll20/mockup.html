@@ -31,6 +31,9 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .sheet{width:830px;background:var(--paper);border:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:12px;font-size:14.3px}
 .fl{font-style:normal;font-size:12px;margin-right:2px}
 .ck{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-2px;background:var(--paper);flex:none;cursor:pointer}.ck.on{background:var(--ink)}
+.a1 .ck.on,.gt .ck.on,.f .tf.on,.jr .ck.on{background:var(--paper);position:relative}
+.a1 .ck.on::after,.gt .ck.on::after,.f .tf.on::after,.jr .ck.on::after{content:"";position:absolute;left:34%;top:2%;width:34%;height:68%;border:solid var(--ink);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.f .tf+.tf{margin-left:-5px}
 .dice{display:inline-block;width:15px;height:15px;border:1.3px solid currentColor;border-radius:3px;position:relative;vertical-align:-3px;flex:none}
 .dice::after{content:"";position:absolute;left:4px;top:4px;width:3px;height:3px;border-radius:50%;background:currentColor;box-shadow:-2.5px -2.5px 0 currentColor,2.5px 2.5px 0 currentColor}
 .ty{font-size:11.5px;color:var(--sub)}
@@ -50,7 +53,7 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .pr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
 .pr3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}.pr3 .f{flex-wrap:nowrap;column-gap:3px}.pr3 .f>b{font-size:12.1px}.pr3 .f .in{flex:1 1 0;min-width:10px}.pr3 .bn{flex:none}
 .pr4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;column-gap:10px;margin-top:4px}.pr4 .f{flex-wrap:nowrap;column-gap:4px}.pr4 .f .in{flex:0 0 16px;min-width:0;text-align:center}.pr4 .bn{flex:none;border:0;padding:0;font:600 11.5px/1 var(--sans);color:var(--sub)}.pr4 .bn.z{color:var(--ghost)}
-.pr4 .eq{font:700 19px/1 var(--sans);white-space:nowrap}.pr4 .eq i{font:400 12px var(--sans);color:var(--sub);font-style:normal;margin-right:3px}.pr4 .sroll{margin-left:2px;align-self:center}.pr4 .sroll .dice{width:17px;height:17px}.pr4 .sroll .dice::after{left:5px;top:5px}
+.pr4 .eq{font:700 19px/1 var(--sans);white-space:nowrap}.pr4 .eq i{font:400 12px var(--sans);color:var(--sub);font-style:normal;margin-right:3px}.pr4 .sroll{margin-left:-1px;align-self:center}.pr4 .sroll .dice{width:17px;height:17px}.pr4 .sroll .dice::after{left:5px;top:5px}
 .fb .st{margin-top:4px;border-bottom:0}
 /* 칸 밑줄: 룰북처럼 물결 (임시 이름 ~ 공방근) */
 .fb .f:not(.st){border-bottom-color:transparent;position:relative}.fb .f:not(.st)::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--sub);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5q1.5-1.7 3 0t3 0' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") left center/6px 3px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='3'%3E%3Cpath d='M0 1.5q1.5-1.7 3 0t3 0' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") left center/6px 3px repeat-x}
@@ -97,13 +100,14 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .sk td em.mod{color:var(--ink);font-weight:700;text-decoration:underline}
 .sk td.scf{background:var(--cell);color:var(--line)}.sk td.scf .ck{border-color:var(--line)}.sk td.scf em{color:var(--sub)}
 .sk td.gap{width:7px;padding:0;background:repeating-linear-gradient(135deg,var(--paper) 0 3px,var(--faint) 3px 4px)}
-.sk td.mis{background:var(--cell);color:var(--line)}.sk td.mis .ck{background:var(--ink);color:var(--paper)}.sk td.mis .nmx{border-color:var(--line)}
+.sk td.mis{background:var(--cell);color:var(--line)}.sk td.mis em{color:var(--ink);font-weight:700}.sk td.mis .ck{background:var(--ink);color:var(--paper)}.sk td.mis .nmx{border-color:var(--line)}
 .sk .ft{display:flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border-top:2px solid var(--ink);font:500 13.2px/28px var(--sans);padding-right:8px}
 .sk .ft .lb2{align-self:stretch;background:var(--ink);color:var(--paper);padding:0 24px 0 12px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);white-space:nowrap}
 .sk .ft .soulin{width:120px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;font:700 13.2px var(--sans);padding:0}
 
 .sroll{display:inline-flex;align-items:center;border:0;background:none;color:var(--ink);padding:0 2px;cursor:pointer}.sroll .dice{width:15px;height:15px;border-width:1.3px}.sroll .dice::after{left:4px;top:4px;width:3px;height:3px;box-shadow:-2.5px -2.5px 0 currentColor,2.5px 2.5px 0 currentColor}
 .btn .dice{width:11px;height:11px;border-width:1px}.btn .dice::after{left:3px;top:3px;width:2px;height:2px;box-shadow:-2px -2px 0 currentColor,2px 2px 0 currentColor}
+.sk .ft .fsr{margin-left:auto;display:flex;gap:12px;font-size:11.5px}.sk .ft .fsr label{display:flex;align-items:center;gap:3px}.sk .ft .fsr input{width:22px;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);text-align:center;padding:0;font:700 13.2px var(--serif)}
 .sk .ft .sc{margin-left:8px;display:flex;align-items:center;gap:3px;font-size:11.5px}.sk .ft .sc input{width:20px;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);text-align:center;padding:0;font:500 13px var(--sans)}
 /* 2단: 칸 덩어리 (596) | 로고 · 드롭다운 · 굴림표 (206) */
 .r2{display:grid;grid-template-columns:596px 206px;gap:8px;align-items:stretch}
@@ -115,10 +119,14 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .lg2 select option{font-family:var(--sans);letter-spacing:0;color:#141414;background:#fff}
 .rt{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--ink);padding:0 2px;height:22px;font-size:12.1px;background:var(--paper);cursor:pointer;white-space:nowrap}
+.nd{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;width:100%}.nd .btn{padding:0;height:21px;font:500 10.5px var(--sans);color:var(--ink)}
 .fs{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;white-space:nowrap;width:100%}.fs .two{display:flex;gap:2px}.fs .two .btn{width:24px;padding:0;font-size:10px}.fs label{display:flex;align-items:baseline;gap:2px}
 .fs input{width:18px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;font:700 13.2px var(--serif);padding:0}
 .fb{display:grid;grid-template-columns:minmax(0,4.3fr) minmax(0,5.7fr);grid-auto-rows:minmax(30px,auto);column-gap:16px;align-content:start}
 .fb .w{grid-column:1/-1}
+.fb .duty{height:30px;min-height:0;flex-wrap:nowrap;align-items:flex-start;align-content:flex-start;padding:0 2px}.fb .duty.dl2{grid-row:span 2;height:60px}
+.fb .duty>b{line-height:31px}.fb .duty .in{field-sizing:fixed;height:100%;min-height:0;line-height:30px;padding:1px 0 0;overflow-y:auto;scrollbar-width:none}.fb .duty .in::-webkit-scrollbar{display:none}
+.fb .duty.dl2::after{height:60px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='30'%3E%3Cpath d='M0 28.5q1.5-1.7 3 0t3 0' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") left bottom/6px 30px repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='30'%3E%3Cpath d='M0 28.5q1.5-1.7 3 0t3 0' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") left bottom/6px 30px repeat}
 .fb .tall3{grid-row:span 2;align-content:flex-start;align-items:flex-start;padding-top:5px}
 .fb .tall3 .in{min-height:54px;line-height:30px;background:repeating-linear-gradient(to bottom,transparent 0 29px,var(--line) 29px 30px)}
 .conds{display:flex;gap:4px 6px;align-items:baseline;flex-wrap:wrap;flex:1}
@@ -149,6 +157,7 @@ input.in{field-sizing:fixed;text-overflow:ellipsis}
 .m1{display:grid;grid-template-columns:minmax(0,1fr) 88px 50px 38px 50px 104px;column-gap:4px;align-items:center;font-size:13.2px}
 .em .hdr{grid-template-columns:30px 96px minmax(0,1fr) 46px 50px 38px 44px 104px}.em .m1{grid-template-columns:96px minmax(0,1fr) 46px 50px 38px 44px 104px}
 .sy .hdr{grid-template-columns:30px 54px minmax(0,1fr) 60px 60px 44px}.sy .m1{grid-template-columns:54px minmax(0,1fr) 60px 60px 44px}
+.ycol{display:flex;flex-direction:column;gap:10px}.yl .hdr{grid-template-columns:30px minmax(0,1fr) 88px 50px 38px 50px}.yl .m1{grid-template-columns:minmax(0,1fr) 88px 50px 38px 50px}
 .mi{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:4px;row-gap:3px;border-bottom:1px solid var(--line);padding:8px 2px 7px}
 .mi>.m1{grid-column:2/-1}.mi>.gt{grid-column:1;display:flex;justify-content:center;align-items:flex-start;padding-top:2px}.mi>.bx{grid-column:2}
 .mi>.th{grid-column:3;grid-row:2/span 3;align-self:start;width:52px;height:52px;border:1px solid var(--line);background:var(--cell) center/cover;margin-top:2px}
@@ -226,12 +235,25 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
 .ml .tg{border-top:1px solid #999;border-bottom:1px solid #999;padding:3px;font-size:.95em;font-weight:bold}
 .ml .spec{padding-top:7px;font-size:.9em}.ml .desc{font-size:13px;padding-top:10px;color:#404040}
 .ml .rec{font:13px 'Noto Serif KR',serif;padding:20px 15px;margin-top:10px;background:#f8f8f8}
+/* 주권 */
+.jkh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 2px 6px;font-size:12.6px;color:var(--sub)}
+.jkslot{display:flex;gap:3px}.jkslot i{width:12px;height:12px;border:1px solid var(--ink);border-radius:50%}.jkslot i.on{background:var(--ink)}.jkslot i.x{border-color:var(--faint)}.jkslot i.x.on{background:var(--m2);border-color:var(--m2)}
+.jkc b{font:700 15px var(--sans);color:var(--ink)}.jkc.over b:first-of-type{color:var(--m2)}
+.jkr{margin-left:auto;display:flex;align-items:baseline;gap:5px}.jkr input{width:70px;border:0;border-bottom:1px solid var(--ink);background:transparent;text-align:center;font:700 13.2px var(--sans);color:var(--ink);padding:0}
+.jk .hdr,.jr{grid-template-columns:30px 30px minmax(0,1.1fr) 104px 50px 34px minmax(0,1.5fr) 50px 58px}
+.jr{display:grid;column-gap:4px;row-gap:2px;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px 4px;font-size:13.2px}
+.jr input,.jr select{width:100%;min-width:0;border:0;border-bottom:1px dotted var(--line);background:transparent;padding:0;font:inherit;color:var(--ink)}
+.jr select{cursor:pointer}.jr select option{color:#141414;background:#fff}.jr .c{text-align:center}.jr>.c:first-child,.jr>.c:nth-child(2){display:flex;justify-content:center}
+.jr .jd{display:flex;align-items:baseline;justify-content:center;gap:2px}.jr .jd input{width:18px;text-align:center}.jr .jd small{color:var(--sub);font-size:11px}
+.jr .jrs{display:flex;align-items:center;justify-content:center;gap:3px}.jr .jrs em{font:700 15px var(--sans);font-style:normal;min-width:16px;text-align:center}.jr .jrs em.w{text-decoration:underline}
+.jr .jm{grid-column:3/-1}.jr .jm .in{font-size:12.1px;color:var(--sub)}
+.jr.dead>:not(:first-child){opacity:.4}
 .note{background:var(--paper);border:1px solid var(--line);padding:10px 12px;font-size:12px;line-height:1.6}
 .note h3{margin:0 0 6px;font-size:13px}.note ol,.note ul{margin:0;padding-left:18px}.note li{margin-bottom:3px}
 .note table{border-collapse:collapse;width:100%;font-size:11.5px;margin-top:4px}.note td{border-bottom:1px solid var(--faint);padding:2px 3px;vertical-align:top}.note td:first-child{white-space:nowrap;font-weight:700}
 </style>
 
-<h1 class="pg">마기카로기아 Roll20 시트 — 목업 19판</h1>
+<h1 class="pg">마기카로기아 Roll20 시트 — 목업 20판</h1>
 <p class="pg">눌러 볼 수 있는 것: 로고 아래 드롭다운(일반 · 서적경 · 예행자 · 에너미) · 상태의 불운 · 봉인 숫자 · 관계의 「상흔」 · 충전 동그라미와 에이드 네모 · 장서 아래 <b>간이 장비 규칙</b> · (에너미) <b>무한의 마소</b> · 진정한 모습 해방 2칸 · 혼의 특기 [판정]. 장서 이름이 자동 반영 목록(오른쪽 표)에 있으면 시트에 바로 반영됩니다. 공격력 · 방어력 · 근원력 옆 🎲 = 최종치만큼 D6. 맨 아래에 채팅 카드 비교. 적힌 값은 모두 예시입니다.</p>
 
 <div class="wrap">
@@ -259,7 +281,7 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <span class="arc"></span>
       <select id="type" aria-label="시트 종류"><option value="n">CHARACTER SHEET</option><option value="b">서적경 CHARACTER SHEET</option><option value="y">예행자 CHARACTER SHEET</option><option value="e">ENEMY SHEET</option></select>
       <div class="rt"><span class="btn"><i class="dice"></i>랜덤 특기</span><span class="btn"><i class="dice"></i>장면 표</span><span class="btn"><i class="dice"></i>펌블 표</span><span class="btn"><i class="dice"></i>상태이상 표</span><span class="btn"><i class="dice"></i>사건표</span><span class="btn"><i class="dice"></i>운명 변전 표</span></div>
-      <div class="fs"><span class="two"><span class="btn">1D6</span><span class="btn">2D6</span><span class="btn">3D6</span></span><label>펌블치<input value="2" aria-label="펌블치"></label><label>스페셜치<input value="12" aria-label="스페셜치"></label></div>
+      <div class="nd"><button type="button" class="btn" data-nd="1">1D6</button><button type="button" class="btn" data-nd="2">2D6</button><button type="button" class="btn" data-nd="3">3D6</button><button type="button" class="btn" data-nd="4">4D6</button><button type="button" class="btn" data-nd="5">5D6</button><button type="button" class="btn" data-nd="6">6D6</button></div>
     </div>
   </div>
 
@@ -277,10 +299,16 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <div class="hdr"><span></span><span class="l">마법 이름</span><span>타입</span><span>지정특기</span><span>코스트</span><span>목표</span><span class="l">충전</span></div>
       <div id="lib"></div>
       <div class="add"><span>Modify</span><span data-add="lib">+Add</span><span class="opt"><label><i class="ck" data-opt="easy"></i>간이 장비 규칙</label></span></div></div>
-    <div class="mg sy" data-show="y"><div class="ban"><b>소양</b></div>
+    <div class="ycol" data-show="y">
+    <div class="mg sy"><div class="ban"><b>소양</b></div>
       <div class="hdr"><span></span><span>속성</span><span class="l">설정</span><span>설정 강도</span><span>특기</span><span>조력</span></div>
       <div id="sy"></div>
       <div class="add"><span>Modify</span><span>+Add</span></div></div>
+    <div class="mg yl"><div class="ban"><b>장서</b></div>
+      <div class="hdr"><span></span><span class="l">마법 이름</span><span>타입</span><span>지정특기</span><span>코스트</span><span>목표</span></div>
+      <div id="ylib"></div>
+      <div class="add"><span>Modify</span><span data-add="ylib">+Add</span></div></div>
+    </div>
     <div class="mg em" data-show="e"><div class="ban"><b>마법</b></div>
       <div class="hdr"><span></span><span class="l">단장</span><span class="l">마법 이름</span><span>타입</span><span>지정특기</span><span>코스트</span><span>목표</span><span class="l">충전</span></div>
       <div id="emag"></div>
@@ -316,6 +344,15 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
         <div class="q"><span class="qt"><button type="button" class="ic qi" title="그림 주소 펴기 · 접기" aria-label="그림 주소"><svg viewBox="0 0 13 11"><rect x="1" y="1" width="11" height="9" fill="none" stroke="currentColor"/><path d="M2 9l3-3.5 2 2 1.5-1.5L11 9z" fill="currentColor"/><circle cx="9" cy="3.6" r="1" fill="currentColor"/></svg></button></span><b><i class="fl">⚜</i>관계자/물건</b><small>(관계 깊은 인물, 〈금서〉, 아이템과 어떤 관계인가?)</small><textarea class="in tall"></textarea><input class="qurl" value="" placeholder="image url (http://...)" aria-label="관계자/물건 그림 주소" hidden></div>
       </div>
     </div></details>
+
+  <!-- 주권: 원형 관리 (모든 시트 · 예행자는 소환 마법이 있을 때만) -->
+  <details class="jk" id="jk" open><summary><div class="ban"><b>주권</b></div></summary>
+    <div class="jkh"><span class="jkslot" id="jkSlot" title="한 번에 사역할 수 있는 원형 = 【근원력】"></span><span class="jkc" id="jkC"></span>
+      <label class="jkr">저항판정 — 주문의 지정특기<input id="jkSp" value="흐름" aria-label="저항할 주문의 지정특기"></label></div>
+    <div class="hdr"><span>사역</span><span>상시</span><span class="l">원형</span><span>소환 마법</span><span>특기</span><span>레벨</span><span class="l">이펙트</span><span>대미지</span><span>저항</span></div>
+    <div id="jkl"></div>
+    <div class="add"><span>Modify</span><span id="jkAdd">+Add</span></div>
+  </details>
 
   <!-- 맨 아래: 시나리오 메모 · NPC 관리 (에너미) — 에너미 일러스트도 여기 -->
   <div data-show="e"><div class="ban"><b>시나리오</b></div>
@@ -387,6 +424,15 @@ table.ls{border-collapse:collapse;width:100%;table-layout:fixed}
       <li>시트에 없는 판정 — 조사 · 사건 · 조율 · 저항 · 운명 개입 판정 보정(비밀 열쇠 · 인맥 · 저항 · 제복 · 구제), 마법전 · 원형 관련 효과</li>
       <li>GM 판단 · 1회 제한 — 위장 · 문예 · 흉조 · 고양이 귀 · 재도전 등</li>
     </ul>
+    <h3 style="margin-top:10px">20판</h3>
+    <ol>
+      <li>의무 · 불행: 줄 수 고정(서적경 1줄 · 나머지 2줄). 글은 얼마든지(줄바꿈도) — 스크롤바 없이 스와이프 · 방향키로 넘겨 봄.</li>
+      <li>운명의 힘 · 주구 영창 · 진정한 모습 · 주권 체크 = V 표시. 진정한 모습 두 칸 바짝, 공방근 최종치 ↔ 🎲 3px.</li>
+      <li>불운 특기: 목표치가 스페셜치로(스페셜이어야 성공). 다른 특기 목표치는 그대로.</li>
+      <li>펌블치 · 스페셜치 → 특기 리스트 아래 띠 오른쪽. 로고 밑은 1D6 ~ 6D6.</li>
+      <li>주권(배경 아래, 접기): 원형 사역 · 상시 · 소환 마법에서 특기 · 레벨 · 이펙트 채움 · 대미지(블록 넘으면 파괴) · 저항 목표치 자동 + 🎲. 사역 수 = 근원력까지(넘으면 빨강).</li>
+      <li>예행자: 관계 속성이 「장서」 · 「마법」인 앵커마다 장서 1칸(이름 따라감) — 충전 없음 · 주구 영창 있음. 소환 마법이 있으면 주권이 생김.</li>
+    </ol>
     <h3 style="margin-top:10px">19판</h3>
     <ol>
       <li>칸 밑줄 = 물결(작고 촘촘하게 · 조금 연하게), 비교 단추 걷음. 공방근 · 계제 · 상태 줄의 실선은 모두 걷음.</li>
@@ -479,7 +525,7 @@ Object.values(ST).forEach(o => { o.got = new Set(o.got); });
 let S = ST.n;
 const OPT = { easy: 0, inf: 0 };
 const CONDS = new Set(['타짐']);
-let soulCost = 1, trueN = 1, misN = 0, sealN = 1, SCARS = new Set();
+let FUM = 2, SPC = 12, soulCost = 1, trueN = 1, misN = 0, sealN = 1, SCARS = new Set();
 const MIS = new Set(), SEAL = new Set(['lib-1']);
 // ── 장서 데이터에서 시트가 알아서 반영하는 장비 (이름 → 효과)
 const AUTO = {
@@ -488,10 +534,10 @@ const AUTO = {
   '장정': { reset: 2 }, '백화사전': { half: 1 } };
 // 장비가 켜져 있나: 간이 장비 규칙 · 무한의 마소(에너미)면 충전 없이도 · 아니면 코스트 없음 · 충전 = 코스트(괴완 · 환기는 정확히 2)
 const isOn = L => { const a = AUTO[(L.n || '').trim()]; if (!a || L.t !== 2) return false;
-  if (OPT.easy || (T === 'e' && OPT.inf)) return true;
+  if (OPT.easy || (T === 'e' && OPT.inf) || T === 'y') return true;
   const need = a.exact || num(L.c); return need ? L.ch === need : true; };
-const fx = () => { const list = T === 'e' ? EMAG : LIB, o = { d3: {}, mod: { 0: 0, 1: 0 }, atk: 0, def: 0, src: 0, trueMp: 0, skill: [], gold: 0, hwa: 0, tyak: 0, reset: 0, half: 0 };
-  if (T !== 'y') list.forEach(L => { if (!isOn(L)) return; const a = AUTO[L.n.trim()];
+const fx = () => { const list = T === 'e' ? EMAG : T === 'y' ? YLIB.slice(0, slots('ylib')) : LIB, o = { d3: {}, mod: { 0: 0, 1: 0 }, atk: 0, def: 0, src: 0, trueMp: 0, skill: [], gold: 0, hwa: 0, tyak: 0, reset: 0, half: 0 };
+  list.forEach(L => { if (!isOn(L)) return; const a = AUTO[L.n.trim()];
     if (a.d3 != null) o.d3[a.d3] = 1; if (a.mod) o.mod[a.mod[0]] += a.mod[1]; if (a.skill) o.skill.push(a.skill);
     ['atk', 'def', 'src', 'trueMp', 'gold', 'hwa', 'tyak', 'reset', 'half'].forEach(k => { if (a[k]) o[k] += a[k]; }); });
   // 상태이상: 허약 · 병마 · 차단 = 공격력 · 방어력 · 근원력 −1 (장비와 합쳐 최종 보정)
@@ -501,8 +547,8 @@ const srcNet = () => { const o = fx(); return Math.max(0, S.src + o.src + o.srcC
 // ── 칸 덩어리: 2열 한 격자 (w = 두 칸 차지, tall3 = 세 줄)
 const F = (lab, val, extra, cls) => '<div class="f' + (cls ? ' ' + cls : '') + '"><b><i class="fl">⚜</i>' + lab + '</b>' + ta(val) + (extra || '') + '</div>';
 const P2 = (a, b) => '<div class="pr2">' + F(...a) + F(...b) + '</div>';
-// 이어지는 둘째 줄 (의무 · 불행 두 줄)
-const F2 = (val, lab) => '<div class="f w"><b style="visibility:hidden"><i class="fl">⚜</i>' + lab + '</b><span class="dot">·</span>' + ta(val) + '</div>';
+// 의무 · 불행: 줄 수 고정(1 · 2) — 글은 얼마든지, 스크롤바 없이 넘겨 봄
+const DUTY = (lab, val, rows) => '<div class="f w duty' + (rows > 1 ? ' dl2' : '') + '"><b><i class="fl">⚜</i>' + lab + '</b><textarea class="in" rows="' + rows + '" aria-label="' + lab + '">' + val + '</textarea></div>';
 // 공격력 · 방어력 · 근원력: 순수 값 + 자동 보정(장비 · 상태이상) = 최종 · 🎲 = 최종 개수만큼 D6
 const STAT = (lab, id, bn) => '<div class="f"><b><i class="fl">⚜</i>' + lab + '</b><input class="in" id="' + id + '" aria-label="' + lab + ' (순수)">'
   + (bn ? '<span class="bn" id="' + bn + '"></span><span class="eq" id="' + id + 'F"></span><button type="button" class="sroll" data-roll="' + id + '" title="' + lab + ' 최종치만큼 D6" aria-label="' + lab + ' 굴림"><i class="dice"></i></button>' : '') + '</div>';
@@ -521,35 +567,37 @@ const TRUE = () => '<div class="f"><b><i class="fl">⚜</i>진정한 모습</b>'
 const FB = {
   // 왼쪽 = 인계에서의 모습 · 오른쪽 = 마법사로서의 모습
   n: () => [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), F('사회적 신분', '여고생'), TRUE(),
-    P2(['성별', '여'], ['연령', '17']), P2(['경력', '서경 실습생'], ['기관', '대도서관']), F('의무', '· 금서를 봉인한다', '', 'w'), F2('', '의무'), STATS(), STATE(1)],
+    P2(['성별', '여'], ['연령', '17']), P2(['경력', '서경 실습생'], ['기관', '대도서관']), DUTY('의무', '· 금서를 봉인한다', 2), STATS(), STATE(1)],
   b: () => [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), F('사회적 신분', '여고생'), TRUE(),
-    P2(['성별', '여'], ['연령', '17']), P2(['학파', '양서파'], ['신조', '탐구']), F('의무', '· 금서를 봉인한다', '', 'w'), F2('', '의무'), F('특기 사항', '', '', 'w'), STATS(), STATE(1)],
+    P2(['성별', '여'], ['연령', '17']), P2(['학파', '양서파'], ['신조', '탐구']), DUTY('의무', '· 금서를 봉인한다', 1), F('특기 사항', '', '', 'w'), STATS(), STATE(1)],
   y: () => [F('임시 이름', '시라토리 유키'), F('마법명', '《은빛 개똥지빠귀》'), F('일상', '찻집 아르바이트'), F('일상 특기', '미소', '<small>목표치</small><span>5</span>'),
-    P2(['성별', '여'], ['연령', '17']), P2(['경력', '방랑자'], ['기관', '무소속']), F('불행', '· 오래된 친구가 사라졌다', '', 'w'), F2('', '불행'), STATS(STAT('타락치', 'fall')), STATE(1)],
+    P2(['성별', '여'], ['연령', '17']), P2(['경력', '방랑자'], ['기관', '무소속']), DUTY('불행', '· 오래된 친구가 사라졌다', 2), STATS(STAT('타락치', 'fall')), STATE(1)],
   e: () => [F('이름', '《잿빛 연대기》'), F('종류', '금서', '<small>금서 · 단장 · 마법사 · 기타</small>'), F('플레이어', 'GM'), TRUE(),
     F('설명', '재를 먹는 연대기. 도서관 지하에서 풀려났다.', '', 'w tall3'), STATS(), STATE(0)] };
 // ── 특기 리스트: 체크칸 = 습득(이름에 동그라미) · 불운 숫자가 있으면 불운 체크칸 · 상흔 · 불운 −1 · 성냥 · 백화사전
 //    혼의 특기는 66 특기와 따로인 고유 특기 — 입력만 받고 칸에는 표시하지 않는다
 const drawGrid = () => {
-  const o = fx(), got = S.got, pick = misN > MIS.size, misF = new Set([...MIS].map(id => +id.split('-')[0])), SCAR = T === 'e' ? new Set() : SCARS;
+  const o = fx(), got = S.got, pick = misN > MIS.size, SCAR = T === 'e' ? new Set() : SCARS;
   const gp = [...got].map(id => id.split('-').map(Number));
   const tgt = (f, r) => { let b = 99; gp.forEach(([gf, gr]) => { const d = Math.abs(r - gr) + Math.abs(f - gf) * 2; b = Math.min(b, o.half ? Math.ceil(d / 2) : d); }); return gp.length ? Math.min(12, 5 + b) : 12; };
   let h = '<table class="' + (pick ? 'pick' : '') + '"><thead><tr><th class="n"></th>' + FIELDS.map((f, i) => (i ? '<td class="gap"></td>' : '')
-    + '<th class="' + (SCAR.has(i) ? 'scar' : '') + '">' + (SCAR.has(i) ? '<span class="scr" title="상흔 — 이 영역의 마소 · 장서는 못 씀">상흔</span>' : misF.has(i) ? '<span class="hb">−1</span>' : '') + f + '</th>').join('') + '</tr></thead><tbody>';
+    + '<th class="' + (SCAR.has(i) ? 'scar' : '') + '">' + (SCAR.has(i) ? '<span class="scr" title="상흔 — 이 영역의 마소 · 장서는 못 씀">상흔</span>' : '') + f + '</th>').join('') + '</tr></thead><tbody>';
   for (let r = 0; r < 11; r++) h += '<tr><td class="n">' + (r + 2) + '</td>' + FIELDS.map((_, f) => {
     const id = f + '-' + r, g = got.has(id);
-    const sk = o.skill.filter(([a, b]) => a === f && b === r).reduce((a, x) => a + x[2], 0), mod = (misF.has(f) ? 1 : 0) - sk;
-    const tip = [misF.has(f) && '불운 −1', sk && '성냥 +' + sk].filter(Boolean).join(' · ');
+    const sk = o.skill.filter(([a, b]) => a === f && b === r).reduce((a, x) => a + x[2], 0), mod = -sk;
+    const tip = sk ? '성냥 +' + sk : '';
     const ckTip = MIS.has(id) ? '불운 — 누르면 풀림' : pick ? '불운으로 고르기' : '습득';
     return (f ? '<td class="gap"></td>' : '') + '<td class="' + [g && 'got', SCAR.has(f) && 'scf', MIS.has(id) && 'mis'].filter(Boolean).join(' ') + '" data-id="' + id + '"><i class="ck" title="' + ckTip + '">' + (pick || MIS.has(id) ? '불' : '') + '</i><span class="nmx">' + SK[f][r] + '</span>'
-      + '<em' + (mod ? ' class="mod" title="' + tip + '"' : '') + '>' + (tgt(f, r) + mod) + '</em></td>';
+      + (MIS.has(id) ? '<em title="불운 — 스페셜치가 나와야 성공">' + SPC + '</em>' : '<em' + (mod ? ' class="mod" title="' + tip + '"' : '') + '>' + (tgt(f, r) + mod) + '</em>') + '</td>';
   }).join('') + '</tr>';
-  const ft = T === 'y' ? '<span class="lb2">일상 특기 ↪</span><input class="soulin" id="soulIn" value="' + S.soul + '" aria-label="일상 특기"><small>목표치 5</small>'
-    : '<span class="lb2">혼의 특기 ↪</span><input class="soulin" id="soulIn" value="' + S.soul + '" aria-label="혼의 특기"><button type="button" class="sroll" title="혼의 특기로 판정 — 차감 마력만큼 【마력】을 뺌" aria-label="혼의 특기로 판정"><i class="dice"></i></button><label class="sc">차감 마력<input id="soulCost" value="' + soulCost + '" aria-label="차감 마력"></label>';
+  const ft = T === 'y' ? '<span class="lb2">일상 특기 ↪</span><input class="soulin" id="soulIn" value="' + S.soul + '" aria-label="일상 특기"><small>목표치 5</small><span class="fsr"><label>펌블치<input id="fumN" value="' + FUM + '" aria-label="펌블치"></label><label>스페셜치<input id="spcN" value="' + SPC + '" aria-label="스페셜치"></label></span>'
+    : '<span class="lb2">혼의 특기 ↪</span><input class="soulin" id="soulIn" value="' + S.soul + '" aria-label="혼의 특기"><button type="button" class="sroll" title="혼의 특기로 판정 — 차감 마력만큼 【마력】을 뺌" aria-label="혼의 특기로 판정"><i class="dice"></i></button><label class="sc">차감 마력<input id="soulCost" value="' + soulCost + '" aria-label="차감 마력"></label><span class="fsr"><label>펌블치<input id="fumN" value="' + FUM + '" aria-label="펌블치"></label><label>스페셜치<input id="spcN" value="' + SPC + '" aria-label="스페셜치"></label></span>';
   $('skw').innerHTML = h + '</tbody></table><div class="ft">' + ft + '</div>';
 };
 $('skw').addEventListener('change', e => { if (e.target.id === 'soulIn') { S.soul = e.target.value; drawGrid(); } });
-$('skw').addEventListener('input', e => { if (e.target.id === 'soulCost') soulCost = num(e.target.value); });
+$('skw').addEventListener('input', e => { if (e.target.id === 'soulCost') soulCost = num(e.target.value);
+  else if (e.target.id === 'fumN') FUM = num(e.target.value);
+  else if (e.target.id === 'spcN') { SPC = num(e.target.value); document.querySelectorAll('.sk td.mis em').forEach(x => { x.textContent = SPC; }); } });
 $('skw').addEventListener('click', e => {
   if (e.target.closest('.sroll')) { S.mp = Math.max(0, S.mp - soulCost); drawMp(); return; }
   const ck = e.target.closest('td .ck'); if (!ck) return; const id = ck.parentElement.dataset.id;
@@ -587,7 +635,7 @@ $('mpReset').addEventListener('click', () => { const d = 1 + Math.floor(Math.ran
   card('마력 결정', '근원력 + 1D6', '<div class="rs"><span class="d6">' + d + '</span><span class="tot"><small>+ ' + sv + ' =</small>' + v + '</span></div><div class="dn">【마력】 <b>' + S.mp + ' / ' + S.max + '</b>' + (up ? ' · 장정 최대치 +' + up : '') + '</div>'); });
 // ── 관계 10줄: 앞 체크 = 운명의 힘 사용 · 상흔 = 운명 · 속성 중 하나가 「상흔」 + 다른 쪽이 영역 이름
 $('anc').innerHTML = [['시라토리 아야', 3, '혈연', '언니. 유키가 마법사가 된 걸 모른다.', 0], ['대도서관 사서 레이 선생님', 2, '존경', '스승', 1], ['잿빛 남자', '상흔', '꿈', '첫 마법전에서 잃은 꿈의 조각', 0],
-  ['은의 열쇠', 1, '유물', '대도서관이 맡긴 열쇠', 0, '수호'], ['붕대', 2, '아이템', '【마력】 1점 회복', 0], ...Array(5).fill(['', '', '', '', 0])]
+  ['은의 열쇠', 1, '유물', '대도서관이 맡긴 열쇠', 0, '수호'], ['붕대', 2, '아이템', '【마력】 1점 회복', 0], ['잿빛 손', 1, '장서', '《잿빛 연대기》에게서 빼앗은 단장', 0], ...Array(4).fill(['', '', '', '', 0])]
   .map(([n, f, a, t, s, w]) => '<div class="ar"><div class="a1"><i class="ck' + (s ? ' on' : '') + '" title="운명의 힘을 썼다"></i><input value="' + n + '" title="' + n + '" aria-label="앵커 이름"><input class="fate" value="' + f + '" aria-label="운명"><input class="att" value="' + a + '" aria-label="속성">'
     + '<button class="ic" title="설정을 채팅에" aria-label="설정을 채팅에">' + BUB + '</button></div><div class="a2">' + ta(t, '', '설정') + '</div><div class="a3" hidden><small>욕구</small>' + ta(w || '', '', '토벌 · 수호 · 창조 …') + '</div></div>').join('');
 // 운명 · 속성에 따라: 유물 → 욕구 줄, 속성 아이템 → 「효과」 칸 · 운명 칸 = 소지 개수
@@ -598,7 +646,7 @@ const relForm = () => document.querySelectorAll('#anc .ar').forEach(ar => { cons
 const scars = () => { SCARS = new Set();
   document.querySelectorAll('#anc .ar').forEach(ar => { const f = ar.querySelector('.fate').value.trim(), a = ar.querySelector('.att').value.trim();
     const fi = f === '상흔' ? FIELDS.indexOf(a) : a === '상흔' ? FIELDS.indexOf(f) : -1; ar.classList.toggle('scar', fi >= 0); if (fi >= 0) SCARS.add(fi); }); };
-$('anc').addEventListener('input', () => { scars(); relForm(); drawGrid(); });
+$('anc').addEventListener('input', () => { scars(); relForm(); drawAll(); });
 $('anc').addEventListener('click', e => { if (e.target.matches('.ck')) e.target.classList.toggle('on'); });
 // ── 단장
 const DAN = [['재의 표지', 9, '잿빛 남자', 0], ['잿빛 손', 9, '', 0], ['망각의 책갈피', 8, '사서 레이', 1], ['마지막 장', 8, '', 0]];
@@ -619,12 +667,16 @@ const LIB = [SP('긴급 소환', 0, '가변', '없음', '자신', 0, '무작위�
 const EMAG = [SP('재의 장벽', 2, '중력', '없음', '자신', 0, '방어력 +1.', '', '', 0, 0), SP('잿빛 손', 0, '살', '별1', '자신', 1, '잿빛 손을 소환한다.', '', SVG('#666'), 0, 1),
   SP('망각의 장', 1, '추억', '꿈2', '1체', 2, '목표의 【마력】을 1D6점 감소시킨다.', '잊어라, 잿빛 속으로', '', 0, 1), SP('책갈피 봉인', 1, '수수께끼', '어둠1', '1체', 0, '목표의 마법 하나를 봉인한다.', '', '', 0, 2),
   SP('백화사전', 2, '없음', '없음', '자신', 0, '지정특기 대신 다른 특기를 쓸 때, 목표치는 칸 수를 절반으로 나눈 값(올림)에 5를 더한 수치가 된다.', '', '', 0, null)];
-const LISTS = { lib: LIB, emag: EMAG }, EXTRA = { lib: 0, emag: 0 }, BASE_E = EMAG.length + 1;
-const slots = key => key === 'lib' ? Math.min(7, Math.max(3, num($('rank')?.value) || 3)) + 2 + EXTRA.lib : BASE_E + EXTRA.emag;
+// 예행자 장서: 관계에서 빼앗은 단장(속성 「장서」 · 「마법」)마다 1칸 — 이름은 앵커 이름을 따라감
+const YLIB = [SP('', 0, '살', '별1', '자신', 0, '잿빛 손 레벨1 원형 【추가 대미지1】 지정특기 판정에 성공하면 「잿빛 손」을 한 개체 소환할 수 있다.', '재여, 손이 되어라')];
+const relSp = () => [...document.querySelectorAll('#anc .ar')].filter(ar => /^(장서|마법)$/.test(ar.querySelector('.att').value.trim())).map(ar => ar.querySelector('.a1 input').value.replace(/[《》]/g, '').trim());
+const LISTS = { lib: LIB, emag: EMAG, ylib: YLIB }, EXTRA = { lib: 0, emag: 0, ylib: 0 }, BASE_E = EMAG.length + 1;
+const slots = key => key === 'lib' ? Math.min(7, Math.max(3, num($('rank')?.value) || 3)) + 2 + EXTRA.lib : key === 'ylib' ? relSp().length + EXTRA.ylib : BASE_E + EXTRA.emag;
 const dtag = i => i == null ? '<span class="ty">—</span>' : '<span class="dtag' + (DAN[i][3] ? ' off' : '') + '">' + (i + 1) + ' ' + DAN[i][0] + '</span>';
 const drawSpells = key => {
   const list = LISTS[key], o = fx(), pick = sealN > SEAL.size, inf = T === 'e' && OPT.inf, srcN = Math.min(7, srcNet());
   const want = slots(key); while (list.length < want) list.push(EMPTY());
+  if (key === 'ylib') relSp().forEach((nm, i) => { const L = list[i]; if (!L.n || L.auto) { L.n = nm; L.auto = 1; } });
   $(key).innerHTML = list.slice(0, want).map((L, i) => {
     const k = key + '-' + i, auto = AUTO[(L.n || '').trim()] && L.t === 2, on = auto && isOn(L), can = L.t === 0 || L.t === 1;
     const badge = [o.d3[L.t] && '3', can && o.mod[L.t] && '+' + o.mod[L.t]].filter(Boolean).join(' ');
@@ -634,7 +686,7 @@ const drawSpells = key => {
     return '<div class="mi' + (SEAL.has(k) ? ' seal' : '') + '' + '" data-i="' + i + '">'
       + '<span class="gt" style="flex-direction:column;align-items:center">' + (L.t === 2 && /^(없음)?$/.test((L.s || '').trim()) ? '<button type="button" class="ic" title="효과를 채팅에" aria-label="효과를 채팅에">' + BUB + '</button>' : '<span class="dice" title="판정">' + (badge ? '<b>' + badge + '</b>' : '') + '</span>') + '</span>'
       + '<div class="m1">' + (key === 'emag' ? '<span>' + dtag(L.d) + '</span>' : '') + ta(L.n) + '<span class="ty c">' + (key === 'emag' ? (L.t < 0 ? '' : '<span class="circ">' + ['소환', '주문', '장비'][L.t] + '</span>') : tp(L.t)) + '</span>' + ta(L.s, 'c') + ta(L.c, 'c') + ta(L.g, 'c')
-      + '<span class="chg">' + chg + '</span></div>'
+      + (key === 'ylib' ? '' : '<span class="chg">' + chg + '</span>') + '</div>'
       + '<span class="gt">' + (SEAL.has(k) || (pick && can) ? '<button class="sl' + (SEAL.has(k) ? ' on' : '') + '" title="봉인 — 【마력】 2점을 써야 사용" aria-label="봉인">봉</button>' : '') + '</span>'
       + '<div class="bx">' + ta(L.e, '', '효과') + '</div>'
       + '<span class="gt"><i class="ck' + (L.done ? ' on' : '') + '" title="주구 영창" aria-label="주구 영창"></i></span><div class="bx' + (L.done ? ' done' : '') + '">' + ta(L.jg, '', '주구') + '</div>'
@@ -650,8 +702,54 @@ const bonus = () => { const o = fx();
 // 🎲: 최종치만큼 D6 (합계 없이 눈만)
 const rollStat = id => { const n = statF(id), lab = { atk: '공격력', def: '방어력', src: '근원력' }[id], d = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 6));
   card(lab, n + 'D6', n ? '<div class="rs">' + d.map(x => '<span class="d6">' + x + '</span>').join('') + '</div>' : '<div class="dn">굴릴 주사위 없음</div>'); };
-const drawAll = () => { drawSpells('lib'); drawSpells('emag'); drawGrid(); drawMp(); bonus(); };
-['lib', 'emag'].forEach(key => {
+// ── 주권: 원형 = 소환 마법이 부른 것. 특기 · 레벨 · 이펙트는 소환 마법(장서 데이터)에서 채움
+//    저항 목표치 = 5 + 원형 특기에서 주문 지정특기까지 거리(특기 리스트와 같은 셈) · 【워드X】 이고 주문이 같은 영역이면 X 와 비교해 낮은 쪽
+const G = (n, sp, s, lv, fx, on, perm, dmg, m) => ({ n, sp, s, lv, fx, on, perm, dmg: dmg || 0, m: m || '' });
+const JKS = { n: [G('바람의 정령', '정령 소환', '바람', 1, '【블록2】', 1, 1, 0, '선도자 정령 — 늘 곁에'), G('눈물의 정령', '긴급 소환', '눈물', 1, '【블록2】', 1, 0, 1), G('', '', '', '', '', 0, 0)],
+  y: [G('잿빛 손', '잿빛 손', '살', 1, '【추가 대미지1】', 1, 0)],
+  e: [G('잿빛 손', '잿빛 손', '살', 1, '【추가 대미지1】', 1, 0), G('이빨의 기사', '기사 소환', '이빨', 2, '【블록1】 【추가 대미지1】 【부스트1】', 1, 0, 0, '단장 「재의 표지」가 부름'), G('', '', '', '', '', 0, 0)] };
+JKS.b = JKS.n;
+const skPos = n => { n = String(n || '').replace(/[《》\s]/g, ''); for (let f = 0; f < 6; f++) { const r = SK[f].indexOf(n); if (r >= 0) return [f, r]; } return null; };
+const resist = (g, sp) => { const a = skPos(g.s), b = skPos(sp); if (!a || !b) return null;
+  let t = Math.min(12, 5 + Math.abs(a[1] - b[1]) + Math.abs(a[0] - b[0]) * 2), w = 0; const wd = /【워드\s*(\d+)】/.exec(g.fx || '');
+  if (wd && a[0] === b[0] && +wd[1] < t) { t = +wd[1]; w = 1; } return { t, w }; };
+const jkSpells = () => (T === 'e' ? EMAG : T === 'y' ? YLIB.slice(0, slots('ylib')) : LIB).filter(L => L.t === 0 && (L.n || '').trim());
+const drawJk = () => {
+  const show = T !== 'y' || jkSpells().length > 0; $('jk').hidden = !show; if (!show) return;
+  const L = JKS[T], src = Math.min(7, srcNet()), on = L.filter(g => g.on && g.n).length, sps = jkSpells(), sp = $('jkSp').value;
+  $('jkSlot').innerHTML = Array.from({ length: 7 }, (_, i) => '<i class="' + [i < on && 'on', i >= src && 'x'].filter(Boolean).join(' ') + '"></i>').join('');
+  $('jkC').className = 'jkc' + (on > src ? ' over' : ''); $('jkC').innerHTML = '사역 <b>' + on + '</b> / 근원력 <b>' + src + '</b>';
+  $('jkl').innerHTML = L.map((g, i) => { const bl = /【블록\s*(\d+)】/.exec(g.fx || ''), dead = bl && g.dmg >= +bl[1], r = resist(g, sp);
+    const opts = ['<option value="">—</option>', ...sps.map(x => x.n), ...(g.sp && !sps.some(x => x.n === g.sp) ? [g.sp] : [])].map(x => x.startsWith('<') ? x : '<option' + (x === g.sp ? ' selected' : '') + '>' + x + '</option>').join('');
+    return '<div class="jr' + (dead ? ' dead' : '') + '" data-i="' + i + '"><span class="c"><i class="ck jon' + (g.on ? ' on' : '') + '" title="사역 중"></i></span><span class="c"><i class="ck jperm' + (g.perm ? ' on' : '') + '" title="상시 — 탈것 · 선도자 정령처럼 늘 데리고 다님"></i></span>'
+      + ta(g.n, 'jn', '원형 이름') + '<select class="jsp" aria-label="소환 마법">' + opts + '</select><input class="c js" value="' + g.s + '" aria-label="특기"><input class="c jlv" value="' + g.lv + '" aria-label="레벨"><input class="jfx" value="' + g.fx + '" aria-label="이펙트">'
+      + '<span class="jd"><input class="jdm" value="' + (g.n ? g.dmg : '') + '" aria-label="입은 대미지">' + (bl ? '<small>/' + bl[1] + '</small>' : '') + '</span>'
+      + '<span class="jrs">' + (r ? '<em' + (r.w ? ' class="w" title="워드"' : '') + '>' + r.t + '</em><button type="button" class="sroll" title="저항판정 (2D6)" aria-label="저항판정"><i class="dice"></i></button>' : '<em class="ty">—</em>') + '</span>'
+      + '<div class="jm">' + ta(g.m, '', '메모 (탈것 · 선도자 정령 등)') + '</div></div>'; }).join('');
+};
+// 2D6 결과 (같은 눈 · 7 · 펌블 · 스페셜)
+const body2 = (a, b) => { const t = a + b, m = a === b ? ' mz c' + a : '';
+  return '<div class="rs"><span class="d6' + m + '">' + a + '</span><span class="d6' + m + '">' + b + '</span><span class="tot' + (t === 7 ? ' gold' : '') + '"><small>=</small>' + t + '</span>'
+    + (t <= FUM ? '<button class="cbtn" type="button"><i class="dice"></i>펌블 표</button>' : t >= SPC ? '<button class="cbtn" type="button"><i class="dice"></i>1D6</button>' : '') + '</div>'; };
+const d6 = () => 1 + Math.floor(Math.random() * 6);
+$('jkSp').addEventListener('input', drawJk);
+$('jkAdd').addEventListener('click', () => { JKS[T].push(G('', '', '', '', '', 0, 0)); drawJk(); });
+$('jkl').addEventListener('click', e => { const jr = e.target.closest('.jr'); if (!jr) return; const g = JKS[T][+jr.dataset.i];
+  if (e.target.matches('.jon')) g.on = g.on ? 0 : 1; else if (e.target.matches('.jperm')) g.perm = g.perm ? 0 : 1;
+  else if (e.target.closest('.sroll')) { const r = resist(g, $('jkSp').value); card('《' + g.n + '》 저항판정', '목표치 ' + r.t + (r.w ? ' · 워드' : ''), body2(d6(), d6())); return; }
+  else return; drawJk(); });
+$('jkl').addEventListener('change', e => { const jr = e.target.closest('.jr'); if (!jr) return; const g = JKS[T][+jr.dataset.i], v = e.target.value;
+  if (e.target.matches('.jsp')) { g.sp = v; const L = jkSpells().find(x => x.n === v);
+    if (L) { if (L.s && L.s !== '가변') g.s = L.s; const lv = /레벨\s*(\d+)/.exec(L.e); if (lv) g.lv = lv[1];
+      const fx = (L.e.match(/【[^】]+】/g) || []).filter(x => /블록|추가 대미지|부스트|캐스트|워드|마나|플러스|마이너스/.test(x)); if (fx.length) g.fx = fx.join(' ');
+      const nm = /「\(특기명\)의\s*([^」]+)」/.exec(L.e), base = nm ? nm[1] : v.replace(/\s*소환$/, ''); g.n = nm && g.s ? g.s + '의 ' + base : base; } }
+  else if (e.target.matches('.jn')) g.n = v; else if (e.target.matches('.js')) g.s = v; else if (e.target.matches('.jlv')) g.lv = v; else if (e.target.matches('.jfx')) g.fx = v;
+  else if (e.target.matches('.jdm')) g.dmg = num(v); else if (e.target.closest('.jm')) { g.m = v; return; } else return; drawJk(); });
+// 1D6 ~ 6D6
+document.querySelectorAll('[data-nd]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.nd, d = Array.from({ length: n }, d6);
+  card(n + 'D6', '', n === 2 ? body2(d[0], d[1]) : '<div class="rs">' + d.map(x => '<span class="d6">' + x + '</span>').join('') + (n > 1 ? '<span class="tot"><small>=</small>' + d.reduce((a, x) => a + x, 0) + '</span>' : '') + '</div>'); }));
+const drawAll = () => { drawSpells('lib'); drawSpells('emag'); drawSpells('ylib'); drawGrid(); drawMp(); bonus(); drawJk(); };
+['lib', 'emag', 'ylib'].forEach(key => {
   $(key).addEventListener('click', e => {
     const mi = e.target.closest('.mi'); if (!mi) return; const i = +mi.dataset.i, L = LISTS[key][i], k = key + '-' + i;
     if (e.target.matches('.chg i:not(.x)')) { const j = +e.target.dataset.k; L.ch = L.ch === j + 1 ? j : j + 1; }
@@ -662,7 +760,7 @@ const drawAll = () => { drawSpells('lib'); drawSpells('emag'); drawGrid(); drawM
     drawAll();
   });
   $(key).addEventListener('change', e => { const mi = e.target.closest('.mi'); if (!mi) return; const L = LISTS[key][+mi.dataset.i];
-    if (e.target.matches('.url')) L.u = e.target.value.trim(); else if (e.target === mi.querySelector('.m1 .in')) L.n = e.target.value; else return; drawAll(); });
+    if (e.target.matches('.url')) L.u = e.target.value.trim(); else if (e.target === mi.querySelector('.m1 .in')) { L.n = e.target.value; L.auto = 0; } else return; drawAll(); });
 });
 document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => { EXTRA[b.dataset.add]++; drawAll(); }));
 document.querySelectorAll('[data-opt]').forEach(c => c.addEventListener('click', () => { OPT[c.dataset.opt] = OPT[c.dataset.opt] ? 0 : 1; document.querySelectorAll('[data-opt="' + c.dataset.opt + '"]').forEach(x => x.classList.toggle('on', !!OPT[c.dataset.opt])); drawAll(); }));
