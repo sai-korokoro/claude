@@ -292,9 +292,26 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('auto names follow · edited stays', ys.map(r => g(s, `${r}_name`)[0]), ['재의 손', '내 책갈피']);
   s.set('atk', '1'); s.set(`${ys[0]}_name`, '공격 수칙'); s.set(`${ys[0]}_type`, 'equip'); s.set(`${ys[0]}_cost`, '별1'); await s.settle();
   eq('apprentice equipment: always on', g(s, 'atk_final'), ['2']);
-  const tr = s.addRow('traits', { att: '재능', set: '요리 솜씨', str: '2', skill: '미소', help: '1' }); s.set('sk_song6_got', '1'); await s.settle();
+  // 소양: 특기 = 습득 (리스트에 동그라미 · 목표치 5) · 속성 = 그 특기의 영역 · 사용 불능이면 빠짐
+  const tr = s.addRow('traits', { set: '요리 솜씨', str: '2', skill: '미소', help: '1' }); await s.settle();
+  eq('trait skill: held · attribute from domain', [...g(s, 'sk_song6_got', 'sk_song6_f', 'sk_song6_t'), g(s, `${tr}_att`)[0]], ['0', 's', '5', '노래']);
   s.dice.push(4, 4); s.click('roll', tr); await s.settle();
-  has('trait roll: skill check', L().macro, '{{title=《미소》}} {{sub=목표치 5}} {{dn=소양 · 재능 · 요리 솜씨 · 설정 강도 2 · 조력 1}}');
+  has('trait roll: skill check', L().macro, '{{title=《미소》}} {{sub=목표치 5}} {{dn=소양 · 노래 · 요리 솜씨 · 설정 강도 2 · 조력 1}}');
+  s.set(`${tr}_off`, '1'); await s.settle();
+  eq('trait unusable: skill not held (no other skills → no target)', g(s, 'sk_song6_f', 'sk_song6_t'), ['', '']);
+  s.dice.push(4, 4); s.click('roll', tr); await s.settle();
+  has('trait unusable: card note', L().macro, '조력 1 · 사용 불능');
+  s.set(`${tr}_off`, '0'); await s.settle();
+  // 일상 특기: 목표치 칸 (처음 7)
+  s.set('daily_skill', '요리'); s.dice.push(3, 4); s.click('daily'); await s.settle();
+  has('daily skill: target 7', L().macro, '{{title=일상 특기 《요리》}} {{sub=목표치 7}}');
+  s.set('daily_target', '6'); s.dice.push(3, 4); s.click('daily'); await s.settle();
+  has('daily skill: lowered target', L().macro, '{{sub=목표치 6}}');
+  // 마력 결정: 예행자는 최대치만 (현재치 그대로 · 비었으면 1 · 최대치를 넘으면 최대치)
+  s.set('src', '2'); s.set('mp', ''); await s.settle(); s.dice.push(3); s.click('mpreset'); await s.settle();
+  eq('apprentice mana decision: max only', [...g(s, 'mp', 'mp_max'), L().computed.mpv], ['1', '5', '1 / 5']);
+  s.set('mp', '9'); await s.settle(); s.dice.push(2); s.click('mpreset'); await s.settle();
+  eq('apprentice mana: clamp to max', g(s, 'mp', 'mp_max'), ['4', '4']);
 
   // ── 에너미: 단장 합계 · 마법의 단장 이름 · 봉인된 단장 · 무한의 마소
   s = makeSim(HTML); s.set('sheet_type', 'enemy'); s.open(); await s.settle();

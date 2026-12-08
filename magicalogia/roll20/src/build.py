@@ -44,7 +44,7 @@ def gap(g):
 def skills():
     """특기 리스트 66칸: 머리줄(모서리 · 갭 · 영역 …) + 11줄(번호 · 갭 · 칸 …).
     칸 = 습득 체크(이름에 동그라미) · 불운 체크(불운 수가 있을 때 고르기, 체크되면 「불」) · 이름(판정) · 목표치.
-    _f = 워커가 쓰는 표시 깃발 (j = 원형이 가진 특기 · m = 장서 수정이 붙은 목표치)."""
+    _f = 워커가 쓰는 표시 깃발 (j = 원형이 가진 특기 · s = 예행자 소양의 특기 · m = 장서 수정이 붙은 목표치)."""
     # 머리줄 영역 이름 = 자기 영역 고르기 (룰북 1.09.01 「분야의 마크에 ○」 — 이름 앞 마름모 주사위를 영역 색으로 채움)
     out = ['<div class="no"><input type="radio" class="none" name="attr_own_dom" value="" checked></div>'
            + ''.join(gap(i) + f'<label class="fh k{i + 1}" title="자기 영역으로"><input type="radio" name="attr_own_dom" value="{i + 1}"><span class="scr">상흔</span><span class="dd"></span><span class="dn">{name}</span></label>'
@@ -184,10 +184,11 @@ def spell_row(charge):
 
 
 def trait_row():
-    """소양 (예행자): 🎲 | 속성 · 설정 · 설정 강도 · 특기 · 조력 / 효과."""
-    return ('<div class="mi sy"><span class="g1"><button type="action" class="dic" name="act_roll" title="특기로 판정"></button></span>'
+    """소양 (예행자): 🎲 | 속성 · 설정 · 설정 강도 · 특기 · 조력 / □ 사용 불능 | 효과. 사용 불능이면 줄이 흐려지고 특기도 못 씀."""
+    return ('<div class="mi sy"><input type="hidden" class="tov" name="attr_off" value="0"><span class="g1"><button type="action" class="dic" name="act_roll" title="특기로 판정"></button></span>'
             '<div class="m1"><input type="text" class="c" name="attr_att" title="속성"><textarea class="tx" name="attr_set" title="설정"></textarea>'
             '<input type="text" class="c" name="attr_str" title="설정 강도"><input type="text" class="c" name="attr_skill" title="특기"><input type="text" class="c" name="attr_help" title="조력"></div>'
+            '<label class="cb tu" title="사용 불능 — 이 소양과 그 특기를 쓸 수 없음"><input type="checkbox" name="attr_off" value="1"><span></span></label>'
             '<div class="bx be"><textarea class="tx" name="attr_eff" title="효과"></textarea></div></div>')
 
 
@@ -379,7 +380,8 @@ def skill_foot():
             '<button type="action" class="dic no-ap" name="act_soul" title="혼의 특기로 판정 — 차감 마력만큼 【마력】을 뺌"></button>'
             f'<span class="sc no-ap">차감 마력{num("soul_cost", 1, "차감 마력")}</span>'
             '<span class="lb2 ap-only">일상 특기 &#x21AA;</span><input type="text" class="soulin ap-only" name="attr_daily_skill" title="일상 특기">'
-            '<small class="ap-only">목표치 5</small>'
+            '<button type="action" class="dic ap-only" name="act_daily" title="일상 특기로 판정"></button>'
+            f'<span class="sc ap-only">목표치{num("daily_target", 7, "일상 특기 목표치 (처음 7 · 공적점으로 낮춤)")}</span>'
             '<span class="fsr"><input type="hidden" class="jav" name="attr_join_avail" value="0">'
             '<label class="wlc jn" title="각성 · 천은 — 그 장면 동안 특기를 대신 쓸 때 별 · 어둠이 이어진 것으로"><input type="checkbox" name="attr_join_on" value="1"><span class="bx"></span>별·어둠 잇기</label>'
             '<label class="wlc" title="세계 법칙 — 판정에 실패하면 펌블"><input type="checkbox" name="attr_wl_ill" value="1"><span class="bx"></span>흉운 공간</label>'
@@ -447,7 +449,7 @@ def fields():
     return '\n'.join([
         fld('임시 이름', 'character_name'), fld('마법명', 'magic_name'),
         fld('사회적 신분', 'social', 'no-ap'), true_form(),
-        fld('일상', 'daily', 'ap-only'), fld('일상 특기', 'daily_skill', 'ap-only', '<small class="dt">목표치</small><span class="dtv">5</span>'),
+        fld('일상', 'daily', 'ap-only'), fld('일상 특기', 'daily_skill', 'ap-only', '<small class="dt">목표치</small><input type="text" class="num dtv" name="attr_daily_target" value="7" maxlength="2" inputmode="numeric" title="일상 특기 목표치 (처음 7 · 공적점으로 낮춤)">'),
         pair(('성별', 'gender'), ('연령', 'age')),
         pair(('경력', 'career'), ('기관', 'org'), 'no-book'), pair(('학파', 'school'), ('신조', 'creed'), 'book-only'),
         duty('의무', 'duty', 2, 'pc-only'), duty('의무', 'duty', 1, 'book-only'), duty('불행', 'unhappy', 2, 'ap-only'), duty('메모', 'memo', 2, 'en-only', False),

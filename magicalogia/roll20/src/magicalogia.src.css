@@ -130,9 +130,9 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .tfs{display:inline-flex;gap:2px;align-self:center}
 .t-tf[value="1"] ~ .mg .tfs label.cb:nth-of-type(n+2),.t-tf[value="2"] ~ .mg .tfs label.cb:nth-of-type(n+3){display:none}
 .mg .f small + div.auto{flex:0 0 4.8em}
-/* apprentice daily skill: target number at the right end (step 2 fills it) */
+/* apprentice daily skill: target number at the right end (starts at 7, lowered with merit points) */
 .mg .f .dt{margin-left:auto}
-.mg .f .dtv{font:500 13.2px var(--sans)}
+.mg .f input.dtv{flex:0 0 22px;width:22px;margin-left:3px;text-align:center;font:500 13.2px var(--sans)}
 /* duty, misfortune, memo: fixed 1 or 2 lines, scroll without a bar, dots outside the field */
 .mg .fb .duty{height:30px;min-height:0;flex-wrap:nowrap;align-items:flex-start;align-content:flex-start;padding:0 2px}
 .mg .fb .duty.dl2{grid-row:span 2;height:60px}
@@ -242,6 +242,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .cl .tn{position:absolute;right:4px;top:6px;z-index:1;font-size:11px;line-height:1.5;color:var(--sub);pointer-events:none}
 .mg .cl input.own:checked ~ button[type=action].n span{border-color:var(--ink)}
 .mg .cl input.own:not(:checked) ~ .sf[value*="j"] ~ button[type=action].n span{border-color:var(--ink);border-style:dashed}
+.mg .cl input.own:not(:checked) ~ .sf[value*="s"] ~ button[type=action].n span{border-color:var(--ink)}
 .mg .cl .sf[value*="m"] ~ .tn{color:var(--ink);font-weight:700;text-decoration:underline}
 /* misfortune: pick mode opens a dashed box on every cell, a marked cell is grayed with its box filled and the special value as target */
 .t-pick[value="1"] ~ .mg .cl input.mis,.mg .cl input.mis:checked{display:block}
@@ -339,6 +340,9 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .t-type[value="enemy"] ~ .mg .lib .m1{grid-template-columns:96px minmax(0,1fr) 46px 50px 38px 44px 104px}
 .mg .yl .m1{grid-template-columns:minmax(0,1fr) 88px 50px 38px 50px}
 .mg .sy .m1{grid-template-columns:54px minmax(0,1fr) 60px 60px 44px}
+/* trait: unusable box under the die, the row fades when checked */
+.mg .sy .tu{grid-column:1;grid-row:2;justify-self:center;align-self:start;margin-top:2px}
+.mg .sy .tov[value="1"] ~ .m1,.mg .sy .tov[value="1"] ~ .be{opacity:.4}
 .mg .mi .g1{grid-column:1;grid-row:1;position:relative;display:flex;justify-content:center;align-items:flex-start;padding-top:2px}
 .mg .mi .be{grid-column:2;grid-row:2}
 .mg .mi .jgr{grid-column:2;grid-row:3;display:flex;align-items:flex-end;gap:4px}
@@ -534,3 +538,5 @@ body.sheet-darkmode .mg .hs input.tt,body.sheet-darkmode .mg .hs textarea{color:
 .mg .hs textarea.hb{flex:1;min-height:170px;color:inherit;font:12.6px/28px var(--sans);padding:0 2px;
   background:radial-gradient(ellipse 2px 1.2px at 2px 28px,transparent 62%,#808080 72% 128%,transparent 138%) 0 -2px/8px 28px,
   radial-gradient(ellipse 2px 1.2px at 6px 0,transparent 62%,#808080 72% 128%,transparent 138%) 0 -2px/8px 28px}
+/* apprentice: only 6 anchors (rulebook 2.05) */
+.t-type[value="apprentice"] ~ .mg .anc .ar:nth-of-type(n+7){display:none}

@@ -60,7 +60,8 @@ const ANC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ANC_ATTRS = ANC.flatMap(i => ['use', 'name', 'fate', 'att', 'set', 'want'].map(f => `anc${i}_${f}`));
 const SEC = { spells: ['name', 'type', 'skill', 'cost', 'target', 'charge', 'seal', 'eff', 'jg', 'jgd', 'img', 'dan'],
   yspells: ['name', 'type', 'skill', 'cost', 'target', 'seal', 'eff', 'jg', 'jgd', 'img', 'auto'], leaders: ['name', 'mp', 'seal', 'host'],
-  archetypes: ['st', 'perm', 'name', 'skill', 'lv', 'blk', 'add', 'bst', 'cast', 'ward', 'mana', 'plus', 'minus', 'sg', 'memo', 'dmg'], npcs: ['dan'] };
+  archetypes: ['st', 'perm', 'name', 'skill', 'lv', 'blk', 'add', 'bst', 'cast', 'ward', 'mana', 'plus', 'minus', 'sg', 'memo', 'dmg'], npcs: ['dan'],
+  traits: ['att', 'skill', 'off'] };
 const STAT_KEYS = ['atk', 'def', 'src'];
 const BASE = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'wl_ill', 'opt_easy', 'opt_inf',
   'mp', 'mp_max', 'mp_tmp', 'soul', 'own_dom', 'join_on', 'org', 'seal_n', 'jk_sp', ...SK_ATTRS, ...ANC_ATTRS];
@@ -71,8 +72,8 @@ const typeOf = v => v.sheet_type || 'pc';
 // 반복 줄의 칸을 모두 모은다. 줄 차례는 Roll20 의 _reporder_ (Modify 로 옮긴 차례) → 나머지는 만든 차례
 function gather(extra, cb) {
   const secs = Object.keys(SEC);
-  getSectionIDs('spells', a => getSectionIDs('yspells', b => getSectionIDs('leaders', c => getSectionIDs('archetypes', d => getSectionIDs('npcs', e => {
-    const ids = { spells: a, yspells: b, leaders: c, archetypes: d, npcs: e };
+  getSectionIDs('spells', a => getSectionIDs('yspells', b => getSectionIDs('leaders', c => getSectionIDs('archetypes', d => getSectionIDs('npcs', e => getSectionIDs('traits', t => {
+    const ids = { spells: a, yspells: b, leaders: c, archetypes: d, npcs: e, traits: t };
     const keys = [...BASE, ...extra, ...secs.map(k => `_reporder_repeating_${k}`), ...secs.flatMap(k => ids[k].flatMap(id => SEC[k].map(f => `repeating_${k}_${id}_${f}`)))];
     getAttrs(keys, v => {
       const R = {};
@@ -83,7 +84,7 @@ function gather(extra, cb) {
       });
       cb(v, R);
     });
-  })))));
+  }))))));
 }
 
 // ── 장서 데이터 중 시트가 알아서 반영하는 장비 마법 (이름이 같고 타입이 장비이며 켜져 있을 때)
@@ -111,7 +112,9 @@ function fxOf(v, R) {
     ['atk', 'def', 'src', 'beast', 'trueX', 'gold', 'hwa', 'tyak', 'reset', 'half', 'join'].forEach(k => { if (a[k]) o[k] += a[k]; });
   });
   if (!o.join && joinAvail(v, R) && on1(v.join_on)) o.join = 1;
-  o.extra = arcHeld(R);
+  // 예행자 소양의 특기 = 습득한 특기 (룰북 2.05.01 — 특기 리스트에 동그라미). 사용 불능 체크한 소양의 특기는 빠진다
+  o.trait = typeOf(v) === 'apprentice' ? R.traits.filter(r => !on1(r.off)).map(r => findSkill(r.skill)).filter(Boolean) : [];
+  o.extra = arcHeld(R).concat(o.trait);
   return o;
 }
 const targetsOf = (v, F) => targets(v, { half: F.half, mods: F.mods, join: F.join, extra: F.extra });
@@ -146,8 +149,8 @@ function recalc() {
     STAT_KEYS.forEach(k => { out[`${k}_bonus`] = sign(b[k]); out[`${k}_final`] = String(Math.max(0, num(v[k]) + b[k])); });
     out.src_cap = String(Math.min(7, Math.max(0, num(v.src) + b.src)));
     const T = targetsOf(v, F);
-    const held = new Set(F.extra.map(c => c.id));
-    CELLS.forEach(c => { out[`${c.id}_t`] = String(T[c.id].t); out[`${c.id}_f`] = (held.has(c.id) ? 'j' : '') + (T[c.id].mod ? 'm' : ''); });
+    const held = new Set(F.extra.map(c => c.id)), tr = new Set(F.trait.map(c => c.id));
+    CELLS.forEach(c => { out[`${c.id}_t`] = String(T[c.id].t); out[`${c.id}_f`] = (tr.has(c.id) ? 's' : held.has(c.id) ? 'j' : '') + (T[c.id].mod ? 'm' : ''); });
     gapsOf(v).forEach((x, g) => { out[`gap_${g}`] = String(x); });
     out.join_avail = joinAvail(v, R) ? '1' : '0';
     // 불운 고르기: 불운 수가 체크한 칸 수보다 많으면 칸마다 불운 체크칸이 열린다
@@ -227,12 +230,8 @@ function ensureRows() {
         else if ((!r.name || r.auto === '1') && r.name !== nm) { out[`${r.p}name`] = nm; out[`${r.p}auto`] = '1'; }
       });
     }
-    const fin = () => (Object.keys(out).length ? setAttrs(out, { silent: true }, done) : done());
-    if (t !== 'apprentice') { fin(); return; }
-    getSectionIDs('traits', ids => {
-      for (let k = ids.length; k < 3; k++) out[`repeating_traits_${generateRowID()}_auto`] = '1';
-      fin();
-    });
+    if (t === 'apprentice') for (let k = R.traits.length; k < 3; k++) out[`repeating_traits_${generateRowID()}_off`] = '0';
+    if (Object.keys(out).length) setAttrs(out, { silent: true }, done); else done();
   });
 }
 on(['sheet_type', 'rank', ...ANC.flatMap(i => [`anc${i}_name`, `anc${i}_att`])].map(k => `change:${k}`).join(' '), ensureRows);
@@ -357,6 +356,12 @@ on('clicked:soul', () => gather([...CTX, 'soul_cost', 'bg_soul'], (v, R) => {
   check(v, fxOf(v, R), { title: `혼의 특기 《${String(v.soul || '').trim() || '—'}》`, sub: '목표치 6', target: 6, dn, bg: v.bg_soul });
 }));
 
+// 일상 특기 (예행자): 목표치 = 일상 특기 목표치 칸 (처음 7, 공적점으로 낮춤 — 룰북 2.05)
+on('clicked:daily', () => gather([...CTX, 'daily_skill', 'daily_target'], (v, R) => {
+  const t = num(v.daily_target) || 7;
+  check(v, fxOf(v, R), { title: `일상 특기 《${String(v.daily_skill || '').trim() || '—'}》`, sub: `목표치 ${t}`, target: t });
+}));
+
 // ── 장서 · 마법 · 예행자 장서
 const TYPE_KO = { summon: '소환', spell: '주문', equip: '장비' };
 const meta = r => [TYPE_KO[r.type], r.cost.trim() && !/^없음$/.test(r.cost.trim()) && `코스트 ${r.cost.trim()}`, r.target.trim() && `목표 ${r.target.trim()}`];
@@ -471,11 +476,16 @@ ANC.forEach(i => on(`clicked:anc${i}`, () => getAttrs(['use', 'name', 'fate', 'a
 });
 
 // ── 소양 🎲 (예행자): 특기로 판정 · 카드에 속성 · 설정 · 설정 강도 · 조력
+// 특기를 적으면 속성 = 그 특기의 영역 (룰북 2.05.01 「소양의 특기에 대응하는 분야」 — 직접 고쳐도 됨)
+on('change:repeating_traits:skill', e => {
+  const row = rowOf(e, 'traits'), c = findSkill(e.newValue);
+  if (row && c && e.sourceType === 'player') setAttrs({ [`${row}att`]: DOM_KO[c.f] });
+});
 on('clicked:repeating_traits:roll', e => {
   const row = rowOf(e, 'traits'); if (!row) return;
-  gather([...CTX, ...['att', 'set', 'str', 'skill', 'help', 'eff'].map(f => `${row}${f}`)], (v, R) => {
+  gather([...CTX, ...['att', 'set', 'str', 'skill', 'help', 'eff', 'off'].map(f => `${row}${f}`)], (v, R) => {
     const g = f => String(v[`${row}${f}`] || '').trim(), F = fxOf(v, R), c = findSkill(g('skill')), T = c ? targetsOf(v, F)[c.id] : null;
-    const dn = ['소양', g('att'), g('set'), g('str') && `설정 강도 ${g('str')}`, g('help') && `조력 ${g('help')}`, ...(c ? skillNotes(v, c, T) : [])].filter(Boolean).join(' · ');
+    const dn = ['소양', g('att'), g('set'), g('str') && `설정 강도 ${g('str')}`, g('help') && `조력 ${g('help')}`, on1(g('off')) && '사용 불능', ...(c ? skillNotes(v, c, T) : [])].filter(Boolean).join(' · ');
     check(v, F, { title: c ? `《${SK[c.f][c.r]}》` : `《${g('skill') || '—'}》`, sub: c ? `목표치 ${T.t}` : '', target: T ? T.t : '', mod: c ? -misIn(v, c.f, c.id) : 0, dn, fx: v[`${row}eff`] });
   });
 });
@@ -496,16 +506,19 @@ on('clicked:true', () => getAttrs(['true_form', 'true_eff', 'true_1', 'true_2', 
 
 // 마력 결정: 【마력】 = 최종 근원력 + 1D6, 최대치도 같게(장정이면 최대치 +2). 기관이 아방궁(희박한 존재) · 세계 법칙 불안정이면 하나씩 더 굴려 가장 낮은 눈
 // 카드: 굴린 눈 그림(1 은 빨간 점, 여럿이면 채택한 눈을 검게) · 「눈 + 근원력 = 마력」. f1~f3 = 눈(채택이면 +10, 안 굴림 0)
+// 예행자는 최대치만 정하고 현재치는 그대로(비었으면 1), 최대치를 넘으면 최대치로 (룰북 2.06.01)
 on('clicked:mpreset', () => gather(['src_final', 'wl_unstable'], (v, R) => {
   const why = [v.sheet_type !== 'book' && String(v.org || '').includes('아방궁') && '희박한 존재', on1(v.wl_unstable) && '불안정'].filter(Boolean);
   const n = 1 + why.length, src = num(v.src_final), up = fxOf(v, R).reset;
-  const note = [up && `장정 최대치 +${up}`, why.length && `${why.join(' · ')} — 가장 낮은 눈`].filter(Boolean).join(' · ');
+  const ap = typeOf(v) === 'apprentice', cur = String(v.mp || '').trim() === '' ? 1 : num(v.mp);
+  const note = [up && `장정 최대치 +${up}`, why.length && `${why.join(' · ')} — 가장 낮은 눈`, ap && '예행자 — 최대치만'].filter(Boolean).join(' · ');
   const s = `${TPL} {{tot=[[0]]}} {{mch=[[0]]}} {{mpv=[[0]]}} {{f1=[[0]]}} {{f2=[[0]]}} {{f3=[[0]]}}`
     + [1, 2, 3].slice(0, n).map(j => ` {{m${j}=[[1d6]]}}`).join('') + ` {{mpr=1}}${field('title', '마력 결정')}${field('sub', '근원력 + 1D6')}${field('mpsrc', String(src))}${field('mpnote', note)}`;
   post(s, R => {
     const ds = [1, 2, 3].slice(0, n).map(j => R[`m${j}`].result), d = Math.min(...ds), pick = ds.indexOf(d), tot = src + d, max = tot + up;
-    setAttrs({ mp: String(tot), mp_max: String(max) });
-    const out = { tot, mch: d, mpv: `${tot} / ${max}`, f1: 0, f2: 0, f3: 0 };
+    const mp = ap ? Math.min(cur, max) : tot;
+    setAttrs({ mp: String(mp), mp_max: String(max) });
+    const out = { tot, mch: d, mpv: `${mp} / ${max}`, f1: 0, f2: 0, f3: 0 };
     ds.forEach((x, i) => { out[`f${i + 1}`] = x + (n > 1 && i === pick ? 10 : 0); });
     return out;
   });
