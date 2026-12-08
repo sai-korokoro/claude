@@ -160,8 +160,8 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('rank down: rows kept', rows('spells').length, 7);
   const sp = rows('spells'), put = (r, o) => Object.entries(o).forEach(([k, v]) => s.set(`${r}_${k}`, v));
   // 장비 자동 반영: 이름 · 장비 타입 · 충전 ≥ 코스트 숫자
-  s.set('atk', '2'); s.set('src', '3'); put(sp[0], { name: '공격 수칙', type: 'equip', skill: '황금', cost: '별1', charge: '0' }); await s.settle();
-  eq('equipment off without charge', g(s, 'atk_bonus', 'atk_final', `${sp[0]}_mode`), ['+0', '2', 'roll']);
+  s.set('atk', '2'); s.set('src', '3'); put(sp[0], { name: '공격 수칙', type: 'equip', skill: '없음', cost: '별1', charge: '0' }); await s.settle();
+  eq('equipment off without charge', g(s, 'atk_bonus', 'atk_final', `${sp[0]}_mode`), ['+0', '2', 'say']);
   s.click('c1', sp[0]); await s.settle();
   eq('charge 1 → on', g(s, `${sp[0]}_charge`, 'atk_bonus', 'atk_final'), ['1', '+1', '3']);
   s.set(`${sp[0]}_charge`, '0'); s.set('opt_easy', '1'); await s.settle();
@@ -175,13 +175,13 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   await s.settle();
   eq('source +1 → cap 4 · kuukaku → 2 release boxes', g(s, 'src_final', 'src_cap', 'true_slots'), ['4', '4', '2']);
   eq('spell row: dice, no badge', g(s, `${sp[3]}_mode`, `${sp[3]}_badge`), ['roll', '']);
-  put(sp[4], { name: '괴완', type: 'equip', skill: '살', cost: '짐승2', charge: '1' }); await s.settle();
+  put(sp[4], { name: '괴완', type: 'equip', skill: '없음', cost: '짐승2', charge: '1' }); await s.settle();
   eq('kaiwan needs charge 2', g(s, `${sp[3]}_badge`), ['']);
   s.click('c2', sp[4]); await s.settle();
   eq('kaiwan on → badge 3', g(s, `${sp[3]}_badge`), ['3']);
   put(sp[5], { name: '압창', type: 'equip', skill: '없음', cost: '없음' }); await s.settle();
   eq('assault chant → badge 3 +1', g(s, `${sp[3]}_badge`), ['3 +1']);
-  // 지정특기 「없음」: 충전 못 함 (누르면 무시 · 남은 충전은 비움) · 장비면 💬
+  // 코스트 「없음」: 충전 못 함 (누르면 무시 · 남은 충전은 비움) · 지정특기 없는 장비면 💬
   s.click('c1', sp[5]); await s.settle();
   eq('skill none: no charge · say mode', g(s, `${sp[5]}_charge`, `${sp[5]}_nochg`, `${sp[5]}_mode`), ['0', '1', 'say']);
   s.set(`${sp[5]}_charge`, '2'); await s.settle();

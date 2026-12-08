@@ -235,7 +235,7 @@ def row3():
 
 
 def chg_css():
-    """충전 동그라미 7개: 충전 수만큼 칠하기 · 최종 근원력(src_cap) 밖은 흐리게 · 못 누름. 지정특기 「없음」(nochg)이면 모두 흐리게 · 에이드 숨김."""
+    """충전 동그라미 7개: 충전 수만큼 칠하기 · 최종 근원력(src_cap) 밖은 흐리게 · 못 누름. 코스트 「없음」(nochg)이면 모두 흐리게 · 에이드 숨김."""
     out = [f'.mg .chg .cv[value="{v}"] ~ button[type=action].cc:nth-of-type(-n+{v}){{background:var(--ink)}}' for v in range(1, 8)]
     out += [f'.t-src[value="{v}"] ~ .mg .chg button[type=action].cc:nth-of-type(n+{v + 1}){{border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}}' for v in range(0, 7)]
     out.append('.mg .chg .ncv[value="1"] ~ button[type=action].cc{border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}')
