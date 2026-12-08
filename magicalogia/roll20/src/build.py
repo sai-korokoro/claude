@@ -216,7 +216,9 @@ def skill_foot():
             f'<span class="sc no-ap">차감 마력{num("soul_cost", 1, "차감 마력")}</span>'
             '<span class="lb2 ap-only">일상 특기 &#x21AA;</span><input type="text" class="soulin ap-only" name="attr_daily_skill" title="일상 특기">'
             '<small class="ap-only">목표치 5</small>'
-            '<span class="fsr"><label class="wlc" title="세계 법칙 — 판정에 실패하면 펌블"><input type="checkbox" name="attr_wl_ill" value="1"><span class="bx"></span>흉운 공간</label>'
+            '<span class="fsr"><input type="hidden" class="jav" name="attr_join_avail" value="0">'
+            '<label class="wlc jn" title="각성 · 천은 — 그 장면 동안 특기를 대신 쓸 때 별 · 어둠이 이어진 것으로"><input type="checkbox" name="attr_join_on" value="1"><span class="bx"></span>별·어둠 잇기</label>'
+            '<label class="wlc" title="세계 법칙 — 판정에 실패하면 펌블"><input type="checkbox" name="attr_wl_ill" value="1"><span class="bx"></span>흉운 공간</label>'
             f'<span>펌블치{num("fumble_at", 2, "펌블치")}</span><span>스페셜치{num("special_at", 12, "스페셜치")}</span></span>'
             # 카드 안 단추(펌블 표 · 1D6 · 랜덤 특기 판정)가 부르는 숨은 단추
             '<button type="action" class="hid" name="act_d1" title="1D6"></button><button type="action" class="hid" name="act_vroll" title="랜덤 특기로 판정"></button>')

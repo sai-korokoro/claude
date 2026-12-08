@@ -62,7 +62,7 @@ const SEC = { spells: ['name', 'type', 'skill', 'cost', 'target', 'charge', 'sea
   yspells: ['name', 'type', 'skill', 'cost', 'target', 'seal', 'eff', 'jg', 'jgd', 'img', 'auto'], leaders: ['name', 'mp', 'seal', 'host'] };
 const STAT_KEYS = ['atk', 'def', 'src'];
 const BASE = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'wl_ill', 'opt_easy', 'opt_inf',
-  'mp', 'mp_max', 'mp_tmp', 'soul', 'own_dom', 'org', 'seal_n', ...SK_ATTRS, ...ANC_ATTRS];
+  'mp', 'mp_max', 'mp_tmp', 'soul', 'own_dom', 'join_on', 'org', 'seal_n', ...SK_ATTRS, ...ANC_ATTRS];
 const findSkill = name => { const n = String(name || '').replace(/[《》〈〉<>\s]/g, ''); return n ? CELLS.find(c => SK[c.f][c.r] === n) || null : null; };
 const digits = s => { const m = String(s || '').match(/\d+/); return m ? +m[0] : 0; };
 const typeOf = v => v.sheet_type || 'pc';
@@ -90,7 +90,10 @@ function gather(extra, cb) {
 const AUTO = { '괴완': { d3: 'spell', need: 2 }, '환기': { d3: 'summon', need: 2 }, '압창': { mod: 'spell' }, '마술 언어': { mod: 'summon' },
   '성냥': { skill: 'sk_force10', v: 2 }, '공격 수칙': { atk: 1 }, '영장': { def: 1 }, '마족': { src: 1 }, '야수 변화': { beast: 2 },
   '황금률': { gold: 1 }, '화현': { hwa: 1 }, '특약': { tyak: 1 }, '장정': { reset: 2 }, '백화사전': { half: 1 }, '공각': { trueX: 1 },
-  '번역': { join: 1 } };   // 번역: 특기를 대신 쓸 때 별 · 어둠이 이어진 것으로 (각성 · 천은은 그 장면 동안만이라 넣지 않음)
+  '번역': { join: 1 } };   // 번역: 특기를 대신 쓸 때 별 · 어둠이 이어진 것으로
+// 각성(진정한 모습을 쓴 장면) · 천은(그 장면)은 장면 동안만 이어지므로, 장서에 있으면 「별·어둠 잇기」 체크칸을 보이고 그 체크로 잇는다
+const JOIN_SCENE = ['각성', '천은'];
+const joinAvail = (v, R) => listOf(v, R).some(r => JOIN_SCENE.includes(r.name.trim()));
 // 장비가 켜져 있나: 간이 장비 규칙 · 무한의 마소(에너미) · 예행자는 충전 없이, 아니면 충전 ≥ 코스트 숫자(괴완 · 환기는 2)
 const freeOf = v => on1(v.opt_easy) || (typeOf(v) === 'enemy' && on1(v.opt_inf)) || typeOf(v) === 'apprentice';
 const needOf = r => { const a = AUTO[r.name.trim()]; return (a && a.need) || digits(r.cost); };
@@ -106,6 +109,7 @@ function fxOf(v, R) {
     if (a.skill) o.mods[a.skill] = (o.mods[a.skill] || 0) + a.v;
     ['atk', 'def', 'src', 'beast', 'trueX', 'gold', 'hwa', 'tyak', 'reset', 'half', 'join'].forEach(k => { if (a[k]) o[k] += a[k]; });
   });
+  if (!o.join && joinAvail(v, R) && on1(v.join_on)) o.join = 1;
   return o;
 }
 const targetsOf = (v, F) => targets(v, { half: F.half, mods: F.mods, join: F.join });
@@ -123,6 +127,7 @@ function recalc() {
     const T = targetsOf(v, F);
     CELLS.forEach(c => { out[`${c.id}_t`] = String(T[c.id].t); out[`${c.id}_f`] = T[c.id].mod ? 'm' : ''; });
     gapsOf(v).forEach((x, g) => { out[`gap_${g}`] = String(x); });
+    out.join_avail = joinAvail(v, R) ? '1' : '0';
     // 불운 고르기: 불운 수가 체크한 칸 수보다 많으면 칸마다 불운 체크칸이 열린다
     out.mis_pick = num(v.misfortune_n) > CELLS.filter(c => on1(v[`${c.id}_mis`])).length ? '1' : '0';
     // 관계: 운명 · 속성 중 하나가 「상흔」, 다른 쪽이 영역 이름이면 그 영역이 상흔 · 「유물」이면 욕구 줄 · 속성 「아이템」
@@ -152,7 +157,7 @@ function recalc() {
   });
 }
 const RECALC_ON = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'opt_easy', 'opt_inf', 'mp', 'mp_max', 'mp_tmp', 'seal_n',
-  ...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), 'own_dom', 'special_at', ...ANC.flatMap(i => [`anc${i}_fate`, `anc${i}_att`])];
+  ...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), 'own_dom', 'join_on', 'special_at', ...ANC.flatMap(i => [`anc${i}_fate`, `anc${i}_att`])];
 on([...RECALC_ON.map(k => `change:${k}`), ...Object.keys(SEC).flatMap(k => [`change:repeating_${k}`, `remove:repeating_${k}`])].join(' '), recalc);
 
 // 불운 수가 0 이 되면 불운 체크를, 봉인 수가 0 이 되면 봉인한 마법을 모두 푼다

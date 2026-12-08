@@ -217,7 +217,16 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('honyaku joins star and dark (gap 0 painted → 1)', g(s, 'sk_dark2_t', 'sk_dream2_t'), ['6', '8']);
   s.set('own_dom', '3'); await s.settle();
   eq('joined but gap 0 unpainted → 2', g(s, 'sk_dark2_t'), ['7']);
-  s.set('sk_star2_got', '0'); s.set('own_dom', ''); await s.settle();
+  // 각성 · 천은: 장서에 있으면 「별·어둠 잇기」 체크칸 → 체크하면 이어짐
+  s.set(`${sp[6]}_name`, '천은'); s.set('own_dom', '1'); await s.settle();
+  eq('ten-in: join box shown, not joined yet', g(s, 'join_avail', 'sk_dark2_t'), ['1', '12']);
+  s.set('join_on', '1'); await s.settle();
+  eq('join box checked → joined', g(s, 'sk_dark2_t'), ['6']);
+  s.set(`${sp[6]}_name`, '각성'); await s.settle();
+  eq('kakusei too', g(s, 'join_avail', 'sk_dark2_t'), ['1', '6']);
+  s.set(`${sp[6]}_name`, '압창'); await s.settle();
+  eq('no kakusei / ten-in → box hidden, box ignored', g(s, 'join_avail', 'sk_dark2_t'), ['0', '12']);
+  s.set('join_on', '0'); s.set('sk_star2_got', '0'); s.set('own_dom', ''); await s.settle();
   s.set(`${sp[6]}_name`, '백화사전'); await s.settle();
   eq('hyakka jiten: half distance (rounded up)', g(s, 'sk_force10_t', 'sk_star2_t', 'sk_star12_t'), ['6', '12', '8']);
   s.set(`${sp[6]}_name`, '황금률'); s.dice.push(3, 4); s.click('rforce12'); await s.settle();

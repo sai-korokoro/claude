@@ -261,6 +261,8 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .ft .sc input.num{width:20px;font:500 13px var(--sans)}
 .mg .ft .fsr{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:11.5px}
 .mg .ft .fsr > span{display:flex;align-items:center;gap:3px}
+/* star and dark join box: only while kakusei or ten-in is in the grimoire */
+.mg .ft .jav:not([value="1"]) + label.jn{display:none}
 .mg button[type=action].hid{display:none}
 
 /* row 3: anchors (236, leaders above for enemies) | grimoire, enemy magic, apprentice traits and grimoire (566) */
