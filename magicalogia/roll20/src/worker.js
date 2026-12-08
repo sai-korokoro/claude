@@ -9,13 +9,71 @@ const sign = n => (n < 0 ? '−' : '+') + Math.abs(n);
 const CONDS = ['drain', 'weak', 'sick', 'cut', 'dead', 'vanish'];
 const COUNTS = ['seal', 'misfortune'];
 
+// ── 특기 리스트: 영역 6 × 2~12. 칸 속성 sk_<영역><줄>_got(습득) · _mis(불운) · _t(목표치) · _f(표시 깃발 j 원형 · m 장서 수정)
+const DOM = ['star', 'beast', 'force', 'song', 'dream', 'dark'];
+const SK = [['황금', '대지', '숲', '길', '바다', '정적', '비', '폭풍', '태양', '천공', '이계'],
+  ['살', '벌레', '꽃', '피', '비늘', '혼돈', '이빨', '외침', '분노', '날개', '에로스'],
+  ['중력', '바람', '흐름', '물', '파문', '자유', '충격', '우레', '불', '빛', '원환'],
+  ['이야기', '선율', '눈물', '이별', '미소', '마음', '승리', '사랑', '정열', '치유', '시간'],
+  ['추억', '수수께끼', '거짓', '불안', '잠', '우연', '환각', '광기', '기도', '희망', '미래'],
+  ['심연', '부패', '배신', '방황', '나태', '왜곡', '불행', '바보', '악의', '절망', '죽음']];
+const CELLS = DOM.flatMap((d, f) => SK[f].map((_, r) => ({ id: `sk_${d}${r + 2}`, f, r })));
+const GAPS = [0, 1, 2, 3, 4, 5].map(g => `gap_${g}`);       // 갭 g = g 번째 영역 왼쪽, 0 = 별 왼쪽(칠하면 별 ↔ 어둠 이어짐)
+const SK_ATTRS = [...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), ...GAPS, 'special_at', 'fumble_at', 'misfortune_n', 'scars'];
+
+// 영역 a → b 가로 거리: 칠한 갭을 건너면 1, 아니면 2. 별 왼쪽 갭(0)을 칠하면 별 ↔ 어둠이 1 로 이어져 반대로 돌아갈 수 있다
+function hcost(a, b, G) {
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  let d = 0;
+  for (let g = lo + 1; g <= hi; g++) d += G[g] ? 1 : 2;
+  if (G[0]) { let w = 1; for (let g = 1; g <= lo; g++) w += G[g] ? 1 : 2; for (let g = hi + 1; g <= 5; g++) w += G[g] ? 1 : 2; d = Math.min(d, w); }
+  return d;
+}
+// 목표치 = 5 + (가장 가까운 습득 특기까지 세로 1 · 가로 hcost), 최대 12. 습득 특기가 하나도 없으면 빈칸
+// opt.extra = 원형이 가진 특기 칸(5단계) · opt.half = 백화사전(거리 절반 올림) · opt.mods = {칸 id: 판정 보정} (성냥 — 4단계)
+// 불운 칸은 목표치 = 스페셜치 (스페셜이 나와야 성공)
+function targets(v, opt = {}) {
+  const G = GAPS.map(k => on1(v[k])), src = CELLS.filter(c => on1(v[`${c.id}_got`])).concat(opt.extra || []);
+  const spc = num(v.special_at) || 12, out = {};
+  CELLS.forEach(c => {
+    let t = '';
+    if (src.length) {
+      let best = 99;
+      src.forEach(s => { const d = Math.abs(c.r - s.r) + hcost(c.f, s.f, G); best = Math.min(best, opt.half ? Math.ceil(d / 2) : d); });
+      t = Math.min(12, 5 + best) - ((opt.mods || {})[c.id] || 0);
+    }
+    const mis = on1(v[`${c.id}_mis`]);
+    out[c.id] = { t: mis ? spc : t, mis, mod: !mis && !!(opt.mods || {})[c.id] };
+  });
+  return out;
+}
+// 불운 · 상흔: 영역마다 불운 칸 수 · 상흔 영역(scars = |1|4| 꼴, 1~6)
+const misIn = (v, f, except) => CELLS.filter(c => c.f === f && c.id !== except && on1(v[`${c.id}_mis`])).length;
+const scarred = (v, f) => String(v.scars || '').includes(`|${f + 1}|`);
+
+function calcTargets() {
+  getAttrs(SK_ATTRS, v => {
+    const T = targets(v), out = {};
+    CELLS.forEach(c => { out[`${c.id}_t`] = String(T[c.id].t); out[`${c.id}_f`] = T[c.id].mod ? 'm' : ''; });
+    // 불운 고르기: 불운 수가 체크한 칸 수보다 많으면 칸마다 불운 체크칸이 열린다
+    out.mis_pick = num(v.misfortune_n) > CELLS.filter(c => on1(v[`${c.id}_mis`])).length ? '1' : '0';
+    setAttrs(out, { silent: true });
+  });
+}
+on([...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), ...GAPS, 'special_at'].map(k => `change:${k}`).join(' '), calcTargets);
+// 불운 수가 0 이 되면 불운 체크를 모두 푼다
+on('change:misfortune_n', () => getAttrs(['misfortune_n'], v => {
+  if (num(v.misfortune_n) > 0) { calcTargets(); return; }
+  setAttrs(Object.fromEntries(CELLS.map(c => [`${c.id}_mis`, '0'])), { silent: true }, calcTargets);
+}));
+
 // ── 새 캐릭터: 한 번만 기본값
 on('sheet:opened', () => {
   getAttrs(['sheet_version'], v => {
     if (num(v.sheet_version) >= VERSION) return;
     setAttrs({ sheet_version: VERSION });
   });
-  calcStats(); countMirrors();
+  calcStats(); countMirrors(); calcTargets();
 });
 
 // ── 공격력 · 방어력 · 근원력: 순수 + 보정(상태이상 허약 · 병마 · 차단 −1, 세계 법칙 전투 활성 공 · 방 +1) = 최종치 (0 아래로 안 내려감)
@@ -47,3 +105,45 @@ on('clicked:recover', () => {
     setAttrs(out);
   });
 });
+
+// ════════ 굴림 — Custom Roll Parsing (startRoll → finishRoll) ════════
+// 채팅 카드 템플릿은 src/rolltemplate.html. computed 칸(tot · col · dbl · gold · bad · btn · tags)은 매크로 앞쪽에 둔다.
+
+// 매크로에 넣는 글: 템플릿 · 인라인 굴림 · 속성 호출을 깨뜨리는 문자를 바꾼다 (줄바꿈은 Roll20 의 %NEWLINE%)
+const clean = s => String(s == null ? '' : s).replace(/\r?\n/g, '%NEWLINE%').replace(/\{/g, '｛').replace(/\}/g, '｝')
+  .replace(/\[\[/g, '[ [').replace(/\]\]/g, '] ]').replace(/([@%&])\{/g, '$1 {').trim();
+const field = (k, v) => (v === '' || v == null ? '' : ` {{${k}=${clean(v)}}}`);
+const TPL = '&{template:magicalogia}';
+const post = (s, computed) => startRoll(s, r => finishRoll(r.rollId, computed ? computed(r.results) : {}));
+
+// 2D6 판정: 펌블 · 스페셜 · 더블릿 · 황금률은 수정 전 눈으로, 흉운 공간(세계 법칙)은 수정 뒤 합이 목표치 미만이면 펌블
+// o = { title, sub, target, mod, dn, bg, gold }
+function check(v, o) {
+  const mod = o.mod || 0;
+  const s = `${TPL} {{tot=[[0]]}} {{col=[[0]]}} {{dbl=[[0]]}} {{gold=[[0]]}} {{bad=[[0]]}} {{btn=[[0]]}} {{tags=[[0]]}} {{d1=[[1d6]]}} {{d2=[[1d6]]}}`
+    + ` {{cid=@{character_id}}}${field('title', o.title)}${field('sub', o.sub)}${mod ? field('modt', sign(mod)) : ''}${field('dn', o.dn)}${field('bg', o.bg)}`;
+  post(s, R => {
+    const a = R.d1.result, b = R.d2.result, n = a + b, t = n + mod;
+    const fum = n <= (num(v.fumble_at) || 2), spc = n >= (num(v.special_at) || 12);
+    const dbl = a === b ? a : 0, gold = n === 7 && o.gold ? 1 : 0;
+    const bad = on1(v.wl_ill) && o.target !== '' && o.target != null && t < o.target && !fum && !spc ? 1 : 0;
+    const btn = fum || bad ? 1 : spc ? 2 : 0;
+    return { tot: t, col: dbl || (gold ? 7 : 0), dbl, gold, bad, btn, tags: dbl || gold || bad || btn ? 1 : 0 };
+  });
+}
+
+// 특기 이름 → 그 특기로 판정. 불운 칸이면 목표치 = 스페셜치, 같은 영역에 다른 불운 칸이 있으면 그 수만큼 −1 (「불운 −1」)
+const CTX = [...SK_ATTRS, 'wl_ill'];
+CELLS.forEach(c => on(`clicked:r${c.id.slice(3)}`, () => getAttrs(CTX, v => {
+  const T = targets(v)[c.id], m = misIn(v, c.f, c.id);
+  const dn = [T.mis && '불운 — 스페셜치가 나와야 성공', m && `불운 ${sign(-m)}`, scarred(v, c.f) && '상흔 — 이 영역의 마소는 쓸 수 없음'].filter(Boolean).join(' · ');
+  check(v, { title: `《${SK[c.f][c.r]}》`, sub: T.t === '' ? '' : `목표치 ${T.t}`, target: T.t, mod: -m, dn });
+})));
+
+// 혼의 특기: 목표치 5 · 차감 마력만큼 【마력】을 뺀다 · 배경 「혼의 특기에 대해」를 카드 아래에
+on('clicked:soul', () => getAttrs([...CTX, 'soul', 'soul_cost', 'mp', 'mp_max', 'bg_soul'], v => {
+  const cost = num(v.soul_cost), has = String(v.mp || '').trim() !== '', mp = Math.max(0, num(v.mp) - cost);
+  if (has && cost) setAttrs({ mp: String(mp) });
+  const dn = cost ? `【마력】 ${sign(-cost)}${has ? ` → ${mp}${String(v.mp_max || '').trim() ? ` / ${num(v.mp_max)}` : ''}` : ''}` : '';
+  check(v, { title: `혼의 특기 《${String(v.soul || '').trim() || '—'}》`, sub: '목표치 5', target: 5, dn, bg: v.bg_soul });
+}));

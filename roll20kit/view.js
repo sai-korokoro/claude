@@ -95,6 +95,8 @@ iframe{display:block;width:870px;height:1400px;border:0;background:#fff}
 .inlinerollresult.fullcrit{border-color:#3fb315}
 .inlinerollresult.fullfail{border-color:#b31515}
 #textchat .empty{color:var(--sub);font-size:12px;padding:6px}
+/* Roll20 채팅 단추 [글](~캐릭터|단추) — 실제 Roll20 처럼 분홍 단추로 깔고, 카드 CSS 가 덮는지 본다 */
+.message a[href^="~"],.message a[href^="!"]{display:inline-block;padding:5px;border:1px solid #fff;background:#ce0f69;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer}
 .q{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9}
 .q .qb{background:var(--panel);color:var(--ink);border-radius:6px;padding:14px 16px;min-width:260px;max-width:calc(100vw - 32px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .q h3{margin:0 0 10px;font-size:14px}
@@ -252,6 +254,7 @@ function clientCode() {
     const qs = [...new Set([...macro.matchAll(/\?\{([^|}]*)\|([^}]*)\}/g)].map(m => m[0]))], ans = {};
     for (const q of qs) { const m = q.match(/\?\{([^|}]*)\|([^}]*)\}/); ans[q] = await ask(m[1], m[2].split('|').map(o => { const p = o.split(','), r = [p[0], p.length > 1 ? p[p.length - 1] : p[0]]; r.comma = p.length > 1; return r; })); }
     let s = macro; Object.entries(ans).forEach(([q, v]) => { s = s.split(q).join(v); });
+    s = s.split('@{character_id}').join('-sim' + chars.indexOf(ch));
     const tm = s.match(/&\{template:([a-z0-9-]+)\}/), fields = {}, results = {};
     for (const m of s.matchAll(/\{\{([^=}]+)=([\s\S]*?)\}\}/g)) {
       const key = m[1].trim(); let dice = [], val = m[2];
@@ -304,7 +307,9 @@ function clientCode() {
       }
       return outHtml;
     };
-    const body = p.tpl && TPL[p.tpl] ? '<div class="sheet-rolltemplate-' + p.tpl + ($('#dark').checked ? ' sheet-rolltemplate-darkmode' : '') + '">' + renderT(TPL[p.tpl]) + '</div>' : esc(Object.keys(p.fields).join(' '));
+    // 채팅 단추 [글](~캐릭터|단추) → 링크 (누르면 그 캐릭터의 단추를 누른 것처럼 — 아래 #chat click)
+    const links = h => h.replace(/\[([^\]\n]*)\]\(([~!][^)\s]*)\)/g, (a, t, u) => '<a href="' + u + '">' + t + '</a>');
+    const body = p.tpl && TPL[p.tpl] ? '<div class="sheet-rolltemplate-' + p.tpl + ($('#dark').checked ? ' sheet-rolltemplate-darkmode' : '') + '">' + links(renderT(TPL[p.tpl])) + '</div>' : esc(Object.keys(p.fields).join(' '));
     const chat = $('#chat'); chat.querySelector('.empty')?.remove();
     const t = new Date(), msg = document.createElement('div'); msg.className = 'message rollresult';
     msg.innerHTML = '<span class="tstamp">' + t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + '</span><span class="by">' + esc(p.by) + ':</span>' + body;
@@ -313,6 +318,9 @@ function clientCode() {
   const chatNote = s => { const c = $('#chat'); c.insertAdjacentHTML('beforeend', '<div class="message"><b>' + esc(s) + '</b></div>'); };
 
   // ── 캐릭터 고르기 · 다크 모드 · 되돌리기
+  // 채팅 단추: ~-simN|단추 → N 번째 캐릭터의 clicked:단추
+  $('#chat').addEventListener('click', e => { const a = e.target.closest('a[href^="~"]'); if (!a) return; e.preventDefault();
+    const m = a.getAttribute('href').match(/^~-sim(\d+)\|(.+)$/); if (!m || !chars[+m[1]]) return; chars[+m[1]].fire('clicked:' + m[2], { triggerName: 'clicked:' + m[2] }); });
   const load = () => { chars = SAMPLES.map(makeChar); $('#who').innerHTML = chars.map((c, i) => '<option value="' + i + '">' + esc(c.name) + '</option>').join(''); select(0); };
   const select = i => { cur = chars[i]; $('#tt').textContent = cur.name; render(); };
   $('#who').addEventListener('change', e => select(+e.target.value));

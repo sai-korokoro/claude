@@ -41,9 +41,74 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('rec_pick', 'all'); s.click('recover'); await s.settle();
   eq('recover all', g(s, 'cond_sick', 'cond_cut', 'cond_drain', 'seal_n', 'seal_on', 'def_final', 'src_final'), ['0', '0', '0', '', '0', '0', '3']);
 
+  // ── 특기 리스트 목표치: 5 + 세로 1 · 옆 영역 2 (칠한 갭 1) · 최대 12 · 습득 없으면 빈칸
+  s = makeSim(HTML); s.open(); await s.settle();
+  eq('new: fumble 2 special 12 · soul cost 1', g(s, 'fumble_at', 'special_at', 'soul_cost'), ['2', '12', '1']);
+  eq('no learned skill → empty targets', g(s, 'sk_star2_t', 'sk_dark12_t'), ['', '']);
+  s.set('sk_song2_got', '1'); await s.settle();
+  eq('learned 5 · down 1 · next domain 2', g(s, 'sk_song2_t', 'sk_song3_t', 'sk_force2_t', 'sk_dream2_t', 'sk_star2_t'), ['5', '6', '7', '7', '11']);
+  eq('cap 12', g(s, 'sk_star12_t', 'sk_dark12_t'), ['12', '12']);
+  s.set('gap_3', '1'); await s.settle();
+  eq('gap between force | song painted', g(s, 'sk_force2_t', 'sk_star2_t', 'sk_dream2_t'), ['6', '10', '7']);
+  s.set('sk_song2_got', '0'); s.set('gap_3', '0'); s.set('sk_star2_got', '1'); await s.settle();
+  eq('star → dark without gap 0: far', g(s, 'sk_dark2_t', 'sk_beast2_t'), ['12', '7']);
+  s.set('gap_0', '1'); await s.settle();
+  eq('gap 0 wraps star ↔ dark', g(s, 'sk_dark2_t', 'sk_dream2_t', 'sk_dark4_t'), ['6', '8', '8']);
+  s.set('gap_0', '0'); s.set('sk_star2_got', '0'); s.set('sk_song2_got', '1'); s.set('gap_3', '1'); s.set('gap_4', '1'); await s.settle();
+  eq('same as mockup (song 2 · gaps 3 4)', g(s, 'sk_star2_t', 'sk_dream2_t', 'sk_dark2_t'), ['10', '6', '8']);
+
+  // ── 불운: 수가 체크한 칸보다 많으면 고르기 · 불운 칸 목표치 = 스페셜치 · 수 0 이면 모두 풀림
+  s.set('misfortune_n', '1'); await s.settle();
+  eq('pick mode on', g(s, 'mis_pick', 'misfortune_on'), ['1', '1']);
+  s.set('sk_force3_mis', '1'); await s.settle();
+  eq('picked: target = special · pick off', g(s, 'sk_force3_t', 'mis_pick', 'sk_force4_t'), ['12', '0', '8']);
+  s.set('special_at', '11'); await s.settle();
+  eq('special 11 → misfortune target 11', g(s, 'sk_force3_t'), ['11']);
+  s.set('special_at', '12'); s.set('misfortune_n', '2'); await s.settle();
+  eq('second misfortune opens picking again', g(s, 'mis_pick'), ['1']);
+  s.set('misfortune_n', ''); await s.settle();
+  eq('count cleared → marks cleared', g(s, 'sk_force3_mis', 'sk_force3_t', 'mis_pick'), ['0', '7', '0']);
+
+  // ── 특기 판정 카드: 수정 전 눈으로 펌블 · 스페셜 · 더블릿, 같은 영역 불운 −1
+  const last = () => s.rolls[s.rolls.length - 1];
+  const has = (name, str, sub) => eq(name, String(str).includes(sub), true);
+  s.dice.push(4, 3); s.click('rforce4'); await s.settle();
+  has('skill card title · target', last().macro, '{{title=《흐름》}} {{sub=목표치 8}}');
+  eq('plain roll', last().computed, { tot: 7, col: 0, dbl: 0, gold: 0, bad: 0, btn: 0, tags: 0 });
+  has('computed fields first', last().macro.slice(0, 140), '{{tot=[[0]]}} {{col=[[0]]}}');
+  s.set('misfortune_n', '1'); s.set('sk_force3_mis', '1'); await s.settle();
+  s.dice.push(6, 6); s.click('rforce4'); await s.settle();
+  has('misfortune −1 shown', last().macro, '{{modt=−1}}');
+  has('misfortune note', last().macro, '{{dn=불운 −1}}');
+  eq('special on natural dice even with −1 · doublet dark', last().computed, { tot: 11, col: 6, dbl: 6, gold: 0, bad: 0, btn: 2, tags: 1 });
+  s.dice.push(1, 1); s.click('rforce4'); await s.settle();
+  eq('fumble · doublet star', [last().computed.btn, last().computed.dbl, last().computed.tot], [1, 1, 1]);
+  s.dice.push(5, 6); s.click('rforce3'); await s.settle();
+  has('misfortune skill: target = special', last().macro, '{{sub=목표치 12}}');
+  has('misfortune skill note', last().macro, '{{dn=불운 — 스페셜치가 나와야 성공}}');
+  eq('misfortune skill has no −1 from itself', last().macro.includes('modt'), false);
+  s.set('fumble_at', '3'); s.dice.push(1, 2); s.click('rsong2'); await s.settle();
+  eq('fumble value 3', last().computed.btn, 1);
+  s.set('fumble_at', '2'); s.set('wl_ill', '1'); s.dice.push(2, 3); s.click('rforce4'); await s.settle();
+  eq('ill-luck space: failure becomes fumble', [last().computed.bad, last().computed.btn], [1, 1]);
+  s.dice.push(5, 5); s.click('rforce4'); await s.settle();
+  eq('ill-luck space: success stays', [last().computed.bad, last().computed.btn, last().computed.dbl, last().computed.tot], [0, 0, 5, 9]);
+  s.set('scars', '|3|'); s.dice.push(2, 4); s.click('rforce5'); await s.settle();
+  has('scar note', last().macro, '상흔 — 이 영역의 마소는 쓸 수 없음');
+  s.set('wl_ill', '0'); s.set('scars', ''); s.set('misfortune_n', '');
+
+  // ── 혼의 특기: 목표치 5 · 차감 마력만큼 마력을 뺀다
+  s.set('soul', '이야기'); s.set('mp', '9'); s.set('mp_max', '14'); s.set('soul_cost', '2'); s.dice.push(3, 2); s.click('soul'); await s.settle();
+  has('soul card', last().macro, '{{title=혼의 특기 《이야기》}} {{sub=목표치 5}}');
+  has('soul cost note', last().macro, '{{dn=【마력】 −2 → 7 / 14}}');
+  eq('soul: mana reduced', g(s, 'mp'), ['7']);
+  s.set('mp', ''); s.dice.push(3, 2); s.click('soul'); await s.settle();
+  eq('soul: empty mana stays empty', g(s, 'mp'), ['']);
+  eq('card buttons call sheet buttons', ['tfumble', 'd1'].every(b => HTML.includes(`|${b})`) && HTML.includes(`name="act_${b}"`)), true);
+
   // ── 다시 열어도 기본값을 덮어쓰지 않음
-  s.set('nd_n', '5'); s.open(); await s.settle();
-  eq('reopen keeps values', g(s, 'sheet_version', 'nd_n', 'atk'), ['1', '5', '2']);
+  s.set('nd_n', '5'); s.set('atk', '2'); s.open(); await s.settle();
+  eq('reopen keeps values', g(s, 'sheet_version', 'nd_n', 'atk', 'sk_song2_got'), ['1', '5', '2', '1']);
 
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

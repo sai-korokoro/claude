@@ -22,6 +22,53 @@ CONDS = [('seal', '봉인', 1), ('drain', '타짐', 0), ('weak', '허약', 0), (
 # 로고 아래 굴림 단추: (단추 이름, 글)
 TABLES = [('rskill', '랜덤 특기'), ('tscene', '장면 표'), ('tfumble', '펌블 표'), ('tcond', '상태이상 표'), ('tevent', '사건표'), ('tfate', '운명 변전 표')]
 TRUE_SLOTS = 3          # 진정한 모습 해방 체크칸 (1 + 공각 수, 워커가 true_slots 로 몇 칸 보일지 정함)
+# 특기 리스트: (속성 키, 영역, 2~12 특기). 순서 = 룰북 특기 리스트 (별 → 어둠)
+DOMAINS = [
+    ('star', '별', ['황금', '대지', '숲', '길', '바다', '정적', '비', '폭풍', '태양', '천공', '이계']),
+    ('beast', '짐승', ['살', '벌레', '꽃', '피', '비늘', '혼돈', '이빨', '외침', '분노', '날개', '에로스']),
+    ('force', '힘', ['중력', '바람', '흐름', '물', '파문', '자유', '충격', '우레', '불', '빛', '원환']),
+    ('song', '노래', ['이야기', '선율', '눈물', '이별', '미소', '마음', '승리', '사랑', '정열', '치유', '시간']),
+    ('dream', '꿈', ['추억', '수수께끼', '거짓', '불안', '잠', '우연', '환각', '광기', '기도', '희망', '미래']),
+    ('dark', '어둠', ['심연', '부패', '배신', '방황', '나태', '왜곡', '불행', '바보', '악의', '절망', '죽음'])]
+
+
+def gap(g):
+    """갭 g = g 번째 영역 왼쪽 (0 = 별 왼쪽 — 칠하면 어둠과 이어짐). 줄마다 같은 속성이라 위아래로 이어져 보인다."""
+    tip = '갭 — 눌러서 칠하기 · 지우기' + (' (칠하면 별과 어둠이 이어짐)' if g == 0 else '')
+    return f'<label class="gap"><input type="checkbox" name="attr_gap_{g}" value="1" title="{tip}"><span></span></label>'
+
+
+def skills():
+    """특기 리스트 66칸: 머리줄(모서리 · 갭 · 영역 …) + 11줄(번호 · 갭 · 칸 …).
+    칸 = 습득 체크(이름에 동그라미) · 불운 체크(불운 수가 있을 때 고르기, 체크되면 「불」) · 이름(판정) · 목표치.
+    _f = 워커가 쓰는 표시 깃발 (j = 원형이 가진 특기 · m = 장서 수정이 붙은 목표치)."""
+    out = ['<div class="no"></div>' + ''.join(gap(i) + f'<div class="fh k{i + 1}"><span class="scr">상흔</span>{name}</div>' for i, (_, name, _) in enumerate(DOMAINS))]
+    for r in range(2, 13):
+        line = f'<div class="no">{r}</div>'
+        for i, (key, _, names) in enumerate(DOMAINS):
+            n, a = names[r - 2], f'sk_{key}{r}'
+            line += gap(i) + (
+                f'<div class="c d{i + 1}"><input type="checkbox" class="own" name="attr_{a}_got" value="1" title="{n} 습득">'
+                f'<input type="checkbox" class="mis" name="attr_{a}_mis" value="1" title="{n} 불운"><span class="mb">불</span><span class="bgk"></span>'
+                f'<input type="hidden" class="sf" name="attr_{a}_f" value="">'
+                f'<button type="action" class="n" name="act_r{key}{r}" title="{n} 판정"><span>{n}</span></button>'
+                f'<span class="tn" name="attr_{a}_t"></span></div>')
+        out.append(line)
+    return '\n'.join(out)
+
+
+def skill_foot():
+    """특기 리스트 아래 띠: 혼의 특기(예행자는 일상 특기) · 세계 법칙 흉운 공간 · 펌블치 · 스페셜치."""
+    num = lambda name, val, title: f'<input type="text" class="num" name="attr_{name}" value="{val}" maxlength="2" inputmode="numeric" title="{title}">'
+    return ('<span class="lb2 no-ap">혼의 특기 &#x21AA;</span><input type="text" class="soulin no-ap" name="attr_soul" title="혼의 특기">'
+            '<button type="action" class="dic no-ap" name="act_soul" title="혼의 특기로 판정 — 차감 마력만큼 【마력】을 뺌"></button>'
+            f'<span class="sc no-ap">차감 마력{num("soul_cost", 1, "차감 마력")}</span>'
+            '<span class="lb2 ap-only">일상 특기 &#x21AA;</span><input type="text" class="soulin ap-only" name="attr_daily_skill" title="일상 특기">'
+            '<small class="ap-only">목표치 5</small>'
+            '<span class="fsr"><label class="wlc" title="세계 법칙 — 판정에 실패하면 펌블"><input type="checkbox" name="attr_wl_ill" value="1"><span class="bx"></span>흉운 공간</label>'
+            f'<span>펌블치{num("fumble_at", 2, "펌블치")}</span><span>스페셜치{num("special_at", 12, "스페셜치")}</span></span>'
+            # 카드 안 단추(펌블 표 · 1D6)가 부르는 숨은 단추
+            '<button type="action" class="hid" name="act_d1" title="1D6"></button>')
 
 
 def fld(label, name, cls='', extra=''):
@@ -83,7 +130,7 @@ def fields():
     return '\n'.join([
         fld('임시 이름', 'character_name'), fld('마법명', 'magic_name'),
         fld('사회적 신분', 'social', 'no-ap'), true_form(),
-        fld('일상', 'daily', 'ap-only'), fld('일상 특기', 'daily_skill', 'ap-only', '<small class="dt">목표치</small><span class="dtv" name="attr_daily_t"></span>'),
+        fld('일상', 'daily', 'ap-only'), fld('일상 특기', 'daily_skill', 'ap-only', '<small class="dt">목표치</small><span class="dtv">5</span>'),
         pair(('성별', 'gender'), ('연령', 'age')),
         pair(('경력', 'career'), ('기관', 'org'), 'no-book'), pair(('학파', 'school'), ('신조', 'creed'), 'book-only'),
         duty('의무', 'duty', 2, 'pc-only'), duty('의무', 'duty', 1, 'book-only'), duty('불행', 'unhappy', 2, 'ap-only'), duty('메모', 'memo', 2, 'en-only', False),
@@ -104,6 +151,19 @@ def logo():
             '<label class="jkt" title="원형 관리 칸 펴기 · 접기"><input type="checkbox" name="attr_ui_jk" value="1"><span><i class="pent"></i>원형 관리</span></label></div>')
 
 
+def rolltemplate():
+    """채팅 카드: 합계 색 갈래(0 보통 · 1~6 더블릿 영역 · 7 황금률) · 더블릿 영역 이름 갈래를 펼친다."""
+    t = optional('rolltemplate.html')
+    tot = ''.join(f'{{{{#rollTotal() computed::col {c}}}}}<span class="sheet-tot{f" sheet-c{c}" if c else ""}"><small>=</small>{{{{computed::tot}}}}</span>{{{{/rollTotal() computed::col {c}}}}}'
+                  for c in range(8))
+    dbl = ''.join(f'{{{{#rollTotal() computed::dbl {i}}}}}<span class="sheet-t">더블릿 : {name}</span>{{{{/rollTotal() computed::dbl {i}}}}}'
+                  for i, (_, name, _) in enumerate(DOMAINS, 1))
+    for key, val in {'TOT': tot, 'DBL': dbl}.items():
+        assert f'<!--@{key}-->' in t, key
+        t = t.replace(f'<!--@{key}-->', val)
+    return t
+
+
 def optional(name):
     p = SRC / name
     return p.read_text(encoding='utf-8').rstrip() if p.exists() else ''
@@ -112,8 +172,8 @@ def optional(name):
 def build():
     html = (SRC / 'magicalogia.src.html').read_text(encoding='utf-8')
     for key, val in {
-        'FIELDS': fields(), 'LOGO': logo(),
-        'ROLLTEMPLATE': optional('rolltemplate.html'),
+        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(),
+        'ROLLTEMPLATE': rolltemplate(),
         'WORKER': f'<script type="text/worker">\n{optional("worker.js")}\n</script>',
     }.items():
         mark = f'<!--@{key}-->'

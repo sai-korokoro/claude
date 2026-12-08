@@ -4,12 +4,50 @@
    through the old css address, no data addresses, no at-rules besides the import, chat card rules first. Glyphs live in the HTML.
    Built by src/build.py (auto height text field rules are appended at the end). */
 
-/* Chat card (roll template) rules come here first (step 7). */
+/* Chat card (roll template). Handout front: white paper, black double frame with corner brackets, wavy dividers (glyphs in the HTML).
+   Title, target under it, result 4+5 = 9 (doublet total in the domain color, golden rule in gold), tags and in-card buttons under a divider.
+   In-card buttons: a transparent chat link laid over a drawn button (same way as the Magica_Logia sheet). */
+.sheet-rolltemplate-magicalogia .sheet-cx{margin:0 0 0 -7px;background:#ffffff;border:1px solid #cfcfcf;padding:7px;color:#141414;text-align:center;font:13px/1.5 'Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.sheet-rolltemplate-magicalogia .sheet-cxf{position:relative;display:flex;flex-direction:column;border:3px double #141414;padding:10px 10px 12px}
+.sheet-rolltemplate-magicalogia .sheet-cxf::before,.sheet-rolltemplate-magicalogia .sheet-cxf::after{content:"";position:absolute;width:16px;height:16px;border:solid #141414;pointer-events:none}
+.sheet-rolltemplate-magicalogia .sheet-cxf::before{left:-7px;top:-7px;border-width:3px 0 0 3px}
+.sheet-rolltemplate-magicalogia .sheet-cxf::after{right:-7px;bottom:-7px;border-width:0 3px 3px 0}
+.sheet-rolltemplate-magicalogia .sheet-skn{font:500 16px/1.4 'Nanum Myeongjo','Noto Serif KR',serif;color:#222222;padding:0 6px}
+.sheet-rolltemplate-magicalogia .sheet-skn small{display:block;font:700 12.5px/1.5 'Noto Sans KR',sans-serif;color:#222222}
+.sheet-rolltemplate-magicalogia .sheet-wv{font:400 11px/1 'Noto Sans KR',sans-serif;letter-spacing:-2px;color:#8a8a8a;margin-top:6px}
+/* inline rolls: drop the Roll20 yellow box, the dice and the total are plain big digits */
+.sheet-rolltemplate-magicalogia .inlinerollresult,.sheet-rolltemplate-magicalogia .inlinerollresult.fullcrit,.sheet-rolltemplate-magicalogia .inlinerollresult.fullfail,
+.sheet-rolltemplate-magicalogia .inlinerollresult.importantroll{display:inline;min-width:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:default}
+.sheet-rolltemplate-magicalogia .sheet-rs{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 3px;padding:10px 0 8px}
+.sheet-rolltemplate-magicalogia .sheet-pl{font:400 20px/1.15 'Noto Sans KR',sans-serif;color:#5e5e5e}
+.sheet-rolltemplate-magicalogia .sheet-d6{display:inline-block;min-width:14px;text-align:center;font:700 25px/1.15 'Noto Sans KR',sans-serif;color:#141414}
+.sheet-rolltemplate-magicalogia .sheet-tot{margin-left:8px;font:700 28px/1.15 'Noto Sans KR',sans-serif;color:#141414}
+.sheet-rolltemplate-magicalogia .sheet-tot small{margin-right:3px;font-size:14px;font-weight:400;color:#5e5e5e}
+.sheet-rolltemplate-magicalogia .sheet-c1{color:#2e7d32}
+.sheet-rolltemplate-magicalogia .sheet-c2{color:#c62828}
+.sheet-rolltemplate-magicalogia .sheet-c3{color:#1565c0}
+.sheet-rolltemplate-magicalogia .sheet-c4{color:#ffffff;-webkit-text-stroke:1.2px #8a8a8a}
+.sheet-rolltemplate-magicalogia .sheet-c5{color:#6a1b9a}
+.sheet-rolltemplate-magicalogia .sheet-c6{color:#141414}
+.sheet-rolltemplate-magicalogia .sheet-c7{color:#a67c00}
+/* tag line: doublet, golden rule, ill-luck space, buttons. Dots between tags are drawn */
+.sheet-rolltemplate-magicalogia .sheet-tg{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 6px;padding:3px 3px 2px;font:700 12.5px/1.5 'Noto Sans KR',sans-serif}
+.sheet-rolltemplate-magicalogia .sheet-t{display:inline-flex;align-items:center;gap:6px}
+.sheet-rolltemplate-magicalogia .sheet-t + .sheet-t::before{content:"";width:3px;height:3px;border-radius:50%;background:#141414}
+.sheet-rolltemplate-magicalogia .sheet-cb{display:inline-grid;align-items:center}
+.sheet-rolltemplate-magicalogia .sheet-cbl{grid-area:1/1;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid #141414;background:#ffffff;color:#141414;font:500 12px 'Noto Sans KR',sans-serif}
+.sheet-rolltemplate-magicalogia .sheet-tg .sheet-cb a{grid-area:1/1;display:block;align-self:stretch;width:auto;height:auto;min-width:0;margin:0;padding:0;border:0;background:transparent;color:transparent;box-shadow:none;text-decoration:none;cursor:pointer;z-index:1}
+.sheet-rolltemplate-magicalogia .sheet-cb:hover .sheet-cbl{background:#f2f2f2}
+.sheet-rolltemplate-magicalogia .sheet-dice{display:inline-block;width:12px;height:12px;border:1px solid currentColor;border-radius:2px;
+  background:radial-gradient(circle closest-side at 28% 28%,currentColor 0 38%,transparent 48%),radial-gradient(circle closest-side at 72% 28%,currentColor 0 38%,transparent 48%),
+  radial-gradient(circle closest-side at 28% 72%,currentColor 0 38%,transparent 48%),radial-gradient(circle closest-side at 72% 72%,currentColor 0 38%,transparent 48%)}
+.sheet-rolltemplate-magicalogia .sheet-dn{padding-top:7px;font-size:12px;color:#5e5e5e}
+.sheet-rolltemplate-magicalogia .sheet-bg{margin-top:6px;font:13px/1.6 'Nanum Myeongjo','Noto Serif KR',serif;color:#333333;white-space:pre-wrap}
 
 /* Sheet tokens. White paper, black ink, gray labels. Domain colors for doublets on the cards. Dark mode follows Roll20. */
-.mg{--paper:#ffffff;--ink:#141414;--sub:#5e5e5e;--line:#9a9a9a;--faint:#d9d9d9;--ghost:#c4c4c4;--cell:#f2f2f2;--wave:#9a9a9a;
+.mg{--paper:#ffffff;--ink:#141414;--ink2:#343434;--sub:#5e5e5e;--line:#9a9a9a;--faint:#d9d9d9;--ghost:#c4c4c4;--cell:#f2f2f2;--wave:#9a9a9a;
   --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--serif:'Nanum Myeongjo','Noto Serif KR',serif}
-.sheet-darkmode .mg{--paper:#1b1b1b;--ink:#e8e8e8;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--ghost:#555555;--cell:#262626;--wave:#7a7a7a}
+.sheet-darkmode .mg{--paper:#1b1b1b;--ink:#e8e8e8;--ink2:#c9c9c9;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--ghost:#555555;--cell:#262626;--wave:#7a7a7a}
 .mg{position:relative;box-sizing:border-box;width:830px;background:var(--paper);color:var(--ink);font:400 14.3px/1.5 var(--sans);padding:12px 9px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:12px}
 .mg *{box-sizing:border-box}
 
@@ -123,3 +161,58 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg label.jkt input:checked + span{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--paper),inset 0 0 0 2.5px var(--ink)}
 .mg .pent{position:relative;display:inline-block;flex:none;width:13px;height:13px;border:1.2px solid currentColor;border-radius:50%}
 .mg .pent::after{content:"";position:absolute;left:.5px;top:.5px;right:.5px;bottom:.5px;background:currentColor;clip-path:polygon(evenodd,50% 0,79.4% 90.5%,2.4% 34.5%,97.6% 34.5%,20.6% 90.5%)}
+
+/* row 1: mana ribbons (step 3) | skill list */
+.mg .r1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
+.mg .lc1{min-width:132px}
+.mg .sk{display:flex;flex-direction:column;border:3px solid var(--ink)}
+.mg .skg{display:grid;grid-template-columns:24px repeat(6,7px minmax(0,1fr));grid-template-rows:33px repeat(11,28px)}
+.mg .skg .no{background:var(--ink);color:var(--paper);font:500 11px/28px var(--sans);text-align:center}
+.mg .fh{position:relative;background:var(--ink);color:var(--paper);font:700 18px/33px var(--serif);text-align:right;padding-right:10px;white-space:nowrap}
+.mg .fh .scr{display:none;position:absolute;left:8px;top:0;color:var(--paper);opacity:.32;transform:rotate(-9deg);letter-spacing:.08em;pointer-events:none}
+/* gap: striped column, inked when filled (one attribute per gap, a label on every row) */
+.mg label.gap{display:block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer;border-bottom:1px solid var(--line)}
+.mg label.gap input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.mg label.gap span{display:block;height:100%;background:repeating-linear-gradient(135deg,var(--paper) 0 3px,var(--faint) 3px 4px)}
+.mg label.gap:hover span{background:var(--faint)}
+.mg label.gap input:checked + span{background:var(--ink)}
+/* skill cell: learned box (ring on the name), misfortune box, name (roll), target */
+.mg .c{position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);border-right:1px solid var(--faint);padding:0 4px;font-size:13.2px;white-space:nowrap}
+.mg .c .bgk{position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none}
+.mg .c input.own{-webkit-appearance:none;appearance:none;position:absolute;left:5px;top:7px;z-index:2;width:12px;height:12px;margin:0;border:1px solid var(--ink);border-radius:0;background:var(--paper)}
+.mg .c input.mis{display:none;position:absolute;left:4px;top:7px;z-index:4;width:13px;height:13px;margin:0;opacity:0}
+.mg .c .mb{display:none;position:absolute;left:4px;top:7px;z-index:3;width:13px;height:13px;font:500 8.5px/11px var(--sans);text-align:center;pointer-events:none}
+.mg .c button[type=action].n{position:relative;z-index:1;color:inherit;font-size:13.2px;line-height:21px}
+.mg .c button[type=action].n span{display:inline-block;padding:0 6px;line-height:19px;border:1.3px solid transparent;border-radius:50%}
+.mg .c button[type=action].n:hover span{text-decoration:underline}
+.mg .c .tn{position:absolute;right:4px;top:6px;z-index:1;font-size:11px;line-height:1.5;color:var(--sub);pointer-events:none}
+.mg .c input.own:checked ~ button[type=action].n span{border-color:var(--ink)}
+.mg .c input.own:not(:checked) ~ .sf[value*="j"] ~ button[type=action].n span{border-color:var(--ink);border-style:dashed}
+.mg .c .sf[value*="m"] ~ .tn{color:var(--ink);font-weight:700;text-decoration:underline}
+/* misfortune: pick mode opens a dashed box on every cell, a marked cell is grayed with its box filled and the special value as target */
+.t-pick[value="1"] ~ .mg .c input.mis,.mg .c input.mis:checked{display:block}
+.t-pick[value="1"] ~ .mg .c .mb{display:block;border:1px dashed var(--ink);background:var(--cell);color:var(--ink)}
+.mg .c input.mis:checked + .mb{display:block;border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
+.mg .c input.mis:checked ~ .bgk{background:var(--cell)}
+.mg .c input.mis:checked ~ button[type=action].n{color:var(--line)}
+.mg .c input.mis:checked ~ button[type=action].n span{border-color:var(--line)}
+.mg .c input.mis:checked ~ .tn{color:var(--ink);font-weight:700;text-decoration:none}
+/* scar domain (from anchors): striped head with a faint stamp, cells grayed, targets kept */
+.t-scar[value*="|1|"] ~ .mg .fh.k1,.t-scar[value*="|2|"] ~ .mg .fh.k2,.t-scar[value*="|3|"] ~ .mg .fh.k3,
+.t-scar[value*="|4|"] ~ .mg .fh.k4,.t-scar[value*="|5|"] ~ .mg .fh.k5,.t-scar[value*="|6|"] ~ .mg .fh.k6{background:repeating-linear-gradient(135deg,var(--ink) 0 6px,var(--ink2) 6px 8px)}
+.t-scar[value*="|1|"] ~ .mg .fh.k1 .scr,.t-scar[value*="|2|"] ~ .mg .fh.k2 .scr,.t-scar[value*="|3|"] ~ .mg .fh.k3 .scr,
+.t-scar[value*="|4|"] ~ .mg .fh.k4 .scr,.t-scar[value*="|5|"] ~ .mg .fh.k5 .scr,.t-scar[value*="|6|"] ~ .mg .fh.k6 .scr{display:inline}
+.t-scar[value*="|1|"] ~ .mg .c.d1,.t-scar[value*="|2|"] ~ .mg .c.d2,.t-scar[value*="|3|"] ~ .mg .c.d3,
+.t-scar[value*="|4|"] ~ .mg .c.d4,.t-scar[value*="|5|"] ~ .mg .c.d5,.t-scar[value*="|6|"] ~ .mg .c.d6{background:var(--cell);color:var(--line)}
+.t-scar[value*="|1|"] ~ .mg .c.d1 input.own,.t-scar[value*="|2|"] ~ .mg .c.d2 input.own,.t-scar[value*="|3|"] ~ .mg .c.d3 input.own,
+.t-scar[value*="|4|"] ~ .mg .c.d4 input.own,.t-scar[value*="|5|"] ~ .mg .c.d5 input.own,.t-scar[value*="|6|"] ~ .mg .c.d6 input.own{border-color:var(--line)}
+/* footer: soul skill (daily skill for apprentices), ill-luck space, fumble and special values */
+.mg .ft{display:flex;align-items:center;gap:6px;border-top:2px solid var(--ink);background:var(--paper);font:500 13.2px/28px var(--sans);padding-right:8px;white-space:nowrap}
+.mg .ft .lb2{align-self:stretch;background:var(--ink);color:var(--paper);padding:0 24px 0 12px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.mg .ft input.soulin{flex:none;width:120px;border-bottom:1px solid var(--ink);text-align:center;font:700 13.2px var(--sans)}
+.mg .ft input.num{display:inline-block;flex:none;width:22px;border-bottom:1px solid var(--ink);text-align:center;font:700 13.2px var(--serif)}
+.mg .ft .sc{display:flex;align-items:center;gap:3px;margin-left:8px;font-size:11.5px}
+.mg .ft .sc input.num{width:20px;font:500 13px var(--sans)}
+.mg .ft .fsr{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:11.5px}
+.mg .ft .fsr > span{display:flex;align-items:center;gap:3px}
+.mg button[type=action].hid{display:none}
