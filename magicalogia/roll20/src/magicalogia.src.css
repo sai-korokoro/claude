@@ -216,15 +216,12 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .sk{display:flex;flex-direction:column;border:3px solid var(--ink)}
 .mg .skg{display:grid;grid-template-columns:24px repeat(6,7px minmax(0,1fr));grid-template-rows:33px repeat(11,28px)}
 .mg .skg .no{background:var(--ink);color:var(--paper);font:500 11px/28px var(--sans);text-align:center}
-.mg .fh,.mg label.fh{position:relative;display:block;width:auto;margin:0;background:var(--ink);color:var(--paper);font:700 18px/33px var(--serif);text-align:right;padding:0 10px 0 0;white-space:nowrap;cursor:pointer}
-.mg label.fh input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.mg .fh,.mg button[type=action].fh{position:relative;display:block;width:100%;margin:0;background:var(--ink);color:var(--paper);font:700 18px/33px var(--serif);text-align:right;padding:0 10px 0 0;white-space:nowrap;cursor:pointer}
 /* diamond die before the name: side 11px (diagonal = 90 percent of the name), dim until chosen. pips and fill come from build.py */
-.mg label.fh .dd{display:inline-block;vertical-align:middle;width:11px;height:11px;margin:-3px 3px 0 0;transform:rotate(45deg);border:1.3px solid var(--paper);box-sizing:border-box;opacity:.45}
-.mg label.fh:hover .dd{opacity:.8}
-.mg label.fh input:checked ~ .dd{opacity:1}
+.mg .fh .dd{display:inline-block;vertical-align:middle;width:11px;height:11px;margin:-3px 3px 0 0;transform:rotate(45deg);border:1.3px solid var(--paper);box-sizing:border-box;opacity:.45}
+.mg .fh:hover .dd{opacity:.8}
 /* own domain: header diamonds and the dice buttons of the sheet (pips in the domain color) */
 /*@OWN*/
-.mg .skg input.none{display:none}
 .mg .fh .scr{display:none;position:absolute;left:4px;top:0;color:var(--paper);opacity:.32;transform:rotate(-9deg);font-size:15px;pointer-events:none}
 /* gap: striped column, inked on both sides of the own domain (set by the worker, not by hand) */
 .mg .skg .gap{display:block;border-bottom:1px solid var(--line)}
@@ -301,7 +298,6 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .a1,.mg .hdr.ah{grid-template-columns:13px minmax(0,1fr) 38px 48px}
 .mg .a1{display:grid;column-gap:4px;align-items:center;min-height:30px;padding:6px 2px 1px;font-size:13.2px}
 .mg .a1 input[type=text]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mg .a1 input.an{border-bottom:1px solid var(--ink)}
 .mg .a1 label.cb span{width:12px;height:12px}
 .mg .ak[value="scar"] ~ .a1 input.fate,.mg .ak[value="scar"] ~ .a1 input.att{font-weight:700}
 .mg .a2{display:grid;grid-template-columns:13px minmax(0,1fr);column-gap:4px;align-items:start;padding:1px 2px 6px;font-size:12.6px}

@@ -45,9 +45,10 @@ def skills():
     """특기 리스트 66칸: 머리줄(모서리 · 갭 · 영역 …) + 11줄(번호 · 갭 · 칸 …).
     칸 = 습득 체크(이름에 동그라미) · 불운 체크(불운 수가 있을 때 고르기, 체크되면 「불」) · 이름(판정) · 목표치.
     _f = 워커가 쓰는 표시 깃발 (j = 원형이 가진 특기 · s = 예행자 소양의 특기 · m = 장서 수정이 붙은 목표치)."""
-    # 머리줄 영역 이름 = 자기 영역 고르기 (룰북 1.09.01 「분야의 마크에 ○」 — 이름 앞 마름모 주사위를 영역 색으로 채움)
-    out = ['<div class="no"><input type="radio" class="none" name="attr_own_dom" value="" checked></div>'
-           + ''.join(gap(i) + f'<label class="fh k{i + 1}" title="자기 영역으로"><input type="radio" name="attr_own_dom" value="{i + 1}"><span class="scr">상흔</span><span class="dd"></span><span class="dn">{name}</span></label>'
+    # 머리줄 영역 이름 = 자기 영역 고르기 (룰북 1.09.01 「분야의 마크에 ○」 — 이름 앞 마름모 주사위를 영역 색으로 채움).
+    # 단추(act_dom1~6)라 다시 누르면 해제 — 워커가 own_dom 을 바꾸고, 칠하기는 .mg 앞 거울 t-dom 으로
+    out = ['<div class="no"></div>'
+           + ''.join(gap(i) + f'<button type="action" class="fh k{i + 1}" name="act_dom{i + 1}" title="자기 영역으로 (다시 누르면 해제)"><span class="scr">상흔</span><span class="dd"></span><span class="dn">{name}</span></button>'
                      for i, (_, name, _) in enumerate(DOMAINS))]
     for r in range(2, 13):
         line = f'<div class="no">{r}</div>'
@@ -113,8 +114,8 @@ def own_css():
     out = []
     for n in range(1, 7):
         col, eye = DOM_COL[n - 1], '#141414' if n == 4 else '#ffffff'
-        out.append(f'.mg label.fh.k{n} .dd{{background:{pips(n, "var(--paper)")}}}')
-        out.append(f'.mg label.fh.k{n} input:checked ~ .dd{{background:{pips(n, eye)},{col}}}')
+        out.append(f'.mg .fh.k{n} .dd{{background:{pips(n, "var(--paper)")}}}')
+        out.append(f'.t-dom[value="{n}"] ~ .mg .fh.k{n} .dd{{background:{pips(n, eye)},{col};opacity:1}}')
         die = f'.t-dom[value="{n}"] ~ .mg .dice,.t-dom[value="{n}"] ~ .mg button[type=action].dic'
         p = pips(n, '#ffffff', 14, '#8a8a8a') if n == 4 else pips(n, 'var(--ink)' if n == 6 else col)
         out.append(f'{die}{{background:{p};border-color:var(--ink)}}')
@@ -169,7 +170,7 @@ def spell_row(charge):
            '<button type="action" class="bub r eq" name="act_say" title="효과를 채팅에"></button></span>')
     dan = ('<span class="dcell"><input type="hidden" class="dnv" name="attr_dan" value=""><input type="hidden" class="dov" name="attr_dan_off" value="0"><span class="dtag">'
            '<input type="text" class="num" name="attr_dan" maxlength="2" inputmode="numeric" title="단장 번호"><span class="dnm" name="attr_dan_name"></span></span></span>') if charge else ''
-    chg = ('<span class="chg"><input type="hidden" class="cv" name="attr_charge" value="0">'
+    chg = ('<span class="chg"><input type="hidden" class="cv" name="attr_charge" value="0"><input type="hidden" class="ncv" name="attr_nochg" value="0">'
            + ''.join(f'<button type="action" class="cc" name="act_c{k}" title="충전 {k}"></button>' for k in range(1, 8))
            + '<button type="action" class="aid" name="act_aid" title="에이드 — 충전 마소 1점을 【마력】으로"></button><span class="inf">&infin; 무한</span></span>') if charge else ''
     return (f'<div class="mi">{head}{gut}'
@@ -234,9 +235,11 @@ def row3():
 
 
 def chg_css():
-    """충전 동그라미 7개: 충전 수만큼 칠하기 · 최종 근원력(src_cap) 밖은 흐리게 · 못 누름."""
+    """충전 동그라미 7개: 충전 수만큼 칠하기 · 최종 근원력(src_cap) 밖은 흐리게 · 못 누름. 지정특기 「없음」(nochg)이면 모두 흐리게 · 에이드 숨김."""
     out = [f'.mg .chg .cv[value="{v}"] ~ button[type=action].cc:nth-of-type(-n+{v}){{background:var(--ink)}}' for v in range(1, 8)]
     out += [f'.t-src[value="{v}"] ~ .mg .chg button[type=action].cc:nth-of-type(n+{v + 1}){{border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}}' for v in range(0, 7)]
+    out.append('.mg .chg .ncv[value="1"] ~ button[type=action].cc{border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}')
+    out.append('.mg .chg .ncv[value="1"] ~ button[type=action].aid{display:none}')
     return '\n'.join(out)
 
 

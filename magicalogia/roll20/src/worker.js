@@ -99,7 +99,7 @@ const joinAvail = (v, R) => listOf(v, R).some(r => JOIN_SCENE.includes(r.name.tr
 // 장비가 켜져 있나: 간이 장비 규칙 · 무한의 마소(에너미) · 예행자는 충전 없이, 아니면 충전 ≥ 코스트 숫자(괴완 · 환기는 2)
 const freeOf = v => on1(v.opt_easy) || (typeOf(v) === 'enemy' && on1(v.opt_inf)) || typeOf(v) === 'apprentice';
 const needOf = r => { const a = AUTO[r.name.trim()]; return (a && a.need) || digits(r.cost); };
-const equipOn = (v, r) => r.type === 'equip' && (freeOf(v) || !needOf(r) || num(r.charge) >= needOf(r));
+const equipOn = (v, r) => r.type === 'equip' && (freeOf(v) || !needOf(r) || (noCharge(r) ? 0 : num(r.charge)) >= needOf(r));
 const listOf = (v, R) => (typeOf(v) === 'apprentice' ? R.yspells : R.spells);
 function fxOf(v, R) {
   const o = { d3: {}, mod: { summon: [], spell: [] }, atk: 0, def: 0, src: 0, beast: 0, trueX: 0, mods: {}, gold: 0, hwa: 0, tyak: 0, reset: 0, half: 0, join: 0 };
@@ -139,6 +139,10 @@ const EFX = [['blk', '블록'], ['add', '추가 대미지'], ['bst', '부스트'
 const efxTxt = r => EFX.filter(([k]) => (k === 'cast' ? on1(r[k]) : String(r[k] || '').trim())).map(([k, n]) => `【${n}${k === 'cast' ? '' : String(r[k]).trim()}】`).join(' ');
 // 자기 영역 = 특기 리스트 머리줄에서 마름모를 채운 영역 (화현). 혼의 특기는 이름이 같아도 66 특기와 별개라 쓰지 않는다
 const ownDom = v => { const d = num(v.own_dom); return d >= 1 && d <= 6 ? d - 1 : -1; };
+// 머리줄 영역 이름을 누르면 자기 영역으로, 같은 영역을 다시 누르면 해제 (갭도 지워짐)
+[1, 2, 3, 4, 5, 6].forEach(n => on(`clicked:dom${n}`, () => getAttrs(['own_dom'], v => setAttrs({ own_dom: String(v.own_dom) === String(n) ? '' : String(n) }))));
+// 지정특기가 「없음」인 장서는 충전 못 함 (마소를 담을 특기가 없다)
+const noCharge = r => String(r.skill || '').replace(/\s/g, '') === '없음';
 
 // ── 다시 계산: 능력치 최종치 · 목표치 · 관계 갈래와 상흔 · 해방 칸 · 특약 · 충전 한도 · 장서 줄 표시 · 봉인 고르기 · 금서의 마력
 function recalc() {
@@ -173,6 +177,8 @@ function recalc() {
       out[`${r.p}mode`] = r.type === 'equip' && /^(없음|-|—)?$/.test(r.skill.trim()) ? 'say' : 'roll';
       out[`${r.p}badge`] = r.type === 'summon' || r.type === 'spell' ? badge(r.type) : '';
       if (k === 'spells') { const d = lead[num(r.dan) - 1]; out[`${r.p}dan_name`] = d ? d.name : ''; out[`${r.p}dan_off`] = d && on1(d.seal) ? '1' : '0'; }
+      // 지정특기 「없음」: 충전 동그라미 잠금 · 남은 충전은 비움
+      if (k === 'spells') { out[`${r.p}nochg`] = noCharge(r) ? '1' : '0'; if (noCharge(r) && num(r.charge)) out[`${r.p}charge`] = '0'; }
     }));
     // NPC 의 빙의된 단장: 번호 → 이름 (봉인되면 취소선)
     R.npcs.forEach(r => { const d = lead[num(r.dan) - 1]; out[`${r.p}dan_name`] = d ? d.name : ''; out[`${r.p}dan_off`] = d && on1(d.seal) ? '1' : '0'; });
@@ -403,7 +409,7 @@ function saySpell(sec, row) {
 // 충전 동그라미: 찬 칸을 누르면 거기부터 비우고, 빈 칸을 누르면 거기까지 (최종 근원력 밖은 못 누름)
 [1, 2, 3, 4, 5, 6, 7].forEach(k => on(`clicked:repeating_spells:c${k}`, e => {
   const row = rowOf(e, 'spells'); if (!row) return;
-  getAttrs([`${row}charge`, 'src_cap'], v => { if (k > num(v.src_cap)) return; setAttrs({ [`${row}charge`]: String(k <= num(v[`${row}charge`]) ? k - 1 : k) }); });
+  getAttrs([`${row}charge`, `${row}skill`, 'src_cap'], v => { if (k > num(v.src_cap) || noCharge({ skill: v[`${row}skill`] })) return; setAttrs({ [`${row}charge`]: String(k <= num(v[`${row}charge`]) ? k - 1 : k) }); });
 }));
 // 에이드: 충전 마소 1점 → 【마력】 1점 (최대치까지)
 on('clicked:repeating_spells:aid', e => {
