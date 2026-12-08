@@ -309,7 +309,9 @@ function clientCode() {
       return outHtml;
     };
     // 채팅 단추 [글](~캐릭터|단추) → 링크 (누르면 그 캐릭터의 단추를 누른 것처럼 — 아래 #chat click)
-    const links = h => h.replace(/\[([^\]\n]*)\]\(([~!][^)\s]*)\)/g, (a, t, u) => '<a href="' + u + '">' + t + '</a>');
+    // 그림 주소 [글](….png) → 그림 (Roll20 은 확장자가 그림인 주소만 그림으로 보인다)
+    const links = h => h.replace(/\[([^\]\n]*)\]\((https?:[^)\s]*\.(?:png|jpe?g|gif|webp)(?:[?#][^)\s]*)?)\)/gi, (a, t, u) => '<img src="' + u + '" alt="' + t + '">')
+      .replace(/\[([^\]\n]*)\]\(([~!][^)\s]*)\)/g, (a, t, u) => '<a href="' + u + '">' + t + '</a>');
     const body = p.tpl && TPL[p.tpl] ? '<div class="sheet-rolltemplate-' + p.tpl + ($('#dark').checked ? ' sheet-rolltemplate-darkmode' : '') + '">' + links(renderT(TPL[p.tpl])) + '</div>' : esc(Object.keys(p.fields).join(' '));
     const chat = $('#chat'); chat.querySelector('.empty')?.remove();
     const t = new Date(), msg = document.createElement('div'); msg.className = 'message rollresult';

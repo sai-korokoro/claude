@@ -500,3 +500,31 @@ on('clicked:mpreset', () => gather(['src_final', 'wl_unstable'], (v, R) => {
     return out;
   });
 }));
+
+// ════════ 표 · 주사위 카드 ════════
+// 굴림표 글은 빌드 때 src/tables.json(공식 한국어 규칙 요약본)에서 들어온다
+const TABLES = /*@TABLES*/{};
+// 표 굴림: 2D6 은 「3+5 = 8」, 1D6 은 눈 하나 · 아래에 그 줄의 글 (computed: ttot 합 · tres 글)
+function rollTable(key, sub) {
+  const t = TABLES[key]; if (!t) return;
+  const two = t.dice === '2D6';
+  const s = `${TPL} {{ttot=[[0]]}} {{tres=[[0]]}} {{t1=[[1d6]]}}${two ? ' {{t2=[[1d6]]}}' : ''} {{tbl=1}}${field('title', t.title)}${field('sub', sub || t.dice)}`;
+  post(s, R => { const n = R.t1.result + (two ? R.t2.result : 0); return { ttot: n, tres: t.rows[String(n)] || '' }; });
+}
+[['tscene', 'scene'], ['tfumble', 'fumble'], ['tcond', 'cond'], ['tevent', 'event'], ['tfate', 'fate']].forEach(([btn, key]) => on(`clicked:${btn}`, () => rollTable(key)));
+// NPC 🎲: 그 NPC 를 목표로 사건표
+on('clicked:repeating_npcs:ev', e => {
+  const row = rowOf(e, 'npcs'); if (!row) return;
+  getAttrs([`${row}name`], v => rollTable('event', `2D6 · 목표 ${String(v[`${row}name`] || '').trim() || '—'}`));
+});
+// nD6 (1~10) · 1D6(카드의 스페셜 단추) · D66(낮은 눈이 십의 자리) — 합계 없이 눈만
+const nd = (title, n, dn) => post(`${TPL}${field('title', title)}${n ? dlist(n) : ''}${field('dn', n ? dn : '굴릴 주사위 없음')}`);
+on('clicked:nd', () => getAttrs(['nd_n'], v => { const n = Math.max(1, Math.min(10, num(v.nd_n) || 1)); nd(`${n}D6`, n); }));
+on('clicked:d1', () => nd('1D6', 1));
+on('clicked:d66', () => post(`${TPL} {{d66v=[[0]]}} {{da=[[1d6]]}} {{db=[[1d6]]}} {{d66=1}}${field('title', 'D66')}`,
+  R => { const a = R.da.result, b = R.db.result; return { d66v: Number(`${Math.min(a, b)}${Math.max(a, b)}`) }; }));
+// 공격력 · 방어력 🎲: 최종치만큼 D6 (랜덤 플롯 — 눈만)
+[['ratk', 'atk', '공격력'], ['rdef', 'def', '방어력']].forEach(([btn, k, label]) => on(`clicked:${btn}`, () => getAttrs([`${k}_final`], v => {
+  const n = Math.min(10, num(v[`${k}_final`]));
+  post(`${TPL}${field('title', label)}${field('sub', `${n}D6`)}${n ? dlist(n) : ''}${field('dn', n ? '' : '굴릴 주사위 없음')}`);
+})));

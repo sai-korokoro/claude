@@ -374,6 +374,28 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('npc leader sealed → struck', g(s, `${n1}_dan_off`), ['1']);
   s.set('sheet_type', 'pc'); await s.settle();
 
+  // ════════ 7단계: 표 · 주사위 카드 ════════
+  const TBL = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/tables.json'), 'utf8'));
+  s.dice.push(3, 5); s.click('tscene'); await s.settle();
+  eq('scene table 2D6 → row 8', [L().computed.ttot, L().computed.tres, L().macro.includes('{{title=장면 표}} {{sub=2D6}}')], [8, TBL.scene.rows['8'], true]);
+  s.dice.push(6); s.click('tfumble'); await s.settle();
+  eq('fumble table 1D6 (card button target)', [L().computed.tres, /t2=/.test(L().macro)], [TBL.fumble.rows['6'], false]);
+  for (const [b, k] of [['tcond', 'cond'], ['tfate', 'fate']]) { s.dice.push(2); s.click(b); await s.settle(); eq(`${k} table`, L().computed.tres, TBL[k].rows['2']); }
+  s.set('sheet_type', 'enemy'); const nn = s.addRow('npcs', { name: '사서 레이' }); await s.settle();
+  s.dice.push(6, 6); s.click('ev', nn); await s.settle();
+  eq('npc event table: target in the subtitle', [L().macro.includes('{{title=사건표}} {{sub=2D6 · 목표 사서 레이}}'), L().computed.tres], [true, TBL.event.rows['12']]);
+  s.set('sheet_type', 'pc');
+  s.set('nd_n', '3'); s.click('nd'); await s.settle();
+  eq('nD6: 3 dice listed', [L().macro.includes('{{title=3D6}}'), (L().macro.match(/\{\{q\d+=\[\[1d6\]\]\}\}/g) || []).length], [true, 3]);
+  s.click('d1'); await s.settle();
+  eq('1D6 card', [L().macro.includes('{{title=1D6}}'), (L().macro.match(/q\d+=/g) || []).length], [true, 1]);
+  s.dice.push(5, 3); s.click('d66'); await s.settle();
+  eq('D66: low die is tens', L().computed.d66v, 35);
+  s.set('atk', '3'); s.set('cond_weak', '0'); s.set('wl_battle', '0'); await s.settle(); s.click('ratk'); await s.settle();
+  eq('attack dice = final', [L().macro.includes('{{title=공격력}} {{sub=3D6}}'), (L().macro.match(/q\d+=/g) || []).length], [true, 3]);
+  s.set('def', ''); await s.settle(); s.click('rdef'); await s.settle();
+  has('defense 0 → no dice', L().macro, '{{dn=굴릴 주사위 없음}}');
+
   // ── 다시 열어도 기본값을 덮어쓰지 않음
   s.set('nd_n', '5'); s.set('atk', '2'); s.open(); await s.settle();
   eq('reopen keeps values', [...g(s, 'sheet_version', 'nd_n', 'src'), rows('archetypes').length], ['1', '5', '1', 2]);

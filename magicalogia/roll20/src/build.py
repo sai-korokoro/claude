@@ -459,6 +459,16 @@ def rolltemplate():
     return t
 
 
+def worker():
+    """워커에 굴림표 글(src/tables.json — 공식 한국어 규칙 요약본)을 넣는다: /*@TABLES*/ 자리."""
+    import json
+    t = json.loads((SRC / 'tables.json').read_text(encoding='utf-8'))
+    tables = {k: {'title': v['title'], 'dice': v['dice'], 'rows': v['rows']} for k, v in t.items() if not k.startswith('_')}
+    w = optional('worker.js')
+    assert '/*@TABLES*/' in w
+    return w.replace('/*@TABLES*/{}', json.dumps(tables, ensure_ascii=False, separators=(',', ':')))
+
+
 def optional(name):
     p = SRC / name
     return p.read_text(encoding='utf-8').rstrip() if p.exists() else ''
@@ -469,7 +479,7 @@ def build():
     for key, val in {
         'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(), 'MANA': mana(), 'ROW3': row3(), 'ARCH': archetypes(), 'BOTTOM': background() + scenario(),
         'ROLLTEMPLATE': rolltemplate(),
-        'WORKER': f'<script type="text/worker">\n{optional("worker.js")}\n</script>',
+        'WORKER': f'<script type="text/worker">\n{worker()}\n</script>',
     }.items():
         mark = f'<!--@{key}-->'
         assert mark in html, mark
