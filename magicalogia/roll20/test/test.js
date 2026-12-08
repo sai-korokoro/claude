@@ -15,6 +15,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('no table tags', /<table/i.test(HTML), false);
   eq('one worker script', (HTML.match(/<script/g) || []).length, 1);
   eq('fixed fields are not auto height', /class="mir[^"]*" name="attr_duty"/.test(HTML), false);
+  eq('own domain: diamond dice · mirror before .mg', [(HTML.match(/class="dd"/g) || []).length, HTML.indexOf('class="t-dom" name="attr_own_dom"') < HTML.indexOf('<div class="mg">')], [6, true]);
 
   // ── 능력치: 순수 + 보정 = 최종치
   s.set('atk', '2'); s.set('def', '1'); s.set('src', '3'); await s.settle();
@@ -98,9 +99,9 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   has('scar note', last().macro, '상흔 — 이 영역의 마소는 쓸 수 없음');
   s.set('wl_ill', '0'); s.set('scars', ''); s.set('misfortune_n', '');
 
-  // ── 혼의 특기: 목표치 5 · 차감 마력만큼 마력을 뺀다
+  // ── 혼의 특기: 목표치 6 · 차감 마력만큼 마력을 뺀다
   s.set('soul', '이야기'); s.set('mp', '9'); s.set('mp_max', '14'); s.set('soul_cost', '2'); s.dice.push(3, 2); s.click('soul'); await s.settle();
-  has('soul card', last().macro, '{{title=혼의 특기 《이야기》}} {{sub=목표치 5}}');
+  has('soul card', last().macro, '{{title=혼의 특기 《이야기》}} {{sub=목표치 6}}');
   has('soul cost note', last().macro, '{{dn=【마력】 −2 → 7 / 14}}');
   eq('soul: mana reduced', g(s, 'mp'), ['7']);
   s.set('mp', ''); s.dice.push(3, 2); s.click('soul'); await s.settle();
@@ -145,7 +146,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s = makeSim(HTML); s.open(); await s.settle();
   const L = () => s.rolls[s.rolls.length - 1];
   const rows = sec => { const ids = []; for (const k of s.attrs.keys()) { const m = k.match(new RegExp(`^repeating_${sec}_([^_]+)_`)); if (m && !ids.includes(m[1])) ids.push(m[1]); } return ids.map(id => `repeating_${sec}_${id}`); };
-  eq('new pc: rank empty → 5 grimoire rows', rows('spells').length, 5);
+  eq('new pc: rank empty → 5 grimoire rows · no trait rows', [rows('spells').length, rows('traits').length], [5, 0]);
   s.set('rank', '5'); await s.settle();
   eq('rank 5 → 7 rows', rows('spells').length, 7);
   s.set('rank', '3'); await s.settle();
@@ -255,6 +256,10 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('random card button', HTML.includes('|vroll)') && HTML.includes('name="act_vroll"'), true);
   s.dice.push(4, 4); s.click('vroll'); await s.settle();
   has('judge with the random skill', L().macro, '{{title=《충격》}}');
+  s.set('rnd_dom', '2'); s.dice.push(5, 5); s.click('rskill'); await s.settle();
+  eq('random skill: chosen domain beast → 2D6 only', [/rd=/.test(L().macro), L().computed.rsk], [false, '짐승 · 《분노》']);
+  has('random skill: domain in sub', L().macro, '{{sub=짐승}}');
+  s.set('rnd_dom', '');
   put(sp[2], { name: '긴급 소환', type: 'summon', skill: '가변(별)', cost: '없음', jg: '' }); await s.settle();
   s.dice.push(6, 6); s.click('roll', sp[2]); await s.settle();
   eq('variable (star): 2D6 only → star 12', [/rd=/.test(L().macro), L().computed.rsk, g(s, 'rnd_row')[0]], [false, '별 · 《이계》', sp[2] + '_']);
@@ -277,6 +282,9 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   // ── 예행자: 관계 속성 「장서」 · 「마법」 수만큼 장서 줄 · 이름은 앵커 이름 (직접 고치면 그대로)
   s = makeSim(HTML); s.set('sheet_type', 'apprentice'); s.open(); await s.settle();
   eq('apprentice: no grimoire rows without anchors', rows('yspells').length, 0);
+  eq('apprentice: 3 basic trait rows', rows('traits').length, 3);
+  s.set('rank', '4'); s.open(); await s.settle();
+  eq('apprentice: trait rows not added twice', rows('traits').length, 3);
   s.set('anc1_name', '《잿빛 손》'); s.set('anc1_att', '장서'); s.set('anc2_name', '책갈피'); s.set('anc2_att', '마법'); await s.settle();
   const ys = rows('yspells');
   eq('apprentice: rows follow anchors', [ys.length, ...ys.map(r => g(s, `${r}_name`)[0])], [2, '잿빛 손', '책갈피']);

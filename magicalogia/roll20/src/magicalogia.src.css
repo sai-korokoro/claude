@@ -174,8 +174,11 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg button[type=action].tb{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:22px;border:1px solid var(--ink);padding:0 2px;font-size:12.1px;line-height:20px;background:var(--paper);color:var(--ink);white-space:nowrap}
 .mg .tb .dice{width:11px;height:11px;border-width:1px}
 .mg .ndl{display:flex;gap:2px;min-width:0}
-.mg .nd select{flex:none;width:31px;height:22px;border:1px solid var(--ink);background-color:var(--paper);font:500 11px var(--sans);padding:0 1px}
+.mg .nd .ndl select,.mg .rt .rsl select{flex:none;width:31px;height:22px;border:1px solid var(--ink);background-color:var(--paper);font:500 11px var(--sans);padding:0 1px}
 .mg .ndl button[type=action].tb{flex:1;gap:2px;min-width:0;font:500 11px/20px var(--sans)}
+.mg .rt .rsl select{width:36px;padding:0 9px 0 3px;-webkit-appearance:none;-moz-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+  background-position:calc(100% - 7px) 55%,calc(100% - 4px) 55%;background-size:3px 3px;background-repeat:no-repeat}
 /* archetype toggle: black button with a double border, white while open */
 .mg label.jkt span{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:22px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--paper);font:700 12px var(--serif);letter-spacing:.06em;white-space:nowrap}
 .mg label.jkt input:checked + span{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--paper),inset 0 0 0 2.5px var(--ink)}
@@ -214,13 +217,15 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .skg{display:grid;grid-template-columns:24px repeat(6,7px minmax(0,1fr));grid-template-rows:33px repeat(11,28px)}
 .mg .skg .no{background:var(--ink);color:var(--paper);font:500 11px/28px var(--sans);text-align:center}
 .mg .fh,.mg label.fh{position:relative;display:block;width:auto;margin:0;background:var(--ink);color:var(--paper);font:700 18px/33px var(--serif);text-align:right;padding:0 10px 0 0;white-space:nowrap;cursor:pointer}
-/* own domain: a ring around the chosen domain name (rulebook: circle the domain mark) */
 .mg label.fh input{position:absolute;opacity:0;width:0;height:0;margin:0}
-.mg label.fh .dn{display:inline-block;padding:0 6px;line-height:25px;border:1.5px solid transparent;border-radius:50%}
-.mg label.fh input:checked ~ .dn{border-color:var(--paper)}
-.mg label.fh:hover .dn{border-color:var(--sub)}
+/* diamond die before the name: side 11px (diagonal = 90 percent of the name), dim until chosen. pips and fill come from build.py */
+.mg label.fh .dd{display:inline-block;vertical-align:middle;width:11px;height:11px;margin:-3px 3px 0 0;transform:rotate(45deg);border:1.3px solid var(--paper);box-sizing:border-box;opacity:.45}
+.mg label.fh:hover .dd{opacity:.8}
+.mg label.fh input:checked ~ .dd{opacity:1}
+/* own domain: header diamonds and the dice buttons of the sheet (pips in the domain color) */
+/*@OWN*/
 .mg .skg input.none{display:none}
-.mg .fh .scr{display:none;position:absolute;left:8px;top:0;color:var(--paper);opacity:.32;transform:rotate(-9deg);letter-spacing:.08em;pointer-events:none}
+.mg .fh .scr{display:none;position:absolute;left:4px;top:0;color:var(--paper);opacity:.32;transform:rotate(-9deg);font-size:15px;pointer-events:none}
 /* gap: striped column, inked on both sides of the own domain (set by the worker, not by hand) */
 .mg .skg .gap{display:block;border-bottom:1px solid var(--line)}
 .mg .skg .gap > span{display:block;height:100%;background:repeating-linear-gradient(135deg,var(--paper) 0 3px,var(--faint) 3px 4px)}

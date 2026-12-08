@@ -30,6 +30,9 @@ DOMAINS = [
     ('song', '노래', ['이야기', '선율', '눈물', '이별', '미소', '마음', '승리', '사랑', '정열', '치유', '시간']),
     ('dream', '꿈', ['추억', '수수께끼', '거짓', '불안', '잠', '우연', '환각', '광기', '기도', '희망', '미래']),
     ('dark', '어둠', ['심연', '부패', '배신', '방황', '나태', '왜곡', '불행', '바보', '악의', '절망', '죽음'])]
+# 영역 테마색 (채팅 카드 더블릿 색과 같음) · 다크 모드에서 눈이 보이게 밝힌 색 (노래 · 어둠은 따로 처리)
+DOM_COL = ['#2e7d32', '#c62828', '#1565c0', '#ffffff', '#6a1b9a', '#141414']
+DOM_LIT = {1: '#66bb6a', 2: '#ef5350', 3: '#64b5f6', 5: '#ba68c8'}
 
 
 def gap(g):
@@ -42,9 +45,9 @@ def skills():
     """특기 리스트 66칸: 머리줄(모서리 · 갭 · 영역 …) + 11줄(번호 · 갭 · 칸 …).
     칸 = 습득 체크(이름에 동그라미) · 불운 체크(불운 수가 있을 때 고르기, 체크되면 「불」) · 이름(판정) · 목표치.
     _f = 워커가 쓰는 표시 깃발 (j = 원형이 가진 특기 · m = 장서 수정이 붙은 목표치)."""
-    # 머리줄 영역 이름 = 자기 영역 고르기 (룰북 1.09.01 「분야의 마크에 ○」 — 누른 영역에 동그라미)
+    # 머리줄 영역 이름 = 자기 영역 고르기 (룰북 1.09.01 「분야의 마크에 ○」 — 이름 앞 마름모 주사위를 영역 색으로 채움)
     out = ['<div class="no"><input type="radio" class="none" name="attr_own_dom" value="" checked></div>'
-           + ''.join(gap(i) + f'<label class="fh k{i + 1}" title="자기 영역으로 (동그라미)"><input type="radio" name="attr_own_dom" value="{i + 1}"><span class="scr">상흔</span><span class="dn">{name}</span></label>'
+           + ''.join(gap(i) + f'<label class="fh k{i + 1}" title="자기 영역으로"><input type="radio" name="attr_own_dom" value="{i + 1}"><span class="scr">상흔</span><span class="dd"></span><span class="dn">{name}</span></label>'
                      for i, (_, name, _) in enumerate(DOMAINS))]
     for r in range(2, 13):
         line = f'<div class="no">{r}</div>'
@@ -89,6 +92,34 @@ def dm_css():
     """마름모: 칠할 칸 수만큼 칠하기 · 10칸일 때 11~20 숨김 (킬데스 · 사무라이 블레이드의 채움 규칙)."""
     out = [f'.mg .vdm .mf[value="{v}"] ~ button[type=action].dm:nth-of-type(-n+{v}){{background:var(--ink)}}' for v in range(1, MP_SLOTS + 1)]
     out.append('.mg .vdm .ms[value="10"] ~ button[type=action].dm:nth-of-type(n+11){display:none}')
+    return '\n'.join(out)
+
+
+# 주사위 눈 자리 (x%, y%) — 1~6
+PIPS = {1: [(50, 50)], 2: [(29, 29), (71, 71)], 3: [(26, 26), (50, 50), (74, 74)],
+        4: [(29, 29), (71, 29), (29, 71), (71, 71)], 5: [(27, 27), (73, 27), (50, 50), (27, 73), (73, 73)],
+        6: [(29, 23), (29, 50), (29, 77), (71, 23), (71, 50), (71, 77)]}
+
+
+def pips(n, c, r=11, ring=None):
+    """주사위 눈 n 개 (배경 그림). ring = 흰 눈 둘레 색 (흰 바탕에서도 보이게)."""
+    r = r * 1.45 if n == 1 else r
+    stop = f'{c} 0 45%,{ring} 58% 82%,transparent 100%' if ring else f'{c} 0 70%,transparent 100%'
+    return ','.join(f'radial-gradient(ellipse {r}% {r}% at {x}% {y}%,{stop})' for x, y in PIPS[n])
+
+
+def own_css():
+    """자기 영역: 머리줄 마름모(고르면 영역 색으로 채움) · 시트의 주사위 단추 눈 = 그 영역 색 · 그 영역 눈 수 (별 1 … 어둠 6)."""
+    out = []
+    for n in range(1, 7):
+        col, eye = DOM_COL[n - 1], '#141414' if n == 4 else '#ffffff'
+        out.append(f'.mg label.fh.k{n} .dd{{background:{pips(n, "var(--paper)")}}}')
+        out.append(f'.mg label.fh.k{n} input:checked ~ .dd{{background:{pips(n, eye)},{col}}}')
+        die = f'.t-dom[value="{n}"] ~ .mg .dice,.t-dom[value="{n}"] ~ .mg button[type=action].dic'
+        p = pips(n, '#ffffff', 14, '#8a8a8a') if n == 4 else pips(n, 'var(--ink)' if n == 6 else col)
+        out.append(f'{die}{{background:{p};border-color:var(--ink)}}')
+        if n in DOM_LIT:
+            out.append(','.join(f'.sheet-darkmode {x}' for x in die.split(',')) + f'{{background:{pips(n, DOM_LIT[n])}}}')
     return '\n'.join(out)
 
 
@@ -426,7 +457,11 @@ def fields():
 
 def logo():
     types = ''.join(f'<option value="{v}"{" selected" if v == "pc" else ""}>{t}</option>' for v, t in TYPES)
-    tables = ''.join(f'<button type="action" class="tb" name="act_{k}" title="{n} 굴림"><i class="dice"></i>{n}</button>' for k, n in TABLES)
+    doms = '<option value="" selected>전체</option>' + ''.join(f'<option value="{i + 1}">{name}</option>' for i, (_, name, _) in enumerate(DOMAINS))
+    tb = lambda k, n: f'<button type="action" class="tb" name="act_{k}" title="{n} 굴림"><i class="dice"></i>{n}</button>'
+    # 랜덤 특기 앞에 영역 고르기 (전체 = 영역도 1D6)
+    tables = ''.join(f'<span class="ndl rsl"><select name="attr_rnd_dom" title="랜덤 특기 영역">{doms}</select>{tb(k, n)}</span>' if k == 'rskill' else tb(k, n)
+                     for k, n in TABLES)
     nd = ''.join(f'<option value="{n}"{" selected" if n == 2 else ""}>{n}</option>' for n in range(1, 11))
     return ('<span class="tr">마도서대전 TRPG</span><span class="nm">마기카로기아</span><span class="arc"></span>'
             f'<select name="attr_sheet_type" title="시트 종류">{types}</select>'
@@ -491,6 +526,8 @@ def build():
     css = css.replace('/*@CHG*/', chg_css())
     assert '/*@ARC*/' in css
     css = css.replace('/*@ARC*/', arc_css())
+    assert '/*@OWN*/' in css
+    css = css.replace('/*@OWN*/', own_css())
     return html, css
 
 

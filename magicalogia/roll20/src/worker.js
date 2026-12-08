@@ -21,7 +21,7 @@ const SK = [['황금', '대지', '숲', '길', '바다', '정적', '비', '폭�
 const CELLS = DOM.flatMap((d, f) => SK[f].map((_, r) => ({ id: `sk_${d}${r + 2}`, f, r })));
 const SK_ATTRS = [...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), 'own_dom', 'special_at', 'fumble_at', 'misfortune_n', 'scars'];
 
-// 갭: 자기 영역(머리줄 동그라미) 양옆이 칠해진다. 별 → 갭 0 · 1, 어둠 → 갭 5 · 0 (별 왼쪽), 그 밖 d → d · d+1 (룰북 1.09.01)
+// 갭: 자기 영역(머리줄 마름모) 양옆이 칠해진다. 별 → 갭 0 · 1, 어둠 → 갭 5 · 0 (별 왼쪽), 그 밖 d → d · d+1 (룰북 1.09.01)
 const gapsOf = v => { const d = num(v.own_dom) - 1, G = [0, 0, 0, 0, 0, 0]; if (d >= 0 && d <= 5) { G[d] = 1; G[(d + 1) % 6] = 1; } return G; };
 // 영역 a → b 가로 거리: 칠한 갭을 건너면 1, 아니면 2. 별과 어둠은 이어지지 않는다 —
 // 이어 주는 장서(번역)가 켜져 있을 때만 별 ↔ 어둠으로 돌아갈 수 있고, 그 경계가 갭 0
@@ -134,7 +134,7 @@ function resist(r, sp) {
 const hpOf = r => Math.min(5, num(r.blk));
 const EFX = [['blk', '블록'], ['add', '추가 대미지'], ['bst', '부스트'], ['cast', '캐스트'], ['ward', '워드'], ['mana', '마나'], ['plus', '플러스'], ['minus', '마이너스'], ['sg', '스펠 가드']];
 const efxTxt = r => EFX.filter(([k]) => (k === 'cast' ? on1(r[k]) : String(r[k] || '').trim())).map(([k, n]) => `【${n}${k === 'cast' ? '' : String(r[k]).trim()}】`).join(' ');
-// 자기 영역 = 특기 리스트 머리줄에서 동그라미 친 영역 (화현). 혼의 특기는 이름이 같아도 66 특기와 별개라 쓰지 않는다
+// 자기 영역 = 특기 리스트 머리줄에서 마름모를 채운 영역 (화현). 혼의 특기는 이름이 같아도 66 특기와 별개라 쓰지 않는다
 const ownDom = v => { const d = num(v.own_dom); return d >= 1 && d <= 6 ? d - 1 : -1; };
 
 // ── 다시 계산: 능력치 최종치 · 목표치 · 관계 갈래와 상흔 · 해방 칸 · 특약 · 충전 한도 · 장서 줄 표시 · 봉인 고르기 · 금서의 마력
@@ -206,6 +206,7 @@ on('change:seal_n', () => gather([], (v, R) => {
 }));
 
 // ── 줄 채우기 (더하기만, 지우지 않음): 장서 = 계제 + 2 줄(계제 3~7) · 예행자 장서 = 관계 속성 「장서」 · 「마법」 수 (이름은 앵커 이름을 따라감)
+// 예행자 소양 = 기본 3줄
 // 한 번에 하나만 (바뀜이 몰려 와도 줄을 겹쳐 만들지 않게 — 도는 중에 또 부르면 끝난 뒤 한 번 더)
 let ensuring = false, ensureAgain = false;
 function ensureRows() {
@@ -226,7 +227,12 @@ function ensureRows() {
         else if ((!r.name || r.auto === '1') && r.name !== nm) { out[`${r.p}name`] = nm; out[`${r.p}auto`] = '1'; }
       });
     }
-    if (Object.keys(out).length) setAttrs(out, { silent: true }, done); else done();
+    const fin = () => (Object.keys(out).length ? setAttrs(out, { silent: true }, done) : done());
+    if (t !== 'apprentice') { fin(); return; }
+    getSectionIDs('traits', ids => {
+      for (let k = ids.length; k < 3; k++) out[`repeating_traits_${generateRowID()}_auto`] = '1';
+      fin();
+    });
   });
 }
 on(['sheet_type', 'rank', ...ANC.flatMap(i => [`anc${i}_name`, `anc${i}_att`])].map(k => `change:${k}`).join(' '), ensureRows);
@@ -317,7 +323,7 @@ const skillCheck = c => gather(CTX, (v, R) => {
 CELLS.forEach(c => on(`clicked:r${c.id.slice(3)}`, () => skillCheck(c)));
 
 // ── 랜덤 특기: 영역 1D6 · 특기 2D6 (영역이 정해져 있으면 2D6 만) → 카드의 [판정] 으로 그 특기 판정
-// 지정특기 「가변」 = 전체 · 「가변(별)」 = 별 영역 · 「가변(자기 영역)」 = 동그라미 친 영역 (안 골랐으면 전체)
+// 지정특기 「가변」 = 전체 · 「가변(별)」 = 별 영역 · 「가변(자기 영역)」 = 마름모를 채운 영역 (안 골랐으면 전체)
 // 고른 특기와 장서 줄은 rnd_cell · rnd_row · rnd_sec 에 남겨 두고, 카드 단추(숨은 act_vroll)가 그것으로 굴린다
 const varDom = (v, sk) => {
   const m = String(sk || '').replace(/\s/g, '').match(/^가변(?:\((.*)\))?$/);
@@ -333,18 +339,22 @@ function rollRandom(title, sub, dom, keep) {
     return { rsk: `${DOM_KO[f]} · 《${SK[f][r]}》` };
   });
 }
-on('clicked:rskill', () => rollRandom('랜덤 특기', '', -1, { rnd_row: '', rnd_sec: '' }));
+// 로고의 랜덤 특기: 앞의 영역 고르기 (전체 = 영역도 1D6)
+on('clicked:rskill', () => getAttrs(['rnd_dom'], v => {
+  const d = num(v.rnd_dom) - 1, ok = d >= 0 && d <= 5;
+  rollRandom('랜덤 특기', ok ? DOM_KO[d] : '', ok ? d : -1, { rnd_row: '', rnd_sec: '' });
+}));
 on('clicked:vroll', () => getAttrs(['rnd_cell', 'rnd_row', 'rnd_sec'], v => {
   const c = CELLS.find(x => x.id === v.rnd_cell); if (!c) return;
   if (v.rnd_row && SEC[v.rnd_sec]) rollSpell(v.rnd_sec, v.rnd_row, c); else skillCheck(c);
 }));
 
-// 혼의 특기: 목표치 5 · 차감 마력만큼 【마력】을 뺀다 · 배경 「혼의 특기에 대해」를 카드 아래에
+// 혼의 특기: 목표치 6 · 차감 마력만큼 【마력】을 뺀다 · 배경 「혼의 특기에 대해」를 카드 아래에
 on('clicked:soul', () => gather([...CTX, 'soul_cost', 'bg_soul'], (v, R) => {
   const cost = num(v.soul_cost), has = String(v.mp || '').trim() !== '', mp = Math.max(0, num(v.mp) - cost);
   if (has && cost) setAttrs({ mp: String(mp) });
   const dn = cost ? `【마력】 ${sign(-cost)}${has ? ` → ${mp}${String(v.mp_max || '').trim() ? ` / ${num(v.mp_max)}` : ''}` : ''}` : '';
-  check(v, fxOf(v, R), { title: `혼의 특기 《${String(v.soul || '').trim() || '—'}》`, sub: '목표치 5', target: 5, dn, bg: v.bg_soul });
+  check(v, fxOf(v, R), { title: `혼의 특기 《${String(v.soul || '').trim() || '—'}》`, sub: '목표치 6', target: 6, dn, bg: v.bg_soul });
 }));
 
 // ── 장서 · 마법 · 예행자 장서
