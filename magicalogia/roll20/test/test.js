@@ -289,7 +289,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('anc1_fate', '어둠'); s.set('anc1_att', '상흔'); await s.settle();
   eq('two scars', g(s, 'scars'), ['|5|6|']);
   s.set('anc2_name', '레이 선생님'); s.set('anc2_fate', '2'); s.set('anc2_att', '존경'); s.set('anc2_use', '1'); s.set('anc2_set', '스승'); s.click('anc2'); await s.settle();
-  has('anchor card', L().macro, '{{title=레이 선생님}} {{sub=운명 2 · 존경}} {{dn=운명의 힘 사용함}} {{fx=스승}}');
+  has('anchor card', L().macro, '{{title=레이 선생님}} {{sub=운명 2 · 존경}} {{dn=운명의 힘 사용}} {{fx=스승}}');
 
   // ── 예행자: 관계 속성 「장서」 · 「마법」 수만큼 장서 줄 · 이름은 앵커 이름 (직접 고치면 그대로)
   s = makeSim(HTML); s.set('sheet_type', 'apprentice'); s.open(); await s.settle();
@@ -376,9 +376,9 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   // 부스트 · 스펙 💬
   eq('no boost → no dice', g(s, `${a1}_bst_on`), ['0']);
   s.set(`${a1}_bst`, '2'); await s.settle(); s.dice.push(4, 6); s.click('boost', a1); await s.settle();
-  eq('boost 2D6 listed', [g(s, `${a1}_bst_on`)[0], /\{\{q1=\[\[1d6\]\]\}\} \{\{q2=\[\[1d6\]\]\}\}/.test(L().macro), L().macro.includes('{{sub=2D6}}')], ['1', true, true]);
+  eq('boost 2D6 listed · no note', [g(s, `${a1}_bst_on`)[0], /\{\{q1=\[\[1d6\]\]\}\} \{\{q2=\[\[1d6\]\]\}\}/.test(L().macro), L().macro.includes('{{sub=2D6}}'), /dn=/.test(L().macro)], ['1', true, true, false]);
   s.set(`${a1}_memo`, '선도자 정령 — 늘 곁에'); s.click('spec', a1); await s.settle();
-  has('spec card', L().macro, '{{title=《바람의 정령》}} {{sub=레벨 1 · 바람}} {{dn=소환중 · 상시 · 내구력 1 / 2}} {{fx=【블록2】 【부스트2】}} {{bg=선도자 정령 — 늘 곁에}}');
+  has('spec card', L().macro, '{{title=《바람의 정령》}} {{sub=레벨 1 · 바람}} {{dn=소환중 · 상시 · 블록 1 / 2}} {{fx=【블록2】 【부스트2】}} {{bg=선도자 정령 — 늘 곁에}}');
   s.click('spec', a2); await s.settle();
   has('spec card: cast without number', L().macro, '{{fx=【블록1】 【캐스트】 【워드7】}}');
   // 예행자: 소환 장서가 있을 때만 원형 관리
@@ -390,7 +390,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
 
   // ════════ 6단계: 배경 · 시나리오 · NPC · 핸드아웃 ════════
   s.set('social', '여고생'); s.set('bg_social', '대도서관 근처 여고에 다닌다.'); s.set('img_social', 'https://i.example.com/a'); s.click('bgsocial'); await s.settle();
-  has('background card: label · field, text, image (#.png added)', L().macro, '{{title=사회적 신분 · 여고생}} {{bg=대도서관 근처 여고에 다닌다.}} {{img=[사회적 신분 · 여고생](https://i.example.com/a#.png)}}');
+  has('background card: label · field, text, image (#.png added)', L().macro, '{{title=사회적 신분 · 여고생}} {{bg=대도서관 근처 여고에 다닌다.}} {{img=[ㅤ](https://i.example.com/a#.png)}}');
   s.set('bg_lord', '은빛 깃털 책'); s.click('bglord'); await s.settle();
   has('lord card', L().macro, '{{title=주권}} {{bg=은빛 깃털 책}}');
   s.set('true_form', '은빛 날개'); s.set('true_eff', '마력 해방'); s.set('bg_true', '등에서 날개가 돋았다.'); s.set('true_1', '1'); s.click('true'); await s.settle();
@@ -414,7 +414,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   // ════════ 7단계: 표 · 주사위 카드 ════════
   const TBL = JSON.parse(fs.readFileSync(path.join(__dirname, '../src/tables.json'), 'utf8'));
   s.dice.push(3, 5); s.click('tscene'); await s.settle();
-  eq('scene table 2D6 → row 8', [L().computed.ttot, L().computed.tres, L().macro.includes('{{title=장면 표}} {{sub=2D6}}')], [8, TBL.scene.rows['8'], true]);
+  eq('scene table 2D6 → row 8 · small number, no 2D6', [L().computed.ttot, L().computed.tres, L().macro.includes('{{tsm=1}} {{title=장면 표}}'), /sub=/.test(L().macro)], [8, TBL.scene.rows['8'], true, false]);
   s.dice.push(6); s.click('tfumble'); await s.settle();
   eq('fumble table 1D6 (card button target)', [L().computed.tres, /t2=/.test(L().macro)], [TBL.fumble.rows['6'], false]);
   for (const [b, k] of [['tcond', 'cond'], ['tfate', 'fate']]) { s.dice.push(2); s.click(b); await s.settle(); eq(`${k} table`, L().computed.tres, TBL[k].rows['2']); }

@@ -295,7 +295,8 @@ const post = (s, computed) => startRoll(s, r => finishRoll(r.rollId, computed ? 
 
 // 그림: Roll20 은 확장자가 그림인 주소만 그림으로 보이므로 없으면 #.png 를 붙인다
 const imgUrl = u => { const s = String(u || '').trim().replace(/\s/g, '%20').replace(/\)/g, '%29'); return !/^https?:\/\//i.test(s) ? '' : /\.(png|jpe?g|gif|webp)([?#].*)?$/i.test(s) ? s : `${s}#.png`; };
-const imgField = (k, u, alt) => { const s = imgUrl(u); return s ? ` {{${k}=[${alt}](${s})}}` : ''; };
+// 대체 글은 빈칸(ㅤ) — 그림이 안 열려도 제목이 한 번 더 찍히지 않게
+const imgField = (k, u) => { const s = imgUrl(u); return s ? ` {{${k}=[ㅤ](${s})}}` : ''; };
 const JC_Q = '?{주구 영창|안 함,0|판정 +1,1|저항판정 −1,2|자기 영역 마소 1점 발생,3}';
 
 // 2D6 판정: 펌블 · 스페셜 · 더블릿 · 황금률 · 화현은 수정 전 눈으로, 흉운 공간(세계 법칙)은 수정 뒤 합이 목표치 미만이면 펌블
@@ -305,7 +306,7 @@ function check(v, F, o) {
   const s = `${TPL} {{tot=[[0]]}} {{col=[[0]]}} {{dbl=[[0]]}} {{gold=[[0]]}} {{bad=[[0]]}} {{btn=[[0]]}} {{tags=[[0]]}} {{hwa=[[0]]}} {{d1=[[1d6]]}} {{d2=[[1d6]]}}`
     + `${o.ask ? ` {{jc=[[${JC_Q}]]}}` : ''} {{cid=@{character_id}}}${field('title', o.title)}${field('sub', o.sub)}`
     + `${mod ? field('modt', sign(mod)) : ''}${o.ask ? field('modt1', sign(mod + 1)) : ''}${hwa ? field('hwad', DOM_KO[dom]) : ''}`
-    + `${field('dn', o.dn)}${field('fx', o.fx)}${field('jgt', o.jgt)}${field('bg', o.bg)}${imgField('img', o.img, o.title || '그림')}`;
+    + `${field('dn', o.dn)}${field('fx', o.fx)}${field('jgt', o.jgt)}${field('bg', o.bg)}${imgField('img', o.img)}`;
   post(s, R => {
     const a = R.d1.result, b = R.d2.result, n = a + b, jc = R.jc ? R.jc.result : 0, t = n + mod + (jc === 1 ? 1 : 0);
     const fum = n <= (num(v.fumble_at) || 2), spc = n >= (num(v.special_at) || 12);
@@ -386,7 +387,7 @@ function rollSpell(sec, row, forced) {
     const after = Rr => { if (Rr.jc && Rr.jc.result > 0) setAttrs({ [`${r.p}jgd`]: '1' }); };
     if (F.d3[r.type]) {
       const s = `${TPL}${ask ? ` {{jc=[[${JC_Q}]]}}` : ''} {{e1=[[1d6]]}} {{e2=[[1d6]]}} {{e3=[[1d6]]}}${field('d3l', r.type === 'spell' ? '괴완' : '환기')}${field('title', title)}${field('sub', sub)}`
-        + `${field('dn', info)}${field('fx', r.eff)}${field('jgt', r.jg)}${imgField('img', r.img, title)}`;
+        + `${field('dn', info)}${field('fx', r.eff)}${field('jgt', r.jg)}${imgField('img', r.img)}`;
       post(s, Rr => { after(Rr); return {}; });
       return;
     }
@@ -399,7 +400,7 @@ function saySpell(sec, row) {
     const r = R[sec].find(x => x.p === row); if (!r) return;
     const need = needOf(r), st = sec === 'spells' && !freeOf(v) ? `충전 ${num(r.charge)} / ${need} — ${equipOn(v, r) ? '켜짐' : '꺼짐'}` : '';
     const title = `《${r.name.trim() || '—'}》`;
-    post(`${TPL}${field('title', title)}${field('sub', meta(r).slice(0, 2).filter(Boolean).join(' · '))}${field('dn', st)}${field('fx', r.eff)}${imgField('img', r.img, title)}`);
+    post(`${TPL}${field('title', title)}${field('sub', meta(r).slice(0, 2).filter(Boolean).join(' · '))}${field('dn', st)}${field('fx', r.eff)}${imgField('img', r.img)}`);
   });
 }
 ['spells', 'yspells'].forEach(sec => {
@@ -437,7 +438,7 @@ on('clicked:repeating_archetypes:boost', e => {
   const row = rowOf(e, 'archetypes'); if (!row) return;
   getAttrs([`${row}name`, `${row}bst`], v => {
     const n = Math.min(10, num(v[`${row}bst`])); if (!n) return;
-    post(`${TPL}${field('title', `《${String(v[`${row}name`] || '').trim() || '—'}》 부스트`)}${field('sub', `${n}D6`)}${dlist(n)}${field('dn', '공격 · 방어 주사위 중 한쪽에 더함')}`);
+    post(`${TPL}${field('title', `《${String(v[`${row}name`] || '').trim() || '—'}》 부스트`)}${field('sub', `${n}D6`)}${dlist(n)}`);
   });
 });
 on('clicked:repeating_archetypes:resist', e => {
@@ -451,7 +452,7 @@ on('clicked:repeating_archetypes:spec', e => {
   const row = rowOf(e, 'archetypes'); if (!row) return;
   gather([], (v, R) => {
     const r = R.archetypes.find(x => x.p === row); if (!r) return;
-    const bl = hpOf(r), dn = [ARC_ST[num(r.st)] || '', on1(r.perm) && '상시', bl && `내구력 ${Math.max(0, bl - num(r.dmg))} / ${bl}`].filter(Boolean).join(' · ');
+    const bl = hpOf(r), dn = [ARC_ST[num(r.st)] || '', on1(r.perm) && '상시', bl && `블록 ${Math.max(0, bl - num(r.dmg))} / ${bl}`].filter(Boolean).join(' · ');
     post(`${TPL}${field('title', `《${r.name.trim() || '—'}》`)}${field('sub', `레벨 ${r.lv.trim() || '—'} · ${r.skill.trim() || '—'}`)}${field('dn', dn)}${field('fx', efxTxt(r) || '이펙트 없음')}${field('bg', r.memo)}`);
   });
 });
@@ -460,7 +461,7 @@ on('clicked:repeating_archetypes:spec', e => {
 ANC.forEach(i => on(`clicked:anc${i}`, () => getAttrs(['use', 'name', 'fate', 'att', 'set', 'want'].map(f => `anc${i}_${f}`), v => {
   const g = f => String(v[`anc${i}_${f}`] || '').trim(), item = g('att') === '아이템';
   const sub = [g('fate') && (item ? `${g('fate')}개` : `운명 ${g('fate')}`), g('att')].filter(Boolean).join(' · ');
-  const dn = [on1(v[`anc${i}_use`]) && '운명의 힘 사용함', g('want') && (g('fate') === '유물' || g('att') === '유물') && `욕구 ${g('want')}`].filter(Boolean).join(' · ');
+  const dn = [on1(v[`anc${i}_use`]) && '운명의 힘 사용', g('want') && (g('fate') === '유물' || g('att') === '유물') && `욕구 ${g('want')}`].filter(Boolean).join(' · ');
   post(`${TPL}${field('title', g('name') || '—')}${field('sub', sub)}${field('dn', dn)}${field('fx', v[`anc${i}_set`])}`);
 })));
 
@@ -468,7 +469,7 @@ ANC.forEach(i => on(`clicked:anc${i}`, () => getAttrs(['use', 'name', 'fate', 'a
 [['bglord', 'lord', '주권'], ['bgsocial', 'social', '사회적 신분', 'social'], ['bglook', 'look', '외견'], ['bglife', 'life', '생활'], ['bgetc', 'etc', '기타']].forEach(([btn, key, label, head]) =>
   on(`clicked:${btn}`, () => getAttrs([`bg_${key}`, `img_${key}`, ...(head ? [head] : [])], v => {
     const title = [label, head && String(v[head] || '').trim()].filter(Boolean).join(' · ');
-    post(`${TPL}${field('title', title)}${field('bg', v[`bg_${key}`])}${imgField('img', v[`img_${key}`], title)}`);
+    post(`${TPL}${field('title', title)}${field('bg', v[`bg_${key}`])}${imgField('img', v[`img_${key}`])}`);
   })));
 
 // ── 핸드아웃: 한 장 = 비밀(k) | 개요(f), +앞면만 · +뒷면만 은 반쪽 · 💬 = 그 면을 채팅에 (제목 아래 구분선 없이 「∽∽ 개요 ∽∽」)
@@ -507,7 +508,7 @@ on('change:true_1 change:true_2 change:true_3', e => {
 });
 on('clicked:true', () => getAttrs(['true_form', 'true_eff', 'bg_true', 'img_true'], v => {
   const title = `진정한 모습 · ${String(v.true_form || '').trim() || '—'}`;
-  post(`${TPL}${field('title', title)}${field('fx', String(v.true_eff || '').trim() && `효과 — ${String(v.true_eff).trim()}`)}${field('bg', v.bg_true)}${imgField('img', v.img_true, title)}`);
+  post(`${TPL}${field('title', title)}${field('fx', String(v.true_eff || '').trim() && `효과 — ${String(v.true_eff).trim()}`)}${field('bg', v.bg_true)}${imgField('img', v.img_true)}`);
 }));
 
 // 마력 결정: 【마력】 = 최종 근원력 + 1D6, 최대치도 같게(장정이면 최대치 +2). 기관이 아방궁(희박한 존재) · 세계 법칙 불안정이면 하나씩 더 굴려 가장 낮은 눈
@@ -534,10 +535,11 @@ on('clicked:mpreset', () => gather(['src_final', 'wl_unstable'], (v, R) => {
 // 굴림표 글은 빌드 때 src/tables.json(공식 한국어 규칙 요약본)에서 들어온다
 const TABLES = /*@TABLES*/{};
 // 표 굴림: 2D6 은 「3+5 = 8」, 1D6 은 눈 하나 · 아래에 그 줄의 글 (computed: ttot 합 · tres 글)
+// 장면 표는 주사위 · 「2D6」 없이 결과 수(2~12)만 작게 (tsm)
 function rollTable(key, sub) {
   const t = TABLES[key]; if (!t) return;
-  const two = t.dice === '2D6';
-  const s = `${TPL} {{ttot=[[0]]}} {{tres=[[0]]}} {{t1=[[1d6]]}}${two ? ' {{t2=[[1d6]]}}' : ''} {{tbl=1}}${field('title', t.title)}${field('sub', sub || t.dice)}`;
+  const two = t.dice === '2D6', small = key === 'scene';
+  const s = `${TPL} {{ttot=[[0]]}} {{tres=[[0]]}} {{t1=[[1d6]]}}${two ? ' {{t2=[[1d6]]}}' : ''} {{tbl=1}}${small ? ' {{tsm=1}}' : ''}${field('title', t.title)}${small ? '' : field('sub', sub || t.dice)}`;
   post(s, R => { const n = R.t1.result + (two ? R.t2.result : 0); return { ttot: n, tres: t.rows[String(n)] || '' }; });
 }
 [['tscene', 'scene'], ['tfumble', 'fumble'], ['tcond', 'cond'], ['tevent', 'event'], ['tfate', 'fate']].forEach(([btn, key]) => on(`clicked:${btn}`, () => rollTable(key)));

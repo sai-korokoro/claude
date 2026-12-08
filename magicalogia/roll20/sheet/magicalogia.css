@@ -55,6 +55,8 @@
 .sheet-rolltemplate-magicalogia .sheet-lbl{align-self:center;margin-left:8px;padding:0 8px;border:1px solid #141414;border-radius:999px;font:700 11.5px/20px 'Noto Sans KR',sans-serif}
 .sheet-rolltemplate-magicalogia .sheet-jgl{color:#141414}
 .sheet-rolltemplate-magicalogia .sheet-fx{padding-top:9px;font-size:13px;line-height:1.6;color:#404040;white-space:pre-wrap}
+.sheet-rolltemplate-magicalogia .sheet-tn{padding-top:6px;font:500 11px 'Noto Sans KR',sans-serif;color:#8a8a8a;text-align:center}
+.sheet-rolltemplate-magicalogia .sheet-tn + .sheet-fx{padding-top:2px}
 .sheet-rolltemplate-magicalogia .sheet-hlab{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:8px;font:700 13px 'Nanum Myeongjo','Noto Serif KR',serif}
 .sheet-rolltemplate-magicalogia .sheet-hlab i{font:400 11px 'Noto Sans KR',sans-serif;font-style:normal;letter-spacing:-2px}
 .sheet-rolltemplate-magicalogia .sheet-hlab ~ .sheet-fx{padding-top:6px;text-align:left}
