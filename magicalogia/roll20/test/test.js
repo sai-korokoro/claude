@@ -48,14 +48,15 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('sk_song2_got', '1'); await s.settle();
   eq('learned 5 · down 1 · next domain 2', g(s, 'sk_song2_t', 'sk_song3_t', 'sk_force2_t', 'sk_dream2_t', 'sk_star2_t'), ['5', '6', '7', '7', '11']);
   eq('cap 12', g(s, 'sk_star12_t', 'sk_dark12_t'), ['12', '12']);
-  s.set('gap_3', '1'); await s.settle();
-  eq('gap between force | song painted', g(s, 'sk_force2_t', 'sk_star2_t', 'sk_dream2_t'), ['6', '10', '7']);
-  s.set('sk_song2_got', '0'); s.set('gap_3', '0'); s.set('sk_star2_got', '1'); await s.settle();
-  eq('star → dark without gap 0: far', g(s, 'sk_dark2_t', 'sk_beast2_t'), ['12', '7']);
-  s.set('gap_0', '1'); await s.settle();
-  eq('gap 0 does not connect dark and star (rulebook 1.09.01)', g(s, 'sk_dark2_t', 'sk_dream2_t', 'sk_beast2_t'), ['12', '12', '7']);
-  s.set('gap_0', '0'); s.set('sk_star2_got', '0'); s.set('sk_song2_got', '1'); s.set('gap_3', '1'); s.set('gap_4', '1'); await s.settle();
-  eq('same as mockup (song 2 · gaps 3 4)', g(s, 'sk_star2_t', 'sk_dream2_t', 'sk_dark2_t'), ['10', '6', '8']);
+  // 갭 = 자기 영역(머리줄 동그라미) 양옆: 노래 → 갭 3 · 4
+  s.set('own_dom', '4'); await s.settle();
+  eq('own domain song paints gaps 3 4', g(s, 'gap_2', 'gap_3', 'gap_4', 'gap_5'), ['0', '1', '1', '0']);
+  eq('same as mockup (song 2 · gaps 3 4)', g(s, 'sk_force2_t', 'sk_star2_t', 'sk_dream2_t', 'sk_dark2_t'), ['6', '10', '6', '8']);
+  s.set('sk_song2_got', '0'); s.set('sk_star2_got', '1'); s.set('own_dom', '1'); await s.settle();
+  eq('star: gaps 0 1 · star and dark not joined', [...g(s, 'gap_0', 'gap_1', 'gap_5'), ...g(s, 'sk_beast2_t', 'sk_dark2_t')], ['1', '1', '0', '6', '12']);
+  s.set('own_dom', '6'); await s.settle();
+  eq('dark: gaps 5 and 0 (left of star) · still not joined', [...g(s, 'gap_0', 'gap_1', 'gap_5'), ...g(s, 'sk_dark2_t', 'sk_beast2_t')], ['1', '0', '1', '12', '7']);
+  s.set('sk_star2_got', '0'); s.set('sk_song2_got', '1'); s.set('own_dom', '4'); await s.settle();
 
   // ── 불운: 수가 체크한 칸보다 많으면 고르기 · 불운 칸 목표치 = 스페셜치 · 수 0 이면 모두 풀림
   s.set('misfortune_n', '1'); await s.settle();
@@ -211,6 +212,12 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   // 성냥 · 백화사전 · 황금률 · 화현 · 장정 · 야수 변화 · 특약
   put(sp[6], { name: '성냥', type: 'equip', skill: '없음', cost: '없음' }); await s.settle();
   eq('match: fire target −2 underlined', g(s, 'sk_force10_t', 'sk_force10_f', 'sk_force9_t'), ['4', 'm', '7']);
+  // 번역: 별 · 어둠이 이어진 것으로 (경계 = 갭 0)
+  s.set('sk_star2_got', '1'); s.set('own_dom', '1'); s.set(`${sp[6]}_name`, '번역'); await s.settle();
+  eq('honyaku joins star and dark (gap 0 painted → 1)', g(s, 'sk_dark2_t', 'sk_dream2_t'), ['6', '8']);
+  s.set('own_dom', '3'); await s.settle();
+  eq('joined but gap 0 unpainted → 2', g(s, 'sk_dark2_t'), ['7']);
+  s.set('sk_star2_got', '0'); s.set('own_dom', ''); await s.settle();
   s.set(`${sp[6]}_name`, '백화사전'); await s.settle();
   eq('hyakka jiten: half distance (rounded up)', g(s, 'sk_force10_t', 'sk_star2_t', 'sk_star12_t'), ['6', '12', '8']);
   s.set(`${sp[6]}_name`, '황금률'); s.dice.push(3, 4); s.click('rforce12'); await s.settle();
@@ -232,6 +239,23 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('tokuyaku: mana + temporary ≤ half max → shown', g(s, 'tyak_show'), ['1']);
   s.set('mp', '4'); await s.settle();
   eq('tokuyaku: above half → hidden', g(s, 'tyak_show'), ['0']);
+
+  // ── 랜덤 특기: 로고 단추 = 영역 1D6 · 특기 2D6 → 카드 [판정] / 지정특기 「가변」 · 「가변(별)」 · 「가변(자기 영역)」
+  s.dice.push(3, 5, 3); s.click('rskill'); await s.settle();
+  eq('random skill: force 8', [L().computed.rsk, ...g(s, 'rnd_cell', 'rnd_row')], ['힘 · 《충격》', 'sk_force8', '']);
+  eq('random card button', HTML.includes('|vroll)') && HTML.includes('name="act_vroll"'), true);
+  s.dice.push(4, 4); s.click('vroll'); await s.settle();
+  has('judge with the random skill', L().macro, '{{title=《충격》}}');
+  put(sp[2], { name: '긴급 소환', type: 'summon', skill: '가변(별)', cost: '없음', jg: '' }); await s.settle();
+  s.dice.push(6, 6); s.click('roll', sp[2]); await s.settle();
+  eq('variable (star): 2D6 only → star 12', [/rd=/.test(L().macro), L().computed.rsk, g(s, 'rnd_row')[0]], [false, '별 · 《이계》', sp[2] + '_']);
+  s.dice.push(2, 3); s.click('vroll'); await s.settle();
+  has('variable spell judged with that skill', L().macro, '{{title=《긴급 소환》}} {{sub=《이계》 목표치');
+  s.set(`${sp[2]}_skill`, '가변'); s.dice.push(6, 1, 1); s.click('roll', sp[2]); await s.settle();
+  eq('variable (all): domain 1D6', L().computed.rsk, '어둠 · 《심연》');
+  s.set(`${sp[2]}_skill`, '가변(자기 영역)'); s.set('own_dom', '5'); s.dice.push(1, 1); s.click('roll', sp[2]); await s.settle();
+  eq('variable (own domain): dream', L().computed.rsk, '꿈 · 《추억》');
+  s.set('own_dom', '');
 
   // ── 관계: 상흔 · 유물 · 아이템 · 💬
   s.set('anc3_fate', '상흔'); s.set('anc3_att', '꿈'); s.set('anc4_att', '유물'); s.set('anc5_att', '아이템'); await s.settle();

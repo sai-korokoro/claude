@@ -218,12 +218,10 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg label.fh:hover .dn{border-color:var(--sub)}
 .mg .skg input.none{display:none}
 .mg .fh .scr{display:none;position:absolute;left:8px;top:0;color:var(--paper);opacity:.32;transform:rotate(-9deg);letter-spacing:.08em;pointer-events:none}
-/* gap: striped column, inked when filled (one attribute per gap, a label on every row) */
-.mg label.gap{display:block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer;border-bottom:1px solid var(--line)}
-.mg label.gap input{position:absolute;opacity:0;width:0;height:0;margin:0}
-.mg label.gap span{display:block;height:100%;background:repeating-linear-gradient(135deg,var(--paper) 0 3px,var(--faint) 3px 4px)}
-.mg label.gap:hover span{background:var(--faint)}
-.mg label.gap input:checked + span{background:var(--ink)}
+/* gap: striped column, inked on both sides of the own domain (set by the worker, not by hand) */
+.mg .skg .gap{display:block;border-bottom:1px solid var(--line)}
+.mg .skg .gap > span{display:block;height:100%;background:repeating-linear-gradient(135deg,var(--paper) 0 3px,var(--faint) 3px 4px)}
+.mg .skg .gap .gv[value="1"] + span{background:var(--ink)}
 /* skill cell: learned box (ring on the name), misfortune box, name (roll), target */
 .mg .cl{position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);border-right:1px solid var(--faint);padding:0 4px;font-size:13.2px;white-space:nowrap}
 .mg .cl .bgk{position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none}

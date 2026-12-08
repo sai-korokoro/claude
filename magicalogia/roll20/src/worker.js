@@ -19,28 +19,30 @@ const SK = [['황금', '대지', '숲', '길', '바다', '정적', '비', '폭�
   ['추억', '수수께끼', '거짓', '불안', '잠', '우연', '환각', '광기', '기도', '희망', '미래'],
   ['심연', '부패', '배신', '방황', '나태', '왜곡', '불행', '바보', '악의', '절망', '죽음']];
 const CELLS = DOM.flatMap((d, f) => SK[f].map((_, r) => ({ id: `sk_${d}${r + 2}`, f, r })));
-const GAPS = [0, 1, 2, 3, 4, 5].map(g => `gap_${g}`);       // 갭 g = g 번째 영역 왼쪽, 0 = 별 왼쪽(어둠 영역이 칠함 — 거리에는 안 씀)
-const SK_ATTRS = [...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), ...GAPS, 'special_at', 'fumble_at', 'misfortune_n', 'scars'];
+const SK_ATTRS = [...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), 'own_dom', 'special_at', 'fumble_at', 'misfortune_n', 'scars'];
 
-// 영역 a → b 가로 거리: 칠한 갭을 건너면 1, 아니면 2.
-// 별 왼쪽 갭(0)은 「어둠」 영역 캐릭터가 칠하는 자리일 뿐, 어둠과 별이 그 갭으로 이어지지는 않는다 (룰북 1.09.01) → 거리에 쓰지 않음
-function hcost(a, b, G) {
+// 갭: 자기 영역(머리줄 동그라미) 양옆이 칠해진다. 별 → 갭 0 · 1, 어둠 → 갭 5 · 0 (별 왼쪽), 그 밖 d → d · d+1 (룰북 1.09.01)
+const gapsOf = v => { const d = num(v.own_dom) - 1, G = [0, 0, 0, 0, 0, 0]; if (d >= 0 && d <= 5) { G[d] = 1; G[(d + 1) % 6] = 1; } return G; };
+// 영역 a → b 가로 거리: 칠한 갭을 건너면 1, 아니면 2. 별과 어둠은 이어지지 않는다 —
+// 이어 주는 장서(번역)가 켜져 있을 때만 별 ↔ 어둠으로 돌아갈 수 있고, 그 경계가 갭 0
+function hcost(a, b, G, join) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
   let d = 0;
   for (let g = lo + 1; g <= hi; g++) d += G[g] ? 1 : 2;
+  if (join) { let w = G[0] ? 1 : 2; for (let g = 1; g <= lo; g++) w += G[g] ? 1 : 2; for (let g = hi + 1; g <= 5; g++) w += G[g] ? 1 : 2; d = Math.min(d, w); }
   return d;
 }
 // 목표치 = 5 + (가장 가까운 습득 특기까지 세로 1 · 가로 hcost), 최대 12. 습득 특기가 하나도 없으면 빈칸
 // opt.extra = 원형이 가진 특기 칸(5단계) · opt.half = 백화사전(거리 절반 올림) · opt.mods = {칸 id: 판정 보정} (성냥 — 4단계)
 // 불운 칸은 목표치 = 스페셜치 (스페셜이 나와야 성공)
 function targets(v, opt = {}) {
-  const G = GAPS.map(k => on1(v[k])), src = CELLS.filter(c => on1(v[`${c.id}_got`])).concat(opt.extra || []);
+  const G = gapsOf(v), src = CELLS.filter(c => on1(v[`${c.id}_got`])).concat(opt.extra || []);
   const spc = num(v.special_at) || 12, out = {};
   CELLS.forEach(c => {
     let t = '';
     if (src.length) {
       let best = 99;
-      src.forEach(s => { const d = Math.abs(c.r - s.r) + hcost(c.f, s.f, G); best = Math.min(best, opt.half ? Math.ceil(d / 2) : d); });
+      src.forEach(s => { const d = Math.abs(c.r - s.r) + hcost(c.f, s.f, G, opt.join); best = Math.min(best, opt.half ? Math.ceil(d / 2) : d); });
       t = Math.min(12, 5 + best) - ((opt.mods || {})[c.id] || 0);
     }
     const mis = on1(v[`${c.id}_mis`]);
@@ -87,25 +89,26 @@ function gather(extra, cb) {
 // d3 = 그 타입 마법 판정이 주사위 3개(충전 2 이상) · mod = 그 타입 마법 판정 +1 · mods = 특기 칸 판정 보정(성냥: 《불》 +2)
 const AUTO = { '괴완': { d3: 'spell', need: 2 }, '환기': { d3: 'summon', need: 2 }, '압창': { mod: 'spell' }, '마술 언어': { mod: 'summon' },
   '성냥': { skill: 'sk_force10', v: 2 }, '공격 수칙': { atk: 1 }, '영장': { def: 1 }, '마족': { src: 1 }, '야수 변화': { beast: 2 },
-  '황금률': { gold: 1 }, '화현': { hwa: 1 }, '특약': { tyak: 1 }, '장정': { reset: 2 }, '백화사전': { half: 1 }, '공각': { trueX: 1 } };
+  '황금률': { gold: 1 }, '화현': { hwa: 1 }, '특약': { tyak: 1 }, '장정': { reset: 2 }, '백화사전': { half: 1 }, '공각': { trueX: 1 },
+  '번역': { join: 1 } };   // 번역: 특기를 대신 쓸 때 별 · 어둠이 이어진 것으로 (각성 · 천은은 그 장면 동안만이라 넣지 않음)
 // 장비가 켜져 있나: 간이 장비 규칙 · 무한의 마소(에너미) · 예행자는 충전 없이, 아니면 충전 ≥ 코스트 숫자(괴완 · 환기는 2)
 const freeOf = v => on1(v.opt_easy) || (typeOf(v) === 'enemy' && on1(v.opt_inf)) || typeOf(v) === 'apprentice';
 const needOf = r => { const a = AUTO[r.name.trim()]; return (a && a.need) || digits(r.cost); };
 const equipOn = (v, r) => r.type === 'equip' && (freeOf(v) || !needOf(r) || num(r.charge) >= needOf(r));
 const listOf = (v, R) => (typeOf(v) === 'apprentice' ? R.yspells : R.spells);
 function fxOf(v, R) {
-  const o = { d3: {}, mod: { summon: [], spell: [] }, atk: 0, def: 0, src: 0, beast: 0, trueX: 0, mods: {}, gold: 0, hwa: 0, tyak: 0, reset: 0, half: 0 };
+  const o = { d3: {}, mod: { summon: [], spell: [] }, atk: 0, def: 0, src: 0, beast: 0, trueX: 0, mods: {}, gold: 0, hwa: 0, tyak: 0, reset: 0, half: 0, join: 0 };
   listOf(v, R).forEach(r => {
     const n = r.name.trim(), a = AUTO[n];
     if (!a || !equipOn(v, r)) return;
     if (a.d3) o.d3[a.d3] = 1;
     if (a.mod) o.mod[a.mod].push(n);
     if (a.skill) o.mods[a.skill] = (o.mods[a.skill] || 0) + a.v;
-    ['atk', 'def', 'src', 'beast', 'trueX', 'gold', 'hwa', 'tyak', 'reset', 'half'].forEach(k => { if (a[k]) o[k] += a[k]; });
+    ['atk', 'def', 'src', 'beast', 'trueX', 'gold', 'hwa', 'tyak', 'reset', 'half', 'join'].forEach(k => { if (a[k]) o[k] += a[k]; });
   });
   return o;
 }
-const targetsOf = (v, F) => targets(v, { half: F.half, mods: F.mods });
+const targetsOf = (v, F) => targets(v, { half: F.half, mods: F.mods, join: F.join });
 // 자기 영역 = 특기 리스트 머리줄에서 동그라미 친 영역 (화현). 혼의 특기는 이름이 같아도 66 특기와 별개라 쓰지 않는다
 const ownDom = v => { const d = num(v.own_dom); return d >= 1 && d <= 6 ? d - 1 : -1; };
 
@@ -119,6 +122,7 @@ function recalc() {
     out.src_cap = String(Math.min(7, Math.max(0, num(v.src) + b.src)));
     const T = targetsOf(v, F);
     CELLS.forEach(c => { out[`${c.id}_t`] = String(T[c.id].t); out[`${c.id}_f`] = T[c.id].mod ? 'm' : ''; });
+    gapsOf(v).forEach((x, g) => { out[`gap_${g}`] = String(x); });
     // 불운 고르기: 불운 수가 체크한 칸 수보다 많으면 칸마다 불운 체크칸이 열린다
     out.mis_pick = num(v.misfortune_n) > CELLS.filter(c => on1(v[`${c.id}_mis`])).length ? '1' : '0';
     // 관계: 운명 · 속성 중 하나가 「상흔」, 다른 쪽이 영역 이름이면 그 영역이 상흔 · 「유물」이면 욕구 줄 · 속성 「아이템」
@@ -148,7 +152,7 @@ function recalc() {
   });
 }
 const RECALC_ON = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'opt_easy', 'opt_inf', 'mp', 'mp_max', 'mp_tmp', 'seal_n',
-  ...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), ...GAPS, 'special_at', ...ANC.flatMap(i => [`anc${i}_fate`, `anc${i}_att`])];
+  ...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), 'own_dom', 'special_at', ...ANC.flatMap(i => [`anc${i}_fate`, `anc${i}_att`])];
 on([...RECALC_ON.map(k => `change:${k}`), ...Object.keys(SEC).flatMap(k => [`change:repeating_${k}`, `remove:repeating_${k}`])].join(' '), recalc);
 
 // 불운 수가 0 이 되면 불운 체크를, 봉인 수가 0 이 되면 봉인한 마법을 모두 푼다
@@ -267,10 +271,34 @@ const skillNotes = (v, c, T) => [T.mis && '불운 — 6, 6으로 성공', misIn(
 
 // 특기 이름 → 그 특기로 판정. 불운 칸이면 목표치 = 스페셜치, 같은 영역에 다른 불운 칸이 있으면 그 수만큼 −1 (「불운 −1」)
 const CTX = ['wl_ill', 'fumble_at', 'special_at', 'misfortune_n'];
-CELLS.forEach(c => on(`clicked:r${c.id.slice(3)}`, () => gather(CTX, (v, R) => {
+const skillCheck = c => gather(CTX, (v, R) => {
   const F = fxOf(v, R), T = targetsOf(v, F)[c.id];
   check(v, F, { title: `《${SK[c.f][c.r]}》`, sub: T.t === '' ? '' : `목표치 ${T.t}`, target: T.t, mod: -misIn(v, c.f, c.id), dn: skillNotes(v, c, T).filter(Boolean).join(' · ') });
-})));
+});
+CELLS.forEach(c => on(`clicked:r${c.id.slice(3)}`, () => skillCheck(c)));
+
+// ── 랜덤 특기: 영역 1D6 · 특기 2D6 (영역이 정해져 있으면 2D6 만) → 카드의 [판정] 으로 그 특기 판정
+// 지정특기 「가변」 = 전체 · 「가변(별)」 = 별 영역 · 「가변(자기 영역)」 = 동그라미 친 영역 (안 골랐으면 전체)
+// 고른 특기와 장서 줄은 rnd_cell · rnd_row · rnd_sec 에 남겨 두고, 카드 단추(숨은 act_vroll)가 그것으로 굴린다
+const varDom = (v, sk) => {
+  const m = String(sk || '').replace(/\s/g, '').match(/^가변(?:\((.*)\))?$/);
+  if (!m) return null;
+  const k = (m[1] || '').replace(/영역$/, ''), i = DOM_KO.indexOf(k);
+  return i >= 0 ? i : k === '자기' ? ownDom(v) : -1;
+};
+function rollRandom(title, sub, dom, keep) {
+  const s = `${TPL} {{rsk=[[0]]}}${dom < 0 ? ' {{rd=[[1d6]]}}' : ''} {{r1=[[1d6]]}} {{r2=[[1d6]]}} {{rnd=1}} {{cid=@{character_id}}}${field('title', title)}${field('sub', sub)}`;
+  post(s, R => {
+    const f = dom < 0 ? R.rd.result - 1 : dom, r = R.r1.result + R.r2.result - 2, c = CELLS.find(x => x.f === f && x.r === r);
+    setAttrs({ rnd_cell: c.id, ...keep });
+    return { rsk: `${DOM_KO[f]} · 《${SK[f][r]}》` };
+  });
+}
+on('clicked:rskill', () => rollRandom('랜덤 특기', '', -1, { rnd_row: '', rnd_sec: '' }));
+on('clicked:vroll', () => getAttrs(['rnd_cell', 'rnd_row', 'rnd_sec'], v => {
+  const c = CELLS.find(x => x.id === v.rnd_cell); if (!c) return;
+  if (v.rnd_row && SEC[v.rnd_sec]) rollSpell(v.rnd_sec, v.rnd_row, c); else skillCheck(c);
+}));
 
 // 혼의 특기: 목표치 5 · 차감 마력만큼 【마력】을 뺀다 · 배경 「혼의 특기에 대해」를 카드 아래에
 on('clicked:soul', () => gather([...CTX, 'soul_cost', 'bg_soul'], (v, R) => {
@@ -285,10 +313,12 @@ const TYPE_KO = { summon: '소환', spell: '주문', equip: '장비' };
 const meta = r => [TYPE_KO[r.type], r.cost.trim() && !/^없음$/.test(r.cost.trim()) && `코스트 ${r.cost.trim()}`, r.target.trim() && `목표 ${r.target.trim()}`];
 // 판정 🎲: 지정특기가 특기 리스트에 있으면 그 목표치. 괴완(주문) · 환기(소환)가 켜져 있으면 주사위 3개(합계 없음)
 // 압창(주문) · 마술 언어(소환) +1 · 같은 영역 불운 −1. 주구가 있고 아직 영창 안 했으면 질문 창 → 고른 효과를 카드에, 주구 영창 체크
-function rollSpell(sec, row) {
+function rollSpell(sec, row, forced) {
   gather(CTX, (v, R) => {
     const r = R[sec].find(x => x.p === row); if (!r) return;
-    const F = fxOf(v, R), c = findSkill(r.skill), T = c ? targetsOf(v, F)[c.id] : null;
+    const vd = forced ? null : varDom(v, r.skill);
+    if (vd !== null) { rollRandom(`《${r.name.trim() || '—'}》`, r.skill.trim(), vd, { rnd_row: row, rnd_sec: sec }); return; }
+    const F = fxOf(v, R), c = forced || findSkill(r.skill), T = c ? targetsOf(v, F)[c.id] : null;
     const mods = (F.mod[r.type] || []), d = sec === 'spells' && typeOf(v) === 'enemy' ? R.leaders[num(r.dan) - 1] : null;
     const info = [...meta(r), ...mods.map(n => `${n} +1`), on1(r.seal) && '봉인 — 【마력】 2점을 써서 사용', d && `단장 ${num(r.dan)} · ${d.name}`, ...(c ? skillNotes(v, c, T) : [])].filter(Boolean).join(' · ');
     const title = `《${r.name.trim() || '—'}》`, sub = c ? `《${SK[c.f][c.r]}》 목표치 ${T.t}` : r.skill.trim();

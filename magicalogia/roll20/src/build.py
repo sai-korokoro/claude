@@ -33,9 +33,9 @@ DOMAINS = [
 
 
 def gap(g):
-    """갭 g = g 번째 영역 왼쪽 (0 = 별 왼쪽 — 「어둠」 영역이 칠하는 자리, 어둠과 별이 이어지지는 않음). 줄마다 같은 속성이라 위아래로 이어져 보인다."""
-    tip = '갭 — 눌러서 칠하기 · 지우기' + (' (어둠 영역이 칠하는 자리 — 어둠과 별이 이어지지는 않음)' if g == 0 else '')
-    return f'<label class="gap"><input type="checkbox" name="attr_gap_{g}" value="1" title="{tip}"><span></span></label>'
+    """갭 g = g 번째 영역 왼쪽 (0 = 별 왼쪽). 손으로 칠하지 않고, 머리줄에서 고른 자기 영역 양옆이 칠해진다
+    (별 → 별 왼쪽 · 오른쪽, 어둠 → 어둠 왼쪽 · 별 왼쪽 — 룰북 1.09.01). 줄마다 같은 거울이라 위아래로 이어져 보인다."""
+    return f'<span class="gap"><input type="hidden" class="gv" name="attr_gap_{g}" value="0"><span></span></span>'
 
 
 def skills():
@@ -218,8 +218,8 @@ def skill_foot():
             '<small class="ap-only">목표치 5</small>'
             '<span class="fsr"><label class="wlc" title="세계 법칙 — 판정에 실패하면 펌블"><input type="checkbox" name="attr_wl_ill" value="1"><span class="bx"></span>흉운 공간</label>'
             f'<span>펌블치{num("fumble_at", 2, "펌블치")}</span><span>스페셜치{num("special_at", 12, "스페셜치")}</span></span>'
-            # 카드 안 단추(펌블 표 · 1D6)가 부르는 숨은 단추
-            '<button type="action" class="hid" name="act_d1" title="1D6"></button>')
+            # 카드 안 단추(펌블 표 · 1D6 · 랜덤 특기 판정)가 부르는 숨은 단추
+            '<button type="action" class="hid" name="act_d1" title="1D6"></button><button type="action" class="hid" name="act_vroll" title="랜덤 특기로 판정"></button>')
 
 
 def fld(label, name, cls='', extra=''):
