@@ -1,0 +1,11 @@
+[
+  {"name": "시라토리 유키 (일반 · 예시)", "attrs": {"character_name": "시라토리 유키", "magic_name": "《은빛 개똥지빠귀》", "social": "여고생", "true_form": "은빛 날개", "true_eff": "마력 해방", "true_1": "1", "true_slots": "2",
+    "gender": "여", "age": "17", "career": "서경 실습생", "org": "대도서관", "duty": "금서를 봉인한다", "rank": "5", "atk": "2", "def": "1", "src": "3", "seal_n": "1", "cond_drain": "1", "sheet_version": "1"}},
+  {"name": "서적경 (예시)", "attrs": {"sheet_type": "book", "character_name": "시라토리 유키", "magic_name": "《은빛 개똥지빠귀》", "social": "여고생", "true_form": "은빛 날개", "true_eff": "마력 해방",
+    "gender": "여", "age": "17", "school": "양서파", "creed": "탐구", "duty": "금서를 봉인한다", "rank": "5", "atk": "2", "def": "1", "src": "3", "sheet_version": "1"}},
+  {"name": "예행자 (예시)", "attrs": {"sheet_type": "apprentice", "character_name": "시라토리 유키", "magic_name": "《은빛 개똥지빠귀》", "daily": "찻집 아르바이트", "daily_skill": "미소",
+    "gender": "여", "age": "17", "career": "방랑자", "org": "무소속", "unhappy": "오래된 친구가 사라졌다", "fall": "2", "atk": "2", "def": "1", "src": "3", "sheet_version": "1"}},
+  {"name": "에너미 (예시)", "attrs": {"sheet_type": "enemy", "character_name": "잿빛 남자", "magic_name": "《잿빛 연대기》", "social": "고서점 주인", "true_form": "재의 거인", "true_eff": "마력 해방",
+    "gender": "남", "age": "?", "career": "금서", "org": "—", "memo": "재를 먹는 연대기. 도서관 지하에서 풀려났다.", "rank": "5", "atk": "3", "def": "3", "src": "4", "wl_battle": "1", "cond_weak": "1", "sheet_version": "1"}},
+  {"name": "새 캐릭터", "attrs": {}}
+]

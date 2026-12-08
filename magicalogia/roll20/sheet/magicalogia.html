@@ -1,0 +1,91 @@
+<!-- 마기카로기아 (한국어) — 830px 고정. 기조: 룰북 캐릭터 시트(흑백 · ⚜ · 물결 밑줄 · 장식 띠). 목업: magicalogia/roll20/mockup.html (32판)
+     칸 이름은 새로 정함 — FIELDS.md · PLAN.md 3장. @ 표시 자리는 build.py 가 채운다.
+     .mg 앞의 숨은 칸은 시트 종류 · 상태이상 · 원형 관리 열림 · 해방 칸 수를 가르는 거울(형제 선택자용). -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
+<input type="hidden" class="t-jk" name="attr_ui_jk" value="0">
+<input type="hidden" class="t-tf" name="attr_true_slots" value="1">
+<input type="hidden" class="t-seal" name="attr_seal_on" value="0">
+<input type="hidden" class="t-mis" name="attr_misfortune_on" value="0">
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="mg">
+
+  <!-- 1단: 마력 · 일시적 마력(세로 띠) | 특기 리스트 — 2 · 3단계 -->
+
+  <!-- 2단: 칸 덩어리(2열 한 격자) | 로고 · 드롭다운 · 굴림표 -->
+  <div class="r2">
+    <div class="fb">
+<div class="f"><b><i class="fl">&#x269C;</i>임시 이름</b><div class="auto"><span class="mir tx" name="attr_character_name"></span><textarea class="at tx" name="attr_character_name" title="임시 이름" rows="1"></textarea></div></div>
+<div class="f"><b><i class="fl">&#x269C;</i>마법명</b><div class="auto"><span class="mir tx" name="attr_magic_name"></span><textarea class="at tx" name="attr_magic_name" title="마법명" rows="1"></textarea></div></div>
+<div class="f no-ap"><b><i class="fl">&#x269C;</i>사회적 신분</b><div class="auto"><span class="mir tx" name="attr_social"></span><textarea class="at tx" name="attr_social" title="사회적 신분" rows="1"></textarea></div></div>
+<div class="f no-ap"><b><i class="fl">&#x269C;</i>진정한 모습</b><div class="auto"><span class="mir tx" name="attr_true_form"></span><textarea class="at tx" name="attr_true_form" title="진정한 모습" rows="1"></textarea></div><span class="tfs"><label class="cb"><input type="checkbox" name="attr_true_1" value="1" title="해방"><span></span></label><label class="cb"><input type="checkbox" name="attr_true_2" value="1" title="2번째 해방"><span></span></label><label class="cb"><input type="checkbox" name="attr_true_3" value="1" title="3번째 해방"><span></span></label></span><small>효과</small><div class="auto"><span class="mir tx tef" name="attr_true_eff"></span><textarea class="at tx tef" name="attr_true_eff" title="진정한 모습 효과" rows="1"></textarea></div><button type="action" class="bub" name="act_true" title="진정한 모습을 채팅에"></button></div>
+<div class="f ap-only"><b><i class="fl">&#x269C;</i>일상</b><div class="auto"><span class="mir tx" name="attr_daily"></span><textarea class="at tx" name="attr_daily" title="일상" rows="1"></textarea></div></div>
+<div class="f ap-only"><b><i class="fl">&#x269C;</i>일상 특기</b><div class="auto"><span class="mir tx" name="attr_daily_skill"></span><textarea class="at tx" name="attr_daily_skill" title="일상 특기" rows="1"></textarea></div><small class="dt">목표치</small><span class="dtv" name="attr_daily_t"></span></div>
+<div class="pr2"><div class="f"><b><i class="fl">&#x269C;</i>성별</b><div class="auto"><span class="mir tx" name="attr_gender"></span><textarea class="at tx" name="attr_gender" title="성별" rows="1"></textarea></div></div><div class="f"><b><i class="fl">&#x269C;</i>연령</b><div class="auto"><span class="mir tx" name="attr_age"></span><textarea class="at tx" name="attr_age" title="연령" rows="1"></textarea></div></div></div>
+<div class="pr2 no-book"><div class="f"><b><i class="fl">&#x269C;</i>경력</b><div class="auto"><span class="mir tx" name="attr_career"></span><textarea class="at tx" name="attr_career" title="경력" rows="1"></textarea></div></div><div class="f"><b><i class="fl">&#x269C;</i>기관</b><div class="auto"><span class="mir tx" name="attr_org"></span><textarea class="at tx" name="attr_org" title="기관" rows="1"></textarea></div></div></div>
+<div class="pr2 book-only"><div class="f"><b><i class="fl">&#x269C;</i>학파</b><div class="auto"><span class="mir tx" name="attr_school"></span><textarea class="at tx" name="attr_school" title="학파" rows="1"></textarea></div></div><div class="f"><b><i class="fl">&#x269C;</i>신조</b><div class="auto"><span class="mir tx" name="attr_creed"></span><textarea class="at tx" name="attr_creed" title="신조" rows="1"></textarea></div></div></div>
+<div class="f w duty dl2 pc-only"><b><i class="fl">&#x269C;</i>의무</b><span class="dots"><i>&middot;</i><i>&middot;</i></span><textarea class="tx fix" name="attr_duty" rows="2" title="의무"></textarea></div>
+<div class="f w duty book-only"><b><i class="fl">&#x269C;</i>의무</b><span class="dots"><i>&middot;</i></span><textarea class="tx fix" name="attr_duty" rows="1" title="의무"></textarea></div>
+<div class="f w duty dl2 ap-only"><b><i class="fl">&#x269C;</i>불행</b><span class="dots"><i>&middot;</i><i>&middot;</i></span><textarea class="tx fix" name="attr_unhappy" rows="2" title="불행"></textarea></div>
+<div class="f w duty dl2 en-only"><b><i class="fl">&#x269C;</i>메모</b><textarea class="tx fix" name="attr_memo" rows="2" title="메모"></textarea></div>
+<div class="f w book-only"><b><i class="fl">&#x269C;</i>특기 사항</b><div class="auto"><span class="mir tx" name="attr_notes"></span><textarea class="at tx" name="attr_notes" title="특기 사항" rows="1"></textarea></div></div>
+<div class="pr4 w"><div class="f rk no-ap"><b><i class="fl">&#x269C;</i>제</b><input type="text" class="num" name="attr_rank" maxlength="2" inputmode="numeric" title="계제"><b>계제</b></div><div class="f rk ap-only"><b><i class="fl">&#x269C;</i>타락치</b><input type="text" class="num" name="attr_fall" maxlength="2" inputmode="numeric" title="타락치"></div><div class="f"><b><i class="fl">&#x269C;</i>공격력</b><input type="text" class="num" name="attr_atk" maxlength="1" inputmode="numeric" title="공격력 (순수)"><input type="hidden" class="bz" name="attr_atk_bonus" value="+0"><span class="bn" name="attr_atk_bonus" title="자동 보정 (장비 · 상태이상 · 전투 활성)"></span><span class="eq"><i>=</i><span name="attr_atk_final"></span></span><button type="action" class="dic" name="act_ratk" title="공격력 최종치만큼 D6"></button></div><div class="f"><b><i class="fl">&#x269C;</i>방어력</b><input type="text" class="num" name="attr_def" maxlength="1" inputmode="numeric" title="방어력 (순수)"><input type="hidden" class="bz" name="attr_def_bonus" value="+0"><span class="bn" name="attr_def_bonus" title="자동 보정 (장비 · 상태이상 · 전투 활성)"></span><span class="eq"><i>=</i><span name="attr_def_final"></span></span><button type="action" class="dic" name="act_rdef" title="방어력 최종치만큼 D6"></button></div><div class="f"><b><i class="fl">&#x269C;</i>근원력</b><input type="text" class="num" name="attr_src" maxlength="1" inputmode="numeric" title="근원력 (순수)"><input type="hidden" class="bz" name="attr_src_bonus" value="+0"><span class="bn" name="attr_src_bonus" title="자동 보정 (장비 · 상태이상 · 전투 활성)"></span><span class="eq"><i>=</i><span name="attr_src_final"></span></span></div><span class="wlf"><label class="wlc" title="세계 법칙 — 【공격력】 · 【방어력】 +1"><input type="checkbox" name="attr_wl_battle" value="1"><span class="bx"></span>전투 활성</label></span></div>
+<div class="f w st"><b><i class="fl">&#x269C;</i>상태</b><span class="conds"><span class="cond c-seal">봉인<input type="text" class="num" name="attr_seal_n" maxlength="2" inputmode="numeric" title="봉인 수"></span><label class="cond"><input type="checkbox" name="attr_cond_drain" value="1"><span>타짐</span></label><label class="cond"><input type="checkbox" name="attr_cond_weak" value="1"><span>허약</span></label><label class="cond"><input type="checkbox" name="attr_cond_sick" value="1"><span>병마</span></label><label class="cond"><input type="checkbox" name="attr_cond_cut" value="1"><span>차단</span></label><span class="cond c-misfortune">불운<input type="text" class="num" name="attr_misfortune_n" maxlength="2" inputmode="numeric" title="불운 수"></span><label class="cond"><input type="checkbox" name="attr_cond_dead" value="1"><span>사망</span></label><label class="cond"><input type="checkbox" name="attr_cond_vanish" value="1"><span>소멸</span></label><span class="rec"><select name="attr_rec_pick" title="회복할 상태이상"><option value="all" selected>전체</option><option value="seal">봉인</option><option value="drain">타짐</option><option value="weak">허약</option><option value="sick">병마</option><option value="cut">차단</option><option value="misfortune">불운</option><option value="dead">사망</option><option value="vanish">소멸</option></select><button type="action" class="rcv" name="act_recover" title="고른 상태이상 회복">회복</button></span></span></div>
+    </div>
+    <div class="lg2"><span class="tr">마도서대전 TRPG</span><span class="nm">마기카로기아</span><span class="arc"></span><select name="attr_sheet_type" title="시트 종류"><option value="pc" selected>CHARACTER SHEET</option><option value="book">서적경 CHARACTER SHEET</option><option value="apprentice">예행자 CHARACTER SHEET</option><option value="enemy">ENEMY SHEET</option></select><div class="rt"><button type="action" class="tb" name="act_rskill" title="랜덤 특기 굴림"><i class="dice"></i>랜덤 특기</button><button type="action" class="tb" name="act_tscene" title="장면 표 굴림"><i class="dice"></i>장면 표</button><button type="action" class="tb" name="act_tfumble" title="펌블 표 굴림"><i class="dice"></i>펌블 표</button><button type="action" class="tb" name="act_tcond" title="상태이상 표 굴림"><i class="dice"></i>상태이상 표</button><button type="action" class="tb" name="act_tevent" title="사건표 굴림"><i class="dice"></i>사건표</button><button type="action" class="tb" name="act_tfate" title="운명 변전 표 굴림"><i class="dice"></i>운명 변전 표</button></div><div class="nd"><span class="ndl"><select name="attr_nd_n" title="굴릴 주사위 수"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select><button type="action" class="tb" name="act_nd" title="nD6 굴림"><i class="dice"></i>D6</button><button type="action" class="tb" name="act_d66" title="D66 — 주사위 2개, 낮은 눈이 십의 자리">D66</button></span><label class="jkt" title="원형 관리 칸 펴기 · 접기"><input type="checkbox" name="attr_ui_jk" value="1"><span><i class="pent"></i>원형 관리</span></label></div></div>
+  </div>
+
+  <!-- 원형 관리 · 3단(관계 · 장서 · 마법) · 배경 · 시나리오 · NPC · 핸드아웃 — 4~6단계 -->
+
+</div>
+
+<script type="text/worker">
+// 마기카로기아 sheet worker — 자동 계산 (굴림은 7단계에서 아래에). 칸 이름 — FIELDS.md · PLAN.md 3장
+'use strict';
+
+const VERSION = 1;
+const num = v => { const n = parseInt(String(v == null ? '' : v).replace(/[−－]/g, '-').trim(), 10); return Number.isNaN(n) ? 0 : n; };
+const on1 = v => v === '1' || v === 1 || v === 'on';
+const sign = n => (n < 0 ? '−' : '+') + Math.abs(n);
+// 상태이상 (봉인 · 불운은 개수 칸)
+const CONDS = ['drain', 'weak', 'sick', 'cut', 'dead', 'vanish'];
+const COUNTS = ['seal', 'misfortune'];
+
+// ── 새 캐릭터: 한 번만 기본값
+on('sheet:opened', () => {
+  getAttrs(['sheet_version'], v => {
+    if (num(v.sheet_version) >= VERSION) return;
+    setAttrs({ sheet_version: VERSION });
+  });
+  calcStats(); countMirrors();
+});
+
+// ── 공격력 · 방어력 · 근원력: 순수 + 보정(상태이상 허약 · 병마 · 차단 −1, 세계 법칙 전투 활성 공 · 방 +1) = 최종치 (0 아래로 안 내려감)
+//    장비(공격 수칙 · 영장 · 마족) 보정은 4단계에서 더한다
+const STAT_KEYS = ['atk', 'def', 'src'];
+function calcStats() {
+  getAttrs([...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle'], v => {
+    const battle = on1(v.wl_battle) ? 1 : 0;
+    const bonus = { atk: battle - (on1(v.cond_weak) ? 1 : 0), def: battle - (on1(v.cond_sick) ? 1 : 0), src: -(on1(v.cond_cut) ? 1 : 0) };
+    const out = {};
+    STAT_KEYS.forEach(k => { out[`${k}_bonus`] = sign(bonus[k]); out[`${k}_final`] = String(Math.max(0, num(v[k]) + bonus[k])); });
+    setAttrs(out, { silent: true });
+  });
+}
+on(['atk', 'def', 'src', 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle'].map(k => `change:${k}`).join(' '), calcStats);
+
+// ── 봉인 · 불운 개수가 1 이상이면 그 상태 이름에 테두리 (숨은 거울)
+function countMirrors() {
+  getAttrs(COUNTS.map(k => `${k}_n`), v => setAttrs(Object.fromEntries(COUNTS.map(k => [`${k}_on`, num(v[`${k}_n`]) > 0 ? '1' : '0'])), { silent: true }));
+}
+on(COUNTS.map(k => `change:${k}_n`).join(' '), countMirrors);
+
+// ── 회복: 고른 상태이상(또는 전체)을 지운다
+on('clicked:recover', () => {
+  getAttrs(['rec_pick'], v => {
+    const pick = v.rec_pick || 'all', out = {};
+    CONDS.forEach(k => { if (pick === 'all' || pick === k) out[`cond_${k}`] = '0'; });
+    COUNTS.forEach(k => { if (pick === 'all' || pick === k) out[`${k}_n`] = ''; });
+    setAttrs(out);
+  });
+});
+</script>

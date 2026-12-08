@@ -1,0 +1,125 @@
+@import url('https://fonts.googleapis.com/css?family=Nanum+Myeongjo:400,700,800|Noto+Sans+KR:400,500,700&display=swap');
+/* Magicalogia (Korean) sheet. Fixed 830px, monochrome rulebook look (fleur labels, wavy underlines, ribbon titles). Mockup: magicalogia/roll20/mockup.html (v32).
+   Keep this file safe for the Roll20 chat-card pipeline (roll20kit/LESSONS.md): ASCII only (no escaped glyphs either), Google Fonts
+   through the old css address, no data addresses, no at-rules besides the import, chat card rules first. Glyphs live in the HTML.
+   Built by src/build.py (auto height text field rules are appended at the end). */
+
+/* Chat card (roll template) rules come here first (step 7). */
+
+/* Sheet tokens. White paper, black ink, gray labels. Domain colors for doublets on the cards. Dark mode follows Roll20. */
+.mg{--paper:#ffffff;--ink:#141414;--sub:#5e5e5e;--line:#9a9a9a;--faint:#d9d9d9;--ghost:#c4c4c4;--cell:#f2f2f2;--wave:#9a9a9a;
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--serif:'Nanum Myeongjo','Noto Serif KR',serif}
+.sheet-darkmode .mg{--paper:#1b1b1b;--ink:#e8e8e8;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--ghost:#555555;--cell:#262626;--wave:#7a7a7a}
+.mg{position:relative;box-sizing:border-box;width:830px;background:var(--paper);color:var(--ink);font:400 14.3px/1.5 var(--sans);padding:12px 9px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:12px}
+.mg *{box-sizing:border-box}
+
+/* Roll20 base css resets (bootstrap inputs, buttons, labels) */
+.mg input[type=text],.mg input[type=number],.mg textarea,.mg select{display:block;width:100%;height:auto;min-width:0;margin:0;padding:0;background:transparent;color:var(--ink);border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1.5;outline:0}
+.mg textarea{resize:none}
+.mg select{cursor:pointer}
+/* Roll20 dark mode paints inputs gray with a body-level selector */
+body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=number],body.sheet-darkmode .mg textarea,body.sheet-darkmode .mg select{background-color:transparent;color:var(--ink)}
+.mg button[type=roll]::before{content:none;display:none}
+.mg button[type=action],.mg button[type=roll]{min-width:0;height:auto;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;text-shadow:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
+.mg input[type=checkbox],.mg input[type=radio]{margin:0;cursor:pointer}
+.mg i{font-style:normal}
+.mg b{font-weight:500}
+.mg small{font-size:11px;color:var(--sub);white-space:nowrap}
+/* a checkbox inside a label is drawn by the span after it */
+.mg label.cb,.mg label.cond,.mg label.wlc,.mg label.jkt{position:relative;display:inline-flex;align-items:center;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
+.mg label.cb input,.mg label.cond input,.mg label.wlc input,.mg label.jkt input{position:absolute;opacity:0;width:0;height:0;margin:0}
+
+/* sheet types: pc, book (shokyou), apprentice (yogyouja), enemy */
+.t-type:not([value="pc"]) ~ .mg .pc-only,.t-type:not([value="book"]) ~ .mg .book-only,.t-type:not([value="apprentice"]) ~ .mg .ap-only,
+.t-type:not([value="enemy"]) ~ .mg .en-only,.t-type[value="apprentice"] ~ .mg .no-ap,.t-type[value="book"] ~ .mg .no-book{display:none}
+
+/* shared parts */
+.mg .fl{font-size:12px;margin-right:2px}
+/* check box (13px) with a check mark */
+.mg label.cb span,.mg label.wlc .bx{position:relative;display:inline-block;flex:none;width:13px;height:13px;border:1px solid var(--ink);background:var(--paper)}
+.mg label.wlc .bx{width:12px;height:12px}
+.mg label.cb input:checked + span::after,.mg label.wlc input:checked + .bx::after{content:"";position:absolute;left:34%;top:2%;width:34%;height:68%;border:solid var(--ink);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+/* world law checkbox: small gray label */
+.mg label.wlc{gap:3px;font-size:11.5px;color:var(--sub);white-space:nowrap}
+/* dice icon (4 pips) */
+.mg .dice,.mg button[type=action].dic{display:inline-block;flex:none;width:15px;height:15px;border:1.3px solid currentColor;border-radius:3px;
+  background:radial-gradient(circle closest-side at 28% 28%,currentColor 0 38%,transparent 48%),radial-gradient(circle closest-side at 72% 28%,currentColor 0 38%,transparent 48%),
+  radial-gradient(circle closest-side at 28% 72%,currentColor 0 38%,transparent 48%),radial-gradient(circle closest-side at 72% 72%,currentColor 0 38%,transparent 48%)}
+.mg button[type=action].dic{color:var(--ink)}
+/* speech bubble (post to chat), tail at the bottom left */
+.mg button[type=action].bub{position:relative;flex:none;align-self:center;width:11px;height:8px;margin:0 1px 3px;border:1.1px solid currentColor;border-radius:1px;color:var(--sub)}
+.mg button[type=action].bub::after{content:"";position:absolute;left:1px;bottom:-4px;border-top:3px solid currentColor;border-right:3px solid transparent}
+.mg button[type=action].bub:hover,.mg button[type=action].dic:hover{color:var(--ink)}
+
+/* underlined field: label on the first line, text grows on the line */
+.mg .f{position:relative;display:flex;flex-wrap:wrap;align-content:flex-end;align-items:baseline;column-gap:6px;min-height:30px;padding:0 2px 3px}
+.mg .f > b{font:500 13.2px var(--sans);white-space:nowrap}
+.mg .f div.auto{flex:1 1 0;width:auto;min-width:24px}
+.mg .f textarea{line-height:1.5}
+/* wavy underline like the rulebook, drawn with two rows of half ellipses (no image) */
+.mg .fb .f::after,.mg .fb .dl2::before{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;pointer-events:none;
+  background:radial-gradient(ellipse 1.5px 1px at 1.5px 2px,transparent 62%,var(--wave) 72% 128%,transparent 138%) 0 0/6px 2px repeat-x,
+  radial-gradient(ellipse 1.5px 1px at 4.5px 0,transparent 62%,var(--wave) 72% 128%,transparent 138%) 0 2px/6px 2px repeat-x}
+.mg .fb .dl2::before{bottom:28px}
+.mg .fb .st::after{content:none}
+.mg .pr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+
+/* row 2: fields (596) | logo, sheet type, tables (206) */
+.mg .r2{display:grid;grid-template-columns:596px 206px;gap:8px;align-items:stretch}
+.mg .fb{display:grid;grid-template-columns:236px minmax(0,1fr);grid-auto-rows:minmax(30px,auto);column-gap:8px;align-content:start}
+.mg .fb .w{grid-column:1/-1}
+/* true form: release boxes (1 + kuukaku) and effect (6 letters) */
+.mg .tfs{display:inline-flex;gap:2px;align-self:center}
+.t-tf[value="1"] ~ .mg .tfs label.cb:nth-of-type(n+2),.t-tf[value="2"] ~ .mg .tfs label.cb:nth-of-type(n+3){display:none}
+.mg .f small + div.auto{flex:0 0 4.8em}
+/* apprentice daily skill: target number at the right end (step 2 fills it) */
+.mg .f .dt{margin-left:auto}
+.mg .f .dtv{font:500 13.2px var(--sans)}
+/* duty, misfortune, memo: fixed 1 or 2 lines, scroll without a bar, dots outside the field */
+.mg .fb .duty{height:30px;min-height:0;flex-wrap:nowrap;align-items:flex-start;align-content:flex-start;padding:0 2px}
+.mg .fb .duty.dl2{grid-row:span 2;height:60px}
+.mg .fb .duty > b{line-height:31px}
+.mg .fb .duty .dots{display:flex;flex-direction:column;flex:none;padding-top:1px;line-height:30px;color:var(--sub)}
+.mg .fb .duty textarea{flex:1 1 0;min-width:0;height:100%;line-height:30px;padding:1px 0 0;overflow-y:auto;scrollbar-width:none}
+.mg .fb .duty textarea::-webkit-scrollbar{display:none}
+/* stats: rank | attack, defense, source (pure + bonus = final, dice) | battle on */
+.mg .pr4{display:flex;justify-content:space-between;align-items:flex-end;column-gap:6px;margin-top:4px}
+.mg .pr4 > .f{flex:none;flex-wrap:nowrap;column-gap:4px;padding-right:2px}
+.mg .pr4 .f > b{font-size:14.3px}
+.mg .pr4 .f input.num{flex:0 0 14px;width:14px;text-align:center;font-size:15.4px}
+.mg .pr4 .rk input.num{flex-basis:20px;width:20px}
+.mg .pr4 .bn{flex:none;font:600 12px/1 var(--sans);color:var(--sub)}
+.mg .pr4 .bz[value="+0"] + .bn{color:var(--ghost)}
+.mg .pr4 .eq{font:700 22px/1 var(--sans);white-space:nowrap}
+.mg .pr4 .eq i{font:400 13px var(--sans);color:var(--sub);margin-right:3px}
+.mg .pr4 button[type=action].dic{width:19px;height:19px;margin-left:-1px;align-self:center}
+.mg .pr4 .wlf{padding-bottom:5px}
+/* status: condition pills, seal and misfortune counts, recover */
+.mg .fb .st{margin-top:4px;padding-bottom:0}
+.mg .conds{display:flex;gap:4px 6px;align-items:baseline;flex-wrap:wrap;flex:1}
+.mg .cond,.mg label.cond span{font-size:13.2px;padding:0 4px;border:1px solid transparent;border-radius:999px;white-space:nowrap}
+.mg label.cond{padding:0;border:0}
+.mg label.cond input:checked + span,.t-seal[value="1"] ~ .mg .c-seal,.t-mis[value="1"] ~ .mg .c-misfortune{border-color:var(--ink)}
+.mg .cond input.num{display:inline-block;width:18px;border-bottom:1px solid var(--ink);text-align:center;margin-left:2px;font:500 13.2px var(--sans)}
+.mg .rec{margin-left:auto;display:flex;gap:3px;align-items:center}
+.mg .rec select{width:auto;height:22px;border:1px solid var(--line);background-color:var(--paper);font-size:11.5px;padding:0 2px}
+.mg .rec button[type=action].rcv{height:22px;border:1px solid var(--ink);background:var(--paper);font-size:11.5px;line-height:20px;padding:0 7px}
+
+/* logo column */
+.mg .lg2{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px}
+.mg .lg2 .tr{font:700 9px/15px var(--serif);background:var(--ink);color:var(--paper);padding:0 10px;letter-spacing:.1em;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
+.mg .lg2 .nm{font:800 24px/1.1 var(--serif);letter-spacing:.05em;color:var(--paper);-webkit-text-stroke:1.1px var(--ink);text-shadow:1.5px 1.5px 0 var(--ink);white-space:nowrap}
+.mg .lg2 .arc{width:84%;height:7px;border:1.5px solid var(--ink);border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%;margin-top:-6px}
+.mg .lg2 > select{width:84%;border-bottom:1px solid var(--ink);font:700 11px var(--serif);letter-spacing:.1em;text-align:center;text-align-last:center;padding:1px 0}
+.mg .lg2 select option{font-family:var(--sans);letter-spacing:0;color:#141414;background:#ffffff}
+.mg .rt,.mg .nd{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+.mg button[type=action].tb{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:22px;border:1px solid var(--ink);padding:0 2px;font-size:12.1px;line-height:20px;background:var(--paper);color:var(--ink);white-space:nowrap}
+.mg .tb .dice{width:11px;height:11px;border-width:1px}
+.mg .ndl{display:flex;gap:2px;min-width:0}
+.mg .nd select{flex:none;width:31px;height:22px;border:1px solid var(--ink);background-color:var(--paper);font:500 11px var(--sans);padding:0 1px}
+.mg .ndl button[type=action].tb{flex:1;gap:2px;min-width:0;font:500 11px/20px var(--sans)}
+/* archetype toggle: black button with a double border, white while open */
+.mg label.jkt span{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:22px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--paper);font:700 12px var(--serif);letter-spacing:.06em;white-space:nowrap}
+.mg label.jkt input:checked + span{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--paper),inset 0 0 0 2.5px var(--ink)}
+.mg .pent{position:relative;display:inline-block;flex:none;width:13px;height:13px;border:1.2px solid currentColor;border-radius:50%}
+.mg .pent::after{content:"";position:absolute;left:.5px;top:.5px;right:.5px;bottom:.5px;background:currentColor;clip-path:polygon(evenodd,50% 0,79.4% 90.5%,2.4% 34.5%,97.6% 34.5%,20.6% 90.5%)}
