@@ -60,7 +60,7 @@ const ANC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ANC_ATTRS = ANC.flatMap(i => ['use', 'name', 'fate', 'att', 'set', 'want'].map(f => `anc${i}_${f}`));
 const SEC = { spells: ['name', 'type', 'skill', 'cost', 'target', 'charge', 'seal', 'eff', 'jg', 'jgd', 'img', 'dan'],
   yspells: ['name', 'type', 'skill', 'cost', 'target', 'seal', 'eff', 'jg', 'jgd', 'img', 'auto'], leaders: ['name', 'mp', 'seal', 'host'],
-  archetypes: ['st', 'perm', 'name', 'skill', 'lv', 'blk', 'add', 'bst', 'cast', 'ward', 'mana', 'plus', 'minus', 'sg', 'memo', 'dmg'] };
+  archetypes: ['st', 'perm', 'name', 'skill', 'lv', 'blk', 'add', 'bst', 'cast', 'ward', 'mana', 'plus', 'minus', 'sg', 'memo', 'dmg'], npcs: ['dan'] };
 const STAT_KEYS = ['atk', 'def', 'src'];
 const BASE = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'wl_ill', 'opt_easy', 'opt_inf',
   'mp', 'mp_max', 'mp_tmp', 'soul', 'own_dom', 'join_on', 'org', 'seal_n', 'jk_sp', ...SK_ATTRS, ...ANC_ATTRS];
@@ -71,8 +71,8 @@ const typeOf = v => v.sheet_type || 'pc';
 // 반복 줄의 칸을 모두 모은다. 줄 차례는 Roll20 의 _reporder_ (Modify 로 옮긴 차례) → 나머지는 만든 차례
 function gather(extra, cb) {
   const secs = Object.keys(SEC);
-  getSectionIDs('spells', a => getSectionIDs('yspells', b => getSectionIDs('leaders', c => getSectionIDs('archetypes', d => {
-    const ids = { spells: a, yspells: b, leaders: c, archetypes: d };
+  getSectionIDs('spells', a => getSectionIDs('yspells', b => getSectionIDs('leaders', c => getSectionIDs('archetypes', d => getSectionIDs('npcs', e => {
+    const ids = { spells: a, yspells: b, leaders: c, archetypes: d, npcs: e };
     const keys = [...BASE, ...extra, ...secs.map(k => `_reporder_repeating_${k}`), ...secs.flatMap(k => ids[k].flatMap(id => SEC[k].map(f => `repeating_${k}_${id}_${f}`)))];
     getAttrs(keys, v => {
       const R = {};
@@ -83,7 +83,7 @@ function gather(extra, cb) {
       });
       cb(v, R);
     });
-  }))));
+  })))));
 }
 
 // ── 장서 데이터 중 시트가 알아서 반영하는 장비 마법 (이름이 같고 타입이 장비이며 켜져 있을 때)
@@ -171,6 +171,8 @@ function recalc() {
       out[`${r.p}badge`] = r.type === 'summon' || r.type === 'spell' ? badge(r.type) : '';
       if (k === 'spells') { const d = lead[num(r.dan) - 1]; out[`${r.p}dan_name`] = d ? d.name : ''; out[`${r.p}dan_off`] = d && on1(d.seal) ? '1' : '0'; }
     }));
+    // NPC 의 빙의된 단장: 번호 → 이름 (봉인되면 취소선)
+    R.npcs.forEach(r => { const d = lead[num(r.dan) - 1]; out[`${r.p}dan_name`] = d ? d.name : ''; out[`${r.p}dan_off`] = d && on1(d.seal) ? '1' : '0'; });
     // 봉인 고르기: 봉인 수가 봉인한 마법 수보다 많으면 소환 · 주문 줄마다 봉 칸이 열린다
     out.seal_pick = num(v.seal_n) > [...R.spells, ...R.yspells].filter(r => on1(r.seal)).length ? '1' : '0';
     // 원형: 사역 수(소환중) / 근원력 · 내구력 ◆ · 부스트 🎲 · 저항 목표치. 예행자는 소환 장서가 있을 때만 원형 관리
@@ -440,6 +442,23 @@ ANC.forEach(i => on(`clicked:anc${i}`, () => getAttrs(['use', 'name', 'fate', 'a
   const dn = [on1(v[`anc${i}_use`]) && '운명의 힘 사용함', g('want') && (g('fate') === '유물' || g('att') === '유물') && `욕구 ${g('want')}`].filter(Boolean).join(' · ');
   post(`${TPL}${field('title', g('name') || '—')}${field('sub', sub)}${field('dn', dn)}${field('fx', v[`anc${i}_set`])}`);
 })));
+
+// ── 배경 항목 💬: 「항목 이름 · 그 칸 글」 · 글 · 그림 (진정한 모습에 대해 💬 = 진정한 모습 카드)
+[['bglord', 'lord', '주권'], ['bgsocial', 'social', '사회적 신분', 'social'], ['bglook', 'look', '외견'], ['bglife', 'life', '생활'], ['bgetc', 'etc', '기타']].forEach(([btn, key, label, head]) =>
+  on(`clicked:${btn}`, () => getAttrs([`bg_${key}`, `img_${key}`, ...(head ? [head] : [])], v => {
+    const title = [label, head && String(v[head] || '').trim()].filter(Boolean).join(' · ');
+    post(`${TPL}${field('title', title)}${field('bg', v[`bg_${key}`])}${imgField('img', v[`img_${key}`], title)}`);
+  })));
+
+// ── 핸드아웃: 한 장 = 비밀(k) | 개요(f), +앞면만 · +뒷면만 은 반쪽 · 💬 = 그 면을 채팅에 (제목 아래 구분선 없이 「∽∽ 개요 ∽∽」)
+['f', 'k'].forEach(k => {
+  on(`clicked:hoadd${k}`, () => setAttrs({ [`repeating_handouts_${generateRowID()}_kind`]: k }));
+  on(`clicked:repeating_handouts:ho${k}`, e => {
+    const row = rowOf(e, 'handouts'); if (!row) return;
+    const f = k === 'k' ? 'secret' : 'outline';
+    getAttrs([`${row}title`, `${row}${f}`], v => post(`${TPL}${field('title', String(v[`${row}title`] || '').trim() || '핸드아웃')} {{hd=1}}${field('hlab', k === 'k' ? '비밀' : '개요')}${field('fx', v[`${row}${f}`])}`));
+  });
+});
 
 // ── 소양 🎲 (예행자): 특기로 판정 · 카드에 속성 · 설정 · 설정 강도 · 조력
 on('clicked:repeating_traits:roll', e => {

@@ -351,6 +351,29 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('apprentice with summon spell: shown', g(s, 'jk_show'), ['1']);
   s.set('sheet_type', 'pc'); await s.settle();
 
+  // ════════ 6단계: 배경 · 시나리오 · NPC · 핸드아웃 ════════
+  s.set('social', '여고생'); s.set('bg_social', '대도서관 근처 여고에 다닌다.'); s.set('img_social', 'https://i.example.com/a'); s.click('bgsocial'); await s.settle();
+  has('background card: label · field, text, image (#.png added)', L().macro, '{{title=사회적 신분 · 여고생}} {{bg=대도서관 근처 여고에 다닌다.}} {{img=[사회적 신분 · 여고생](https://i.example.com/a#.png)}}');
+  s.set('bg_lord', '은빛 깃털 책'); s.click('bglord'); await s.settle();
+  has('lord card', L().macro, '{{title=주권}} {{bg=은빛 깃털 책}}');
+  s.set('true_form', '은빛 날개'); s.set('true_eff', '마력 해방'); s.set('bg_true', '등에서 날개가 돋았다.'); s.set('true_1', '1'); s.click('true'); await s.settle();
+  has('true form card with background text', L().macro, '{{title=진정한 모습 · 은빛 날개}} {{sub=해방 1}} {{fx=효과 — 마력 해방}} {{bg=등에서 날개가 돋았다.}}');
+  s.set('sheet_type', 'enemy'); await s.settle();
+  const h1 = s.addRow('handouts', { title: '시라토리 유키', outline: '추천 경력: 서경', secret: '언니는 단장에 빙의되어 있다.' }); await s.settle();
+  eq('handout default: both sides', g(s, `${h1}_kind`), ['b']);
+  s.click('hof', h1); await s.settle();
+  has('handout outline card', L().macro, '{{title=시라토리 유키}} {{hd=1}} {{hlab=개요}} {{fx=추천 경력: 서경}}');
+  s.click('hok', h1); await s.settle();
+  has('handout secret card', L().macro, '{{hlab=비밀}} {{fx=언니는 단장에 빙의되어 있다.}}');
+  const before = rows('handouts').length; s.click('hoaddf'); await s.settle(); s.click('hoaddk'); await s.settle();
+  const hs = rows('handouts');
+  eq('+front only · +back only', [hs.length - before, ...hs.slice(-2).map(r => g(s, `${r}_kind`)[0])], [2, 'f', 'k']);
+  const ld = s.addRow('leaders', { name: '재의 표지', mp: '9' }), n1 = s.addRow('npcs', { name: '잿빛 남자', dan: '1' }); await s.settle();
+  eq('npc possessed leader name', g(s, `${n1}_dan_name`, `${n1}_dan_off`), ['재의 표지', '0']);
+  s.set(`${ld}_seal`, '1'); await s.settle();
+  eq('npc leader sealed → struck', g(s, `${n1}_dan_off`), ['1']);
+  s.set('sheet_type', 'pc'); await s.settle();
+
   // ── 다시 열어도 기본값을 덮어쓰지 않음
   s.set('nd_n', '5'); s.set('atk', '2'); s.open(); await s.settle();
   eq('reopen keeps values', [...g(s, 'sheet_version', 'nd_n', 'src'), rows('archetypes').length], ['1', '5', '1', 2]);

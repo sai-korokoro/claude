@@ -257,6 +257,90 @@ def arc_css():
     return '\n'.join(out)
 
 
+def fold_banner(name, attr):
+    """접고 펴는 장식 띠 (배경 · 시나리오 · NPC 관리 · 핸드아웃). 접힘 = 1, 거울은 .mg 앞 (t-<attr>)."""
+    return (f'<label class="ban fs"><input type="checkbox" name="attr_{attr}" value="1" title="접기 · 펴기">'
+            f'<b>{name}<i class="ao">&#x25BE;</i><i class="ac">&#x25B8;</i></b></label>')
+
+
+def qfield(label, key, hint='', say='', tall=False):
+    """배경 항목: ⚜이름 (힌트) · 🖼 그림 주소 열기 · 💬 채팅에(say = 단추 이름) / 글 / (열면) 그림 주소."""
+    # 🖼 체크칸은 그림 주소 줄보다 앞의 형제(열면 주소 줄이 보이게) — 아이콘 자리에 투명하게 겹친다
+    tools = (f'<input type="checkbox" class="qio" name="attr_ui_img_{key}" value="1" title="그림 주소 펴기 · 접기">'
+             f'<input type="hidden" class="qiv" name="attr_img_{key}" value=""><span class="qt"><span class="qim"></span>'
+             + (f'<button type="action" class="bub" name="act_{say}" title="채팅에 올리기 (글 · 그림)"></button>' if say else '') + '</span>')
+    return (f'<div class="q{" tl" if tall else ""}{" sy" if say else ""}">{tools}<b><i class="fl">&#x269C;</i>{label}</b>{f"<small>{hint}</small>" if hint else ""}'
+            f'<textarea class="tx{" tall" if tall else ""}" name="attr_bg_{key}" title="{label}"></textarea>'
+            f'<input type="text" class="qurl" name="attr_img_{key}" title="{label} 그림 주소 (http…)"></div>')
+
+
+def portrait():
+    return '<div class="por"><img name="attr_character_avatar" alt=""></div>'
+
+
+def plain(label, name, extra=''):
+    return (f'<div class="f pl"><b><i class="fl">&#x269C;</i>{label}</b><textarea class="tx" name="attr_{name}" title="{label}"></textarea>{extra}</div>')
+
+
+def background():
+    """배경 (일반 · 서적경 · 예행자): 일러스트 | 이름 · 마법사로서 / 사회적 신분으로서 | 개인사."""
+    right = ('<div class="bgR"><div class="pr2">' + plain('임시 이름', 'character_name') + plain('마법명', 'magic_name') + '</div>'
+             + qfield('이름에 대해', 'name', '(유래 등)') + '<div class="qs">마법사로서</div>'
+             + qfield('혼의 특기에 대해', 'soul', '(유래 등)') + qfield('진정한 모습에 대해', 'true', '(형상, 유래 등)', 'true')
+             + qfield('주권에 대해', 'lord', '(형상, 묘사 등)', 'bglord') + '</div>')
+    left2 = ('<div class="lcol2"><div class="qs">사회적 신분으로서</div>'
+             + qfield('사회적 신분에 대해', 'social', '(직업이나 신분의 상세 설정)', 'bgsocial') + qfield('외견에 대해', 'look', '(외견 연령, 패션, 머리 모양 등)', 'bglook')
+             + qfield('생활에 대해', 'life', '(일상 생활, 사는 장소 등)', 'bglife') + qfield('기타', 'etc', '', 'bgetc') + '</div>')
+    right2 = ('<div class="rcol"><div class="qs">개인사</div>' + plain('태어난 시대', 'bg_era')
+              + plain('마법사가 된 나이', 'bg_age', '<label class="wlc born"><span>선천적</span><input type="checkbox" name="attr_bg_born" value="1"><span class="bx"></span></label>')
+              + qfield('사건', 'event', '(마법사가 된 계기, 자신을 변화시킨 사건 등)', tall=True)
+              + qfield('관계자/물건', 'rel', '(관계 깊은 인물, 〈금서〉, 아이템과 어떤 관계인가?)', tall=True) + '</div>')
+    return (f'<section class="bsec no-en">{fold_banner("배경", "ui_bgf")}<div class="sbody bgf">'
+            f'<div class="bgA">{portrait()}{right}</div><div class="bot">{left2}{right2}</div></div></section>')
+
+
+NPC_PCS = 4
+
+
+def npc_row():
+    """NPC 한 줄: 🎲(사건표 — 이 NPC 를 목표로) · 이름 · 설정 · 빙의된 단장 · 상태 · PC 마다 감정(속성 · 운명)."""
+    pcs = ''.join(f'<span class="pcv"><input type="text" class="pa" name="attr_p{k}a" title="PC {k} 에 대한 속성"><input type="text" class="pn" name="attr_p{k}v" maxlength="2" title="운명"></span>'
+                  for k in range(1, NPC_PCS + 1))
+    return ('<div class="nr"><span class="g1"><button type="action" class="dic" name="act_ev" title="사건표 — 이 NPC 를 목표로"></button></span>'
+            '<textarea class="tx" name="attr_name" title="이름"></textarea><textarea class="tx" name="attr_set" title="설정"></textarea>'
+            '<span class="dcell"><input type="hidden" class="dnv" name="attr_dan" value=""><input type="hidden" class="dov" name="attr_dan_off" value="0"><span class="dtag">'
+            '<input type="text" class="num" name="attr_dan" maxlength="2" inputmode="numeric" title="빙의된 단장 번호"><span class="dnm" name="attr_dan_name"></span></span></span>'
+            f'<input type="text" class="c" name="attr_st" title="상태 (일반 · 권속 …)">{pcs}</div>')
+
+
+def ho_side(kind):
+    """핸드아웃 한 면: f = 개요(흰 바탕) · k = 비밀(짙은 바탕, 열쇠). 이름은 두 면이 같은 칸."""
+    lab = '비밀<i class="key"></i>' if kind == 'k' else '개요'
+    return (f'<div class="hs {"bk" if kind == "k" else "fr"}"><div class="hfr">'
+            f'<button type="action" class="bub" name="act_ho{kind}" title="채팅에 올리기"></button>'
+            f'<input type="text" class="tt" name="attr_title" title="핸드아웃 이름"><b class="hl"><i>&#x223D;&#x223D;</i>{lab}<i>&#x223D;&#x223D;</i></b>'
+            f'<textarea class="tx hb" name="attr_{"secret" if kind == "k" else "outline"}" title="{"비밀" if kind == "k" else "개요"}"></textarea></div></div>')
+
+
+def scenario():
+    """에너미: 시나리오 (일러스트 | 시나리오 · 리미트 · 메모 둘) · NPC 관리 · 핸드아웃."""
+    scn = (f'<section class="ssec en-only">{fold_banner("시나리오", "ui_scn")}<div class="sbody scn"><div class="bgA">{portrait()}'
+           '<div class="bgR"><div class="pr2">' + plain('시나리오', 'scn_name') + plain('리미트', 'scn_limit') + '</div>'
+           '<div class="q tl"><b><i class="fl">&#x269C;</i>도입 · 줄거리 메모</b><textarea class="tx tall" name="attr_scn_intro" title="도입 · 줄거리 메모"></textarea></div>'
+           '<div class="q tl"><b><i class="fl">&#x269C;</i>마스터 장면 · 이벤트 · 클라이맥스 메모</b><textarea class="tx tall" name="attr_scn_master" title="마스터 장면 · 이벤트 · 클라이맥스 메모"></textarea></div>'
+           '</div></div></div></section>')
+    head = ('<div class="hdr nh"><span></span><span>이름</span><span>설정</span><span>빙의된 단장</span><span>상태</span>'
+            + ''.join(f'<span><input type="text" class="pcn" name="attr_npc_pc{k}" title="PC {k} 이름"></span>' for k in range(1, NPC_PCS + 1)) + '</div>')
+    npc = (f'<section class="nsec en-only">{fold_banner("NPC 관리", "ui_npc")}<div class="sbody">{head}'
+           f'<fieldset class="repeating_npcs">{npc_row()}</fieldset></div></section>')
+    ho = (f'<section class="hsec en-only">{fold_banner("핸드아웃", "ui_ho")}<div class="sbody hob">'
+          '<fieldset class="repeating_handouts"><input type="hidden" class="hk" name="attr_kind" value="b">'
+          f'<div class="hop">{ho_side("k")}{ho_side("f")}</div></fieldset>'
+          '<button type="action" class="hadd" name="act_hoaddf" title="앞면(개요)만 있는 핸드아웃 더하기">+앞면만</button>'
+          '<button type="action" class="hadd" name="act_hoaddk" title="뒷면(비밀)만 있는 핸드아웃 더하기">+뒷면만</button></div></section>')
+    return scn + npc + ho
+
+
 def skill_foot():
     """특기 리스트 아래 띠: 혼의 특기(예행자는 일상 특기) · 세계 법칙 흉운 공간 · 펌블치 · 스페셜치."""
     num = lambda name, val, title: f'<input type="text" class="num" name="attr_{name}" value="{val}" maxlength="2" inputmode="numeric" title="{title}">'
@@ -383,7 +467,7 @@ def optional(name):
 def build():
     html = (SRC / 'magicalogia.src.html').read_text(encoding='utf-8')
     for key, val in {
-        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(), 'MANA': mana(), 'ROW3': row3(), 'ARCH': archetypes(),
+        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(), 'MANA': mana(), 'ROW3': row3(), 'ARCH': archetypes(), 'BOTTOM': background() + scenario(),
         'ROLLTEMPLATE': rolltemplate(),
         'WORKER': f'<script type="text/worker">\n{optional("worker.js")}\n</script>',
     }.items():

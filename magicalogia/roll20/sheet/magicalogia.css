@@ -55,6 +55,9 @@
 .sheet-rolltemplate-magicalogia .sheet-lbl{align-self:center;margin-left:8px;padding:0 8px;border:1px solid #141414;border-radius:999px;font:700 11.5px/20px 'Noto Sans KR',sans-serif}
 .sheet-rolltemplate-magicalogia .sheet-jgl{color:#141414}
 .sheet-rolltemplate-magicalogia .sheet-fx{padding-top:9px;font-size:13px;line-height:1.6;color:#404040;white-space:pre-wrap}
+.sheet-rolltemplate-magicalogia .sheet-hlab{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:8px;font:700 13px 'Nanum Myeongjo','Noto Serif KR',serif}
+.sheet-rolltemplate-magicalogia .sheet-hlab i{font:400 11px 'Noto Sans KR',sans-serif;font-style:normal;letter-spacing:-2px}
+.sheet-rolltemplate-magicalogia .sheet-hlab ~ .sheet-fx{padding-top:6px;text-align:left}
 .sheet-rolltemplate-magicalogia .sheet-cimg{margin-top:10px}
 .sheet-rolltemplate-magicalogia .sheet-cimg img{display:block;max-width:100%;height:auto;margin:0 auto}
 .sheet-rolltemplate-magicalogia .sheet-dn b{font-weight:500;color:#141414}
@@ -295,9 +298,9 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .ban b{background:var(--ink);color:var(--paper);font:700 15.4px/24px var(--serif);letter-spacing:.3em;padding:0 16px 0 21px;white-space:nowrap;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
 .mg label.ban input{position:absolute;opacity:0;width:0;height:0;margin:0}
 .mg .ban b i{display:none;margin-left:2px;letter-spacing:0;font-size:10px}
-.t-type[value="enemy"] ~ .mg label.ban{cursor:pointer}
-.t-type[value="enemy"] ~ .t-fold:not([value="1"]) ~ .mg label.ban .ao,.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg label.ban .ac{display:inline}
-.t-type:not([value="enemy"]) ~ .mg label.ban{pointer-events:none}
+.t-type[value="enemy"] ~ .mg label.ban.fd{cursor:pointer}
+.t-type[value="enemy"] ~ .t-fold:not([value="1"]) ~ .mg label.ban.fd .ao,.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg label.ban.fd .ac{display:inline}
+.t-type:not([value="enemy"]) ~ .mg label.ban.fd{pointer-events:none}
 .t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg .fbody,.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg .hdr.ah,
 .t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg .hdr.dh,.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg .hdr.lh{display:none}
 .t-type[value="enemy"] ~ .mg .no-en{display:none}
@@ -533,6 +536,84 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .hp .hr[value="4"] ~ button[type=action].hd:nth-of-type(-n+4){background:var(--ink)}
 .mg .hp .hr[value="5"] ~ button[type=action].hd:nth-of-type(-n+5){background:var(--ink)}
 
+/* bottom sections: background (pc, book, apprentice), scenario, NPC, handouts (enemy). Each folds from its ribbon (mirror before .mg) */
+.mg label.ban.fs{cursor:pointer}
+.mg label.ban.fs .ao{display:inline}
+.t-bgf[value="1"] ~ .mg .bsec .sbody,.t-scn[value="1"] ~ .mg .ssec .sbody,.t-npc[value="1"] ~ .mg .nsec .sbody,.t-ho[value="1"] ~ .mg .hsec .sbody{display:none}
+.t-bgf[value="1"] ~ .mg .bsec label.ban .ao,.t-scn[value="1"] ~ .mg .ssec label.ban .ao,.t-npc[value="1"] ~ .mg .nsec label.ban .ao,.t-ho[value="1"] ~ .mg .hsec label.ban .ao{display:none}
+.t-bgf[value="1"] ~ .mg .bsec label.ban .ac,.t-scn[value="1"] ~ .mg .ssec label.ban .ac,.t-npc[value="1"] ~ .mg .nsec label.ban .ac,.t-ho[value="1"] ~ .mg .hsec label.ban .ac{display:inline}
+/* portrait (Roll20 character avatar) | right column */
+.mg .bgA{display:grid;grid-template-columns:300px minmax(0,1fr);gap:8px 16px;margin-top:4px;align-items:stretch}
+.mg .por{position:relative;width:300px;height:300px;border:3px solid var(--ink);border-radius:18px;padding:5px}
+.mg .por::before{content:"";position:absolute;left:5px;top:5px;right:5px;bottom:5px;border:1px solid var(--ink);border-radius:13px;pointer-events:none}
+.mg .por img{display:block;width:100%;height:100%;object-fit:cover;border-radius:13px}
+.mg .bgR,.mg .lcol2,.mg .rcol{display:flex;flex-direction:column}
+.mg .bgR > .q,.mg .lcol2 > .q,.mg .q.tl{flex:1 0 auto}
+.mg .bot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:4px}
+.mg .qs{margin-top:6px;padding-left:2px;font:700 13.2px var(--serif);letter-spacing:.2em}
+.mg .f.pl{border-bottom:1px solid var(--ink)}
+.mg .f.pl label.wlc.born{flex-direction:row;gap:4px;margin-left:auto;font-size:11px}
+/* question field: label, hint, growing text, image and chat icons at the right, address line when opened */
+.mg .q{position:relative;border-bottom:1px solid var(--ink);padding:3px 2px 4px}
+.mg .q > b{font:500 13.2px var(--sans)}
+.mg .q > small{margin-left:4px}
+.mg .q textarea{font-size:13.2px}
+.mg .q textarea.tall{min-height:70px}
+.mg .q .qt{float:right;position:relative;display:flex;align-items:center;gap:3px;margin-top:2px}
+.mg .q > input.qio{position:absolute;right:3px;top:6px;z-index:1;width:12px;height:11px;margin:0;opacity:0;cursor:pointer}
+.mg .q.sy > input.qio{right:20px}
+.mg .q .qim{position:relative;width:11px;height:9px;border:1px solid var(--ghost)}
+.mg .q .qim::after{content:"";position:absolute;left:1px;bottom:1px;border-left:3px solid transparent;border-right:3px solid transparent;border-bottom:4px solid var(--ghost)}
+.mg .q .qiv:not([value=""]) ~ .qt .qim,.mg .q input.qio:checked ~ .qt .qim{border-color:var(--sub)}
+.mg .q .qiv:not([value=""]) ~ .qt .qim::after,.mg .q input.qio:checked ~ .qt .qim::after{border-bottom-color:var(--sub)}
+.mg .q .qt button[type=action].bub{margin:0 1px 2px;color:var(--ghost)}
+.mg .q .qt button[type=action].bub:hover{color:var(--ink)}
+.mg .q input.qurl{display:none;border-top:1px dotted var(--faint);font-size:11.5px;color:var(--sub)}
+.mg .q input.qio:checked ~ input.qurl{display:block}
+/* NPC: dice | name 96 | setting | leader 112 | state 42 | PC 62 x 4 */
+.mg .hdr.nh,.mg .nr{grid-template-columns:24px 96px minmax(0,1fr) 112px 42px repeat(4,62px)}
+.mg .hdr.nh input.pcn{width:100%;border-bottom:1px dashed var(--line);text-align:center;font:500 11px var(--sans);color:var(--ink)}
+.mg .nr{display:grid;column-gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:3px;font-size:13.2px}
+.mg .nr .g1{display:flex;justify-content:center}
+.mg .nr input.c{text-align:center;font-size:12px}
+.mg .nr .dcell{display:block;min-width:0}
+.mg .nr .pcv{display:flex;align-items:baseline;justify-content:center;gap:3px}
+.mg .nr .pcv input.pa{flex:1 1 0;min-width:0;text-align:right;font-size:10.5px;color:var(--sub)}
+.mg .nr .pcv input.pn{flex:0 0 14px;text-align:center;font-size:12px}
+.mg .nr input[type=text],.mg .nr textarea{border-bottom:1px dotted var(--faint)}
+/* handouts: a folded sheet = secret (dark) and outline (white), single sides take half, 4 column dense grid so halves fill gaps */
+.mg .hob{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mg .hob .repcontainer{flex:0 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row dense;gap:12px}
+.mg .hob .repcontainer .repitem{display:contents}
+.mg .hob .repcontainer.editmode .repitem{display:block;position:relative;grid-column:span 2}
+.mg .hob .repcontrol{flex:none;padding:4px 0}
+.mg .hop{display:grid;min-width:0}
+.mg .hk[value="b"] + .hop{grid-column:span 2;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mg .hk[value="f"] + .hop .hs.bk,.mg .hk[value="k"] + .hop .hs.fr{display:none}
+.mg .hk[value="b"] + .hop .hs + .hs{border-left:1px dashed #9a9a9a}
+.mg button[type=action].hadd{height:auto;padding:0 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:400 11px/18px var(--sans)}
+.mg button[type=action].hadd:hover{border-color:var(--ink)}
+.mg .hs{display:flex;min-width:0;min-height:250px;padding:9px}
+.mg .hs.fr{background:#ffffff;border:1px solid #cfcfcf;color:#141414}
+.mg .hs.bk{background:#1f1f1f;border:1px solid #1f1f1f;color:#f2f2f2}
+.mg .hs .hfr{position:relative;flex:1;display:flex;flex-direction:column;min-width:0;border:3px double currentColor;padding:6px 8px 8px}
+.mg .hs .hfr::before,.mg .hs .hfr::after{content:"";position:absolute;width:16px;height:16px;border:solid currentColor;pointer-events:none}
+.mg .hs .hfr::before{left:-7px;top:-7px;border-width:3px 0 0 3px}
+.mg .hs .hfr::after{right:-7px;bottom:-7px;border-width:0 3px 3px 0}
+.mg .hs .hfr button[type=action].bub{position:absolute;right:2px;top:4px;color:inherit;opacity:.45}
+.mg .hs .hfr button[type=action].bub:hover{opacity:1}
+.mg .hs input.tt{color:inherit;text-align:center;font:700 13.5px var(--serif);padding:2px 16px 0}
+body.sheet-darkmode .mg .hs input.tt,body.sheet-darkmode .mg .hs textarea{color:inherit}
+.mg .hs .hl{display:flex;justify-content:center;align-items:center;gap:4px;margin:3px 0 4px;font:700 13px var(--serif);white-space:nowrap}
+.mg .hs .hl i{font:400 11px var(--sans);letter-spacing:-2px}
+.mg .hs .hl i.key{position:relative;display:inline-block;width:8px;height:15px;letter-spacing:0}
+.mg .hs .hl i.key::before{content:"";position:absolute;left:1px;top:0;width:6px;height:6px;border:1.3px solid currentColor;border-radius:50%;box-sizing:border-box}
+.mg .hs .hl i.key::after{content:"";position:absolute;left:3.4px;top:6px;width:1.3px;height:8px;background:currentColor;box-shadow:1.3px 3px 0 0 currentColor,1.3px 6px 0 0 currentColor}
+/* ruled wavy lines every 28px, drawn with gradients (shifted up 2px so no half wave shows at the top) */
+.mg .hs textarea.hb{flex:1;min-height:170px;color:inherit;font:12.6px/28px var(--sans);padding:0 2px;
+  background:radial-gradient(ellipse 2px 1.2px at 2px 28px,transparent 62%,#808080 72% 128%,transparent 138%) 0 -2px/8px 28px,
+  radial-gradient(ellipse 2px 1.2px at 6px 0,transparent 62%,#808080 72% 128%,transparent 138%) 0 -2px/8px 28px}
+
 /* auto height text fields (roll20kit/autogrow.py): the hidden mirror span and the textarea share one grid cell, field-sizing grows it while typing */
 .mg div.auto{position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:1 1 auto;align-self:stretch}
 .mg span.mir{display:block;width:100%;min-width:0;margin:0;padding:0;background:transparent;color:var(--ink);border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1.5;outline:0}
@@ -547,6 +628,12 @@ body.sheet-darkmode .mg span.mir{background-color:transparent;color:var(--ink)}
 .mg .mi input.jgc:checked ~ .jgr span.mir{color:var(--line)}
 .mg .jr span.mir{border-bottom:1px dotted var(--line)}
 .mg .jr .jm span.mir{font-size:12.1px;color:var(--sub);border-bottom-color:var(--faint)}
+.mg .q span.mir{font-size:13.2px}
+.mg .q span.mir.tall{min-height:70px}
+.mg .nr span.mir{border-bottom:1px dotted var(--faint)}
+body.sheet-darkmode .mg .hs span.mir{color:inherit}
+.mg .hs span.mir.hb{min-height:170px;color:inherit;font:12.6px/28px var(--sans);padding:0 2px;background:radial-gradient(ellipse 2px 1.2px at 2px 28px,transparent 62%,#808080 72% 128%,transparent 138%) 0 -2px/8px 28px,
+  radial-gradient(ellipse 2px 1.2px at 6px 0,transparent 62%,#808080 72% 128%,transparent 138%) 0 -2px/8px 28px}
 .mg div.auto > span.mir{grid-area:1/1;display:block;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:none}
 .mg div.auto > span.mir::after{content:"."}
 .mg div.auto > textarea.at{grid-area:1/1;align-self:stretch;position:static;width:100%;height:auto;min-height:0;margin:0;overflow:hidden;resize:none;field-sizing:content}
