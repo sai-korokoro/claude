@@ -41,6 +41,17 @@
 .sheet-rolltemplate-magicalogia .sheet-dice{display:inline-block;width:12px;height:12px;border:1px solid currentColor;border-radius:2px;
   background:radial-gradient(circle closest-side at 28% 28%,currentColor 0 38%,transparent 48%),radial-gradient(circle closest-side at 72% 28%,currentColor 0 38%,transparent 48%),
   radial-gradient(circle closest-side at 28% 72%,currentColor 0 38%,transparent 48%),radial-gradient(circle closest-side at 72% 72%,currentColor 0 38%,transparent 48%)}
+/* mana determination: every die as a pip face (1 is a big red pip), the chosen one inked when several were rolled */
+.sheet-rolltemplate-magicalogia .sheet-gacha{display:flex;justify-content:center;gap:8px;padding:12px 0 0}
+.sheet-rolltemplate-magicalogia .sheet-gacha + .sheet-rs{padding-top:6px}
+.sheet-rolltemplate-magicalogia .sheet-df{display:inline-grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:38px;height:38px;padding:5px;border:2px solid #141414;border-radius:8px;background:#ffffff}
+.sheet-rolltemplate-magicalogia .sheet-df i{width:7px;height:7px;margin:auto;border-radius:50%}
+.sheet-rolltemplate-magicalogia .sheet-df i.sheet-on{background:#141414}
+.sheet-rolltemplate-magicalogia .sheet-df.sheet-one i.sheet-on{width:12px;height:12px;background:#c62828}
+.sheet-rolltemplate-magicalogia .sheet-df.sheet-pick{background:#141414}
+.sheet-rolltemplate-magicalogia .sheet-df.sheet-pick i.sheet-on{background:#ffffff}
+.sheet-rolltemplate-magicalogia .sheet-df.sheet-pick.sheet-one i.sheet-on{background:#ef5350}
+.sheet-rolltemplate-magicalogia .sheet-dn b{font-weight:500;color:#141414}
 .sheet-rolltemplate-magicalogia .sheet-dn{padding-top:7px;font-size:12px;color:#5e5e5e}
 .sheet-rolltemplate-magicalogia .sheet-bg{margin-top:6px;font:13px/1.6 'Nanum Myeongjo','Noto Serif KR',serif;color:#333333;white-space:pre-wrap}
 
@@ -162,9 +173,54 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .pent{position:relative;display:inline-block;flex:none;width:13px;height:13px;border:1.2px solid currentColor;border-radius:50%}
 .mg .pent::after{content:"";position:absolute;left:.5px;top:.5px;right:.5px;bottom:.5px;background:currentColor;clip-path:polygon(evenodd,50% 0,79.4% 90.5%,2.4% 34.5%,97.6% 34.5%,20.6% 90.5%)}
 
-/* row 1: mana ribbons (step 3) | skill list */
+/* row 1: mana ribbons | skill list */
 .mg .r1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
-.mg .lc1{min-width:132px}
+.mg .lc1{display:flex;flex-direction:column}
+/* vertical ribbons as tall as the skill list: mana (determine dice, diamonds, current, max, unstable) | temporary mana, merit, kaika */
+.mg .vrs{display:flex;gap:6px;flex:1}
+.mg .vr{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:60px;border:2px solid var(--ink);border-radius:3px;padding:7px 2px 6px}
+.mg .vr::before{content:"";position:absolute;left:2px;top:2px;right:2px;bottom:2px;border:1px solid var(--faint);pointer-events:none}
+.mg .vhead{height:42px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px}
+.mg .vl{font:700 12.5px/1.3 var(--serif);text-align:center;white-space:nowrap}
+.mg .vl.big{font-size:15px;line-height:1.25}
+.mg .vhead button[type=action].dic{width:16px;height:16px;border-width:1.4px}
+/* diamonds: 10 rows, a second column from 11 to 20 */
+.mg .vdm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(10,13px);grid-auto-columns:21px;row-gap:7px;column-gap:2px;justify-content:center;align-content:center;flex:1 1 0;min-height:0;padding:0 2px}
+.mg .vdm button[type=action].dm{place-self:center;width:13px;height:13px;border:1.3px solid var(--ink);background:transparent;transform:rotate(45deg)}
+.mg .vdm button[type=action].dm:hover{box-shadow:0 0 0 1px var(--sub)}
+.mg .tk{font-size:9.5px;border:1px solid var(--ink);border-radius:999px;padding:0 3px;line-height:13px;background:var(--paper)}
+.mg .tkf:not([value="1"]) + .tk{display:none}
+.mg .vnum{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;align-self:stretch;flex:none;font-size:10px;line-height:1.1;color:var(--sub)}
+.mg .vnum small{font-size:10px}
+.mg .vnum input.num{width:30px;border-bottom:1px solid var(--ink);text-align:center;font:700 15px/1.3 var(--sans);color:var(--ink)}
+.mg .vlo{height:66px;display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:3px;align-self:stretch}
+.mg .vlo label.wlc{margin-top:auto;margin-bottom:1px;font-size:10.5px}
+.mg .vc2{display:flex;flex-direction:column;gap:6px}
+.mg .vc2 > .vr{flex:1}
+.mg .pmx{flex:none;height:64px;display:flex;flex-direction:column;gap:5px}
+.mg label.pm{flex:1;display:flex;align-items:center;justify-content:space-between;gap:3px;width:auto;margin:0;border:2px solid var(--ink);border-radius:3px;padding:0 5px;font:400 10.5px var(--sans);color:var(--sub)}
+.mg label.pm input.num{width:20px;text-align:center;font:700 14px var(--sans);color:var(--ink)}
+.mg .vdm .mf[value="1"] ~ button[type=action].dm:nth-of-type(-n+1){background:var(--ink)}
+.mg .vdm .mf[value="2"] ~ button[type=action].dm:nth-of-type(-n+2){background:var(--ink)}
+.mg .vdm .mf[value="3"] ~ button[type=action].dm:nth-of-type(-n+3){background:var(--ink)}
+.mg .vdm .mf[value="4"] ~ button[type=action].dm:nth-of-type(-n+4){background:var(--ink)}
+.mg .vdm .mf[value="5"] ~ button[type=action].dm:nth-of-type(-n+5){background:var(--ink)}
+.mg .vdm .mf[value="6"] ~ button[type=action].dm:nth-of-type(-n+6){background:var(--ink)}
+.mg .vdm .mf[value="7"] ~ button[type=action].dm:nth-of-type(-n+7){background:var(--ink)}
+.mg .vdm .mf[value="8"] ~ button[type=action].dm:nth-of-type(-n+8){background:var(--ink)}
+.mg .vdm .mf[value="9"] ~ button[type=action].dm:nth-of-type(-n+9){background:var(--ink)}
+.mg .vdm .mf[value="10"] ~ button[type=action].dm:nth-of-type(-n+10){background:var(--ink)}
+.mg .vdm .mf[value="11"] ~ button[type=action].dm:nth-of-type(-n+11){background:var(--ink)}
+.mg .vdm .mf[value="12"] ~ button[type=action].dm:nth-of-type(-n+12){background:var(--ink)}
+.mg .vdm .mf[value="13"] ~ button[type=action].dm:nth-of-type(-n+13){background:var(--ink)}
+.mg .vdm .mf[value="14"] ~ button[type=action].dm:nth-of-type(-n+14){background:var(--ink)}
+.mg .vdm .mf[value="15"] ~ button[type=action].dm:nth-of-type(-n+15){background:var(--ink)}
+.mg .vdm .mf[value="16"] ~ button[type=action].dm:nth-of-type(-n+16){background:var(--ink)}
+.mg .vdm .mf[value="17"] ~ button[type=action].dm:nth-of-type(-n+17){background:var(--ink)}
+.mg .vdm .mf[value="18"] ~ button[type=action].dm:nth-of-type(-n+18){background:var(--ink)}
+.mg .vdm .mf[value="19"] ~ button[type=action].dm:nth-of-type(-n+19){background:var(--ink)}
+.mg .vdm .mf[value="20"] ~ button[type=action].dm:nth-of-type(-n+20){background:var(--ink)}
+.mg .vdm .ms[value="10"] ~ button[type=action].dm:nth-of-type(n+11){display:none}
 .mg .sk{display:flex;flex-direction:column;border:3px solid var(--ink)}
 .mg .skg{display:grid;grid-template-columns:24px repeat(6,7px minmax(0,1fr));grid-template-rows:33px repeat(11,28px)}
 .mg .skg .no{background:var(--ink);color:var(--paper);font:500 11px/28px var(--sans);text-align:center}

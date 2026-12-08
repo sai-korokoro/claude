@@ -73,7 +73,7 @@ on('sheet:opened', () => {
     if (num(v.sheet_version) >= VERSION) return;
     setAttrs({ sheet_version: VERSION });
   });
-  calcStats(); countMirrors(); calcTargets();
+  calcStats(); countMirrors(); calcTargets(); calcMana();
 });
 
 // ── 공격력 · 방어력 · 근원력: 순수 + 보정(상태이상 허약 · 병마 · 차단 −1, 세계 법칙 전투 활성 공 · 방 +1) = 최종치 (0 아래로 안 내려감)
@@ -106,6 +106,20 @@ on('clicked:recover', () => {
   });
 });
 
+// ── 마력 띠: 마름모 칸 수(최대 ≤ 10 → 10칸, 그 위 → 20칸 · 일시적 마력은 현재치 기준) · 칠할 칸 수(0~20)
+const DM = 20;
+const fill = n => String(Math.max(0, Math.min(DM, n)));
+function calcMana() {
+  getAttrs(['mp', 'mp_max', 'mp_tmp'], v => setAttrs({
+    mp_fill: fill(num(v.mp)), mp_slots: num(v.mp_max) <= 10 ? '10' : '20',
+    tmp_fill: fill(num(v.mp_tmp)), tmp_slots: num(v.mp_tmp) <= 10 ? '10' : '20' }, { silent: true }));
+}
+on('change:mp change:mp_max change:mp_tmp', calcMana);
+// 찬 마름모를 누르면 그 칸부터 비우고(13번째 → 12), 빈 마름모를 누르면 그 칸까지 채운다(15번째 → 15)
+[['mp', 'mp'], ['tmp', 'mp_tmp']].forEach(([key, attr]) => {
+  for (let k = 1; k <= DM; k++) on(`clicked:${key}d${k}`, () => getAttrs([attr], v => setAttrs({ [attr]: String(k <= num(v[attr]) ? k - 1 : k) })));
+});
+
 // ════════ 굴림 — Custom Roll Parsing (startRoll → finishRoll) ════════
 // 채팅 카드 템플릿은 src/rolltemplate.html. computed 칸(tot · col · dbl · gold · bad · btn · tags)은 매크로 앞쪽에 둔다.
 
@@ -136,7 +150,7 @@ function check(v, o) {
 const CTX = [...SK_ATTRS, 'wl_ill'];
 CELLS.forEach(c => on(`clicked:r${c.id.slice(3)}`, () => getAttrs(CTX, v => {
   const T = targets(v)[c.id], m = misIn(v, c.f, c.id);
-  const dn = [T.mis && '불운 — 스페셜치가 나와야 성공', m && `불운 ${sign(-m)}`, scarred(v, c.f) && '상흔 — 이 영역의 마소는 쓸 수 없음'].filter(Boolean).join(' · ');
+  const dn = [T.mis && '불운 — 6, 6으로 성공', m && `불운 ${sign(-m)}`, scarred(v, c.f) && '상흔 — 이 영역의 마소는 쓸 수 없음'].filter(Boolean).join(' · ');
   check(v, { title: `《${SK[c.f][c.r]}》`, sub: T.t === '' ? '' : `목표치 ${T.t}`, target: T.t, mod: -m, dn });
 })));
 
@@ -146,4 +160,21 @@ on('clicked:soul', () => getAttrs([...CTX, 'soul', 'soul_cost', 'mp', 'mp_max', 
   if (has && cost) setAttrs({ mp: String(mp) });
   const dn = cost ? `【마력】 ${sign(-cost)}${has ? ` → ${mp}${String(v.mp_max || '').trim() ? ` / ${num(v.mp_max)}` : ''}` : ''}` : '';
   check(v, { title: `혼의 특기 《${String(v.soul || '').trim() || '—'}》`, sub: '목표치 5', target: 5, dn, bg: v.bg_soul });
+}));
+
+// 마력 결정: 【마력】 = 최종 근원력 + 1D6, 최대치도 같게. 기관이 아방궁(희박한 존재) · 세계 법칙 불안정이면 하나씩 더 굴려 가장 낮은 눈
+// 카드: 굴린 눈 그림(1 은 빨간 점, 여럿이면 채택한 눈을 검게) · 「눈 + 근원력 = 마력」. f1~f3 = 눈(채택이면 +10, 안 굴림 0)
+on('clicked:mpreset', () => getAttrs(['src_final', 'org', 'sheet_type', 'wl_unstable'], v => {
+  const why = [v.sheet_type !== 'book' && String(v.org || '').includes('아방궁') && '희박한 존재', on1(v.wl_unstable) && '불안정'].filter(Boolean);
+  const n = 1 + why.length, src = num(v.src_final), up = 0;     // up = 장정 (최대치 +2) — 4단계
+  const note = [up && `장정 최대치 +${up}`, why.length && `${why.join(' · ')} — 가장 낮은 눈`].filter(Boolean).join(' · ');
+  const s = `${TPL} {{tot=[[0]]}} {{mch=[[0]]}} {{mpv=[[0]]}} {{f1=[[0]]}} {{f2=[[0]]}} {{f3=[[0]]}}`
+    + [1, 2, 3].slice(0, n).map(j => ` {{m${j}=[[1d6]]}}`).join('') + ` {{mpr=1}}${field('title', '마력 결정')}${field('sub', '근원력 + 1D6')}${field('mpsrc', String(src))}${field('mpnote', note)}`;
+  post(s, R => {
+    const ds = [1, 2, 3].slice(0, n).map(j => R[`m${j}`].result), d = Math.min(...ds), pick = ds.indexOf(d), tot = src + d, max = tot + up;
+    setAttrs({ mp: String(tot), mp_max: String(max) });
+    const out = { tot, mch: d, mpv: `${tot} / ${max}`, f1: 0, f2: 0, f3: 0 };
+    ds.forEach((x, i) => { out[`f${i + 1}`] = x + (n > 1 && i === pick ? 10 : 0); });
+    return out;
+  });
 }));

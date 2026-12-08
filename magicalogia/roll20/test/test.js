@@ -85,7 +85,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('fumble · doublet star', [last().computed.btn, last().computed.dbl, last().computed.tot], [1, 1, 1]);
   s.dice.push(5, 6); s.click('rforce3'); await s.settle();
   has('misfortune skill: target = special', last().macro, '{{sub=목표치 12}}');
-  has('misfortune skill note', last().macro, '{{dn=불운 — 스페셜치가 나와야 성공}}');
+  has('misfortune skill note', last().macro, '{{dn=불운 — 6, 6으로 성공}}');
   eq('misfortune skill has no −1 from itself', last().macro.includes('modt'), false);
   s.set('fumble_at', '3'); s.dice.push(1, 2); s.click('rsong2'); await s.settle();
   eq('fumble value 3', last().computed.btn, 1);
@@ -105,6 +105,40 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('mp', ''); s.dice.push(3, 2); s.click('soul'); await s.settle();
   eq('soul: empty mana stays empty', g(s, 'mp'), ['']);
   eq('card buttons call sheet buttons', ['tfumble', 'd1'].every(b => HTML.includes(`|${b})`) && HTML.includes(`name="act_${b}"`)), true);
+
+  // ── 마력 띠: 최대 ≤ 10 → 10칸 · 그 위 20칸, 칠할 칸 0~20, 찬 칸 누르면 거기부터 비움 · 빈 칸 누르면 거기까지
+  s.set('mp', ''); s.set('mp_max', ''); await s.settle();
+  eq('mana: empty → 10 slots, nothing filled', g(s, 'mp_slots', 'mp_fill', 'tmp_slots', 'tmp_fill'), ['10', '0', '10', '0']);
+  s.set('mp_max', '14'); s.set('mp', '9'); await s.settle();
+  eq('mana: max 14 → 20 slots, 9 filled', g(s, 'mp_slots', 'mp_fill'), ['20', '9']);
+  s.click('mpd5'); await s.settle();
+  eq('click filled 5th → 4', g(s, 'mp', 'mp_fill'), ['4', '4']);
+  s.click('mpd12'); await s.settle();
+  eq('click empty 12th → 12', g(s, 'mp', 'mp_fill'), ['12', '12']);
+  s.click('mpd12'); await s.settle();
+  eq('click the last filled → one less', g(s, 'mp'), ['11']);
+  s.set('mp', '25'); await s.settle();
+  eq('over 20 → 20 filled, number kept', g(s, 'mp', 'mp_fill'), ['25', '20']);
+  s.set('mp_max', '10'); await s.settle();
+  eq('max 10 → 10 slots', g(s, 'mp_slots'), ['10']);
+  s.click('tmpd3'); await s.settle();
+  eq('temporary mana diamonds', g(s, 'mp_tmp', 'tmp_fill', 'tmp_slots'), ['3', '3', '10']);
+  s.set('mp_tmp', '12'); await s.settle();
+  eq('temporary mana 12 → 20 slots', g(s, 'tmp_slots', 'tmp_fill'), ['20', '12']);
+
+  // ── 마력 결정: 최종 근원력 + 1D6 → 현재 · 최대. 아방궁(희박한 존재) · 불안정이면 하나씩 더 굴려 가장 낮은 눈
+  s.set('src', '3'); s.set('cond_cut', '0'); await s.settle();
+  s.dice.push(4); s.click('mpreset'); await s.settle();
+  eq('determine: 3 + 4', g(s, 'mp', 'mp_max'), ['7', '7']);
+  eq('determine card: one face, not inked', [last().computed.tot, last().computed.mch, last().computed.mpv, last().computed.f1, last().computed.f2], [7, 4, '7 / 7', 4, 0]);
+  eq('one die only', [/m2=/.test(last().macro), /mpsrc=3/.test(last().macro)], [false, true]);
+  s.set('org', '아방궁'); s.set('wl_unstable', '1'); s.dice.push(5, 2, 4); s.click('mpreset'); await s.settle();
+  eq('thin existence + unstable: lowest of 3', g(s, 'mp', 'mp_max'), ['5', '5']);
+  eq('chosen face inked', [last().computed.f1, last().computed.f2, last().computed.f3, last().computed.mch], [5, 12, 4, 2]);
+  has('reason note', last().macro, '{{mpnote=희박한 존재 · 불안정 — 가장 낮은 눈}}');
+  s.set('cond_cut', '1'); await s.settle(); s.set('wl_unstable', '0'); s.set('sheet_type', 'book'); s.dice.push(6); s.click('mpreset'); await s.settle();
+  eq('book: no organization rule · cut −1 → source 2', [g(s, 'mp')[0], /m2=/.test(last().macro)], ['8', false]);
+  s.set('sheet_type', 'pc'); s.set('cond_cut', '0'); s.set('org', '');
 
   // ── 다시 열어도 기본값을 덮어쓰지 않음
   s.set('nd_n', '5'); s.set('atk', '2'); s.open(); await s.settle();

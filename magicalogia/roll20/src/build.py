@@ -57,6 +57,38 @@ def skills():
     return '\n'.join(out)
 
 
+MP_SLOTS = 20          # 마름모 칸 상한 (최대 ≤ 10 → 10칸, 그 위 → 20칸)
+
+
+def diamonds(key, label):
+    """마름모 20칸 한 묶음 (세로 10 · 넘치면 옆 줄). 숨은 거울 _slots(10 · 20) · _fill(칠할 칸 수, 0~20)은 워커가 맞춘다.
+    찬 마름모를 누르면 그 칸부터 비우고, 빈 마름모를 누르면 그 칸까지 채운다 (단추 act_<key>d1~20)."""
+    return (f'<span class="vdm"><input type="hidden" class="ms" name="attr_{key}_slots" value="10"><input type="hidden" class="mf" name="attr_{key}_fill" value="0">'
+            + ''.join(f'<button type="action" class="dm" name="act_{key}d{k}" title="{label} {k}"></button>' for k in range(1, MP_SLOTS + 1)) + '</span>')
+
+
+def mana():
+    """마력 · 일시적 마력 세로 띠 (특기 리스트 높이). 마력 결정 🎲 · 특약 표시 · 현재 / 최대 · 불안정 | 일시적 마력 · 공적점 · 마화."""
+    num = lambda name, title: f'<input type="text" class="num" name="attr_{name}" maxlength="2" inputmode="numeric" title="{title}">'
+    return ('<div class="vrs">'
+            '<div class="vr"><span class="vhead"><b class="vl big">마력</b><button type="action" class="dic" name="act_mpreset" title="마력 결정 — 근원력 + 1D6 (채팅에)"></button></span>'
+            + diamonds('mp', '마력') +
+            '<input type="hidden" class="tkf" name="attr_tyak_show" value="0"><span class="tk" title="특약 — 추가 대미지 2">특약</span>'
+            f'<span class="vnum"><small>현재</small>{num("mp", "마력 현재치")}<span class="vlo"><small>최대</small>{num("mp_max", "마력 최대치")}'
+            '<label class="wlc" title="세계 법칙 — 마력 결정 때 주사위 하나 더, 낮은 눈"><input type="checkbox" name="attr_wl_unstable" value="1"><span class="bx"></span>불안정</label></span></span></div>'
+            '<div class="vc2"><div class="vr"><span class="vhead"><b class="vl">일시적<br>마력</b></span>' + diamonds('tmp', '일시적 마력') +
+            f'<span class="vnum"><small>현재</small>{num("mp_tmp", "일시적 마력")}</span></div>'
+            f'<div class="pmx"><label class="pm">공적점{num("merit", "공적점")}</label><label class="pm">마화{num("kaika", "마화")}</label></div></div>'
+            '</div>')
+
+
+def dm_css():
+    """마름모: 칠할 칸 수만큼 칠하기 · 10칸일 때 11~20 숨김 (킬데스 · 사무라이 블레이드의 채움 규칙)."""
+    out = [f'.mg .vdm .mf[value="{v}"] ~ button[type=action].dm:nth-of-type(-n+{v}){{background:var(--ink)}}' for v in range(1, MP_SLOTS + 1)]
+    out.append('.mg .vdm .ms[value="10"] ~ button[type=action].dm:nth-of-type(n+11){display:none}')
+    return '\n'.join(out)
+
+
 def skill_foot():
     """특기 리스트 아래 띠: 혼의 특기(예행자는 일상 특기) · 세계 법칙 흉운 공간 · 펌블치 · 스페셜치."""
     num = lambda name, val, title: f'<input type="text" class="num" name="attr_{name}" value="{val}" maxlength="2" inputmode="numeric" title="{title}">'
@@ -158,7 +190,13 @@ def rolltemplate():
                   for c in range(8))
     dbl = ''.join(f'{{{{#rollTotal() computed::dbl {i}}}}}<span class="sheet-t">더블릿 : {name}</span>{{{{/rollTotal() computed::dbl {i}}}}}'
                   for i, (_, name, _) in enumerate(DOMAINS, 1))
-    for key, val in {'TOT': tot, 'DBL': dbl}.items():
+    # 마력 결정 눈 그림: 3×3 점, 1 은 빨간 큰 점, 채택한 눈은 검은 바탕
+    pips = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]}
+    face = lambda n, pick: (f'<span class="sheet-df{" sheet-pick" if pick else ""}{" sheet-one" if n == 1 else ""}">'
+                            + ''.join('<i class="sheet-on"></i>' if i in pips[n] else '<i></i>' for i in range(9)) + '</span>')
+    faces = ''.join(f'{{{{#rollTotal() computed::f{j} {n + 10 * pk}}}}}{face(n, pk)}{{{{/rollTotal() computed::f{j} {n + 10 * pk}}}}}'
+                    for j in (1, 2, 3) for pk in (0, 1) for n in range(1, 7))
+    for key, val in {'TOT': tot, 'DBL': dbl, 'FACES': faces}.items():
         assert f'<!--@{key}-->' in t, key
         t = t.replace(f'<!--@{key}-->', val)
     return t
@@ -172,7 +210,7 @@ def optional(name):
 def build():
     html = (SRC / 'magicalogia.src.html').read_text(encoding='utf-8')
     for key, val in {
-        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(),
+        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(), 'MANA': mana(),
         'ROLLTEMPLATE': rolltemplate(),
         'WORKER': f'<script type="text/worker">\n{optional("worker.js")}\n</script>',
     }.items():
@@ -180,6 +218,8 @@ def build():
         assert mark in html, mark
         html = html.replace(mark, val)
     css = (SRC / 'magicalogia.src.css').read_text(encoding='utf-8')
+    assert '/*@DM*/' in css
+    css = css.replace('/*@DM*/', dm_css())
     return html, css
 
 

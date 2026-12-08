@@ -29,7 +29,12 @@
    "gap_4": "1",
    "soul": "이야기",
    "scars": "|5|",
-   "sk_force3_f": "j"
+   "sk_force3_f": "j",
+   "mp": "9",
+   "mp_max": "14",
+   "mp_tmp": "2",
+   "merit": "12",
+   "kaika": "3"
   }
  },
  {
@@ -57,7 +62,12 @@
    "sk_dark5_got": "1",
    "gap_3": "1",
    "gap_4": "1",
-   "soul": "이야기"
+   "soul": "이야기",
+   "mp": "12",
+   "mp_max": "14",
+   "mp_tmp": "2",
+   "merit": "12",
+   "kaika": "3"
   }
  },
  {
@@ -81,7 +91,12 @@
    "sk_song6_got": "1",
    "sk_beast4_got": "1",
    "gap_3": "1",
-   "gap_4": "1"
+   "gap_4": "1",
+   "mp": "5",
+   "mp_max": "8",
+   "mp_tmp": "0",
+   "merit": "",
+   "kaika": ""
   }
  },
  {
@@ -112,7 +127,11 @@
    "gap_5": "1",
    "soul": "죽음",
    "misfortune_n": "2",
-   "sk_force7_mis": "1"
+   "sk_force7_mis": "1",
+   "mp": "34",
+   "mp_max": "34",
+   "mp_tmp": "3",
+   "wl_unstable": "1"
   }
  },
  {
