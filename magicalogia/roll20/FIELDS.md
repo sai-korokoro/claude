@@ -29,6 +29,7 @@
 |---|---|---|
 | `mp` · `mp_max` · `mp_tmp` | 마력 현재 · 최대 · 일시적 마력 | 숫자 |
 | `merit` · `kaika` | 공적점 · 마화 | 숫자 |
+| `player` | PL (플레이어 이름 — 마력 띠 아래) | 글 |
 | `own_dom` | 자기 영역 (머리줄 마름모) | `1` 별 … `6` 어둠 / 빈칸 |
 | `sk_star2_got` … `sk_dark12_got` | 특기 습득 (영역 `star` `beast` `force` `song` `dream` `dark` × 줄 2~12) | `1` / `0` |
 | `sk_…_mis` | 불운 칸 | `1` / `0` |

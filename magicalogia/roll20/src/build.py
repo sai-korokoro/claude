@@ -75,17 +75,19 @@ def diamonds(key, label):
 
 
 def mana():
-    """마력 · 일시적 마력 세로 띠 (특기 리스트 높이, 두 띠 폭 · 마름모 높이 같음). 마력 결정 🎲 · 특약 표시 · 현재 / 최대 + 아래 마화 상자 | 일시적 마력 + 아래 공적점 상자(세 자리 이상)."""
+    """마력 · 일시적 마력 세로 띠 (특기 리스트 높이, 두 띠 폭 · 마름모 높이 같음). 마력 결정 🎲 · 특약 표시 · 현재 / 최대 + 아래 PL 상자 | 일시적 마력 · 현재 + 아래 공적점 · 마화 상자.
+    일시적 마력 띠는 숫자 칸이 짧은 만큼 아래 상자가 길다 (두 띠의 마름모 높이를 맞춤 — CSS .vt · .pm2)."""
     num = lambda name, title: f'<input type="text" class="num" name="attr_{name}" maxlength="2" inputmode="numeric" title="{title}">'
     return ('<div class="vrs">'
             '<div class="vc2"><div class="vr"><span class="vhead"><b class="vl big">마력</b><button type="action" class="dic" name="act_mpreset" title="마력 결정 — 근원력 + 1D6 (채팅에)"></button></span>'
             + diamonds('mp', '마력') +
             '<input type="hidden" class="tkf" name="attr_tyak_show" value="0"><span class="tk" title="특약 — 추가 대미지 2">특약</span>'
             f'<span class="vnum"><small>현재</small>{num("mp", "마력 현재치")}<span class="vlo"><small>최대</small>{num("mp_max", "마력 최대치")}</span></span></div>'
-            '<div class="pmx"><label class="pm pmt"><small>마화</small><input type="text" class="num" name="attr_kaika" maxlength="3" inputmode="numeric" title="마화"></label></div></div>'
-            '<div class="vc2"><div class="vr"><span class="vhead"><b class="vl">일시적<br>마력</b></span>' + diamonds('tmp', '일시적 마력') +
+            '<div class="pmx"><label class="pmb"><small>PL</small><input type="text" class="pl" name="attr_player" title="플레이어"></label></div></div>'
+            '<div class="vc2"><div class="vr vt"><span class="vhead"><b class="vl">일시적<br>마력</b></span>' + diamonds('tmp', '일시적 마력') +
             f'<span class="vnum"><small>현재</small>{num("mp_tmp", "일시적 마력")}</span></div>'
-            '<div class="pmx"><label class="pm pmt"><small>공적점</small><input type="text" class="num" name="attr_merit" maxlength="4" inputmode="numeric" title="공적점"></label></div></div>'
+            '<div class="pmx pm2"><label class="pmb"><small>공적점</small><input type="text" class="num" name="attr_merit" maxlength="4" inputmode="numeric" title="공적점"></label>'
+            '<label class="pmb"><small>마화</small><input type="text" class="num" name="attr_kaika" maxlength="3" inputmode="numeric" title="마화"></label></div></div>'
             '</div>')
 
 

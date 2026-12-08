@@ -216,13 +216,14 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .vc2{display:flex;flex-direction:column;gap:6px}
 .mg .vrs > .vc2{flex:0 0 63px;min-width:0}
 .mg .vc2 > .vr{flex:1}
-.mg .pmx{flex:none;height:46px;display:flex;flex-direction:column}
-.mg label.pm{flex:1;display:flex;align-items:center;justify-content:space-between;gap:3px;width:auto;margin:0;border:2px solid var(--ink);border-radius:3px;padding:0 5px;font:400 10.5px var(--sans);color:var(--sub)}
-.mg label.pm input.num{width:20px;text-align:center;font:700 14px var(--sans);color:var(--ink)}
-/* kaika and merit boxes under the ribbons: label on top, the number below in full width (merit is often 100 or more) */
-.mg label.pm.pmt{flex-direction:column;justify-content:center;gap:2px;padding:3px}
-.mg label.pm.pmt small{font-size:10.5px}
-.mg label.pm.pmt input.num{width:100%;font-size:17px}
+.mg .vt .vnum{height:33px}
+/* boxes under the ribbons: PL under mana, merit and kaika under temporary mana (taller by the shorter number area above, so the diamonds line up) */
+.mg .pmx{flex:none;height:46px;display:flex;flex-direction:column;justify-content:space-evenly;border:2px solid var(--ink);border-radius:3px;padding:2px 5px}
+.mg .pmx.pm2{height:79px}
+.mg label.pmb{display:flex;flex-direction:column;align-items:center;gap:1px;width:auto;margin:0;padding:0;font-weight:400}
+.mg label.pmb small{font:400 10px/1.1 var(--sans);color:var(--sub)}
+.mg label.pmb input{width:100%;border-bottom:1px solid var(--ink);text-align:center;font:700 15px/1.3 var(--sans);color:var(--ink)}
+.mg label.pmb input.pl{font:500 12px/1.6 var(--sans)}
 /*@DM*/
 .mg .sk{display:flex;flex-direction:column;border:3px solid var(--ink)}
 .mg .skg{display:grid;grid-template-columns:24px repeat(6,7px minmax(0,1fr));grid-template-rows:33px repeat(11,28px)}
