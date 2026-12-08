@@ -394,7 +394,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('bg_lord', '은빛 깃털 책'); s.click('bglord'); await s.settle();
   has('lord card', L().macro, '{{title=주권}} {{bg=은빛 깃털 책}}');
   s.set('true_form', '은빛 날개'); s.set('true_eff', '마력 해방'); s.set('bg_true', '등에서 날개가 돋았다.'); s.set('true_1', '1'); s.click('true'); await s.settle();
-  has('true form card with background text', L().macro, '{{title=진정한 모습 · 은빛 날개}} {{sub=해방 1}} {{fx=효과 — 마력 해방}} {{bg=등에서 날개가 돋았다.}}');
+  has('true form card with background text', L().macro, '{{title=진정한 모습 · 은빛 날개}} {{fx=효과 — 마력 해방}} {{bg=등에서 날개가 돋았다.}}');
   s.set('sheet_type', 'enemy'); await s.settle();
   const h1 = s.addRow('handouts', { title: '시라토리 유키', outline: '추천 경력: 서경', secret: '언니는 단장에 빙의되어 있다.' }); await s.settle();
   eq('handout default: both sides', g(s, `${h1}_kind`), ['b']);

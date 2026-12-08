@@ -623,9 +623,9 @@ on('change:true_1 change:true_2 change:true_3', e => {
     setAttrs({ mp: String(Math.max(0, num(v.mp) + d)), mp_max: String(Math.max(0, num(v.mp_max) + d)) });
   });
 });
-on('clicked:true', () => getAttrs(['true_form', 'true_eff', 'true_1', 'true_2', 'true_3', 'bg_true', 'img_true'], v => {
-  const n = [1, 2, 3].filter(k => on1(v[`true_${k}`])).length, title = `진정한 모습 · ${String(v.true_form || '').trim() || '—'}`;
-  post(`${TPL}${field('title', title)}${field('sub', n ? `해방 ${n}` : '')}${field('fx', String(v.true_eff || '').trim() && `효과 — ${String(v.true_eff).trim()}`)}${field('bg', v.bg_true)}${imgField('img', v.img_true, title)}`);
+on('clicked:true', () => getAttrs(['true_form', 'true_eff', 'bg_true', 'img_true'], v => {
+  const title = `진정한 모습 · ${String(v.true_form || '').trim() || '—'}`;
+  post(`${TPL}${field('title', title)}${field('fx', String(v.true_eff || '').trim() && `효과 — ${String(v.true_eff).trim()}`)}${field('bg', v.bg_true)}${imgField('img', v.img_true, title)}`);
 }));
 
 // 마력 결정: 【마력】 = 최종 근원력 + 1D6, 최대치도 같게(장정이면 최대치 +2). 기관이 아방궁(희박한 존재) · 세계 법칙 불안정이면 하나씩 더 굴려 가장 낮은 눈
