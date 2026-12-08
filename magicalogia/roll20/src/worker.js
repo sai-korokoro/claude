@@ -63,7 +63,7 @@ const SEC = { spells: ['name', 'type', 'skill', 'cost', 'target', 'charge', 'sea
   archetypes: ['st', 'perm', 'name', 'skill', 'lv', 'blk', 'add', 'bst', 'cast', 'ward', 'mana', 'plus', 'minus', 'sg', 'memo', 'dmg'], npcs: ['dan'],
   traits: ['att', 'skill', 'off'] };
 const STAT_KEYS = ['atk', 'def', 'src'];
-const BASE = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'wl_ill', 'opt_easy', 'opt_inf',
+const BASE = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'wl_ill', 'wl_sumblk', 'wl_splblk', 'opt_easy', 'opt_inf',
   'mp', 'mp_max', 'mp_tmp', 'soul', 'own_dom', 'join_on', 'org', 'seal_n', 'jk_sp', ...SK_ATTRS, ...ANC_ATTRS];
 const findSkill = name => { const n = String(name || '').replace(/[《》〈〉<>\s]/g, ''); return n ? CELLS.find(c => SK[c.f][c.r] === n) || null : null; };
 const digits = s => { const m = String(s || '').match(/\d+/); return m ? +m[0] : 0; };
@@ -381,7 +381,9 @@ function rollSpell(sec, row, forced) {
     if (vd !== null) { rollRandom(`《${r.name.trim() || '—'}》`, r.skill.trim(), vd, { rnd_row: row, rnd_sec: sec }); return; }
     const F = fxOf(v, R), c = forced || findSkill(r.skill), T = c ? targetsOf(v, F)[c.id] : null;
     const mods = (F.mod[r.type] || []), d = sec === 'spells' && typeOf(v) === 'enemy' ? R.leaders[num(r.dan) - 1] : null;
-    const info = [...meta(r), ...mods.map(n => `${n} +1`), on1(r.seal) && '봉인 — 【마력】 2점을 써서 사용', d && `단장 ${num(r.dan)} · ${d.name}`, ...(c ? skillNotes(v, c, T) : [])].filter(Boolean).join(' · ');
+    // 세계 법칙 소환 저해 · 주문 저해: 그 타입 마법 판정 −2
+    const blk = (r.type === 'summon' && on1(v.wl_sumblk)) || (r.type === 'spell' && on1(v.wl_splblk)) ? 2 : 0;
+    const info = [...meta(r), ...mods.map(n => `${n} +1`), blk && `${TYPE_KO[r.type]} 저해 −2`, on1(r.seal) && '봉인 — 【마력】 2점을 써서 사용', d && `단장 ${num(r.dan)} · ${d.name}`, ...(c ? skillNotes(v, c, T) : [])].filter(Boolean).join(' · ');
     const title = `《${r.name.trim() || '—'}》`, sub = c ? `《${SK[c.f][c.r]}》 목표치 ${T.t}` : r.skill.trim();
     const ask = r.jg.trim() !== '' && !on1(r.jgd);
     const after = Rr => { if (Rr.jc && Rr.jc.result > 0) setAttrs({ [`${r.p}jgd`]: '1' }); };
@@ -391,7 +393,7 @@ function rollSpell(sec, row, forced) {
       post(s, Rr => { after(Rr); return {}; });
       return;
     }
-    check(v, F, { title, sub, target: T ? T.t : '', mod: mods.length - (c ? misIn(v, c.f, c.id) : 0), dn: info, fx: r.eff, jgt: r.jg, img: r.img, ask, after });
+    check(v, F, { title, sub, target: T ? T.t : '', mod: mods.length - blk - (c ? misIn(v, c.f, c.id) : 0), dn: info, fx: r.eff, jgt: r.jg, img: r.img, ask, after });
   });
 }
 // 장비 💬 (지정특기 없음): 효과 · 충전 / 필요 — 켜짐 · 꺼짐

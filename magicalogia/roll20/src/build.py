@@ -81,8 +81,7 @@ def mana():
             '<div class="vr"><span class="vhead"><b class="vl big">마력</b><button type="action" class="dic" name="act_mpreset" title="마력 결정 — 근원력 + 1D6 (채팅에)"></button></span>'
             + diamonds('mp', '마력') +
             '<input type="hidden" class="tkf" name="attr_tyak_show" value="0"><span class="tk" title="특약 — 추가 대미지 2">특약</span>'
-            f'<span class="vnum"><small>현재</small>{num("mp", "마력 현재치")}<span class="vlo"><small>최대</small>{num("mp_max", "마력 최대치")}'
-            '<label class="wlc" title="세계 법칙 — 마력 결정 때 주사위 하나 더, 낮은 눈"><input type="checkbox" name="attr_wl_unstable" value="1"><span class="bx"></span>불안정</label></span></span></div>'
+            f'<span class="vnum"><small>현재</small>{num("mp", "마력 현재치")}<span class="vlo"><small>최대</small>{num("mp_max", "마력 최대치")}</span></span></div>'
             '<div class="vc2"><div class="vr"><span class="vhead"><b class="vl">일시적<br>마력</b></span>' + diamonds('tmp', '일시적 마력') +
             f'<span class="vnum"><small>현재</small>{num("mp_tmp", "일시적 마력")}</span></div>'
             f'<div class="pmx"><label class="pm">공적점{num("merit", "공적점")}</label><label class="pm">마화{num("kaika", "마화")}</label></div></div>'
@@ -391,7 +390,6 @@ def skill_foot():
             f'<span class="sc ap-only">목표치{num("daily_target", 7, "일상 특기 목표치 (처음 7 · 공적점으로 낮춤)")}</span>'
             '<span class="fsr"><input type="hidden" class="jav" name="attr_join_avail" value="0">'
             '<label class="wlc jn" title="각성 · 천은 — 그 장면 동안 특기를 대신 쓸 때 별 · 어둠이 이어진 것으로"><input type="checkbox" name="attr_join_on" value="1"><span class="bx"></span>별·어둠 잇기</label>'
-            '<label class="wlc" title="세계 법칙 — 판정에 실패하면 펌블"><input type="checkbox" name="attr_wl_ill" value="1"><span class="bx"></span>흉운 공간</label>'
             f'<span>펌블치{num("fumble_at", 2, "펌블치")}</span><span>스페셜치{num("special_at", 12, "스페셜치")}</span></span>'
             # 카드 안 단추(펌블 표 · 1D6 · 랜덤 특기 판정)가 부르는 숨은 단추
             '<button type="action" class="hid" name="act_d1" title="1D6"></button><button type="action" class="hid" name="act_vroll" title="랜덤 특기로 판정"></button>')
@@ -434,8 +432,7 @@ def stat(label, key, roll=True):
 def stats():
     rank = ('<div class="f rk no-ap"><b><i class="fl">&#x269C;</i>제</b><input type="text" class="num" name="attr_rank" maxlength="2" inputmode="numeric" title="계제"><b>계제</b></div>'
             '<div class="f rk ap-only"><b><i class="fl">&#x269C;</i>타락치</b><input type="text" class="num" name="attr_fall" maxlength="2" inputmode="numeric" title="타락치"></div>')
-    battle = ('<label class="wlc" title="세계 법칙 — 【공격력】 · 【방어력】 +1"><input type="checkbox" name="attr_wl_battle" value="1"><span class="bx"></span>전투 활성</label>')
-    return f'<div class="pr4 w">{rank}{stat("공격력", "atk")}{stat("방어력", "def")}{stat("근원력", "src", False)}<span class="wlf">{battle}</span></div>'
+    return f'<div class="pr4 w">{rank}{stat("공격력", "atk")}{stat("방어력", "def")}{stat("근원력", "src", False)}</div>'
 
 
 def state():
@@ -451,6 +448,17 @@ def state():
             '<button type="action" class="rcv" name="act_recover" title="고른 상태이상 회복">회복</button></span></span></div>')
 
 
+# 세계 법칙: (속성 꼬리, 이름, 효과)
+WLAWS = [('unstable', '불안정', '마력 결정 때 주사위 하나 더, 낮은 눈'), ('ill', '흉운 공간', '판정에 실패하면 펌블'),
+         ('battle', '전투 활성', '【공격력】 · 【방어력】 +1'), ('sumblk', '소환 저해', '소환 마법 판정 −2'), ('splblk', '주문 저해', '주문 마법 판정 −2')]
+
+
+def world():
+    """상태 밑 세계 법칙 줄: 체크하면 워커가 마력 결정 · 판정 · 능력치 · 마법 판정에 반영."""
+    boxes = ''.join(f'<label class="wlc" title="{tip}"><input type="checkbox" name="attr_wl_{k}" value="1"><span class="bx"></span>{n}</label>' for k, n, tip in WLAWS)
+    return f'<div class="f w st wlr"><b><i class="fl">&#x269C;</i>세계 법칙</b><span class="conds">{boxes}</span></div>'
+
+
 def fields():
     """2단 칸 덩어리: 왼쪽 236px(= 관계 폭) · 오른쪽은 장서 칸 시작점부터. 왼쪽 = 인계의 모습 · 오른쪽 = 마법사로서의 모습."""
     return '\n'.join([
@@ -461,7 +469,7 @@ def fields():
         pair(('경력', 'career'), ('기관', 'org'), 'no-book'), pair(('학파', 'school'), ('신조', 'creed'), 'book-only'),
         duty('의무', 'duty', 2, 'pc-only'), duty('의무', 'duty', 1, 'book-only'), duty('불행', 'unhappy', 2, 'ap-only'), duty('메모', 'memo', 2, 'en-only', False),
         fld('특기 사항', 'notes', 'w book-only'),
-        stats(), state()])
+        stats(), state(), world()])
 
 
 def logo():

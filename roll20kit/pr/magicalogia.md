@@ -31,6 +31,7 @@ A Korean community sheet for Magicalogia. It is a new sheet with its own field n
 - Clicking a skill name rolls 2D6 against the target number, which the sheet worker calculates from the learned skills, the gaps, the skills held by summoned archetypes and the apprentice's traits. Misfortune, scars and the misfortune count are handled on the cells.
 - All dice buttons of the sheet show the face and color of the own domain.
 - Soul skill (target 6, mana cost) and the apprentice's daily skill (editable target, starting at 7).
+- World laws row under the conditions: unstable (mana decision), ill-omened space (a failed roll is a fumble), battle (+1 attack and defense), summon hindrance and spell hindrance (−2 to magic rolls of that type).
 
 **Grimoire and magic**
 - Grimoire rows with type, designated skill, cost, target, charge circles (up to the final source power) and aid. Rows whose cost is "none" cannot be charged.
@@ -48,7 +49,7 @@ A Korean community sheet for Magicalogia. It is a new sheet with its own field n
 - Tables: scene, fumble, condition, event and fate change, random skill (all domains or one domain), nD6 and D66.
 
 **Testing**
-- 190 checks in a simulated sheet-worker environment: targets and gaps, own domain, misfortune and scars, soul and daily skills, equipment grimoires and charge, incantation, variable skills, archetypes and resistance, apprentice rules, enemy leaders and NPCs, tables and dice cards.
+- 193 checks in a simulated sheet-worker environment: targets and gaps, own domain, misfortune and scars, soul and daily skills, equipment grimoires and charge, incantation, variable skills, archetypes and resistance, apprentice rules, world laws, enemy leaders and NPCs, tables and dice cards.
 - Rendered the sheet and the chat cards in a browser with the sheet CSS, in light and dark mode. Text areas keep line breaks and grow with their text.
 
 **About rules text:** the sheet carries the field names of the official character sheets. The text of the five rolled tables comes from the official Korean rules summary. Grimoire names are only used inside the sheet worker to recognize equipment; their rules text is not included. No logos or artwork from the books are used; the faint sigil behind the archetype area is an image drawn for this sheet (`images/sigil.png`).

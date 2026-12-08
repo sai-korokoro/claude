@@ -210,6 +210,13 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.dice.push(3, 3); s.click('roll', sp[3]); await s.settle();
   eq('second time: not asked', [/jc=/.test(L().macro), L().computed.tot], [false, 7]);
   s.queries['주구 영창'] = '0';
+  // 세계 법칙 주문 저해: 주문 판정 −2 (압창 +1 과 합쳐 −1) · 소환은 그대로
+  s.set('wl_splblk', '1'); await s.settle(); s.dice.push(3, 3); s.click('roll', sp[3]); await s.settle();
+  eq('spell hindrance −2', [L().computed.tot, L().macro.includes('압창 +1 · 주문 저해 −2')], [5, true]);
+  s.set('wl_splblk', '0'); s.set('wl_sumblk', '1'); await s.settle(); s.dice.push(3, 3); s.click('roll', sp[3]); await s.settle();
+  eq('summon hindrance: spell untouched', [L().computed.tot, /저해/.test(L().macro)], [7, false]);
+  s.set('wl_sumblk', '0');
+  eq('world laws: one row, each box once', ['unstable', 'ill', 'battle', 'sumblk', 'splblk'].map(k => (HTML.match(new RegExp(`name="attr_wl_${k}"`, 'g')) || []).length), [1, 1, 1, 1, 1]);
   // 봉인 고르기 · 봉인 수 0 → 풀림 · 카드 알림
   s.set('seal_n', '1'); await s.settle();
   eq('seal picking on', g(s, 'seal_pick'), ['1']);
