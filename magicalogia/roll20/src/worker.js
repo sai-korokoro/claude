@@ -412,14 +412,13 @@ function saySpell(sec, row) {
   const row = rowOf(e, 'spells'); if (!row) return;
   getAttrs([`${row}charge`, `${row}cost`, 'src_cap'], v => { if (k > num(v.src_cap) || noCharge({ cost: v[`${row}cost`] })) return; setAttrs({ [`${row}charge`]: String(k <= num(v[`${row}charge`]) ? k - 1 : k) }); });
 }));
-// 에이드: 충전 마소 1점 → 【마력】 1점 (최대치까지)
+// 에이드: 충전 마소 1점 → 【마력】 1점 (최대치까지). 한 번에 여러 번 누르므로 채팅 카드는 없음
 on('clicked:repeating_spells:aid', e => {
   const row = rowOf(e, 'spells'); if (!row) return;
-  getAttrs([`${row}charge`, `${row}name`, 'mp', 'mp_max'], v => {
+  getAttrs([`${row}charge`, 'mp', 'mp_max'], v => {
     const ch = num(v[`${row}charge`]), mp = num(v.mp), max = num(v.mp_max);
     if (ch <= 0 || mp >= max) return;
     setAttrs({ [`${row}charge`]: String(ch - 1), mp: String(mp + 1) });
-    post(`${TPL}${field('title', `에이드 · 《${String(v[`${row}name`] || '').trim() || '—'}》`)}${field('fx', `충전 마소 1 → 【마력】 ${mp} → ${mp + 1} / ${max}`)}`);
   });
 });
 
@@ -466,7 +465,7 @@ ANC.forEach(i => on(`clicked:anc${i}`, () => getAttrs(['use', 'name', 'fate', 'a
 })));
 
 // ── 배경 항목 💬: 「항목 이름 · 그 칸 글」 · 글 · 그림 (진정한 모습에 대해 💬 = 진정한 모습 카드)
-[['bglord', 'lord', '주권'], ['bgsocial', 'social', '사회적 신분', 'social'], ['bglook', 'look', '외견'], ['bglife', 'life', '생활'], ['bgetc', 'etc', '기타']].forEach(([btn, key, label, head]) =>
+[['bglord', 'lord', '주권']].forEach(([btn, key, label, head]) =>
   on(`clicked:${btn}`, () => getAttrs([`bg_${key}`, `img_${key}`, ...(head ? [head] : [])], v => {
     const title = [label, head && String(v[head] || '').trim()].filter(Boolean).join(' · ');
     post(`${TPL}${field('title', title)}${field('bg', v[`bg_${key}`])}${imgField('img', v[`img_${key}`])}`);
@@ -535,18 +534,19 @@ on('clicked:mpreset', () => gather(['src_final', 'wl_unstable'], (v, R) => {
 // 굴림표 글은 빌드 때 src/tables.json(공식 한국어 규칙 요약본)에서 들어온다
 const TABLES = /*@TABLES*/{};
 // 표 굴림: 2D6 은 「3+5 = 8」, 1D6 은 눈 하나 · 아래에 그 줄의 글 (computed: ttot 합 · tres 글)
-// 장면 표는 주사위 · 「2D6」 없이 결과 수(2~12)만 작게 (tsm)
+// 장면 · 펌블 · 사건 · 운명 변전 표는 주사위 · 「2D6」 없이 결과 수만 작게 (tsm). sub = NPC 사건표의 「목표 이름」
+const SMALL = ['scene', 'fumble', 'event', 'fate'];
 function rollTable(key, sub) {
   const t = TABLES[key]; if (!t) return;
-  const two = t.dice === '2D6', small = key === 'scene';
-  const s = `${TPL} {{ttot=[[0]]}} {{tres=[[0]]}} {{t1=[[1d6]]}}${two ? ' {{t2=[[1d6]]}}' : ''} {{tbl=1}}${small ? ' {{tsm=1}}' : ''}${field('title', t.title)}${small ? '' : field('sub', sub || t.dice)}`;
+  const two = t.dice === '2D6', small = SMALL.includes(key);
+  const s = `${TPL} {{ttot=[[0]]}} {{tres=[[0]]}} {{t1=[[1d6]]}}${two ? ' {{t2=[[1d6]]}}' : ''} {{tbl=1}}${small ? ' {{tsm=1}}' : ''}${field('title', t.title)}${field('sub', small ? sub : sub || t.dice)}`;
   post(s, R => { const n = R.t1.result + (two ? R.t2.result : 0); return { ttot: n, tres: t.rows[String(n)] || '' }; });
 }
 [['tscene', 'scene'], ['tfumble', 'fumble'], ['tcond', 'cond'], ['tevent', 'event'], ['tfate', 'fate']].forEach(([btn, key]) => on(`clicked:${btn}`, () => rollTable(key)));
 // NPC 🎲: 그 NPC 를 목표로 사건표
 on('clicked:repeating_npcs:ev', e => {
   const row = rowOf(e, 'npcs'); if (!row) return;
-  getAttrs([`${row}name`], v => rollTable('event', `2D6 · 목표 ${String(v[`${row}name`] || '').trim() || '—'}`));
+  getAttrs([`${row}name`], v => rollTable('event', `목표 ${String(v[`${row}name`] || '').trim() || '—'}`));
 });
 // nD6 (1~10) · 1D6(카드의 스페셜 단추) · D66(낮은 눈이 십의 자리) — 합계 없이 눈만
 const nd = (title, n, dn) => post(`${TPL}${field('title', title)}${n ? dlist(n) : ''}${field('dn', n ? dn : '굴릴 주사위 없음')}`);

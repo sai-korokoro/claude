@@ -299,7 +299,11 @@ def fold_banner(name, attr):
 
 
 def qfield(label, key, hint='', say='', tall=False):
-    """배경 항목: ⚜이름 (힌트) · 🖼 그림 주소 열기 · 💬 채팅에(say = 단추 이름) / 글 / (열면) 그림 주소."""
+    """배경 항목: ⚜이름 (힌트) / 글. 채팅 카드가 있는 항목(say = 단추 이름 — 진정한 모습 · 주권)만 🖼 그림 주소 열기 · 💬 채팅에 / (열면) 그림 주소.
+    혼의 특기 · 진정한 모습의 글은 본 시트 카드(혼의 특기 판정 · 진정한 모습 💬) 아래에 붙는다."""
+    if not say:
+        return (f'<div class="q{" tl" if tall else ""}"><b><i class="fl">&#x269C;</i>{label}</b>{f"<small>{hint}</small>" if hint else ""}'
+                f'<textarea class="tx{" tall" if tall else ""}" name="attr_bg_{key}" title="{label}"></textarea></div>')
     # 🖼 체크칸은 그림 주소 줄보다 앞의 형제(열면 주소 줄이 보이게) — 아이콘 자리에 투명하게 겹친다
     tools = (f'<input type="checkbox" class="qio" name="attr_ui_img_{key}" value="1" title="그림 주소 펴기 · 접기">'
              f'<input type="hidden" class="qiv" name="attr_img_{key}" value=""><span class="qt"><span class="qim"></span>'
@@ -324,8 +328,8 @@ def background():
              + qfield('혼의 특기에 대해', 'soul', '(유래 등)') + qfield('진정한 모습에 대해', 'true', '(형상, 유래 등)', 'true')
              + qfield('주권에 대해', 'lord', '(형상, 묘사 등)', 'bglord') + '</div>')
     left2 = ('<div class="lcol2"><div class="qs">사회적 신분으로서</div>'
-             + qfield('사회적 신분에 대해', 'social', '(직업이나 신분의 상세 설정)', 'bgsocial') + qfield('외견에 대해', 'look', '(외견 연령, 패션, 머리 모양 등)', 'bglook')
-             + qfield('생활에 대해', 'life', '(일상 생활, 사는 장소 등)', 'bglife') + qfield('기타', 'etc', '', 'bgetc') + '</div>')
+             + qfield('사회적 신분에 대해', 'social', '(직업이나 신분의 상세 설정)') + qfield('외견에 대해', 'look', '(외견 연령, 패션, 머리 모양 등)')
+             + qfield('생활에 대해', 'life', '(일상 생활, 사는 장소 등)') + qfield('기타', 'etc', '') + '</div>')
     right2 = ('<div class="rcol"><div class="qs">개인사</div>' + plain('태어난 시대', 'bg_era')
               + plain('마법사가 된 나이', 'bg_age', '<label class="wlc born"><span>선천적</span><input type="checkbox" name="attr_bg_born" value="1"><span class="bx"></span></label>')
               + qfield('사건', 'event', '(마법사가 된 계기, 자신을 변화시킨 사건 등)', tall=True)

@@ -195,7 +195,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('mp', '5'); s.set('mp_max', '6'); await s.settle();
   s.click('aid', sp[3]); await s.settle();
   eq('aid: charge −1, mana +1', g(s, `${sp[3]}_charge`, 'mp'), ['1', '6']);
-  eq('aid card', L().macro.includes('{{fx=충전 마소 1 → 【마력】 5 → 6 / 6}}'), true);
+  eq('aid: no chat card', s.rolls.some(r => /에이드/.test(r.macro)), false);
   const nr = s.rolls.length; s.click('aid', sp[3]); await s.settle();
   eq('aid at max: nothing', [g(s, `${sp[3]}_charge`)[0], s.rolls.length], ['1', nr]);
   // 괴완: 주문 판정은 주사위 3개 · 합계 없음
@@ -389,10 +389,9 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('sheet_type', 'pc'); await s.settle();
 
   // ════════ 6단계: 배경 · 시나리오 · NPC · 핸드아웃 ════════
-  s.set('social', '여고생'); s.set('bg_social', '대도서관 근처 여고에 다닌다.'); s.set('img_social', 'https://i.example.com/a'); s.click('bgsocial'); await s.settle();
-  has('background card: label · field, text, image (#.png added)', L().macro, '{{title=사회적 신분 · 여고생}} {{bg=대도서관 근처 여고에 다닌다.}} {{img=[ㅤ](https://i.example.com/a#.png)}}');
-  s.set('bg_lord', '은빛 깃털 책'); s.click('bglord'); await s.settle();
-  has('lord card', L().macro, '{{title=주권}} {{bg=은빛 깃털 책}}');
+  eq('background: only lord and true form have card · image tools', [/name="act_bg(social|look|life|etc)"/.test(HTML), /name="attr_img_(name|soul|social|look|life|etc|event|rel)"/.test(HTML)], [false, false]);
+  s.set('bg_lord', '은빛 깃털 책'); s.set('img_lord', 'https://i.example.com/a'); s.click('bglord'); await s.settle();
+  has('lord card: text, image (#.png added)', L().macro, '{{title=주권}} {{bg=은빛 깃털 책}} {{img=[ㅤ](https://i.example.com/a#.png)}}');
   s.set('true_form', '은빛 날개'); s.set('true_eff', '마력 해방'); s.set('bg_true', '등에서 날개가 돋았다.'); s.set('true_1', '1'); s.click('true'); await s.settle();
   has('true form card with background text', L().macro, '{{title=진정한 모습 · 은빛 날개}} {{fx=효과 — 마력 해방}} {{bg=등에서 날개가 돋았다.}}');
   s.set('sheet_type', 'enemy'); await s.settle();
@@ -416,11 +415,14 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.dice.push(3, 5); s.click('tscene'); await s.settle();
   eq('scene table 2D6 → row 8 · small number, no 2D6', [L().computed.ttot, L().computed.tres, L().macro.includes('{{tsm=1}} {{title=장면 표}}'), /sub=/.test(L().macro)], [8, TBL.scene.rows['8'], true, false]);
   s.dice.push(6); s.click('tfumble'); await s.settle();
-  eq('fumble table 1D6 (card button target)', [L().computed.tres, /t2=/.test(L().macro)], [TBL.fumble.rows['6'], false]);
+  eq('fumble table 1D6 (card button target) · small, no 1D6', [L().computed.tres, /t2=/.test(L().macro), /tsm=1/.test(L().macro), /sub=/.test(L().macro)], [TBL.fumble.rows['6'], false, true, false]);
   for (const [b, k] of [['tcond', 'cond'], ['tfate', 'fate']]) { s.dice.push(2); s.click(b); await s.settle(); eq(`${k} table`, L().computed.tres, TBL[k].rows['2']); }
+  eq('fate small · cond keeps dice', /tsm=1/.test(L().macro), true);
+  s.dice.push(2); s.click('tcond'); await s.settle();
+  eq('condition table keeps dice and 1D6', [/tsm=1/.test(L().macro), L().macro.includes('{{sub=1D6}}')], [false, true]);
   s.set('sheet_type', 'enemy'); const nn = s.addRow('npcs', { name: '사서 레이' }); await s.settle();
   s.dice.push(6, 6); s.click('ev', nn); await s.settle();
-  eq('npc event table: target in the subtitle', [L().macro.includes('{{title=사건표}} {{sub=2D6 · 목표 사서 레이}}'), L().computed.tres], [true, TBL.event.rows['12']]);
+  eq('npc event table: target in the subtitle', [L().macro.includes('{{tsm=1}} {{title=사건표}} {{sub=목표 사서 레이}}'), L().computed.tres], [true, TBL.event.rows['12']]);
   s.set('sheet_type', 'pc');
   s.set('nd_n', '3'); s.click('nd'); await s.settle();
   eq('nD6: 3 dice listed', [L().macro.includes('{{title=3D6}}'), (L().macro.match(/\{\{q\d+=\[\[1d6\]\]\}\}/g) || []).length], [true, 3]);
