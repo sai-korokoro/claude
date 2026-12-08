@@ -470,10 +470,10 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .jr .bo[value="0"] + button[type=action].dic,.mg .jr .bo[value=""] + button[type=action].dic{display:none}
 .mg .jr button[type=action].dic{width:13px;height:13px;border-width:1.2px}
 .mg .jr .jrs{display:flex;align-items:center;justify-content:center;gap:3px}
-.mg .jr .jrs .rt{min-width:16px;font:700 15px var(--sans);text-align:center}
-.mg .jr .jrs .rw[value="1"] ~ .rt{text-decoration:underline}
+.mg .jr .jrs .rtv{min-width:16px;font:700 15px var(--sans);text-align:center}
+.mg .jr .jrs .rw[value="1"] ~ .rtv{text-decoration:underline}
 .mg .jr .jrs .rn{display:none;color:var(--sub);font-size:11.5px}
-.mg .jr .jrs .rv[value=""] ~ .rt,.mg .jr .jrs .rv[value=""] ~ button[type=action].dic{display:none}
+.mg .jr .jrs .rv[value=""] ~ .rtv,.mg .jr .jrs .rv[value=""] ~ button[type=action].dic{display:none}
 .mg .jr .jrs .rv[value=""] ~ .rn{display:inline}
 .mg .jr button[type=action].bub{margin:0 0 3px}
 .mg .jr .jm{grid-column:3/-1}

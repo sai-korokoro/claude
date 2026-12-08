@@ -231,7 +231,7 @@ def archetype_row():
             '<input type="text" name="attr_skill" title="특기 (종령은 쉼표로 여러 개)"><input type="text" name="attr_lv" maxlength="2" title="레벨">'
             + effs +
             '<span class="jrs"><input type="hidden" class="rv" name="attr_res_t" value=""><input type="hidden" class="rw" name="attr_res_w" value="0">'
-            '<span class="rt" name="attr_res_t"></span><button type="action" class="dic" name="act_resist" title="저항 — 주문의 지정특기에 대해 2D6"></button><span class="rn">&mdash;</span></span>'
+            '<span class="rtv" name="attr_res_t"></span><button type="action" class="dic" name="act_resist" title="저항 — 주문의 지정특기에 대해 2D6"></button><span class="rn">&mdash;</span></span>'
             '<button type="action" class="bub" name="act_spec" title="원형 스펙을 채팅에"></button>'
             '<div class="jm"><textarea class="tx" name="attr_memo" title="메모 (탈것 · 선도자 등)"></textarea></div></div>')
 
