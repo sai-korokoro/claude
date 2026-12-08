@@ -53,7 +53,7 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('sk_song2_got', '0'); s.set('gap_3', '0'); s.set('sk_star2_got', '1'); await s.settle();
   eq('star → dark without gap 0: far', g(s, 'sk_dark2_t', 'sk_beast2_t'), ['12', '7']);
   s.set('gap_0', '1'); await s.settle();
-  eq('gap 0 wraps star ↔ dark', g(s, 'sk_dark2_t', 'sk_dream2_t', 'sk_dark4_t'), ['6', '8', '8']);
+  eq('gap 0 does not connect dark and star (rulebook 1.09.01)', g(s, 'sk_dark2_t', 'sk_dream2_t', 'sk_beast2_t'), ['12', '12', '7']);
   s.set('gap_0', '0'); s.set('sk_star2_got', '0'); s.set('sk_song2_got', '1'); s.set('gap_3', '1'); s.set('gap_4', '1'); await s.settle();
   eq('same as mockup (song 2 · gaps 3 4)', g(s, 'sk_star2_t', 'sk_dream2_t', 'sk_dark2_t'), ['10', '6', '8']);
 
@@ -216,6 +216,8 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set(`${sp[6]}_name`, '황금률'); s.dice.push(3, 4); s.click('rforce12'); await s.settle();
   eq('golden rule: 7 → gold', [L().computed.gold, L().computed.col, L().computed.tags], [1, 7, 1]);
   s.set(`${sp[6]}_name`, '화현'); s.set('soul', '빛'); await s.settle(); s.dice.push(3, 5); s.click('rforce12'); await s.settle();
+  eq('kagen: soul skill is not the own domain', L().computed.hwa, 0);
+  s.set('own_dom', '3'); await s.settle(); s.dice.push(3, 5); s.click('rforce12'); await s.settle();
   eq('kagen: own domain number (force = 3) → mana', [L().computed.hwa, L().macro.includes('{{hwad=힘}}')], [1, true]);
   s.dice.push(2, 5); s.click('rforce12'); await s.settle();
   eq('kagen: no 3', L().computed.hwa, 0);

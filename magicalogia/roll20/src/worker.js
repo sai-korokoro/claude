@@ -19,15 +19,15 @@ const SK = [['황금', '대지', '숲', '길', '바다', '정적', '비', '폭�
   ['추억', '수수께끼', '거짓', '불안', '잠', '우연', '환각', '광기', '기도', '희망', '미래'],
   ['심연', '부패', '배신', '방황', '나태', '왜곡', '불행', '바보', '악의', '절망', '죽음']];
 const CELLS = DOM.flatMap((d, f) => SK[f].map((_, r) => ({ id: `sk_${d}${r + 2}`, f, r })));
-const GAPS = [0, 1, 2, 3, 4, 5].map(g => `gap_${g}`);       // 갭 g = g 번째 영역 왼쪽, 0 = 별 왼쪽(칠하면 별 ↔ 어둠 이어짐)
+const GAPS = [0, 1, 2, 3, 4, 5].map(g => `gap_${g}`);       // 갭 g = g 번째 영역 왼쪽, 0 = 별 왼쪽(어둠 영역이 칠함 — 거리에는 안 씀)
 const SK_ATTRS = [...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), ...GAPS, 'special_at', 'fumble_at', 'misfortune_n', 'scars'];
 
-// 영역 a → b 가로 거리: 칠한 갭을 건너면 1, 아니면 2. 별 왼쪽 갭(0)을 칠하면 별 ↔ 어둠이 1 로 이어져 반대로 돌아갈 수 있다
+// 영역 a → b 가로 거리: 칠한 갭을 건너면 1, 아니면 2.
+// 별 왼쪽 갭(0)은 「어둠」 영역 캐릭터가 칠하는 자리일 뿐, 어둠과 별이 그 갭으로 이어지지는 않는다 (룰북 1.09.01) → 거리에 쓰지 않음
 function hcost(a, b, G) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
   let d = 0;
   for (let g = lo + 1; g <= hi; g++) d += G[g] ? 1 : 2;
-  if (G[0]) { let w = 1; for (let g = 1; g <= lo; g++) w += G[g] ? 1 : 2; for (let g = hi + 1; g <= 5; g++) w += G[g] ? 1 : 2; d = Math.min(d, w); }
   return d;
 }
 // 목표치 = 5 + (가장 가까운 습득 특기까지 세로 1 · 가로 hcost), 최대 12. 습득 특기가 하나도 없으면 빈칸
@@ -60,7 +60,7 @@ const SEC = { spells: ['name', 'type', 'skill', 'cost', 'target', 'charge', 'sea
   yspells: ['name', 'type', 'skill', 'cost', 'target', 'seal', 'eff', 'jg', 'jgd', 'img', 'auto'], leaders: ['name', 'mp', 'seal', 'host'] };
 const STAT_KEYS = ['atk', 'def', 'src'];
 const BASE = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'wl_ill', 'opt_easy', 'opt_inf',
-  'mp', 'mp_max', 'mp_tmp', 'soul', 'org', 'seal_n', ...SK_ATTRS, ...ANC_ATTRS];
+  'mp', 'mp_max', 'mp_tmp', 'soul', 'own_dom', 'org', 'seal_n', ...SK_ATTRS, ...ANC_ATTRS];
 const findSkill = name => { const n = String(name || '').replace(/[《》〈〉<>\s]/g, ''); return n ? CELLS.find(c => SK[c.f][c.r] === n) || null : null; };
 const digits = s => { const m = String(s || '').match(/\d+/); return m ? +m[0] : 0; };
 const typeOf = v => v.sheet_type || 'pc';
@@ -106,8 +106,8 @@ function fxOf(v, R) {
   return o;
 }
 const targetsOf = (v, F) => targets(v, { half: F.half, mods: F.mods });
-// 자기 영역 = 혼의 특기가 있는 영역 (화현)
-const ownDom = v => { const c = findSkill(v.soul); return c ? c.f : -1; };
+// 자기 영역 = 특기 리스트 머리줄에서 동그라미 친 영역 (화현). 혼의 특기는 이름이 같아도 66 특기와 별개라 쓰지 않는다
+const ownDom = v => { const d = num(v.own_dom); return d >= 1 && d <= 6 ? d - 1 : -1; };
 
 // ── 다시 계산: 능력치 최종치 · 목표치 · 관계 갈래와 상흔 · 해방 칸 · 특약 · 충전 한도 · 장서 줄 표시 · 봉인 고르기 · 금서의 마력
 function recalc() {

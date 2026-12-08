@@ -210,7 +210,13 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .sk{display:flex;flex-direction:column;border:3px solid var(--ink)}
 .mg .skg{display:grid;grid-template-columns:24px repeat(6,7px minmax(0,1fr));grid-template-rows:33px repeat(11,28px)}
 .mg .skg .no{background:var(--ink);color:var(--paper);font:500 11px/28px var(--sans);text-align:center}
-.mg .fh{position:relative;background:var(--ink);color:var(--paper);font:700 18px/33px var(--serif);text-align:right;padding-right:10px;white-space:nowrap}
+.mg .fh,.mg label.fh{position:relative;display:block;width:auto;margin:0;background:var(--ink);color:var(--paper);font:700 18px/33px var(--serif);text-align:right;padding:0 10px 0 0;white-space:nowrap;cursor:pointer}
+/* own domain: a ring around the chosen domain name (rulebook: circle the domain mark) */
+.mg label.fh input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.mg label.fh .dn{display:inline-block;padding:0 6px;line-height:25px;border:1.5px solid transparent;border-radius:50%}
+.mg label.fh input:checked ~ .dn{border-color:var(--paper)}
+.mg label.fh:hover .dn{border-color:var(--sub)}
+.mg .skg input.none{display:none}
 .mg .fh .scr{display:none;position:absolute;left:8px;top:0;color:var(--paper);opacity:.32;transform:rotate(-9deg);letter-spacing:.08em;pointer-events:none}
 /* gap: striped column, inked when filled (one attribute per gap, a label on every row) */
 .mg label.gap{display:block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer;border-bottom:1px solid var(--line)}

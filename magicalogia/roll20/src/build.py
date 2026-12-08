@@ -33,8 +33,8 @@ DOMAINS = [
 
 
 def gap(g):
-    """갭 g = g 번째 영역 왼쪽 (0 = 별 왼쪽 — 칠하면 어둠과 이어짐). 줄마다 같은 속성이라 위아래로 이어져 보인다."""
-    tip = '갭 — 눌러서 칠하기 · 지우기' + (' (칠하면 별과 어둠이 이어짐)' if g == 0 else '')
+    """갭 g = g 번째 영역 왼쪽 (0 = 별 왼쪽 — 「어둠」 영역이 칠하는 자리, 어둠과 별이 이어지지는 않음). 줄마다 같은 속성이라 위아래로 이어져 보인다."""
+    tip = '갭 — 눌러서 칠하기 · 지우기' + (' (어둠 영역이 칠하는 자리 — 어둠과 별이 이어지지는 않음)' if g == 0 else '')
     return f'<label class="gap"><input type="checkbox" name="attr_gap_{g}" value="1" title="{tip}"><span></span></label>'
 
 
@@ -42,7 +42,10 @@ def skills():
     """특기 리스트 66칸: 머리줄(모서리 · 갭 · 영역 …) + 11줄(번호 · 갭 · 칸 …).
     칸 = 습득 체크(이름에 동그라미) · 불운 체크(불운 수가 있을 때 고르기, 체크되면 「불」) · 이름(판정) · 목표치.
     _f = 워커가 쓰는 표시 깃발 (j = 원형이 가진 특기 · m = 장서 수정이 붙은 목표치)."""
-    out = ['<div class="no"></div>' + ''.join(gap(i) + f'<div class="fh k{i + 1}"><span class="scr">상흔</span>{name}</div>' for i, (_, name, _) in enumerate(DOMAINS))]
+    # 머리줄 영역 이름 = 자기 영역 고르기 (룰북 1.09.01 「분야의 마크에 ○」 — 누른 영역에 동그라미)
+    out = ['<div class="no"><input type="radio" class="none" name="attr_own_dom" value="" checked></div>'
+           + ''.join(gap(i) + f'<label class="fh k{i + 1}" title="자기 영역으로 (동그라미)"><input type="radio" name="attr_own_dom" value="{i + 1}"><span class="scr">상흔</span><span class="dn">{name}</span></label>'
+                     for i, (_, name, _) in enumerate(DOMAINS))]
     for r in range(2, 13):
         line = f'<div class="no">{r}</div>'
         for i, (key, _, names) in enumerate(DOMAINS):
