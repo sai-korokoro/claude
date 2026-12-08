@@ -44,7 +44,7 @@ A Korean community sheet for Magicalogia. It is a new sheet with its own field n
 - Archetype management under the logo: state, permanent, skills, level, block (click to take damage or heal), boost dice and the resistance roll against a spell's designated skill (with ward).
 
 **Chat cards** (`magicalogia` roll template, sent with Custom Roll Parsing)
-- Skill and magic rolls show the dice, the total, the target, doublets in the domain color, golden rule, kaika, fumble and special. A fumble card has a button for the fumble table, a special card a button for 1D6.
+- Skill and magic rolls show the dice, the total, the target, doublets in the domain color, golden rule, manifestation (mana from the own domain's die), fumble and special. A fumble card has a button for the fumble table, a special card a button for 1D6.
 - Mana decision shows the dice and the new mana. Anchors, archetypes, true form and lord post their text (true form and lord with an image address where given).
 - Tables: scene, fumble, condition, event and fate change, random skill (all domains or one domain), nD6 and D66.
 
