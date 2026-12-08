@@ -59,10 +59,11 @@ const DOM_KO = ['별', '짐승', '힘', '노래', '꿈', '어둠'];
 const ANC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ANC_ATTRS = ANC.flatMap(i => ['use', 'name', 'fate', 'att', 'set', 'want'].map(f => `anc${i}_${f}`));
 const SEC = { spells: ['name', 'type', 'skill', 'cost', 'target', 'charge', 'seal', 'eff', 'jg', 'jgd', 'img', 'dan'],
-  yspells: ['name', 'type', 'skill', 'cost', 'target', 'seal', 'eff', 'jg', 'jgd', 'img', 'auto'], leaders: ['name', 'mp', 'seal', 'host'] };
+  yspells: ['name', 'type', 'skill', 'cost', 'target', 'seal', 'eff', 'jg', 'jgd', 'img', 'auto'], leaders: ['name', 'mp', 'seal', 'host'],
+  archetypes: ['st', 'perm', 'name', 'skill', 'lv', 'blk', 'add', 'bst', 'cast', 'ward', 'mana', 'plus', 'minus', 'sg', 'memo', 'dmg'] };
 const STAT_KEYS = ['atk', 'def', 'src'];
 const BASE = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'wl_ill', 'opt_easy', 'opt_inf',
-  'mp', 'mp_max', 'mp_tmp', 'soul', 'own_dom', 'join_on', 'org', 'seal_n', ...SK_ATTRS, ...ANC_ATTRS];
+  'mp', 'mp_max', 'mp_tmp', 'soul', 'own_dom', 'join_on', 'org', 'seal_n', 'jk_sp', ...SK_ATTRS, ...ANC_ATTRS];
 const findSkill = name => { const n = String(name || '').replace(/[《》〈〉<>\s]/g, ''); return n ? CELLS.find(c => SK[c.f][c.r] === n) || null : null; };
 const digits = s => { const m = String(s || '').match(/\d+/); return m ? +m[0] : 0; };
 const typeOf = v => v.sheet_type || 'pc';
@@ -70,8 +71,8 @@ const typeOf = v => v.sheet_type || 'pc';
 // 반복 줄의 칸을 모두 모은다. 줄 차례는 Roll20 의 _reporder_ (Modify 로 옮긴 차례) → 나머지는 만든 차례
 function gather(extra, cb) {
   const secs = Object.keys(SEC);
-  getSectionIDs('spells', a => getSectionIDs('yspells', b => getSectionIDs('leaders', c => {
-    const ids = { spells: a, yspells: b, leaders: c };
+  getSectionIDs('spells', a => getSectionIDs('yspells', b => getSectionIDs('leaders', c => getSectionIDs('archetypes', d => {
+    const ids = { spells: a, yspells: b, leaders: c, archetypes: d };
     const keys = [...BASE, ...extra, ...secs.map(k => `_reporder_repeating_${k}`), ...secs.flatMap(k => ids[k].flatMap(id => SEC[k].map(f => `repeating_${k}_${id}_${f}`)))];
     getAttrs(keys, v => {
       const R = {};
@@ -82,7 +83,7 @@ function gather(extra, cb) {
       });
       cb(v, R);
     });
-  })));
+  }))));
 }
 
 // ── 장서 데이터 중 시트가 알아서 반영하는 장비 마법 (이름이 같고 타입이 장비이며 켜져 있을 때)
@@ -110,9 +111,29 @@ function fxOf(v, R) {
     ['atk', 'def', 'src', 'beast', 'trueX', 'gold', 'hwa', 'tyak', 'reset', 'half', 'join'].forEach(k => { if (a[k]) o[k] += a[k]; });
   });
   if (!o.join && joinAvail(v, R) && on1(v.join_on)) o.join = 1;
+  o.extra = arcHeld(R);
   return o;
 }
-const targetsOf = (v, F) => targets(v, { half: F.half, mods: F.mods, join: F.join });
+const targetsOf = (v, F) => targets(v, { half: F.half, mods: F.mods, join: F.join, extra: F.extra });
+
+// ── 원형: 특기는 쉼표로 여럿(종령), 영역 = 첫 특기의 영역. 「상시」 + 「소환중」 원형의 특기는 가진 것으로 (목표치 출발점, 이름에 점선 동그라미)
+const ARC_ST = ['미소환', '소환중', '파괴됨', '소멸함'];
+const arcSkills = r => String(r.skill || '').split(/[,，·、]/).map(findSkill).filter(Boolean);
+const arcHeld = R => R.archetypes.filter(r => on1(r.perm) && r.st === '1').flatMap(arcSkills);
+// 저항 목표치 = 5 + 원형 특기에서 주문 지정특기까지 거리 (원형 영역 양옆 갭은 칠한 것으로), 최대 12.
+// 【워드X】: 주문 지정특기가 원형 영역이면 X 와 견줘 낮은 쪽 (워드로 낮아지면 밑줄)
+function resist(r, sp) {
+  const ss = arcSkills(r), b = findSkill(sp);
+  if (!ss.length || !b) return null;
+  const A = ss[0].f, G = [0, 0, 0, 0, 0, 0]; G[A] = 1; G[(A + 1) % 6] = 1;
+  let t = Math.min(12, 5 + Math.min(...ss.map(a => Math.abs(a.r - b.r) + hcost(a.f, b.f, G, false)))), w = 0;
+  const wd = num(r.ward);
+  if (wd && A === b.f && wd < t) { t = wd; w = 1; }
+  return { t, w };
+}
+const hpOf = r => Math.min(5, num(r.blk));
+const EFX = [['blk', '블록'], ['add', '추가 대미지'], ['bst', '부스트'], ['cast', '캐스트'], ['ward', '워드'], ['mana', '마나'], ['plus', '플러스'], ['minus', '마이너스'], ['sg', '스펠 가드']];
+const efxTxt = r => EFX.filter(([k]) => (k === 'cast' ? on1(r[k]) : String(r[k] || '').trim())).map(([k, n]) => `【${n}${k === 'cast' ? '' : String(r[k]).trim()}】`).join(' ');
 // 자기 영역 = 특기 리스트 머리줄에서 동그라미 친 영역 (화현). 혼의 특기는 이름이 같아도 66 특기와 별개라 쓰지 않는다
 const ownDom = v => { const d = num(v.own_dom); return d >= 1 && d <= 6 ? d - 1 : -1; };
 
@@ -125,7 +146,8 @@ function recalc() {
     STAT_KEYS.forEach(k => { out[`${k}_bonus`] = sign(b[k]); out[`${k}_final`] = String(Math.max(0, num(v[k]) + b[k])); });
     out.src_cap = String(Math.min(7, Math.max(0, num(v.src) + b.src)));
     const T = targetsOf(v, F);
-    CELLS.forEach(c => { out[`${c.id}_t`] = String(T[c.id].t); out[`${c.id}_f`] = T[c.id].mod ? 'm' : ''; });
+    const held = new Set(F.extra.map(c => c.id));
+    CELLS.forEach(c => { out[`${c.id}_t`] = String(T[c.id].t); out[`${c.id}_f`] = (held.has(c.id) ? 'j' : '') + (T[c.id].mod ? 'm' : ''); });
     gapsOf(v).forEach((x, g) => { out[`gap_${g}`] = String(x); });
     out.join_avail = joinAvail(v, R) ? '1' : '0';
     // 불운 고르기: 불운 수가 체크한 칸 수보다 많으면 칸마다 불운 체크칸이 열린다
@@ -151,13 +173,23 @@ function recalc() {
     }));
     // 봉인 고르기: 봉인 수가 봉인한 마법 수보다 많으면 소환 · 주문 줄마다 봉 칸이 열린다
     out.seal_pick = num(v.seal_n) > [...R.spells, ...R.yspells].filter(r => on1(r.seal)).length ? '1' : '0';
+    // 원형: 사역 수(소환중) / 근원력 · 내구력 ◆ · 부스트 🎲 · 저항 목표치. 예행자는 소환 장서가 있을 때만 원형 관리
+    const jon = R.archetypes.filter(r => r.st === '1' && r.name.trim()).length;
+    out.jk_on = String(jon); out.jk_over = jon > num(out.src_cap) ? '1' : '0';
+    out.jk_show = typeOf(v) !== 'apprentice' || R.yspells.some(r => r.type === 'summon' && r.name.trim()) ? '1' : '0';
+    R.archetypes.forEach(r => {
+      const bl = hpOf(r), res = resist(r, v.jk_sp);
+      out[`${r.p}hp_n`] = String(bl); out[`${r.p}hp_rem`] = String(Math.max(0, bl - num(r.dmg)));
+      out[`${r.p}bst_on`] = num(r.bst) > 0 ? '1' : '0';
+      out[`${r.p}res_t`] = res ? String(res.t) : ''; out[`${r.p}res_w`] = res && res.w ? '1' : '0';
+    });
     out.dan_sum_list = lead.length ? `${lead.map(d => num(d.mp)).join(' + ')} =` : '';
     out.dan_sum = lead.length ? String(lead.reduce((a, d) => a + num(d.mp), 0)) : '';
     setAttrs(out, { silent: true });
   });
 }
 const RECALC_ON = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'opt_easy', 'opt_inf', 'mp', 'mp_max', 'mp_tmp', 'seal_n',
-  ...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), 'own_dom', 'join_on', 'special_at', ...ANC.flatMap(i => [`anc${i}_fate`, `anc${i}_att`])];
+  ...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), 'own_dom', 'join_on', 'jk_sp', 'special_at', ...ANC.flatMap(i => [`anc${i}_fate`, `anc${i}_att`])];
 on([...RECALC_ON.map(k => `change:${k}`), ...Object.keys(SEC).flatMap(k => [`change:repeating_${k}`, `remove:repeating_${k}`])].join(' '), recalc);
 
 // 불운 수가 0 이 되면 불운 체크를, 봉인 수가 0 이 되면 봉인한 마법을 모두 푼다
@@ -364,6 +396,40 @@ on('clicked:repeating_spells:aid', e => {
     if (ch <= 0 || mp >= max) return;
     setAttrs({ [`${row}charge`]: String(ch - 1), mp: String(mp + 1) });
     post(`${TPL}${field('title', `에이드 · 《${String(v[`${row}name`] || '').trim() || '—'}》`)}${field('fx', `충전 마소 1 → 【마력】 ${mp} → ${mp + 1} / ${max}`)}`);
+  });
+});
+
+// ── 원형: 내구력 ◆ (찬 칸 누르면 거기부터 대미지, 빈 칸 누르면 거기까지 회복 · 다 깎이면 소멸함, 회복하면 소환중) · 부스트 nD6 · 저항 · 스펙 💬
+// 주사위 여러 개(쉼표로, 합계 없음): q1~q10
+const dlist = n => Array.from({ length: Math.max(0, Math.min(10, n)) }, (_, i) => ` {{q${i + 1}=[[1d6]]}}`).join('');
+[1, 2, 3, 4, 5].forEach(k => on(`clicked:repeating_archetypes:hp${k}`, e => {
+  const row = rowOf(e, 'archetypes'); if (!row) return;
+  getAttrs([`${row}blk`, `${row}dmg`, `${row}st`], v => {
+    const bl = Math.min(5, num(v[`${row}blk`])), rem = Math.max(0, bl - num(v[`${row}dmg`])), nr = k - 1 < rem ? k - 1 : k, dmg = bl - nr, out = { [`${row}dmg`]: String(dmg) };
+    if (bl && dmg >= bl) out[`${row}st`] = '3'; else if (v[`${row}st`] === '3') out[`${row}st`] = '1';
+    setAttrs(out);
+  });
+}));
+on('clicked:repeating_archetypes:boost', e => {
+  const row = rowOf(e, 'archetypes'); if (!row) return;
+  getAttrs([`${row}name`, `${row}bst`], v => {
+    const n = Math.min(10, num(v[`${row}bst`])); if (!n) return;
+    post(`${TPL}${field('title', `《${String(v[`${row}name`] || '').trim() || '—'}》 부스트`)}${field('sub', `${n}D6`)}${dlist(n)}${field('dn', '공격 · 방어 주사위 중 한쪽에 더함')}`);
+  });
+});
+on('clicked:repeating_archetypes:resist', e => {
+  const row = rowOf(e, 'archetypes'); if (!row) return;
+  gather(CTX, (v, R) => {
+    const r = R.archetypes.find(x => x.p === row), res = r && resist(r, v.jk_sp); if (!res) return;
+    check(v, { gold: 0, hwa: 0 }, { title: `《${r.name.trim() || '—'}》`, sub: `목표치 ${res.t}${res.w ? ' · 워드' : ''}`, target: res.t });
+  });
+});
+on('clicked:repeating_archetypes:spec', e => {
+  const row = rowOf(e, 'archetypes'); if (!row) return;
+  gather([], (v, R) => {
+    const r = R.archetypes.find(x => x.p === row); if (!r) return;
+    const bl = hpOf(r), dn = [ARC_ST[num(r.st)] || '', on1(r.perm) && '상시', bl && `내구력 ${Math.max(0, bl - num(r.dmg))} / ${bl}`].filter(Boolean).join(' · ');
+    post(`${TPL}${field('title', `《${r.name.trim() || '—'}》`)}${field('sub', `레벨 ${r.lv.trim() || '—'} · ${r.skill.trim() || '—'}`)}${field('dn', dn)}${field('fx', efxTxt(r) || '이펙트 없음')}${field('bg', r.memo)}`);
   });
 });
 

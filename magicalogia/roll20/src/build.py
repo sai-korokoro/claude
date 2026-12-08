@@ -208,6 +208,55 @@ def chg_css():
     return '\n'.join(out)
 
 
+# 원형 이펙트: (속성 꼬리, 이름). 블록 = 내구력 ◆ · 부스트 = 🎲 nD6 · 캐스트 = 체크
+EFFECTS = [('blk', '블록'), ('add', '추가 대미지'), ('bst', '부스트'), ('cast', '캐스트'), ('ward', '워드'), ('mana', '마나'), ('plus', '플러스'), ('minus', '마이너스'), ('sg', '스펠 가드')]
+ARC_STATES = [('0', '미소환'), ('1', '소환중'), ('2', '파괴됨'), ('3', '소멸함')]
+HP_MAX = 5                # 블록 내구력 ◆ 상한
+
+
+def archetype_row():
+    """원형 한 줄: 상태 · 상시 · 이름 · 특기(종령은 쉼표로 4개까지) · 레벨 · 이펙트 9종 · 저항 목표치 🎲 · 💬 / 메모.
+    워커가 맞추는 칸: hp_n(◆ 수 = 블록, 5까지) · hp_rem(남은 내구력) · res_t(저항 목표치) · res_w(워드로 낮춤) · bst_on."""
+    st = '<select class="jst" name="attr_st" title="상태">' + ''.join(f'<option value="{v}"{" selected" if v == "0" else ""}>{n}</option>' for v, n in ARC_STATES) + '</select>'
+    num = lambda k, n: f'<input type="text" class="c ef" name="attr_{k}" maxlength="2" inputmode="numeric" title="{n}">'
+    hp = ('<span class="jb">' + num('blk', '블록') + '<span class="hp"><input type="hidden" class="hn" name="attr_hp_n" value="0"><input type="hidden" class="hr" name="attr_hp_rem" value="0">'
+          + ''.join(f'<button type="action" class="hd" name="act_hp{k}" title="내구력 {k} — 누르면 대미지 · 회복"></button>' for k in range(1, HP_MAX + 1)) + '</span></span>')
+    boost = ('<span class="jbo">' + num('bst', '부스트') + '<input type="hidden" class="bo" name="attr_bst_on" value="0">'
+             '<button type="action" class="dic" name="act_boost" title="부스트 — nD6"></button></span>')
+    cast = '<span class="c"><label class="cb"><input type="checkbox" name="attr_cast" value="1" title="캐스트"><span></span></label></span>'
+    effs = ''.join(hp if k == 'blk' else boost if k == 'bst' else cast if k == 'cast' else num(k, n) for k, n in EFFECTS)
+    return ('<div class="jr"><input type="hidden" class="stv" name="attr_st" value="0">' + st
+            + '<span class="c"><label class="cb"><input type="checkbox" name="attr_perm" value="1" title="상시 — 탈것 · 선도자처럼 드라마 장면에도 데리고 다님"><span></span></label></span>'
+            '<textarea class="tx" name="attr_name" title="원형 이름"></textarea>'
+            '<input type="text" name="attr_skill" title="특기 (종령은 쉼표로 여러 개)"><input type="text" name="attr_lv" maxlength="2" title="레벨">'
+            + effs +
+            '<span class="jrs"><input type="hidden" class="rv" name="attr_res_t" value=""><input type="hidden" class="rw" name="attr_res_w" value="0">'
+            '<span class="rt" name="attr_res_t"></span><button type="action" class="dic" name="act_resist" title="저항 — 주문의 지정특기에 대해 2D6"></button><span class="rn">&mdash;</span></span>'
+            '<button type="action" class="bub" name="act_spec" title="원형 스펙을 채팅에"></button>'
+            '<div class="jm"><textarea class="tx" name="attr_memo" title="메모 (탈것 · 선도자 등)"></textarea></div></div>')
+
+
+def archetypes():
+    """원형 관리 칸 (로고 아래 「원형 관리」로 펴고 접음): 이중선 · 오망성 원진 배경 · 사역 칸 · 주문의 지정특기 · 머리줄 · 반복 줄."""
+    cols = ['상태', '상시', '<원형', '특기', '레벨', '블록', '추가', '부스트', '캐스트', '워드', '마나', '플러스', '마이너스', '스펠', '저항', '']
+    return ('<section class="jk"><div class="jkrule"></div>'
+            '<div class="jkh"><span class="jkslot"><input type="hidden" class="jon" name="attr_jk_on" value="0"><input type="hidden" class="jsrc" name="attr_src_cap" value="0">'
+            + '<i></i>' * 7 + '</span><span class="jkc"><input type="hidden" class="jov" name="attr_jk_over" value="0">사역 <span class="n jn1" name="attr_jk_on"></span> / 근원력 <span class="n" name="attr_src_cap"></span></span>'
+            '<label class="jkr">주문의 지정특기<input type="text" name="attr_jk_sp" title="저항할 주문의 지정특기"></label></div>'
+            + hdr('jh', cols) +
+            f'<fieldset class="repeating_archetypes">{archetype_row()}</fieldset></section>')
+
+
+def arc_css():
+    """원형: 사역 칸 7개(소환중 수만큼 칠함 · 근원력 밖은 흐리게, 넘치면 빨강) · 내구력 ◆(블록 수만큼 보이고 남은 만큼 칠함)."""
+    out = [f'.mg .jkslot .jon[value="{v}"] ~ i:nth-of-type(-n+{v}){{background:var(--ink)}}' for v in range(1, 8)]
+    out += [f'.mg .jkslot .jsrc[value="{v}"] ~ i:nth-of-type(n+{v + 1}){{border-color:var(--faint)}}' for v in range(0, 7)]
+    out += [f'.mg .jkslot .jon[value="{a}"] ~ .jsrc[value="{v}"] ~ i:nth-of-type(n+{v + 1}):nth-of-type(-n+{a}){{background:var(--red);border-color:var(--red)}}' for v in range(0, 7) for a in range(v + 1, 8)]
+    out += [f'.mg .hp .hn[value="{v}"] ~ button[type=action].hd:nth-of-type(n+{v + 1}){{display:none}}' for v in range(0, HP_MAX)]
+    out += [f'.mg .hp .hr[value="{v}"] ~ button[type=action].hd:nth-of-type(-n+{v}){{background:var(--ink)}}' for v in range(1, HP_MAX + 1)]
+    return '\n'.join(out)
+
+
 def skill_foot():
     """특기 리스트 아래 띠: 혼의 특기(예행자는 일상 특기) · 세계 법칙 흉운 공간 · 펌블치 · 스페셜치."""
     num = lambda name, val, title: f'<input type="text" class="num" name="attr_{name}" value="{val}" maxlength="2" inputmode="numeric" title="{title}">'
@@ -317,7 +366,10 @@ def rolltemplate():
                             + ''.join('<i class="sheet-on"></i>' if i in pips[n] else '<i></i>' for i in range(9)) + '</span>')
     faces = ''.join(f'{{{{#rollTotal() computed::f{j} {n + 10 * pk}}}}}{face(n, pk)}{{{{/rollTotal() computed::f{j} {n + 10 * pk}}}}}'
                     for j in (1, 2, 3) for pk in (0, 1) for n in range(1, 7))
-    for key, val in {'TOT': tot, 'DBL': dbl, 'FACES': faces}.items():
+    # 주사위 여러 개 쉼표로 (q1~q10)
+    dl = '{{#q1}}<div class="sheet-rs"><span class="sheet-d6">{{q1}}</span>' + ''.join(
+        f'{{{{#q{k}}}}}<span class="sheet-pl">,</span><span class="sheet-d6">{{{{q{k}}}}}</span>{{{{/q{k}}}}}' for k in range(2, 11)) + '</div>{{/q1}}'
+    for key, val in {'TOT': tot, 'DBL': dbl, 'FACES': faces, 'DLIST': dl}.items():
         assert f'<!--@{key}-->' in t, key
         t = t.replace(f'<!--@{key}-->', val)
     return t
@@ -331,7 +383,7 @@ def optional(name):
 def build():
     html = (SRC / 'magicalogia.src.html').read_text(encoding='utf-8')
     for key, val in {
-        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(), 'MANA': mana(), 'ROW3': row3(),
+        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(), 'MANA': mana(), 'ROW3': row3(), 'ARCH': archetypes(),
         'ROLLTEMPLATE': rolltemplate(),
         'WORKER': f'<script type="text/worker">\n{optional("worker.js")}\n</script>',
     }.items():
@@ -343,6 +395,8 @@ def build():
     css = css.replace('/*@DM*/', dm_css())
     assert '/*@CHG*/' in css
     css = css.replace('/*@CHG*/', chg_css())
+    assert '/*@ARC*/' in css
+    css = css.replace('/*@ARC*/', arc_css())
     return html, css
 
 

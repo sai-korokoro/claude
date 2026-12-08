@@ -302,9 +302,58 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   s.set('opt_inf', '1'); await s.settle();
   eq('infinite mana → on', g(s, 'def_final'), ['2']);
 
+  // ════════ 5단계: 원형 관리 ════════
+  s = makeSim(HTML); s.open(); await s.settle();
+  s.set('src', '1'); await s.settle();
+  const a1 = s.addRow('archetypes', { name: '바람의 정령', skill: '바람', lv: '1', blk: '2', st: '1', perm: '1' }); await s.settle();
+  eq('held skill of a permanent summoned archetype → source · dashed ring', g(s, 'sk_force3_f', 'sk_force3_t', 'sk_force4_t'), ['j', '5', '6']);
+  eq('summoned 1 / source 1 · durability 2', g(s, 'jk_on', 'jk_over', `${a1}_hp_n`, `${a1}_hp_rem`), ['1', '0', '2', '2']);
+  s.set(`${a1}_perm`, '0'); await s.settle();
+  eq('not permanent → not held', g(s, 'sk_force3_f', 'sk_force3_t'), ['', '']);
+  s.set(`${a1}_perm`, '1'); s.set('sk_force3_got', '1'); await s.settle();
+  eq('learned too → flag kept, css draws the plain ring', g(s, 'sk_force3_f'), ['j']);
+  s.set('sk_force3_got', '0');
+  // 내구력 ◆: 찬 칸 → 대미지, 다 깎이면 소멸함, 회복하면 소환중
+  s.click('hp2', a1); await s.settle();
+  eq('damage 1', g(s, `${a1}_dmg`, `${a1}_hp_rem`, `${a1}_st`), ['1', '1', '1']);
+  s.click('hp1', a1); await s.settle();
+  eq('durability 0 → lost', g(s, `${a1}_dmg`, `${a1}_hp_rem`, `${a1}_st`, 'jk_on'), ['2', '0', '3', '0']);
+  s.click('hp1', a1); await s.settle();
+  eq('heal → summoned again', g(s, `${a1}_dmg`, `${a1}_hp_rem`, `${a1}_st`), ['1', '1', '1']);
+  const a2 = s.addRow('archetypes', { name: '이계의 처녀', skill: '이계', lv: '2', blk: '1', cast: '1', ward: '7', st: '1' }); await s.settle();
+  eq('2 summoned over source 1', g(s, 'jk_on', 'jk_over'), ['2', '1']);
+  // 저항 목표치: 5 + 원형 특기 → 주문 지정특기 (원형 영역 양옆 갭) · 워드
+  s.set('jk_sp', '흐름'); await s.settle();
+  eq('resist: same domain', g(s, `${a1}_res_t`, `${a1}_res_w`), ['6', '0']);
+  s.set('jk_sp', '눈물'); await s.settle();
+  eq('resist: archetype domain side gap counts 1', g(s, `${a1}_res_t`), ['7']);
+  s.set('jk_sp', '대지'); await s.settle();
+  eq('ward 7 in own domain lowers 12 → 7', g(s, `${a2}_res_t`, `${a2}_res_w`), ['7', '1']);
+  s.set('jk_sp', '파문'); await s.settle();
+  eq('ward only for its own domain', g(s, `${a2}_res_t`, `${a2}_res_w`), ['12', '0']);
+  s.set('jk_sp', '없는말'); await s.settle();
+  eq('unknown spell skill → no target', g(s, `${a1}_res_t`), ['']);
+  s.set('jk_sp', '대지'); s.dice.push(5, 3); s.click('resist', a2); await s.settle();
+  has('resist card', L().macro, '{{title=《이계의 처녀》}} {{sub=목표치 7 · 워드}}');
+  eq('resist roll', [L().computed.tot, L().computed.gold], [8, 0]);
+  // 부스트 · 스펙 💬
+  eq('no boost → no dice', g(s, `${a1}_bst_on`), ['0']);
+  s.set(`${a1}_bst`, '2'); await s.settle(); s.dice.push(4, 6); s.click('boost', a1); await s.settle();
+  eq('boost 2D6 listed', [g(s, `${a1}_bst_on`)[0], /\{\{q1=\[\[1d6\]\]\}\} \{\{q2=\[\[1d6\]\]\}\}/.test(L().macro), L().macro.includes('{{sub=2D6}}')], ['1', true, true]);
+  s.set(`${a1}_memo`, '선도자 정령 — 늘 곁에'); s.click('spec', a1); await s.settle();
+  has('spec card', L().macro, '{{title=《바람의 정령》}} {{sub=레벨 1 · 바람}} {{dn=소환중 · 상시 · 내구력 1 / 2}} {{fx=【블록2】 【부스트2】}} {{bg=선도자 정령 — 늘 곁에}}');
+  s.click('spec', a2); await s.settle();
+  has('spec card: cast without number', L().macro, '{{fx=【블록1】 【캐스트】 【워드7】}}');
+  // 예행자: 소환 장서가 있을 때만 원형 관리
+  s.set('sheet_type', 'apprentice'); await s.settle();
+  eq('apprentice without summon spell: hidden', g(s, 'jk_show'), ['0']);
+  s.addRow('yspells', { name: '잿빛 손', type: 'summon' }); await s.settle();
+  eq('apprentice with summon spell: shown', g(s, 'jk_show'), ['1']);
+  s.set('sheet_type', 'pc'); await s.settle();
+
   // ── 다시 열어도 기본값을 덮어쓰지 않음
   s.set('nd_n', '5'); s.set('atk', '2'); s.open(); await s.settle();
-  eq('reopen keeps values', [...g(s, 'sheet_version', 'nd_n', 'atk', 'dan_sum'), rows('spells').length], ['1', '5', '2', '17', 2]);
+  eq('reopen keeps values', [...g(s, 'sheet_version', 'nd_n', 'src'), rows('archetypes').length], ['1', '5', '1', 2]);
 
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

@@ -62,9 +62,9 @@
 .sheet-rolltemplate-magicalogia .sheet-bg{margin-top:6px;font:13px/1.6 'Nanum Myeongjo','Noto Serif KR',serif;color:#333333;white-space:pre-wrap}
 
 /* Sheet tokens. White paper, black ink, gray labels. Domain colors for doublets on the cards. Dark mode follows Roll20. */
-.mg{--paper:#ffffff;--ink:#141414;--ink2:#343434;--sub:#5e5e5e;--line:#9a9a9a;--faint:#d9d9d9;--ghost:#c4c4c4;--cell:#f2f2f2;--wave:#9a9a9a;
+.mg{--paper:#ffffff;--ink:#141414;--ink2:#343434;--red:#c62828;--sub:#5e5e5e;--line:#9a9a9a;--faint:#d9d9d9;--ghost:#c4c4c4;--cell:#f2f2f2;--wave:#9a9a9a;
   --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--serif:'Nanum Myeongjo','Noto Serif KR',serif}
-.sheet-darkmode .mg{--paper:#1b1b1b;--ink:#e8e8e8;--ink2:#c9c9c9;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--ghost:#555555;--cell:#262626;--wave:#7a7a7a}
+.sheet-darkmode .mg{--paper:#1b1b1b;--ink:#e8e8e8;--ink2:#c9c9c9;--red:#e53935;--sub:#a0a0a0;--line:#6a6a6a;--faint:#3a3a3a;--ghost:#555555;--cell:#262626;--wave:#7a7a7a}
 .mg{position:relative;box-sizing:border-box;width:830px;background:var(--paper);color:var(--ink);font:400 14.3px/1.5 var(--sans);padding:12px 9px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:12px}
 .mg *{box-sizing:border-box}
 
@@ -436,6 +436,103 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .repcontainer.editmode .itemcontrol{z-index:10}
 .mg .repcontainer.editmode .mi input.slc,.mg .repcontainer.editmode .mi input.jgc,.mg .repcontainer.editmode .mi input.uoc{pointer-events:none}
 
+/* archetypes (shown with the logo toggle, apprentices only with a summon spell): double rule, faint sigil background, slot line, table */
+.mg .jk{display:none;position:relative;isolation:isolate}
+.t-jk[value="1"] ~ .t-jks[value="1"] ~ .mg .jk{display:block}
+.t-jks[value="0"] ~ .mg label.jkt{visibility:hidden}
+/* the sigil image lives in images/ (no data addresses in the css), one gray drawing for light and dark */
+.mg .jk::before{content:"";position:absolute;left:0;top:14px;right:0;bottom:0;z-index:-1;pointer-events:none;opacity:.14;
+  background:url(https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Magicalogia/images/sigil.png) center top/800px auto no-repeat}
+.mg .jkrule{height:7px;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);margin-bottom:4px}
+.mg .jkh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 2px 6px;font-size:12.6px;color:var(--sub)}
+.mg .jkslot{display:flex;gap:3px}
+.mg .jkslot i{width:12px;height:12px;border:1px solid var(--ink);border-radius:50%}
+.mg .jkc .n{font:700 15px var(--sans);color:var(--ink)}
+.mg .jkc .jov[value="1"] ~ .jn1{color:var(--red)}
+.mg label.jkr{display:flex;align-items:baseline;gap:5px;width:auto;margin:0 0 0 auto;padding:0;font-weight:400;font-size:12.6px;color:var(--sub)}
+.mg label.jkr input[type=text]{width:70px;border-bottom:1px solid var(--ink);text-align:center;font:700 13.2px var(--sans)}
+.mg .hdr.jh,.mg .jr{grid-template-columns:64px 28px minmax(0,1fr) 60px 24px 58px 36px 50px 36px 36px 36px 36px 40px 36px 50px 14px}
+.mg .hdr.jh{align-items:end}
+.mg .hdr.jh span{white-space:normal;word-break:keep-all;line-height:1.15;letter-spacing:-.02em}
+.mg .jr{display:grid;column-gap:4px;row-gap:2px;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px 4px;font-size:13.2px}
+.mg .jr input[type=text],.mg .jr textarea,.mg .jr select{border-bottom:1px dotted var(--line)}
+.mg .jr input.c{text-align:center}
+.mg .jr select.jst{height:auto;padding:0;background-color:transparent;font-size:12.1px}
+.mg .jr select option{color:#141414;background:#ffffff}
+.mg .jr .c{display:flex;justify-content:center}
+.mg .jr input.ef{text-align:center}
+.mg .jr .jb,.mg .jr .jbo{display:flex;align-items:center;gap:3px}
+.mg .jr .jb input.ef{flex:0 0 14px}
+.mg .jr .jbo input.ef{flex:1 1 0;min-width:0}
+/* durability diamonds of the block effect: click a full one to take damage from it, an empty one to heal to it */
+.mg .jr .hp{display:flex;gap:4px;padding-left:2px}
+.mg .jr .hp button[type=action].hd{width:7px;height:7px;border:1px solid var(--ink);background:transparent;transform:rotate(45deg)}
+.mg .jr .bo[value="0"] + button[type=action].dic,.mg .jr .bo[value=""] + button[type=action].dic{display:none}
+.mg .jr button[type=action].dic{width:13px;height:13px;border-width:1.2px}
+.mg .jr .jrs{display:flex;align-items:center;justify-content:center;gap:3px}
+.mg .jr .jrs .rt{min-width:16px;font:700 15px var(--sans);text-align:center}
+.mg .jr .jrs .rw[value="1"] ~ .rt{text-decoration:underline}
+.mg .jr .jrs .rn{display:none;color:var(--sub);font-size:11.5px}
+.mg .jr .jrs .rv[value=""] ~ .rt,.mg .jr .jrs .rv[value=""] ~ button[type=action].dic{display:none}
+.mg .jr .jrs .rv[value=""] ~ .rn{display:inline}
+.mg .jr button[type=action].bub{margin:0 0 3px}
+.mg .jr .jm{grid-column:3/-1}
+.mg .jr .jm textarea{font-size:12.1px;color:var(--sub);border-bottom-color:var(--faint)}
+/* broken or lost: grayed (the state box stays readable) */
+.mg .jr .stv[value="2"] ~ :not(select),.mg .jr .stv[value="3"] ~ :not(select){opacity:.4}
+.mg .jkslot .jon[value="1"] ~ i:nth-of-type(-n+1){background:var(--ink)}
+.mg .jkslot .jon[value="2"] ~ i:nth-of-type(-n+2){background:var(--ink)}
+.mg .jkslot .jon[value="3"] ~ i:nth-of-type(-n+3){background:var(--ink)}
+.mg .jkslot .jon[value="4"] ~ i:nth-of-type(-n+4){background:var(--ink)}
+.mg .jkslot .jon[value="5"] ~ i:nth-of-type(-n+5){background:var(--ink)}
+.mg .jkslot .jon[value="6"] ~ i:nth-of-type(-n+6){background:var(--ink)}
+.mg .jkslot .jon[value="7"] ~ i:nth-of-type(-n+7){background:var(--ink)}
+.mg .jkslot .jsrc[value="0"] ~ i:nth-of-type(n+1){border-color:var(--faint)}
+.mg .jkslot .jsrc[value="1"] ~ i:nth-of-type(n+2){border-color:var(--faint)}
+.mg .jkslot .jsrc[value="2"] ~ i:nth-of-type(n+3){border-color:var(--faint)}
+.mg .jkslot .jsrc[value="3"] ~ i:nth-of-type(n+4){border-color:var(--faint)}
+.mg .jkslot .jsrc[value="4"] ~ i:nth-of-type(n+5){border-color:var(--faint)}
+.mg .jkslot .jsrc[value="5"] ~ i:nth-of-type(n+6){border-color:var(--faint)}
+.mg .jkslot .jsrc[value="6"] ~ i:nth-of-type(n+7){border-color:var(--faint)}
+.mg .jkslot .jon[value="1"] ~ .jsrc[value="0"] ~ i:nth-of-type(n+1):nth-of-type(-n+1){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="2"] ~ .jsrc[value="0"] ~ i:nth-of-type(n+1):nth-of-type(-n+2){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="3"] ~ .jsrc[value="0"] ~ i:nth-of-type(n+1):nth-of-type(-n+3){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="4"] ~ .jsrc[value="0"] ~ i:nth-of-type(n+1):nth-of-type(-n+4){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="5"] ~ .jsrc[value="0"] ~ i:nth-of-type(n+1):nth-of-type(-n+5){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="6"] ~ .jsrc[value="0"] ~ i:nth-of-type(n+1):nth-of-type(-n+6){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="7"] ~ .jsrc[value="0"] ~ i:nth-of-type(n+1):nth-of-type(-n+7){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="2"] ~ .jsrc[value="1"] ~ i:nth-of-type(n+2):nth-of-type(-n+2){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="3"] ~ .jsrc[value="1"] ~ i:nth-of-type(n+2):nth-of-type(-n+3){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="4"] ~ .jsrc[value="1"] ~ i:nth-of-type(n+2):nth-of-type(-n+4){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="5"] ~ .jsrc[value="1"] ~ i:nth-of-type(n+2):nth-of-type(-n+5){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="6"] ~ .jsrc[value="1"] ~ i:nth-of-type(n+2):nth-of-type(-n+6){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="7"] ~ .jsrc[value="1"] ~ i:nth-of-type(n+2):nth-of-type(-n+7){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="3"] ~ .jsrc[value="2"] ~ i:nth-of-type(n+3):nth-of-type(-n+3){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="4"] ~ .jsrc[value="2"] ~ i:nth-of-type(n+3):nth-of-type(-n+4){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="5"] ~ .jsrc[value="2"] ~ i:nth-of-type(n+3):nth-of-type(-n+5){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="6"] ~ .jsrc[value="2"] ~ i:nth-of-type(n+3):nth-of-type(-n+6){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="7"] ~ .jsrc[value="2"] ~ i:nth-of-type(n+3):nth-of-type(-n+7){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="4"] ~ .jsrc[value="3"] ~ i:nth-of-type(n+4):nth-of-type(-n+4){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="5"] ~ .jsrc[value="3"] ~ i:nth-of-type(n+4):nth-of-type(-n+5){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="6"] ~ .jsrc[value="3"] ~ i:nth-of-type(n+4):nth-of-type(-n+6){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="7"] ~ .jsrc[value="3"] ~ i:nth-of-type(n+4):nth-of-type(-n+7){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="5"] ~ .jsrc[value="4"] ~ i:nth-of-type(n+5):nth-of-type(-n+5){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="6"] ~ .jsrc[value="4"] ~ i:nth-of-type(n+5):nth-of-type(-n+6){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="7"] ~ .jsrc[value="4"] ~ i:nth-of-type(n+5):nth-of-type(-n+7){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="6"] ~ .jsrc[value="5"] ~ i:nth-of-type(n+6):nth-of-type(-n+6){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="7"] ~ .jsrc[value="5"] ~ i:nth-of-type(n+6):nth-of-type(-n+7){background:var(--red);border-color:var(--red)}
+.mg .jkslot .jon[value="7"] ~ .jsrc[value="6"] ~ i:nth-of-type(n+7):nth-of-type(-n+7){background:var(--red);border-color:var(--red)}
+.mg .hp .hn[value="0"] ~ button[type=action].hd:nth-of-type(n+1){display:none}
+.mg .hp .hn[value="1"] ~ button[type=action].hd:nth-of-type(n+2){display:none}
+.mg .hp .hn[value="2"] ~ button[type=action].hd:nth-of-type(n+3){display:none}
+.mg .hp .hn[value="3"] ~ button[type=action].hd:nth-of-type(n+4){display:none}
+.mg .hp .hn[value="4"] ~ button[type=action].hd:nth-of-type(n+5){display:none}
+.mg .hp .hr[value="1"] ~ button[type=action].hd:nth-of-type(-n+1){background:var(--ink)}
+.mg .hp .hr[value="2"] ~ button[type=action].hd:nth-of-type(-n+2){background:var(--ink)}
+.mg .hp .hr[value="3"] ~ button[type=action].hd:nth-of-type(-n+3){background:var(--ink)}
+.mg .hp .hr[value="4"] ~ button[type=action].hd:nth-of-type(-n+4){background:var(--ink)}
+.mg .hp .hr[value="5"] ~ button[type=action].hd:nth-of-type(-n+5){background:var(--ink)}
+
 /* auto height text fields (roll20kit/autogrow.py): the hidden mirror span and the textarea share one grid cell, field-sizing grows it while typing */
 .mg div.auto{position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:1 1 auto;align-self:stretch}
 .mg span.mir{display:block;width:100%;min-width:0;margin:0;padding:0;background:transparent;color:var(--ink);border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1.5;outline:0}
@@ -448,6 +545,8 @@ body.sheet-darkmode .mg span.mir{background-color:transparent;color:var(--ink)}
 .mg .lr2 span.mir{border-bottom-color:var(--faint)}
 .mg .mi .bx span.mir{font-size:12.6px;border-bottom-color:var(--faint)}
 .mg .mi input.jgc:checked ~ .jgr span.mir{color:var(--line)}
+.mg .jr span.mir{border-bottom:1px dotted var(--line)}
+.mg .jr .jm span.mir{font-size:12.1px;color:var(--sub);border-bottom-color:var(--faint)}
 .mg div.auto > span.mir{grid-area:1/1;display:block;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:none}
 .mg div.auto > span.mir::after{content:"."}
 .mg div.auto > textarea.at{grid-area:1/1;align-self:stretch;position:static;width:100%;height:auto;min-height:0;margin:0;overflow:hidden;resize:none;field-sizing:content}
