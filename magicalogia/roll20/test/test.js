@@ -74,13 +74,13 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   const has = (name, str, sub) => eq(name, String(str).includes(sub), true);
   s.dice.push(4, 3); s.click('rforce4'); await s.settle();
   has('skill card title · target', last().macro, '{{title=《흐름》}} {{sub=목표치 8}}');
-  eq('plain roll', last().computed, { tot: 7, col: 0, dbl: 0, gold: 0, bad: 0, btn: 0, tags: 0 });
+  eq('plain roll', last().computed, { tot: 7, col: 0, dbl: 0, gold: 0, bad: 0, btn: 0, tags: 0, hwa: 0 });
   has('computed fields first', last().macro.slice(0, 140), '{{tot=[[0]]}} {{col=[[0]]}}');
   s.set('misfortune_n', '1'); s.set('sk_force3_mis', '1'); await s.settle();
   s.dice.push(6, 6); s.click('rforce4'); await s.settle();
   has('misfortune −1 shown', last().macro, '{{modt=−1}}');
   has('misfortune note', last().macro, '{{dn=불운 −1}}');
-  eq('special on natural dice even with −1 · doublet dark', last().computed, { tot: 11, col: 6, dbl: 6, gold: 0, bad: 0, btn: 2, tags: 1 });
+  eq('special on natural dice even with −1 · doublet dark', last().computed, { tot: 11, col: 6, dbl: 6, gold: 0, bad: 0, btn: 2, tags: 1, hwa: 0 });
   s.dice.push(1, 1); s.click('rforce4'); await s.settle();
   eq('fumble · doublet star', [last().computed.btn, last().computed.dbl, last().computed.tot], [1, 1, 1]);
   s.dice.push(5, 6); s.click('rforce3'); await s.settle();
@@ -140,9 +140,136 @@ const g = (s, ...ks) => ks.map(k => String(s.get(k)));
   eq('book: no organization rule · cut −1 → source 2', [g(s, 'mp')[0], /m2=/.test(last().macro)], ['8', false]);
   s.set('sheet_type', 'pc'); s.set('cond_cut', '0'); s.set('org', '');
 
+  // ════════ 4단계: 관계 · 장서 · 마법 · 단장 · 소양 ════════
+  s = makeSim(HTML); s.open(); await s.settle();
+  const L = () => s.rolls[s.rolls.length - 1];
+  const rows = sec => { const ids = []; for (const k of s.attrs.keys()) { const m = k.match(new RegExp(`^repeating_${sec}_([^_]+)_`)); if (m && !ids.includes(m[1])) ids.push(m[1]); } return ids.map(id => `repeating_${sec}_${id}`); };
+  eq('new pc: rank empty → 5 grimoire rows', rows('spells').length, 5);
+  s.set('rank', '5'); await s.settle();
+  eq('rank 5 → 7 rows', rows('spells').length, 7);
+  s.set('rank', '3'); await s.settle();
+  eq('rank down: rows kept', rows('spells').length, 7);
+  const sp = rows('spells'), put = (r, o) => Object.entries(o).forEach(([k, v]) => s.set(`${r}_${k}`, v));
+  // 장비 자동 반영: 이름 · 장비 타입 · 충전 ≥ 코스트 숫자
+  s.set('atk', '2'); s.set('src', '3'); put(sp[0], { name: '공격 수칙', type: 'equip', skill: '없음', cost: '별1', charge: '0' }); await s.settle();
+  eq('equipment off without charge', g(s, 'atk_bonus', 'atk_final', `${sp[0]}_mode`), ['+0', '2', 'say']);
+  s.click('c1', sp[0]); await s.settle();
+  eq('charge 1 → on', g(s, `${sp[0]}_charge`, 'atk_bonus', 'atk_final'), ['1', '+1', '3']);
+  s.set(`${sp[0]}_charge`, '0'); s.set('opt_easy', '1'); await s.settle();
+  eq('simple equipment rule → on without charge', g(s, 'atk_final'), ['3']);
+  s.set('opt_easy', '0'); s.set(`${sp[0]}_type`, 'spell'); await s.settle();
+  eq('not equipment type → off', g(s, 'atk_final', `${sp[0]}_mode`), ['2', 'roll']);
+  put(sp[0], { type: 'equip', charge: '1' });
+  put(sp[1], { name: '마족', type: 'equip', skill: '없음', cost: '없음' });
+  put(sp[2], { name: '공각', type: 'equip', skill: '없음', cost: '없음' });
+  put(sp[3], { name: '은의 화살', type: 'spell', skill: '빛', cost: '별1', target: '1체', eff: '목표 1체에게 1점의 대미지를 준다.', jg: '빛이여, 은의 깃이 되어라' });
+  await s.settle();
+  eq('source +1 → cap 4 · kuukaku → 2 release boxes', g(s, 'src_final', 'src_cap', 'true_slots'), ['4', '4', '2']);
+  eq('spell row: dice, no badge', g(s, `${sp[3]}_mode`, `${sp[3]}_badge`), ['roll', '']);
+  put(sp[4], { name: '괴완', type: 'equip', skill: '없음', cost: '짐승2', charge: '1' }); await s.settle();
+  eq('kaiwan needs charge 2', g(s, `${sp[3]}_badge`), ['']);
+  s.click('c2', sp[4]); await s.settle();
+  eq('kaiwan on → badge 3', g(s, `${sp[3]}_badge`), ['3']);
+  put(sp[5], { name: '압창', type: 'equip', skill: '없음', cost: '없음' }); await s.settle();
+  eq('assault chant → badge 3 +1', g(s, `${sp[3]}_badge`), ['3 +1']);
+  // 충전 동그라미: 근원력 밖은 못 누름 · 찬 칸 누르면 비움
+  s.click('c6', sp[3]); await s.settle();
+  eq('charge beyond source cap ignored', g(s, `${sp[3]}_charge`), ['0']);
+  s.click('c3', sp[3]); await s.settle(); s.click('c3', sp[3]); await s.settle();
+  eq('charge 3 then click 3rd → 2', g(s, `${sp[3]}_charge`), ['2']);
+  // 에이드: 충전 1 → 마력 1 (최대치까지)
+  s.set('mp', '5'); s.set('mp_max', '6'); await s.settle();
+  s.click('aid', sp[3]); await s.settle();
+  eq('aid: charge −1, mana +1', g(s, `${sp[3]}_charge`, 'mp'), ['1', '6']);
+  eq('aid card', L().macro.includes('{{fx=충전 마소 1 → 【마력】 5 → 6 / 6}}'), true);
+  const nr = s.rolls.length; s.click('aid', sp[3]); await s.settle();
+  eq('aid at max: nothing', [g(s, `${sp[3]}_charge`)[0], s.rolls.length], ['1', nr]);
+  // 괴완: 주문 판정은 주사위 3개 · 합계 없음
+  s.set('sk_force11_got', '1'); s.dice.push(2, 5, 6); s.click('roll', sp[3]); await s.settle();
+  eq('kaiwan roll: 3 dice', [/\{\{e1=\[\[1d6\]\]\}\} \{\{e2=\[\[1d6\]\]\}\} \{\{e3=\[\[1d6\]\]\}\}/.test(L().macro), L().macro.includes('{{d3l=괴완}}')], [true, true]);
+  has('spell card: skill target · meta', L().macro, '{{sub=《빛》 목표치 5}} {{dn=주문 · 코스트 별1 · 목표 1체 · 압창 +1}}');
+  s.set(`${sp[4]}_charge`, '1'); await s.settle();
+  // 주구 영창: 주구가 있고 아직 안 썼으면 묻는다 → 판정 +1 · 체크 · 두 번째는 안 물음
+  s.queries['주구 영창'] = '1'; s.dice.push(3, 3); s.click('roll', sp[3]); await s.settle();
+  eq('incantation +1 on top of assault chant +1', [L().computed.tot, /\{\{jc=\[\[\?\{주구 영창/.test(L().macro), L().macro.includes('{{modt1=+2}}')], [8, true, true]);
+  eq('incantation marked used', g(s, `${sp[3]}_jgd`), ['1']);
+  s.dice.push(3, 3); s.click('roll', sp[3]); await s.settle();
+  eq('second time: not asked', [/jc=/.test(L().macro), L().computed.tot], [false, 7]);
+  s.queries['주구 영창'] = '0';
+  // 봉인 고르기 · 봉인 수 0 → 풀림 · 카드 알림
+  s.set('seal_n', '1'); await s.settle();
+  eq('seal picking on', g(s, 'seal_pick'), ['1']);
+  s.set(`${sp[3]}_seal`, '1'); await s.settle();
+  eq('sealed → picking off', g(s, 'seal_pick'), ['0']);
+  s.dice.push(2, 4); s.click('roll', sp[3]); await s.settle();
+  has('sealed note', L().macro, '봉인 — 【마력】 2점을 써서 사용');
+  s.set('seal_n', ''); await s.settle();
+  eq('seal count cleared → unsealed', g(s, `${sp[3]}_seal`), ['0']);
+  // 장비 💬
+  s.click('say', sp[0]); await s.settle();
+  has('equipment card', L().macro, '{{title=《공격 수칙》}} {{sub=장비 · 코스트 별1}} {{dn=충전 1 / 1 — 켜짐}}');
+  // 성냥 · 백화사전 · 황금률 · 화현 · 장정 · 야수 변화 · 특약
+  put(sp[6], { name: '성냥', type: 'equip', skill: '없음', cost: '없음' }); await s.settle();
+  eq('match: fire target −2 underlined', g(s, 'sk_force10_t', 'sk_force10_f', 'sk_force9_t'), ['4', 'm', '7']);
+  s.set(`${sp[6]}_name`, '백화사전'); await s.settle();
+  eq('hyakka jiten: half distance (rounded up)', g(s, 'sk_force10_t', 'sk_star2_t', 'sk_star12_t'), ['6', '12', '8']);
+  s.set(`${sp[6]}_name`, '황금률'); s.dice.push(3, 4); s.click('rforce12'); await s.settle();
+  eq('golden rule: 7 → gold', [L().computed.gold, L().computed.col, L().computed.tags], [1, 7, 1]);
+  s.set(`${sp[6]}_name`, '화현'); s.set('soul', '빛'); await s.settle(); s.dice.push(3, 5); s.click('rforce12'); await s.settle();
+  eq('kagen: own domain number (force = 3) → mana', [L().computed.hwa, L().macro.includes('{{hwad=힘}}')], [1, true]);
+  s.dice.push(2, 5); s.click('rforce12'); await s.settle();
+  eq('kagen: no 3', L().computed.hwa, 0);
+  s.set(`${sp[6]}_name`, '장정'); s.dice.push(2); s.click('mpreset'); await s.settle();
+  eq('choutei: max +2', g(s, 'mp', 'mp_max'), ['6', '8']);
+  has('choutei note', L().macro, '{{mpnote=장정 최대치 +2}}');
+  s.set(`${sp[6]}_name`, '야수 변화'); await s.settle(); s.set('true_1', '1'); await s.settle();
+  eq('beast change: release → mana +2 / +2', g(s, 'mp', 'mp_max'), ['8', '10']);
+  s.set('true_1', '0'); await s.settle();
+  eq('beast change: unrelease → back', g(s, 'mp', 'mp_max'), ['6', '8']);
+  s.set(`${sp[6]}_name`, '특약'); s.set('mp', '3'); s.set('mp_tmp', '1'); await s.settle();
+  eq('tokuyaku: mana + temporary ≤ half max → shown', g(s, 'tyak_show'), ['1']);
+  s.set('mp', '4'); await s.settle();
+  eq('tokuyaku: above half → hidden', g(s, 'tyak_show'), ['0']);
+
+  // ── 관계: 상흔 · 유물 · 아이템 · 💬
+  s.set('anc3_fate', '상흔'); s.set('anc3_att', '꿈'); s.set('anc4_att', '유물'); s.set('anc5_att', '아이템'); await s.settle();
+  eq('anchor kinds · scar domain', g(s, 'anc3_k', 'anc4_k', 'anc5_k', 'scars'), ['scar', 'relic', 'item', '|5|']);
+  s.set('anc1_fate', '어둠'); s.set('anc1_att', '상흔'); await s.settle();
+  eq('two scars', g(s, 'scars'), ['|5|6|']);
+  s.set('anc2_name', '레이 선생님'); s.set('anc2_fate', '2'); s.set('anc2_att', '존경'); s.set('anc2_use', '1'); s.set('anc2_set', '스승'); s.click('anc2'); await s.settle();
+  has('anchor card', L().macro, '{{title=레이 선생님}} {{sub=운명 2 · 존경}} {{dn=운명의 힘 사용함}} {{fx=스승}}');
+
+  // ── 예행자: 관계 속성 「장서」 · 「마법」 수만큼 장서 줄 · 이름은 앵커 이름 (직접 고치면 그대로)
+  s = makeSim(HTML); s.set('sheet_type', 'apprentice'); s.open(); await s.settle();
+  eq('apprentice: no grimoire rows without anchors', rows('yspells').length, 0);
+  s.set('anc1_name', '《잿빛 손》'); s.set('anc1_att', '장서'); s.set('anc2_name', '책갈피'); s.set('anc2_att', '마법'); await s.settle();
+  const ys = rows('yspells');
+  eq('apprentice: rows follow anchors', [ys.length, ...ys.map(r => g(s, `${r}_name`)[0])], [2, '잿빛 손', '책갈피']);
+  s.set(`${ys[1]}_name`, '내 책갈피'); await s.settle(); s.set('anc1_name', '재의 손'); s.set('anc2_name', '다른 이름'); await s.settle();
+  eq('auto names follow · edited stays', ys.map(r => g(s, `${r}_name`)[0]), ['재의 손', '내 책갈피']);
+  s.set('atk', '1'); s.set(`${ys[0]}_name`, '공격 수칙'); s.set(`${ys[0]}_type`, 'equip'); s.set(`${ys[0]}_cost`, '별1'); await s.settle();
+  eq('apprentice equipment: always on', g(s, 'atk_final'), ['2']);
+  const tr = s.addRow('traits', { att: '재능', set: '요리 솜씨', str: '2', skill: '미소', help: '1' }); s.set('sk_song6_got', '1'); await s.settle();
+  s.dice.push(4, 4); s.click('roll', tr); await s.settle();
+  has('trait roll: skill check', L().macro, '{{title=《미소》}} {{sub=목표치 5}} {{dn=소양 · 재능 · 요리 솜씨 · 설정 강도 2 · 조력 1}}');
+
+  // ── 에너미: 단장 합계 · 마법의 단장 이름 · 봉인된 단장 · 무한의 마소
+  s = makeSim(HTML); s.set('sheet_type', 'enemy'); s.open(); await s.settle();
+  eq('enemy: no automatic rows', rows('spells').length, 0);
+  const d1 = s.addRow('leaders', { name: '재의 표지', mp: '9' }), d2 = s.addRow('leaders', { name: '잿빛 손', mp: '8', seal: '1' }); await s.settle();
+  eq('leader sum', g(s, 'dan_sum_list', 'dan_sum'), ['9 + 8 =', '17']);
+  const m1 = s.addRow('spells', { dan: '2', name: '망각의 장', type: 'spell', skill: '추억', cost: '꿈2' }); await s.settle();
+  eq('spell leader tag (sealed)', g(s, `${m1}_dan_name`, `${m1}_dan_off`), ['잿빛 손', '1']);
+  s.set('sk_dream2_got', '1'); s.dice.push(2, 3); s.click('roll', m1); await s.settle();
+  has('enemy spell card: leader', L().macro, '단장 2 · 잿빛 손');
+  s.set('def', '1'); s.addRow('spells', { name: '영장', type: 'equip', skill: '없음', cost: '별1' }); await s.settle();
+  eq('enemy equipment needs charge', g(s, 'def_final'), ['1']);
+  s.set('opt_inf', '1'); await s.settle();
+  eq('infinite mana → on', g(s, 'def_final'), ['2']);
+
   // ── 다시 열어도 기본값을 덮어쓰지 않음
   s.set('nd_n', '5'); s.set('atk', '2'); s.open(); await s.settle();
-  eq('reopen keeps values', g(s, 'sheet_version', 'nd_n', 'atk', 'sk_song2_got'), ['1', '5', '2', '1']);
+  eq('reopen keeps values', [...g(s, 'sheet_version', 'nd_n', 'atk', 'dan_sum'), rows('spells').length], ['1', '5', '2', '17', 2]);
 
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

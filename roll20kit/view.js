@@ -4,6 +4,7 @@
 //
 // - 시트는 Roll20 처럼 iframe 안 <div class="charsheet"> 에, Roll20 기본 CSS(흉내 — LESSONS.md 3장의 함정 포함) 위에 그린다
 // - 반복 섹션은 Roll20 처럼 fieldset 을 숨기고 .repcontainer > .repitem 으로 펼치고 아래에 Modify · +Add
+//   (줄마다 라디오 묶음이 따로 — 줄 내용을 display:contents 인 form 으로 감싸 같은 이름의 라디오가 다른 줄과 엮이지 않게)
 // - sheet worker 를 그대로 돌린다 (getAttrs · setAttrs · getSectionIDs · generateRowID · removeRepeatingRow · startRoll · finishRoll)
 // - 굴림은 ?{…} 를 묻는 창 → 인라인 굴림 → 롤 템플릿({{#}} · {{^}} · rollTotal/Greater/Less/Between · computed::) → 채팅
 // - 채팅 문서에는 Roll20 처럼 시트 CSS 중 .sheet-rolltemplate-* 규칙만 넣는다. lint.py 가 '카드 CSS 가 빠질' 문제를 찾으면
@@ -195,7 +196,7 @@ function clientCode() {
         const sec = fsl.className.split(' ')[0].toLowerCase().replace('repeating_', '');
         fsl.style.display = 'none';
         const box = doc.createElement('div'); box.className = 'repcontainer'; box.dataset.groupname = 'repeating_' + sec;
-        cur.ids(sec).forEach(id => { const it = doc.createElement('div'); it.className = 'repitem'; it.dataset.reprowid = id; it.innerHTML = '<button class="repcontrol_del" title="지우기">×</button>' + fsl.innerHTML; box.append(it); });
+        cur.ids(sec).forEach(id => { const it = doc.createElement('div'); it.className = 'repitem'; it.dataset.reprowid = id; it.innerHTML = '<button class="repcontrol_del" title="지우기">×</button><form class="rowscope" style="display:contents" onsubmit="return false">' + fsl.innerHTML + '</form>'; box.append(it); });
         const ctl = doc.createElement('div'); ctl.className = 'repcontrol'; ctl.dataset.groupname = 'repeating_' + sec;
         ctl.innerHTML = '<button class="btn repcontrol_edit">Modify</button><button class="btn repcontrol_add">+Add</button>';
         fsl.after(box, ctl);

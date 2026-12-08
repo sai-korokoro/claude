@@ -1,6 +1,6 @@
 <!-- 마기카로기아 (한국어) — 830px 고정. 기조: 룰북 캐릭터 시트(흑백 · ⚜ · 물결 밑줄 · 장식 띠). 목업: magicalogia/roll20/mockup.html (32판)
      칸 이름은 새로 정함 — FIELDS.md · PLAN.md 3장. @ 표시 자리는 build.py 가 채운다.
-     .mg 앞의 숨은 칸은 시트 종류 · 상태이상 · 불운 고르기 · 상흔 영역(|1|4| 꼴) · 원형 관리 열림 · 해방 칸 수를 가르는 거울(형제 선택자용). -->
+     .mg 앞의 숨은 칸은 시트 종류 · 상태이상 · 불운 고르기 · 상흔 영역(|1|4| 꼴) · 충전 한도(최종 근원력) · 무한의 마소 · 단장 접힘 · 봉인 고르기 · 원형 관리 열림 · 해방 칸 수를 가르는 거울(형제 선택자용). -->
 <input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
 <input type="hidden" class="t-jk" name="attr_ui_jk" value="0">
 <input type="hidden" class="t-tf" name="attr_true_slots" value="1">
@@ -8,6 +8,10 @@
 <input type="hidden" class="t-mis" name="attr_misfortune_on" value="0">
 <input type="hidden" class="t-pick" name="attr_mis_pick" value="0">
 <input type="hidden" class="t-scar" name="attr_scars" value="">
+<input type="hidden" class="t-src" name="attr_src_cap" value="0">
+<input type="hidden" class="t-inf" name="attr_opt_inf" value="0">
+<input type="hidden" class="t-fold" name="attr_ui_fold" value="0">
+<input type="hidden" class="t-spick" name="attr_seal_pick" value="0">
 <input type="hidden" name="attr_sheet_version" value="0">
 <div class="mg">
 
@@ -30,7 +34,12 @@
     <div class="lg2"><!--@LOGO--></div>
   </div>
 
-  <!-- 원형 관리 · 3단(관계 · 장서 · 마법) · 배경 · 시나리오 · NPC · 핸드아웃 — 4~6단계 -->
+  <!-- 원형 관리 — 5단계 -->
+
+  <!-- 3단: 단장(에너미) · 관계 | 장서 · 마법 · 소양 · 예행자 장서 -->
+<!--@ROW3-->
+
+  <!-- 배경 · 시나리오 · NPC · 핸드아웃 — 6단계 -->
 
 </div>
 <!--@ROLLTEMPLATE-->

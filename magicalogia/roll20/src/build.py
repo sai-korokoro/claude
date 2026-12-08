@@ -48,7 +48,7 @@ def skills():
         for i, (key, _, names) in enumerate(DOMAINS):
             n, a = names[r - 2], f'sk_{key}{r}'
             line += gap(i) + (
-                f'<div class="c d{i + 1}"><input type="checkbox" class="own" name="attr_{a}_got" value="1" title="{n} 습득">'
+                f'<div class="cl d{i + 1}"><input type="checkbox" class="own" name="attr_{a}_got" value="1" title="{n} 습득">'
                 f'<input type="checkbox" class="mis" name="attr_{a}_mis" value="1" title="{n} 불운"><span class="mb">불</span><span class="bgk"></span>'
                 f'<input type="hidden" class="sf" name="attr_{a}_f" value="">'
                 f'<button type="action" class="n" name="act_r{key}{r}" title="{n} 판정"><span>{n}</span></button>'
@@ -86,6 +86,122 @@ def dm_css():
     """마름모: 칠할 칸 수만큼 칠하기 · 10칸일 때 11~20 숨김 (킬데스 · 사무라이 블레이드의 채움 규칙)."""
     out = [f'.mg .vdm .mf[value="{v}"] ~ button[type=action].dm:nth-of-type(-n+{v}){{background:var(--ink)}}' for v in range(1, MP_SLOTS + 1)]
     out.append('.mg .vdm .ms[value="10"] ~ button[type=action].dm:nth-of-type(n+11){display:none}')
+    return '\n'.join(out)
+
+
+ANCHORS = 10           # 관계 줄 수 (목업처럼 고정)
+TYPE3 = [('summon', '소환'), ('spell', '주문'), ('equip', '장비')]
+
+
+def anchors():
+    """관계 10줄: 운명의 힘 체크 · 앵커 이름 · 운명 · 속성 / 💬 · 설정 / (유물이면) 욕구.
+    _k = 워커가 쓰는 줄 갈래 (scar 상흔 — 운명 · 속성 굵게 · relic 유물 — 욕구 줄 · item 아이템)."""
+    out = []
+    for i in range(1, ANCHORS + 1):
+        a = f'anc{i}'
+        out.append(
+            f'<div class="ar"><input type="hidden" class="ak" name="attr_{a}_k" value="">'
+            f'<div class="a1"><label class="cb"><input type="checkbox" name="attr_{a}_use" value="1" title="운명의 힘을 썼다"><span></span></label>'
+            f'<input type="text" class="an" name="attr_{a}_name" title="앵커 이름">'
+            f'<input type="text" class="fate" name="attr_{a}_fate" title="운명 (아이템은 소지 개수)">'
+            f'<input type="text" class="att" name="attr_{a}_att" title="속성"></div>'
+            f'<div class="a2"><button type="action" class="bub r" name="act_anc{i}" title="관계를 채팅에"></button>'
+            f'<textarea class="tx" name="attr_{a}_set" title="설정 (아이템은 효과)"></textarea></div>'
+            f'<div class="a3"><small>욕구</small><textarea class="tx" name="attr_{a}_want" title="욕구"></textarea></div></div>')
+    return '\n'.join(out)
+
+
+def type_pick():
+    """타입: 일반 · 서적경 · 예행자는 「소환·주문·장비」 중 고른 것에 동그라미, 에너미는 좁은 칸이라 드롭다운 (같은 속성)."""
+    radios = ('<input type="radio" class="none" name="attr_type" value="" checked>'
+              + '<i>&middot;</i>'.join(f'<label class="tyk"><input type="radio" name="attr_type" value="{v}"><span>{n}</span></label>' for v, n in TYPE3))
+    sel = ('<select class="tys" name="attr_type" title="타입"><option value="" selected>&mdash;</option>'
+           + ''.join(f'<option value="{v}">{n}</option>' for v, n in TYPE3) + '</select>')
+    return f'<span class="ty">{radios}{sel}</span>'
+
+
+def spell_row(charge):
+    """장서 · 에너미 마법 한 칸 (charge=True: 단장 · 충전 · 에이드) / 예행자 장서 (charge=False).
+    왼쪽 홈: 판정 🎲(배지 — 괴완 · 환기 「3」, 압창 · 마술 언어 「+1」) 또는 장비 💬 · 봉 · 주구 영창 체크. 본문: 이름 줄 · 효과 · 주구(🖼 그림 주소) · 썸네일.
+    줄 앞의 숨은 칸(타입 · 판정/말풍선 · 봉 · 주구 영창 · 그림 주소 열림 · 그림)은 형제 선택자용."""
+    head = ('<input type="hidden" class="tyv" name="attr_type" value="">'
+            '<input type="hidden" class="mdv" name="attr_mode" value="roll">'
+            '<input type="checkbox" class="slc" name="attr_seal" value="1" title="봉인 — 【마력】 2점을 써야 사용">'
+            '<input type="checkbox" class="jgc" name="attr_jgd" value="1" title="주구 영창 (쓰면 체크)">'
+            '<input type="checkbox" class="uoc" name="attr_imgopen" value="1" title="그림 주소 열기 · 닫기">'
+            '<input type="hidden" class="imv" name="attr_img" value="">')
+    gut = ('<span class="g1"><button type="action" class="dic" name="act_roll" title="판정"></button>'
+           '<input type="hidden" class="bv" name="attr_badge" value=""><span class="bdg" name="attr_badge"></span>'
+           '<button type="action" class="bub r eq" name="act_say" title="효과를 채팅에"></button></span>')
+    dan = ('<span class="dcell"><input type="hidden" class="dnv" name="attr_dan" value=""><input type="hidden" class="dov" name="attr_dan_off" value="0"><span class="dtag">'
+           '<input type="text" class="num" name="attr_dan" maxlength="2" inputmode="numeric" title="단장 번호"><span class="dnm" name="attr_dan_name"></span></span></span>') if charge else ''
+    chg = ('<span class="chg"><input type="hidden" class="cv" name="attr_charge" value="0">'
+           + ''.join(f'<button type="action" class="cc" name="act_c{k}" title="충전 {k}"></button>' for k in range(1, 8))
+           + '<button type="action" class="aid" name="act_aid" title="에이드 — 충전 마소 1점을 【마력】으로"></button><span class="inf">&infin; 무한</span></span>') if charge else ''
+    return (f'<div class="mi">{head}{gut}'
+            f'<div class="m1">{dan}<textarea class="tx" name="attr_name" title="마법 이름"></textarea>{type_pick()}'
+            '<input type="text" class="c" name="attr_skill" title="지정특기"><input type="text" class="c" name="attr_cost" title="코스트">'
+            f'<input type="text" class="c" name="attr_target" title="목표">{chg}</div>'
+            '<span class="slb">봉</span><span class="jgb"></span>'
+            '<div class="bx be"><textarea class="tx" name="attr_eff" title="효과"></textarea></div>'
+            '<div class="bx jgr"><textarea class="tx" name="attr_jg" title="주구"></textarea><span class="uim"></span></div>'
+            '<input type="text" class="url" name="attr_img" title="그림 주소 (http…)">'
+            '<img class="th" name="attr_img" alt=""></div>')
+
+
+def trait_row():
+    """소양 (예행자): 🎲 | 속성 · 설정 · 설정 강도 · 특기 · 조력 / 효과."""
+    return ('<div class="mi sy"><span class="g1"><button type="action" class="dic" name="act_roll" title="특기로 판정"></button></span>'
+            '<div class="m1"><input type="text" class="c" name="attr_att" title="속성"><textarea class="tx" name="attr_set" title="설정"></textarea>'
+            '<input type="text" class="c" name="attr_str" title="설정 강도"><input type="text" class="c" name="attr_skill" title="특기"><input type="text" class="c" name="attr_help" title="조력"></div>'
+            '<div class="bx be"><textarea class="tx" name="attr_eff" title="효과"></textarea></div></div>')
+
+
+def leader_row():
+    """단장 (에너미): 번호(자동) · 이름 · 마력 · 봉인 / 빙의 대상."""
+    return ('<div class="ar ld"><div class="lr1"><span class="no"></span><textarea class="tx" name="attr_name" title="단장 이름"></textarea>'
+            '<input type="text" class="num" name="attr_mp" maxlength="3" inputmode="numeric" title="마력">'
+            '<label class="cb sq"><input type="checkbox" name="attr_seal" value="1" title="봉인"><span></span></label></div>'
+            '<div class="lr2"><small>빙의</small><textarea class="tx" name="attr_host" title="빙의 대상"></textarea></div></div>')
+
+
+def banner(name, fold=False, cls=''):
+    """장식 띠 제목. fold = 에너미에서 단장 · 마법 · 관계를 같이 접고 펴는 띠."""
+    if not fold:
+        return f'<div class="ban{(" " + cls) if cls else ""}"><b>{name}</b></div>'
+    return (f'<label class="ban fd{(" " + cls) if cls else ""}"><input type="checkbox" name="attr_ui_fold" value="1" title="단장 · 마법 · 관계 접기 · 펴기">'
+            f'<b>{name}<i class="ao">&#x25BE;</i><i class="ac">&#x25B8;</i></b></label>')
+
+
+def hdr(cls, cols):
+    return f'<div class="hdr {cls}">' + ''.join(f'<span{" class=" + chr(34) + "l" + chr(34) if c.startswith("<") else ""}>{c.lstrip("<")}</span>' for c in cols) + '</div>'
+
+
+def row3():
+    """3단: 단장(에너미) · 관계 | 장서(일반 · 서적경) · 마법(에너미) · 소양 + 장서(예행자)."""
+    left = ('<div class="lc3">'
+            f'<div class="dan en-only">{banner("단장", True)}{hdr("dh", ["", "<단장 이름 · 빙의 대상", "마력", "봉인"])}'
+            f'<div class="fbody"><fieldset class="repeating_leaders">{leader_row()}</fieldset>'
+            '<div class="sumr"><span><i class="fl">&#x269C;</i>금서의 마력</span><span><span name="attr_dan_sum_list"></span> <span class="tot" name="attr_dan_sum"></span></span></div></div></div>'
+            f'<div class="anc">{banner("관계", True)}{hdr("ah", ["", "<앵커 이름 · 설정", "운명", "속성"])}<div class="fbody">{anchors()}</div></div></div>')
+    opt = ('<span class="opt"><label class="wlc" title="장비 마법을 충전 없이 켬"><input type="checkbox" name="attr_opt_easy" value="1"><span class="bx"></span>간이 장비 규칙</label>'
+           '<label class="wlc en-only" title="에너미 — 충전 없이 마법을 씀"><input type="checkbox" name="attr_opt_inf" value="1"><span class="bx"></span>무한의 마소</label></span>')
+    right = ('<div class="rc3">'
+             f'<div class="lib no-ap"><div class="bans">{banner("장서", cls="no-en")}{banner("마법", True, "en-only")}</div>'
+             + hdr('lh no-en', ['', '<마법 이름', '타입', '지정특기', '코스트', '목표', '<충전'])
+             + hdr('lh en-only', ['', '<단장', '<마법 이름', '타입', '지정특기', '코스트', '목표', '<충전'])
+             + f'<div class="fbody"><fieldset class="repeating_spells">{spell_row(True)}</fieldset>{opt}</div></div>'
+             f'<div class="ycol ap-only"><div class="sy">{banner("소양")}{hdr("sh", ["", "속성", "<설정", "설정 강도", "특기", "조력"])}'
+             f'<fieldset class="repeating_traits">{trait_row()}</fieldset></div>'
+             f'<div class="yl">{banner("장서")}{hdr("yh", ["", "<마법 이름", "타입", "지정특기", "코스트", "목표"])}'
+             f'<fieldset class="repeating_yspells">{spell_row(False)}</fieldset></div></div></div>')
+    return f'<div class="r3">{left}{right}</div>'
+
+
+def chg_css():
+    """충전 동그라미 7개: 충전 수만큼 칠하기 · 최종 근원력(src_cap) 밖은 흐리게 · 못 누름."""
+    out = [f'.mg .chg .cv[value="{v}"] ~ button[type=action].cc:nth-of-type(-n+{v}){{background:var(--ink)}}' for v in range(1, 8)]
+    out += [f'.t-src[value="{v}"] ~ .mg .chg button[type=action].cc:nth-of-type(n+{v + 1}){{border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}}' for v in range(0, 7)]
     return '\n'.join(out)
 
 
@@ -210,7 +326,7 @@ def optional(name):
 def build():
     html = (SRC / 'magicalogia.src.html').read_text(encoding='utf-8')
     for key, val in {
-        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(), 'MANA': mana(),
+        'FIELDS': fields(), 'LOGO': logo(), 'SKILLS': skills(), 'SKILL_FOOT': skill_foot(), 'MANA': mana(), 'ROW3': row3(),
         'ROLLTEMPLATE': rolltemplate(),
         'WORKER': f'<script type="text/worker">\n{optional("worker.js")}\n</script>',
     }.items():
@@ -220,6 +336,8 @@ def build():
     css = (SRC / 'magicalogia.src.css').read_text(encoding='utf-8')
     assert '/*@DM*/' in css
     css = css.replace('/*@DM*/', dm_css())
+    assert '/*@CHG*/' in css
+    css = css.replace('/*@CHG*/', chg_css())
     return html, css
 
 

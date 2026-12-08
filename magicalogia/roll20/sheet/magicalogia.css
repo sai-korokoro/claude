@@ -44,13 +44,19 @@
 /* mana determination: every die as a pip face (1 is a big red pip), the chosen one inked when several were rolled */
 .sheet-rolltemplate-magicalogia .sheet-gacha{display:flex;justify-content:center;gap:8px;padding:12px 0 0}
 .sheet-rolltemplate-magicalogia .sheet-gacha + .sheet-rs{padding-top:6px}
-.sheet-rolltemplate-magicalogia .sheet-df{display:inline-grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:38px;height:38px;padding:5px;border:2px solid #141414;border-radius:8px;background:#ffffff}
-.sheet-rolltemplate-magicalogia .sheet-df i{width:7px;height:7px;margin:auto;border-radius:50%}
+/* three fixed 8px cells inside the 24px face, pips centered in their cell (the big red 1 overflows its cell evenly) */
+.sheet-rolltemplate-magicalogia .sheet-df{display:inline-grid;grid-template-columns:repeat(3,8px);grid-template-rows:repeat(3,8px);box-sizing:border-box;width:38px;height:38px;padding:5px;border:2px solid #141414;border-radius:8px;background:#ffffff}
+.sheet-rolltemplate-magicalogia .sheet-df i{place-self:center;width:7px;height:7px;margin:0;border-radius:50%}
 .sheet-rolltemplate-magicalogia .sheet-df i.sheet-on{background:#141414}
 .sheet-rolltemplate-magicalogia .sheet-df.sheet-one i.sheet-on{width:12px;height:12px;background:#c62828}
 .sheet-rolltemplate-magicalogia .sheet-df.sheet-pick{background:#141414}
 .sheet-rolltemplate-magicalogia .sheet-df.sheet-pick i.sheet-on{background:#ffffff}
 .sheet-rolltemplate-magicalogia .sheet-df.sheet-pick.sheet-one i.sheet-on{background:#ef5350}
+.sheet-rolltemplate-magicalogia .sheet-lbl{align-self:center;margin-left:8px;padding:0 8px;border:1px solid #141414;border-radius:999px;font:700 11.5px/20px 'Noto Sans KR',sans-serif}
+.sheet-rolltemplate-magicalogia .sheet-jgl{color:#141414}
+.sheet-rolltemplate-magicalogia .sheet-fx{padding-top:9px;font-size:13px;line-height:1.6;color:#404040;white-space:pre-wrap}
+.sheet-rolltemplate-magicalogia .sheet-cimg{margin-top:10px}
+.sheet-rolltemplate-magicalogia .sheet-cimg img{display:block;max-width:100%;height:auto;margin:0 auto}
 .sheet-rolltemplate-magicalogia .sheet-dn b{font-weight:500;color:#141414}
 .sheet-rolltemplate-magicalogia .sheet-dn{padding-top:7px;font-size:12px;color:#5e5e5e}
 .sheet-rolltemplate-magicalogia .sheet-bg{margin-top:6px;font:13px/1.6 'Nanum Myeongjo','Noto Serif KR',serif;color:#333333;white-space:pre-wrap}
@@ -233,35 +239,35 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg label.gap:hover span{background:var(--faint)}
 .mg label.gap input:checked + span{background:var(--ink)}
 /* skill cell: learned box (ring on the name), misfortune box, name (roll), target */
-.mg .c{position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);border-right:1px solid var(--faint);padding:0 4px;font-size:13.2px;white-space:nowrap}
-.mg .c .bgk{position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none}
-.mg .c input.own{-webkit-appearance:none;appearance:none;position:absolute;left:5px;top:7px;z-index:2;width:12px;height:12px;margin:0;border:1px solid var(--ink);border-radius:0;background:var(--paper)}
-.mg .c input.mis{display:none;position:absolute;left:4px;top:7px;z-index:4;width:13px;height:13px;margin:0;opacity:0}
-.mg .c .mb{display:none;position:absolute;left:4px;top:7px;z-index:3;width:13px;height:13px;font:500 8.5px/11px var(--sans);text-align:center;pointer-events:none}
-.mg .c button[type=action].n{position:relative;z-index:1;color:inherit;font-size:13.2px;line-height:21px}
-.mg .c button[type=action].n span{display:inline-block;padding:0 6px;line-height:19px;border:1.3px solid transparent;border-radius:50%}
-.mg .c button[type=action].n:hover span{text-decoration:underline}
-.mg .c .tn{position:absolute;right:4px;top:6px;z-index:1;font-size:11px;line-height:1.5;color:var(--sub);pointer-events:none}
-.mg .c input.own:checked ~ button[type=action].n span{border-color:var(--ink)}
-.mg .c input.own:not(:checked) ~ .sf[value*="j"] ~ button[type=action].n span{border-color:var(--ink);border-style:dashed}
-.mg .c .sf[value*="m"] ~ .tn{color:var(--ink);font-weight:700;text-decoration:underline}
+.mg .cl{position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);border-right:1px solid var(--faint);padding:0 4px;font-size:13.2px;white-space:nowrap}
+.mg .cl .bgk{position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none}
+.mg .cl input.own{-webkit-appearance:none;appearance:none;position:absolute;left:5px;top:7px;z-index:2;width:12px;height:12px;margin:0;border:1px solid var(--ink);border-radius:0;background:var(--paper)}
+.mg .cl input.mis{display:none;position:absolute;left:4px;top:7px;z-index:4;width:13px;height:13px;margin:0;opacity:0}
+.mg .cl .mb{display:none;position:absolute;left:4px;top:7px;z-index:3;width:13px;height:13px;font:500 8.5px/11px var(--sans);text-align:center;pointer-events:none}
+.mg .cl button[type=action].n{position:relative;z-index:1;flex:none;color:inherit;font-size:13.2px;line-height:21px}
+.mg .cl button[type=action].n span{display:inline-block;padding:0 6px;line-height:19px;border:1.3px solid transparent;border-radius:50%}
+.mg .cl button[type=action].n:hover span{text-decoration:underline}
+.mg .cl .tn{position:absolute;right:4px;top:6px;z-index:1;font-size:11px;line-height:1.5;color:var(--sub);pointer-events:none}
+.mg .cl input.own:checked ~ button[type=action].n span{border-color:var(--ink)}
+.mg .cl input.own:not(:checked) ~ .sf[value*="j"] ~ button[type=action].n span{border-color:var(--ink);border-style:dashed}
+.mg .cl .sf[value*="m"] ~ .tn{color:var(--ink);font-weight:700;text-decoration:underline}
 /* misfortune: pick mode opens a dashed box on every cell, a marked cell is grayed with its box filled and the special value as target */
-.t-pick[value="1"] ~ .mg .c input.mis,.mg .c input.mis:checked{display:block}
-.t-pick[value="1"] ~ .mg .c .mb{display:block;border:1px dashed var(--ink);background:var(--cell);color:var(--ink)}
-.mg .c input.mis:checked + .mb{display:block;border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
-.mg .c input.mis:checked ~ .bgk{background:var(--cell)}
-.mg .c input.mis:checked ~ button[type=action].n{color:var(--line)}
-.mg .c input.mis:checked ~ button[type=action].n span{border-color:var(--line)}
-.mg .c input.mis:checked ~ .tn{color:var(--ink);font-weight:700;text-decoration:none}
+.t-pick[value="1"] ~ .mg .cl input.mis,.mg .cl input.mis:checked{display:block}
+.t-pick[value="1"] ~ .mg .cl .mb{display:block;border:1px dashed var(--ink);background:var(--cell);color:var(--ink)}
+.mg .cl input.mis:checked + .mb{display:block;border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
+.mg .cl input.mis:checked ~ .bgk{background:var(--cell)}
+.mg .cl input.mis:checked ~ button[type=action].n{color:var(--line)}
+.mg .cl input.mis:checked ~ button[type=action].n span{border-color:var(--line)}
+.mg .cl input.mis:checked ~ .tn{color:var(--ink);font-weight:700;text-decoration:none}
 /* scar domain (from anchors): striped head with a faint stamp, cells grayed, targets kept */
 .t-scar[value*="|1|"] ~ .mg .fh.k1,.t-scar[value*="|2|"] ~ .mg .fh.k2,.t-scar[value*="|3|"] ~ .mg .fh.k3,
 .t-scar[value*="|4|"] ~ .mg .fh.k4,.t-scar[value*="|5|"] ~ .mg .fh.k5,.t-scar[value*="|6|"] ~ .mg .fh.k6{background:repeating-linear-gradient(135deg,var(--ink) 0 6px,var(--ink2) 6px 8px)}
 .t-scar[value*="|1|"] ~ .mg .fh.k1 .scr,.t-scar[value*="|2|"] ~ .mg .fh.k2 .scr,.t-scar[value*="|3|"] ~ .mg .fh.k3 .scr,
 .t-scar[value*="|4|"] ~ .mg .fh.k4 .scr,.t-scar[value*="|5|"] ~ .mg .fh.k5 .scr,.t-scar[value*="|6|"] ~ .mg .fh.k6 .scr{display:inline}
-.t-scar[value*="|1|"] ~ .mg .c.d1,.t-scar[value*="|2|"] ~ .mg .c.d2,.t-scar[value*="|3|"] ~ .mg .c.d3,
-.t-scar[value*="|4|"] ~ .mg .c.d4,.t-scar[value*="|5|"] ~ .mg .c.d5,.t-scar[value*="|6|"] ~ .mg .c.d6{background:var(--cell);color:var(--line)}
-.t-scar[value*="|1|"] ~ .mg .c.d1 input.own,.t-scar[value*="|2|"] ~ .mg .c.d2 input.own,.t-scar[value*="|3|"] ~ .mg .c.d3 input.own,
-.t-scar[value*="|4|"] ~ .mg .c.d4 input.own,.t-scar[value*="|5|"] ~ .mg .c.d5 input.own,.t-scar[value*="|6|"] ~ .mg .c.d6 input.own{border-color:var(--line)}
+.t-scar[value*="|1|"] ~ .mg .cl.d1,.t-scar[value*="|2|"] ~ .mg .cl.d2,.t-scar[value*="|3|"] ~ .mg .cl.d3,
+.t-scar[value*="|4|"] ~ .mg .cl.d4,.t-scar[value*="|5|"] ~ .mg .cl.d5,.t-scar[value*="|6|"] ~ .mg .cl.d6{background:var(--cell);color:var(--line)}
+.t-scar[value*="|1|"] ~ .mg .cl.d1 input.own,.t-scar[value*="|2|"] ~ .mg .cl.d2 input.own,.t-scar[value*="|3|"] ~ .mg .cl.d3 input.own,
+.t-scar[value*="|4|"] ~ .mg .cl.d4 input.own,.t-scar[value*="|5|"] ~ .mg .cl.d5 input.own,.t-scar[value*="|6|"] ~ .mg .cl.d6 input.own{border-color:var(--line)}
 /* footer: soul skill (daily skill for apprentices), ill-luck space, fumble and special values */
 .mg .ft{display:flex;align-items:center;gap:6px;border-top:2px solid var(--ink);background:var(--paper);font:500 13.2px/28px var(--sans);padding-right:8px;white-space:nowrap}
 .mg .ft .lb2{align-self:stretch;background:var(--ink);color:var(--paper);padding:0 24px 0 12px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
@@ -273,6 +279,157 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .ft .fsr > span{display:flex;align-items:center;gap:3px}
 .mg button[type=action].hid{display:none}
 
+/* row 3: anchors (236, leaders above for enemies) | grimoire, enemy magic, apprentice traits and grimoire (566) */
+.mg .r3{display:grid;grid-template-columns:236px 566px;gap:8px;align-items:start}
+.mg .lc3,.mg .rc3,.mg .ycol{display:flex;flex-direction:column;gap:10px}
+.mg .lc3 > .dan,.mg .lc3 > .anc{margin:0}
+/* ribbon title: double rules on both sides, black tag in the middle (fold arrow for enemies) */
+.mg .ban,.mg label.ban{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;width:auto;margin:0 0 2px;padding:0;font-weight:400}
+.mg .ban::before,.mg .ban::after{content:"";height:7px;border-top:3px double var(--ink);border-bottom:1px solid var(--ink)}
+.mg .ban b{background:var(--ink);color:var(--paper);font:700 15.4px/24px var(--serif);letter-spacing:.3em;padding:0 16px 0 21px;white-space:nowrap;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.mg label.ban input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.mg .ban b i{display:none;margin-left:2px;letter-spacing:0;font-size:10px}
+.t-type[value="enemy"] ~ .mg label.ban{cursor:pointer}
+.t-type[value="enemy"] ~ .t-fold:not([value="1"]) ~ .mg label.ban .ao,.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg label.ban .ac{display:inline}
+.t-type:not([value="enemy"]) ~ .mg label.ban{pointer-events:none}
+.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg .fbody,.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg .hdr.ah,
+.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg .hdr.dh,.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg .hdr.lh{display:none}
+.t-type[value="enemy"] ~ .mg .no-en{display:none}
+.mg .hdr{display:grid;column-gap:4px;padding:0 2px 1px;border-bottom:1px solid var(--ink);font-size:11px;color:var(--sub);text-align:center;white-space:nowrap}
+.mg .hdr .l{text-align:left}
+.mg .fbody{display:flex;flex-direction:column}
+/* small field look: dotted underline, centered numbers */
+.mg .r3 input[type=text],.mg .r3 textarea{border-bottom:1px dotted var(--line)}
+.mg .r3 input.c,.mg .r3 input.num{text-align:center}
+/* anchors: used box | name | fate 38 | attribute 48 / bubble | setting / desire (relics) */
+.mg .ar{border-bottom:1px solid var(--line)}
+.mg .a1,.mg .hdr.ah{grid-template-columns:13px minmax(0,1fr) 38px 48px}
+.mg .a1{display:grid;column-gap:4px;align-items:center;min-height:30px;padding:6px 2px 1px;font-size:13.2px}
+.mg .a1 input[type=text]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg .a1 input.an{border-bottom:1px solid var(--ink)}
+.mg .a1 label.cb span{width:12px;height:12px}
+.mg .ak[value="scar"] ~ .a1 input.fate,.mg .ak[value="scar"] ~ .a1 input.att{font-weight:700}
+.mg .a2{display:grid;grid-template-columns:13px minmax(0,1fr);column-gap:4px;align-items:start;padding:1px 2px 6px;font-size:12.6px}
+.mg .a2 textarea,.mg .a3 textarea{border-bottom-color:var(--faint)}
+.mg .a3{display:flex;gap:4px;align-items:baseline;padding:0 2px 3px 19px;font-size:12.6px}
+.mg .a3 small{flex:none;font-size:10.5px}
+.mg .ak:not([value="relic"]) ~ .a3{display:none}
+/* bubble with the tail on the right */
+.mg button[type=action].bub.r{margin:4px 1px 0}
+.mg button[type=action].bub.r::after{left:auto;right:1px;border-right:0;border-left:3px solid transparent}
+/* leaders: number | name | mana 30 | seal 24 / host. Sum line under them */
+.mg .lr1,.mg .hdr.dh{grid-template-columns:16px minmax(0,1fr) 30px 24px}
+.mg .lr1{display:grid;column-gap:4px;align-items:center;padding:3px 2px 0;font-size:13.2px}
+.mg .repcontainer[data-groupname="repeating_leaders"]{counter-reset:dan}
+.mg .repcontainer[data-groupname="repeating_leaders"] .repitem{counter-increment:dan}
+.mg .lr1 .no::before{content:counter(dan)}
+.mg .lr1 label.cb{justify-self:center}
+.mg label.cb.sq input:checked + span{background:var(--ink)}
+.mg label.cb.sq input:checked + span::after{content:none}
+.mg .lr2{display:flex;gap:4px;align-items:baseline;padding:0 2px 4px 22px;font-size:11.5px}
+.mg .lr2 small{flex:none}
+.mg .lr2 textarea{border-bottom-color:var(--faint)}
+.mg .sumr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--ink);padding:4px 2px 2px;font-size:13.2px}
+.mg .sumr .tot{font-weight:700}
+/* sum line above Roll20 Modify / +Add (as in the mockup) */
+.mg .dan .fbody .sumr{order:1}
+.mg .dan .fbody .repcontrol{order:2}
+/* grimoire row: gutter 30 | body | thumbnail. Row 1 name line, row 2 effect, row 3 incantation, row 4 image address */
+.mg .hdr.lh{grid-template-columns:30px minmax(0,1fr) 88px 50px 38px 50px 104px}
+.mg .hdr.lh.en-only{grid-template-columns:30px 96px minmax(0,1fr) 46px 50px 38px 44px 104px}
+.t-type[value="enemy"] ~ .mg .hdr.lh.en-only{display:grid}
+.mg .hdr.sh{grid-template-columns:30px 54px minmax(0,1fr) 60px 60px 44px}
+.mg .hdr.yh{grid-template-columns:30px minmax(0,1fr) 88px 50px 38px 50px}
+.mg .mi{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:4px;row-gap:3px;border-bottom:1px solid var(--line);padding:8px 2px 7px}
+.mg .mi .m1{grid-column:2/-1;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) 88px 50px 38px 50px 104px;column-gap:4px;align-items:center;font-size:13.2px}
+.t-type[value="enemy"] ~ .mg .lib .m1{grid-template-columns:96px minmax(0,1fr) 46px 50px 38px 44px 104px}
+.mg .yl .m1{grid-template-columns:minmax(0,1fr) 88px 50px 38px 50px}
+.mg .sy .m1{grid-template-columns:54px minmax(0,1fr) 60px 60px 44px}
+.mg .mi .g1{grid-column:1;grid-row:1;position:relative;display:flex;justify-content:center;align-items:flex-start;padding-top:2px}
+.mg .mi .be{grid-column:2;grid-row:2}
+.mg .mi .jgr{grid-column:2;grid-row:3;display:flex;align-items:flex-end;gap:4px}
+.mg .mi input.url{grid-column:2;grid-row:4;border-bottom:1px dotted var(--faint);font-size:11.5px;color:var(--sub)}
+.mg .mi .th{grid-column:3;grid-row:2/span 2;align-self:start;width:52px;height:52px;margin-top:2px;border:1px solid var(--line);object-fit:cover}
+.mg .mi .bx textarea{font-size:12.6px;border-bottom-color:var(--faint)}
+.mg .mi .jgr div.auto{flex:1}
+/* gutter: dice (with the badge) or the bubble for equipment without an assigned skill */
+.mg .mi .g1 button[type=action].dic{position:relative}
+.mg .mi .bdg{position:absolute;left:17px;top:-6px;min-width:12px;height:12px;padding:0 2px;border-radius:999px;background:var(--ink);color:var(--paper);font:700 8px/12px var(--sans);text-align:center;white-space:nowrap;pointer-events:none}
+.mg .mi .bv[value=""] + .bdg{display:none}
+.mg .mi button[type=action].bub.eq{width:15px;height:11px;margin:2px 0 0;color:var(--ink)}
+.mg .mdv[value="say"] ~ .g1 button[type=action].dic,.mg .mdv[value="say"] ~ .g1 .bdg,.mg .mdv:not([value="say"]) ~ .g1 button[type=action].eq{display:none}
+/* seal box (shown while picking seals on summon and spell rows, or when sealed). A sealed row is grayed */
+.mg .mi input.slc,.mg .mi .slb{display:none;grid-column:1;grid-row:2;justify-self:center;align-self:start;width:12px;height:12px;margin-top:4px}
+.mg .mi input.slc{z-index:2;opacity:0;cursor:pointer}
+.mg .mi .slb{border:1px dashed var(--ink);background:var(--paper);font:500 8px/10px var(--sans);text-align:center;pointer-events:none}
+.t-spick[value="1"] ~ .mg .mi .tyv[value="summon"] ~ input.slc,.t-spick[value="1"] ~ .mg .mi .tyv[value="spell"] ~ input.slc,
+.t-spick[value="1"] ~ .mg .mi .tyv[value="summon"] ~ .slb,.t-spick[value="1"] ~ .mg .mi .tyv[value="spell"] ~ .slb,.mg .mi input.slc:checked,.mg .mi input.slc:checked ~ .slb{display:block}
+.mg .mi input.slc:checked ~ .slb{border-style:solid;background:var(--ink);color:var(--paper)}
+.mg .mi input.slc:checked ~ .m1,.mg .mi input.slc:checked ~ .bx,.mg .mi input.slc:checked ~ .th{opacity:.5}
+/* incantation done box: gray box and gray incantation once used */
+.mg .mi input.jgc,.mg .mi .jgb{grid-column:1;grid-row:3;justify-self:center;align-self:start;width:12px;height:12px;margin-top:4px}
+.mg .mi input.jgc{z-index:2;opacity:0}
+.mg .mi .jgb{position:relative;border:1px solid var(--ink);background:var(--paper);pointer-events:none}
+.mg .mi input.jgc:checked ~ .jgb{border-color:var(--line)}
+.mg .mi input.jgc:checked ~ .jgb::after{content:"";position:absolute;left:34%;top:2%;width:34%;height:68%;border:solid var(--line);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.mg .mi input.jgc:checked ~ .jgr textarea,.mg .mi input.jgc:checked ~ .jgr span.mir{color:var(--line)}
+/* image toggle: picture icon at the right end of the incantation line, address row when open, thumbnail when there is an address */
+.mg .mi input.uoc{grid-column:2;grid-row:3;justify-self:end;align-self:end;z-index:2;width:12px;height:12px;margin:0 0 2px;opacity:0;cursor:pointer}
+.mg .mi .uim{position:relative;flex:none;width:11px;height:9px;margin-bottom:3px;border:1px solid var(--ghost);color:var(--ghost)}
+.mg .mi .uim::after{content:"";position:absolute;left:1px;bottom:1px;border-left:3px solid transparent;border-right:3px solid transparent;border-bottom:4px solid currentColor}
+.mg .mi .imv:not([value=""]) ~ .jgr .uim,.mg .mi input.uoc:checked ~ .jgr .uim,.mg .mi input.uoc:hover ~ .jgr .uim{border-color:var(--sub);color:var(--sub)}
+.mg .mi input.uoc:not(:checked) ~ input.url,.mg .mi .imv[value=""] ~ .th{display:none}
+/* type: summon, spell, equipment with the chosen one circled (enemy: a pill dropdown) */
+.mg .ty{display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--sub);white-space:nowrap}
+.mg .ty input.none{display:none}
+.mg label.tyk{display:inline-block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
+.mg label.tyk input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.mg label.tyk span{display:inline-block;padding:0 3px;border:1px solid transparent;border-radius:999px;line-height:1.25}
+.mg label.tyk input:checked + span{border-color:var(--ink);color:var(--ink)}
+.mg .ty select.tys{display:none;-webkit-appearance:none;appearance:none;width:auto;max-width:100%;height:auto;padding:0 6px;border:1px solid var(--ink);border-radius:999px;background-color:var(--paper);font-size:11.5px;line-height:1.3;text-align:center}
+.t-type[value="enemy"] ~ .mg .lib .ty select.tys{display:block}
+.t-type[value="enemy"] ~ .mg .lib .ty label.tyk,.t-type[value="enemy"] ~ .mg .lib .ty i{display:none}
+/* leader tag of an enemy spell: number and name, struck through when the leader is sealed */
+.mg .dcell{display:none}
+.t-type[value="enemy"] ~ .mg .lib .dcell{display:block;min-width:0}
+.mg .dtag{display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:0 6px 0 3px;border:1px solid var(--ink);border-radius:999px;font-size:11px;line-height:17px;white-space:nowrap;overflow:hidden}
+.mg .dtag input.num{flex:none;width:14px;border-bottom:0}
+.mg .dtag .dnm{overflow:hidden;text-overflow:ellipsis}
+.mg .dnv[value=""] ~ .dtag{border-color:transparent}
+.mg .dov[value="1"] + .dtag{border-color:var(--line);color:var(--sub);text-decoration:line-through}
+/* charge: 7 circles (outside the final source power grayed), aid box. Enemies with infinite mana show the sign */
+.mg .chg{display:flex;align-items:center;justify-content:center;gap:2px}
+.mg .chg button[type=action].cc{width:10px;height:10px;border:1px solid var(--ink);border-radius:50%;background:transparent}
+.mg .chg button[type=action].aid{position:relative;width:12px;height:12px;margin-left:3px;border:1px solid var(--ink);border-radius:1px;background:var(--paper)}
+.mg .chg button[type=action].aid::before{content:"";position:absolute;left:2.5px;top:2.5px;width:5px;height:5px;background:var(--ink);transform:rotate(45deg)}
+.mg .chg .cv[value="0"] ~ button[type=action].aid,.mg .chg .cv[value=""] ~ button[type=action].aid{opacity:.3}
+.mg .chg .inf{display:none;font-size:12px;color:var(--sub)}
+.t-type[value="enemy"] ~ .t-inf[value="1"] ~ .mg .chg button[type=action].cc,.t-type[value="enemy"] ~ .t-inf[value="1"] ~ .mg .chg button[type=action].aid{display:none}
+.t-type[value="enemy"] ~ .t-inf[value="1"] ~ .mg .chg .inf{display:inline}
+.mg .chg .cv[value="1"] ~ button[type=action].cc:nth-of-type(-n+1){background:var(--ink)}
+.mg .chg .cv[value="2"] ~ button[type=action].cc:nth-of-type(-n+2){background:var(--ink)}
+.mg .chg .cv[value="3"] ~ button[type=action].cc:nth-of-type(-n+3){background:var(--ink)}
+.mg .chg .cv[value="4"] ~ button[type=action].cc:nth-of-type(-n+4){background:var(--ink)}
+.mg .chg .cv[value="5"] ~ button[type=action].cc:nth-of-type(-n+5){background:var(--ink)}
+.mg .chg .cv[value="6"] ~ button[type=action].cc:nth-of-type(-n+6){background:var(--ink)}
+.mg .chg .cv[value="7"] ~ button[type=action].cc:nth-of-type(-n+7){background:var(--ink)}
+.t-src[value="0"] ~ .mg .chg button[type=action].cc:nth-of-type(n+1){border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}
+.t-src[value="1"] ~ .mg .chg button[type=action].cc:nth-of-type(n+2){border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}
+.t-src[value="2"] ~ .mg .chg button[type=action].cc:nth-of-type(n+3){border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}
+.t-src[value="3"] ~ .mg .chg button[type=action].cc:nth-of-type(n+4){border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}
+.t-src[value="4"] ~ .mg .chg button[type=action].cc:nth-of-type(n+5){border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}
+.t-src[value="5"] ~ .mg .chg button[type=action].cc:nth-of-type(n+6){border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}
+.t-src[value="6"] ~ .mg .chg button[type=action].cc:nth-of-type(n+7){border-color:var(--faint);background:transparent;pointer-events:none;cursor:default}
+/* under the grimoire: Roll20 Modify / +Add on the left, options on the right */
+.mg .lib .fbody{position:relative}
+.mg .opt{position:absolute;right:0;bottom:4px;display:flex;gap:12px}
+.mg .opt label.wlc{font-size:12px}
+.mg .repcontrol{display:flex;gap:6px;padding:4px 0}
+.mg .repcontrol_add,.mg .repcontrol_edit{float:none;margin:0;padding:0 8px;height:auto;border:1px solid var(--line);border-radius:0;background:var(--paper);box-shadow:none;text-shadow:none;color:var(--ink);font:400 11px/18px var(--sans)}
+.mg .repcontrol_add:hover,.mg .repcontrol_edit:hover{border-color:var(--ink)}
+.mg .repcontainer.editmode .itemcontrol{z-index:10}
+.mg .repcontainer.editmode .mi input.slc,.mg .repcontainer.editmode .mi input.jgc,.mg .repcontainer.editmode .mi input.uoc{pointer-events:none}
+
 /* auto height text fields (roll20kit/autogrow.py): the hidden mirror span and the textarea share one grid cell, field-sizing grows it while typing */
 .mg div.auto{position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:1 1 auto;align-self:stretch}
 .mg span.mir{display:block;width:100%;min-width:0;margin:0;padding:0;background:transparent;color:var(--ink);border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1.5;outline:0}
@@ -280,6 +437,11 @@ body.sheet-darkmode .mg span.mir{background-color:transparent;color:var(--ink)}
 .mg .f span.mir{line-height:1.5}
 .mg .fb .duty span.mir{min-width:0;line-height:30px;padding:1px 0 0;scrollbar-width:none}
 .mg .fb .duty span.mir::-webkit-scrollbar{display:none}
+.mg .r3 span.mir{border-bottom:1px dotted var(--line)}
+.mg .a2 span.mir,.mg .a3 span.mir{border-bottom-color:var(--faint)}
+.mg .lr2 span.mir{border-bottom-color:var(--faint)}
+.mg .mi .bx span.mir{font-size:12.6px;border-bottom-color:var(--faint)}
+.mg .mi input.jgc:checked ~ .jgr span.mir{color:var(--line)}
 .mg div.auto > span.mir{grid-area:1/1;display:block;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:none}
 .mg div.auto > span.mir::after{content:"."}
 .mg div.auto > textarea.at{grid-area:1/1;align-self:stretch;position:static;width:100%;height:auto;min-height:0;margin:0;overflow:hidden;resize:none;field-sizing:content}

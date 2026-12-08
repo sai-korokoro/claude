@@ -11,6 +11,7 @@ const COUNTS = ['seal', 'misfortune'];
 
 // ── 특기 리스트: 영역 6 × 2~12. 칸 속성 sk_<영역><줄>_got(습득) · _mis(불운) · _t(목표치) · _f(표시 깃발 j 원형 · m 장서 수정)
 const DOM = ['star', 'beast', 'force', 'song', 'dream', 'dark'];
+const rowOf = (e, sec) => { const m = `${e.sourceAttribute || ''} ${e.triggerName || ''}`.match(new RegExp(`repeating_${sec}_([^_\\s]+)_`, 'i')); return m ? `repeating_${sec}_${m[1]}_` : null; };
 const SK = [['황금', '대지', '숲', '길', '바다', '정적', '비', '폭풍', '태양', '천공', '이계'],
   ['살', '벌레', '꽃', '피', '비늘', '혼돈', '이빨', '외침', '분노', '날개', '에로스'],
   ['중력', '바람', '흐름', '물', '파문', '자유', '충격', '우레', '불', '빛', '원환'],
@@ -51,44 +52,152 @@ function targets(v, opt = {}) {
 const misIn = (v, f, except) => CELLS.filter(c => c.f === f && c.id !== except && on1(v[`${c.id}_mis`])).length;
 const scarred = (v, f) => String(v.scars || '').includes(`|${f + 1}|`);
 
-function calcTargets() {
-  getAttrs(SK_ATTRS, v => {
-    const T = targets(v), out = {};
+// ── 관계 10줄 · 반복 줄(장서 · 예행자 장서 · 단장 · 소양)
+const DOM_KO = ['별', '짐승', '힘', '노래', '꿈', '어둠'];
+const ANC = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const ANC_ATTRS = ANC.flatMap(i => ['use', 'name', 'fate', 'att', 'set', 'want'].map(f => `anc${i}_${f}`));
+const SEC = { spells: ['name', 'type', 'skill', 'cost', 'target', 'charge', 'seal', 'eff', 'jg', 'jgd', 'img', 'dan'],
+  yspells: ['name', 'type', 'skill', 'cost', 'target', 'seal', 'eff', 'jg', 'jgd', 'img', 'auto'], leaders: ['name', 'mp', 'seal', 'host'] };
+const STAT_KEYS = ['atk', 'def', 'src'];
+const BASE = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'wl_ill', 'opt_easy', 'opt_inf',
+  'mp', 'mp_max', 'mp_tmp', 'soul', 'org', 'seal_n', ...SK_ATTRS, ...ANC_ATTRS];
+const findSkill = name => { const n = String(name || '').replace(/[《》〈〉<>\s]/g, ''); return n ? CELLS.find(c => SK[c.f][c.r] === n) || null : null; };
+const digits = s => { const m = String(s || '').match(/\d+/); return m ? +m[0] : 0; };
+const typeOf = v => v.sheet_type || 'pc';
+
+// 반복 줄의 칸을 모두 모은다. 줄 차례는 Roll20 의 _reporder_ (Modify 로 옮긴 차례) → 나머지는 만든 차례
+function gather(extra, cb) {
+  const secs = Object.keys(SEC);
+  getSectionIDs('spells', a => getSectionIDs('yspells', b => getSectionIDs('leaders', c => {
+    const ids = { spells: a, yspells: b, leaders: c };
+    const keys = [...BASE, ...extra, ...secs.map(k => `_reporder_repeating_${k}`), ...secs.flatMap(k => ids[k].flatMap(id => SEC[k].map(f => `repeating_${k}_${id}_${f}`)))];
+    getAttrs(keys, v => {
+      const R = {};
+      secs.forEach(k => {
+        const order = String(v[`_reporder_repeating_${k}`] || '').toLowerCase().split(',').filter(Boolean);
+        const list = ids[k].slice().sort((x, y) => { const i = order.indexOf(x.toLowerCase()), j = order.indexOf(y.toLowerCase()); return (i < 0 ? 1e9 : i) - (j < 0 ? 1e9 : j); });
+        R[k] = list.map(id => { const r = { id, p: `repeating_${k}_${id}_` }; SEC[k].forEach(f => { r[f] = String(v[r.p + f] == null ? '' : v[r.p + f]); }); return r; });
+      });
+      cb(v, R);
+    });
+  })));
+}
+
+// ── 장서 데이터 중 시트가 알아서 반영하는 장비 마법 (이름이 같고 타입이 장비이며 켜져 있을 때)
+// d3 = 그 타입 마법 판정이 주사위 3개(충전 2 이상) · mod = 그 타입 마법 판정 +1 · mods = 특기 칸 판정 보정(성냥: 《불》 +2)
+const AUTO = { '괴완': { d3: 'spell', need: 2 }, '환기': { d3: 'summon', need: 2 }, '압창': { mod: 'spell' }, '마술 언어': { mod: 'summon' },
+  '성냥': { skill: 'sk_force10', v: 2 }, '공격 수칙': { atk: 1 }, '영장': { def: 1 }, '마족': { src: 1 }, '야수 변화': { beast: 2 },
+  '황금률': { gold: 1 }, '화현': { hwa: 1 }, '특약': { tyak: 1 }, '장정': { reset: 2 }, '백화사전': { half: 1 }, '공각': { trueX: 1 } };
+// 장비가 켜져 있나: 간이 장비 규칙 · 무한의 마소(에너미) · 예행자는 충전 없이, 아니면 충전 ≥ 코스트 숫자(괴완 · 환기는 2)
+const freeOf = v => on1(v.opt_easy) || (typeOf(v) === 'enemy' && on1(v.opt_inf)) || typeOf(v) === 'apprentice';
+const needOf = r => { const a = AUTO[r.name.trim()]; return (a && a.need) || digits(r.cost); };
+const equipOn = (v, r) => r.type === 'equip' && (freeOf(v) || !needOf(r) || num(r.charge) >= needOf(r));
+const listOf = (v, R) => (typeOf(v) === 'apprentice' ? R.yspells : R.spells);
+function fxOf(v, R) {
+  const o = { d3: {}, mod: { summon: [], spell: [] }, atk: 0, def: 0, src: 0, beast: 0, trueX: 0, mods: {}, gold: 0, hwa: 0, tyak: 0, reset: 0, half: 0 };
+  listOf(v, R).forEach(r => {
+    const n = r.name.trim(), a = AUTO[n];
+    if (!a || !equipOn(v, r)) return;
+    if (a.d3) o.d3[a.d3] = 1;
+    if (a.mod) o.mod[a.mod].push(n);
+    if (a.skill) o.mods[a.skill] = (o.mods[a.skill] || 0) + a.v;
+    ['atk', 'def', 'src', 'beast', 'trueX', 'gold', 'hwa', 'tyak', 'reset', 'half'].forEach(k => { if (a[k]) o[k] += a[k]; });
+  });
+  return o;
+}
+const targetsOf = (v, F) => targets(v, { half: F.half, mods: F.mods });
+// 자기 영역 = 혼의 특기가 있는 영역 (화현)
+const ownDom = v => { const c = findSkill(v.soul); return c ? c.f : -1; };
+
+// ── 다시 계산: 능력치 최종치 · 목표치 · 관계 갈래와 상흔 · 해방 칸 · 특약 · 충전 한도 · 장서 줄 표시 · 봉인 고르기 · 금서의 마력
+function recalc() {
+  gather([], (v, R) => {
+    const F = fxOf(v, R), out = {};
+    const battle = on1(v.wl_battle) ? 1 : 0;
+    const b = { atk: F.atk + battle - (on1(v.cond_weak) ? 1 : 0), def: F.def + battle - (on1(v.cond_sick) ? 1 : 0), src: F.src - (on1(v.cond_cut) ? 1 : 0) };
+    STAT_KEYS.forEach(k => { out[`${k}_bonus`] = sign(b[k]); out[`${k}_final`] = String(Math.max(0, num(v[k]) + b[k])); });
+    out.src_cap = String(Math.min(7, Math.max(0, num(v.src) + b.src)));
+    const T = targetsOf(v, F);
     CELLS.forEach(c => { out[`${c.id}_t`] = String(T[c.id].t); out[`${c.id}_f`] = T[c.id].mod ? 'm' : ''; });
     // 불운 고르기: 불운 수가 체크한 칸 수보다 많으면 칸마다 불운 체크칸이 열린다
     out.mis_pick = num(v.misfortune_n) > CELLS.filter(c => on1(v[`${c.id}_mis`])).length ? '1' : '0';
+    // 관계: 운명 · 속성 중 하나가 「상흔」, 다른 쪽이 영역 이름이면 그 영역이 상흔 · 「유물」이면 욕구 줄 · 속성 「아이템」
+    const sc = [];
+    ANC.forEach(i => {
+      const f = String(v[`anc${i}_fate`] || '').trim(), a = String(v[`anc${i}_att`] || '').trim();
+      const fi = f === '상흔' ? DOM_KO.indexOf(a) : a === '상흔' ? DOM_KO.indexOf(f) : -1;
+      if (fi >= 0) sc.push(fi + 1);
+      out[`anc${i}_k`] = fi >= 0 ? 'scar' : f === '유물' || a === '유물' ? 'relic' : a === '아이템' ? 'item' : '';
+    });
+    out.scars = sc.length ? `|${[...new Set(sc)].sort().join('|')}|` : '';
+    out.true_slots = String(Math.min(3, 1 + F.trueX));
+    out.tyak_show = F.tyak && String(v.mp_max || '').trim() !== '' && num(v.mp) + num(v.mp_tmp) <= Math.ceil(num(v.mp_max) / 2) ? '1' : '0';
+    // 장서 줄: 장비 + 지정특기 없음 → 💬, 아니면 🎲 · 배지(괴완 · 환기 「3」 / 압창 · 마술 언어 「+n」)
+    const badge = ty => [F.d3[ty] && '3', (F.mod[ty] || []).length && `+${F.mod[ty].length}`].filter(Boolean).join(' ');
+    const lead = R.leaders;
+    ['spells', 'yspells'].forEach(k => R[k].forEach(r => {
+      out[`${r.p}mode`] = r.type === 'equip' && /^(없음|-|—)?$/.test(r.skill.trim()) ? 'say' : 'roll';
+      out[`${r.p}badge`] = r.type === 'summon' || r.type === 'spell' ? badge(r.type) : '';
+      if (k === 'spells') { const d = lead[num(r.dan) - 1]; out[`${r.p}dan_name`] = d ? d.name : ''; out[`${r.p}dan_off`] = d && on1(d.seal) ? '1' : '0'; }
+    }));
+    // 봉인 고르기: 봉인 수가 봉인한 마법 수보다 많으면 소환 · 주문 줄마다 봉 칸이 열린다
+    out.seal_pick = num(v.seal_n) > [...R.spells, ...R.yspells].filter(r => on1(r.seal)).length ? '1' : '0';
+    out.dan_sum_list = lead.length ? `${lead.map(d => num(d.mp)).join(' + ')} =` : '';
+    out.dan_sum = lead.length ? String(lead.reduce((a, d) => a + num(d.mp), 0)) : '';
     setAttrs(out, { silent: true });
   });
 }
-on([...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), ...GAPS, 'special_at'].map(k => `change:${k}`).join(' '), calcTargets);
-// 불운 수가 0 이 되면 불운 체크를 모두 푼다
+const RECALC_ON = ['sheet_type', 'rank', ...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle', 'opt_easy', 'opt_inf', 'mp', 'mp_max', 'mp_tmp', 'seal_n',
+  ...CELLS.flatMap(c => [`${c.id}_got`, `${c.id}_mis`]), ...GAPS, 'special_at', ...ANC.flatMap(i => [`anc${i}_fate`, `anc${i}_att`])];
+on([...RECALC_ON.map(k => `change:${k}`), ...Object.keys(SEC).flatMap(k => [`change:repeating_${k}`, `remove:repeating_${k}`])].join(' '), recalc);
+
+// 불운 수가 0 이 되면 불운 체크를, 봉인 수가 0 이 되면 봉인한 마법을 모두 푼다
 on('change:misfortune_n', () => getAttrs(['misfortune_n'], v => {
-  if (num(v.misfortune_n) > 0) { calcTargets(); return; }
-  setAttrs(Object.fromEntries(CELLS.map(c => [`${c.id}_mis`, '0'])), { silent: true }, calcTargets);
+  if (num(v.misfortune_n) > 0) { recalc(); return; }
+  setAttrs(Object.fromEntries(CELLS.map(c => [`${c.id}_mis`, '0'])), { silent: true }, recalc);
+}));
+on('change:seal_n', () => gather([], (v, R) => {
+  if (num(v.seal_n) > 0) return;
+  const out = {}; [...R.spells, ...R.yspells].forEach(r => { if (on1(r.seal)) out[`${r.p}seal`] = '0'; });
+  setAttrs(out, { silent: true }, recalc);
 }));
 
-// ── 새 캐릭터: 한 번만 기본값
+// ── 줄 채우기 (더하기만, 지우지 않음): 장서 = 계제 + 2 줄(계제 3~7) · 예행자 장서 = 관계 속성 「장서」 · 「마법」 수 (이름은 앵커 이름을 따라감)
+// 한 번에 하나만 (바뀜이 몰려 와도 줄을 겹쳐 만들지 않게 — 도는 중에 또 부르면 끝난 뒤 한 번 더)
+let ensuring = false, ensureAgain = false;
+function ensureRows() {
+  if (ensuring) { ensureAgain = true; return; }
+  ensuring = true;
+  const done = () => { ensuring = false; if (ensureAgain) { ensureAgain = false; ensureRows(); } else recalc(); };
+  gather([], (v, R) => {
+    const t = typeOf(v), out = {};
+    if (t === 'pc' || t === 'book') {
+      const want = Math.min(7, Math.max(3, num(v.rank) || 3)) + 2;
+      for (let k = R.spells.length; k < want; k++) out[`repeating_spells_${generateRowID()}_charge`] = '0';
+    }
+    if (t === 'apprentice') {
+      const names = ANC.filter(i => /^(장서|마법)$/.test(String(v[`anc${i}_att`] || '').trim())).map(i => String(v[`anc${i}_name`] || '').replace(/[《》]/g, '').trim());
+      names.forEach((nm, i) => {
+        const r = R.yspells[i];
+        if (!r) { const p = `repeating_yspells_${generateRowID()}_`; out[`${p}name`] = nm; out[`${p}auto`] = '1'; }
+        else if ((!r.name || r.auto === '1') && r.name !== nm) { out[`${r.p}name`] = nm; out[`${r.p}auto`] = '1'; }
+      });
+    }
+    if (Object.keys(out).length) setAttrs(out, { silent: true }, done); else done();
+  });
+}
+on(['sheet_type', 'rank', ...ANC.flatMap(i => [`anc${i}_name`, `anc${i}_att`])].map(k => `change:${k}`).join(' '), ensureRows);
+// 예행자 장서 이름을 직접 고치면 앵커 이름을 더는 따라가지 않음
+on('change:repeating_yspells:name', e => { if (e.sourceType === 'player') { const row = rowOf(e, 'yspells'); if (row) setAttrs({ [`${row}auto`]: '0' }, { silent: true }); } });
+
+// ── 새 캐릭터: 한 번만 기본값 · 열 때마다 다시 계산
 on('sheet:opened', () => {
   getAttrs(['sheet_version'], v => {
     if (num(v.sheet_version) >= VERSION) return;
     setAttrs({ sheet_version: VERSION });
   });
-  calcStats(); countMirrors(); calcTargets(); calcMana();
+  countMirrors(); calcMana(); ensureRows(); recalc();
 });
-
-// ── 공격력 · 방어력 · 근원력: 순수 + 보정(상태이상 허약 · 병마 · 차단 −1, 세계 법칙 전투 활성 공 · 방 +1) = 최종치 (0 아래로 안 내려감)
-//    장비(공격 수칙 · 영장 · 마족) 보정은 4단계에서 더한다
-const STAT_KEYS = ['atk', 'def', 'src'];
-function calcStats() {
-  getAttrs([...STAT_KEYS, 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle'], v => {
-    const battle = on1(v.wl_battle) ? 1 : 0;
-    const bonus = { atk: battle - (on1(v.cond_weak) ? 1 : 0), def: battle - (on1(v.cond_sick) ? 1 : 0), src: -(on1(v.cond_cut) ? 1 : 0) };
-    const out = {};
-    STAT_KEYS.forEach(k => { out[`${k}_bonus`] = sign(bonus[k]); out[`${k}_final`] = String(Math.max(0, num(v[k]) + bonus[k])); });
-    setAttrs(out, { silent: true });
-  });
-}
-on(['atk', 'def', 'src', 'cond_weak', 'cond_sick', 'cond_cut', 'wl_battle'].map(k => `change:${k}`).join(' '), calcStats);
 
 // ── 봉인 · 불운 개수가 1 이상이면 그 상태 이름에 테두리 (숨은 거울)
 function countMirrors() {
@@ -130,43 +239,136 @@ const field = (k, v) => (v === '' || v == null ? '' : ` {{${k}=${clean(v)}}}`);
 const TPL = '&{template:magicalogia}';
 const post = (s, computed) => startRoll(s, r => finishRoll(r.rollId, computed ? computed(r.results) : {}));
 
-// 2D6 판정: 펌블 · 스페셜 · 더블릿 · 황금률은 수정 전 눈으로, 흉운 공간(세계 법칙)은 수정 뒤 합이 목표치 미만이면 펌블
-// o = { title, sub, target, mod, dn, bg, gold }
-function check(v, o) {
-  const mod = o.mod || 0;
-  const s = `${TPL} {{tot=[[0]]}} {{col=[[0]]}} {{dbl=[[0]]}} {{gold=[[0]]}} {{bad=[[0]]}} {{btn=[[0]]}} {{tags=[[0]]}} {{d1=[[1d6]]}} {{d2=[[1d6]]}}`
-    + ` {{cid=@{character_id}}}${field('title', o.title)}${field('sub', o.sub)}${mod ? field('modt', sign(mod)) : ''}${field('dn', o.dn)}${field('bg', o.bg)}`;
+// 그림: Roll20 은 확장자가 그림인 주소만 그림으로 보이므로 없으면 #.png 를 붙인다
+const imgUrl = u => { const s = String(u || '').trim().replace(/\s/g, '%20').replace(/\)/g, '%29'); return !/^https?:\/\//i.test(s) ? '' : /\.(png|jpe?g|gif|webp)([?#].*)?$/i.test(s) ? s : `${s}#.png`; };
+const imgField = (k, u, alt) => { const s = imgUrl(u); return s ? ` {{${k}=[${alt}](${s})}}` : ''; };
+const JC_Q = '?{주구 영창|안 함,0|판정 +1,1|저항판정 −1,2|자기 영역 마소 1점 발생,3}';
+
+// 2D6 판정: 펌블 · 스페셜 · 더블릿 · 황금률 · 화현은 수정 전 눈으로, 흉운 공간(세계 법칙)은 수정 뒤 합이 목표치 미만이면 펌블
+// o = { title, sub, target, mod, dn, bg, fx, jgt, img, ask(주구 영창 묻기), after(R) }. F = 장비 효과(황금률 · 화현)
+function check(v, F, o) {
+  const mod = o.mod || 0, dom = ownDom(v), hwa = F.hwa && dom >= 0;
+  const s = `${TPL} {{tot=[[0]]}} {{col=[[0]]}} {{dbl=[[0]]}} {{gold=[[0]]}} {{bad=[[0]]}} {{btn=[[0]]}} {{tags=[[0]]}} {{hwa=[[0]]}} {{d1=[[1d6]]}} {{d2=[[1d6]]}}`
+    + `${o.ask ? ` {{jc=[[${JC_Q}]]}}` : ''} {{cid=@{character_id}}}${field('title', o.title)}${field('sub', o.sub)}`
+    + `${mod ? field('modt', sign(mod)) : ''}${o.ask ? field('modt1', sign(mod + 1)) : ''}${hwa ? field('hwad', DOM_KO[dom]) : ''}`
+    + `${field('dn', o.dn)}${field('fx', o.fx)}${field('jgt', o.jgt)}${field('bg', o.bg)}${imgField('img', o.img, o.title || '그림')}`;
   post(s, R => {
-    const a = R.d1.result, b = R.d2.result, n = a + b, t = n + mod;
+    const a = R.d1.result, b = R.d2.result, n = a + b, jc = R.jc ? R.jc.result : 0, t = n + mod + (jc === 1 ? 1 : 0);
     const fum = n <= (num(v.fumble_at) || 2), spc = n >= (num(v.special_at) || 12);
-    const dbl = a === b ? a : 0, gold = n === 7 && o.gold ? 1 : 0;
+    const dbl = a === b ? a : 0, gold = n === 7 && F.gold ? 1 : 0, hw = hwa && (a === dom + 1 || b === dom + 1) ? 1 : 0;
     const bad = on1(v.wl_ill) && o.target !== '' && o.target != null && t < o.target && !fum && !spc ? 1 : 0;
     const btn = fum || bad ? 1 : spc ? 2 : 0;
-    return { tot: t, col: dbl || (gold ? 7 : 0), dbl, gold, bad, btn, tags: dbl || gold || bad || btn ? 1 : 0 };
+    if (o.after) o.after(R);
+    return { tot: t, col: dbl || (gold ? 7 : 0), dbl, gold, bad, btn, tags: dbl || gold || bad || btn || hw ? 1 : 0, hwa: hw };
   });
 }
+// 판정 카드 둘째 줄: 불운 · 상흔 (지정특기가 특기 리스트에 있을 때)
+const skillNotes = (v, c, T) => [T.mis && '불운 — 6, 6으로 성공', misIn(v, c.f, c.id) && `불운 ${sign(-misIn(v, c.f, c.id))}`, scarred(v, c.f) && '상흔 — 이 영역의 마소는 쓸 수 없음'];
 
 // 특기 이름 → 그 특기로 판정. 불운 칸이면 목표치 = 스페셜치, 같은 영역에 다른 불운 칸이 있으면 그 수만큼 −1 (「불운 −1」)
-const CTX = [...SK_ATTRS, 'wl_ill'];
-CELLS.forEach(c => on(`clicked:r${c.id.slice(3)}`, () => getAttrs(CTX, v => {
-  const T = targets(v)[c.id], m = misIn(v, c.f, c.id);
-  const dn = [T.mis && '불운 — 6, 6으로 성공', m && `불운 ${sign(-m)}`, scarred(v, c.f) && '상흔 — 이 영역의 마소는 쓸 수 없음'].filter(Boolean).join(' · ');
-  check(v, { title: `《${SK[c.f][c.r]}》`, sub: T.t === '' ? '' : `목표치 ${T.t}`, target: T.t, mod: -m, dn });
+const CTX = ['wl_ill', 'fumble_at', 'special_at', 'misfortune_n'];
+CELLS.forEach(c => on(`clicked:r${c.id.slice(3)}`, () => gather(CTX, (v, R) => {
+  const F = fxOf(v, R), T = targetsOf(v, F)[c.id];
+  check(v, F, { title: `《${SK[c.f][c.r]}》`, sub: T.t === '' ? '' : `목표치 ${T.t}`, target: T.t, mod: -misIn(v, c.f, c.id), dn: skillNotes(v, c, T).filter(Boolean).join(' · ') });
 })));
 
 // 혼의 특기: 목표치 5 · 차감 마력만큼 【마력】을 뺀다 · 배경 「혼의 특기에 대해」를 카드 아래에
-on('clicked:soul', () => getAttrs([...CTX, 'soul', 'soul_cost', 'mp', 'mp_max', 'bg_soul'], v => {
+on('clicked:soul', () => gather([...CTX, 'soul_cost', 'bg_soul'], (v, R) => {
   const cost = num(v.soul_cost), has = String(v.mp || '').trim() !== '', mp = Math.max(0, num(v.mp) - cost);
   if (has && cost) setAttrs({ mp: String(mp) });
   const dn = cost ? `【마력】 ${sign(-cost)}${has ? ` → ${mp}${String(v.mp_max || '').trim() ? ` / ${num(v.mp_max)}` : ''}` : ''}` : '';
-  check(v, { title: `혼의 특기 《${String(v.soul || '').trim() || '—'}》`, sub: '목표치 5', target: 5, dn, bg: v.bg_soul });
+  check(v, fxOf(v, R), { title: `혼의 특기 《${String(v.soul || '').trim() || '—'}》`, sub: '목표치 5', target: 5, dn, bg: v.bg_soul });
 }));
 
-// 마력 결정: 【마력】 = 최종 근원력 + 1D6, 최대치도 같게. 기관이 아방궁(희박한 존재) · 세계 법칙 불안정이면 하나씩 더 굴려 가장 낮은 눈
+// ── 장서 · 마법 · 예행자 장서
+const TYPE_KO = { summon: '소환', spell: '주문', equip: '장비' };
+const meta = r => [TYPE_KO[r.type], r.cost.trim() && !/^없음$/.test(r.cost.trim()) && `코스트 ${r.cost.trim()}`, r.target.trim() && `목표 ${r.target.trim()}`];
+// 판정 🎲: 지정특기가 특기 리스트에 있으면 그 목표치. 괴완(주문) · 환기(소환)가 켜져 있으면 주사위 3개(합계 없음)
+// 압창(주문) · 마술 언어(소환) +1 · 같은 영역 불운 −1. 주구가 있고 아직 영창 안 했으면 질문 창 → 고른 효과를 카드에, 주구 영창 체크
+function rollSpell(sec, row) {
+  gather(CTX, (v, R) => {
+    const r = R[sec].find(x => x.p === row); if (!r) return;
+    const F = fxOf(v, R), c = findSkill(r.skill), T = c ? targetsOf(v, F)[c.id] : null;
+    const mods = (F.mod[r.type] || []), d = sec === 'spells' && typeOf(v) === 'enemy' ? R.leaders[num(r.dan) - 1] : null;
+    const info = [...meta(r), ...mods.map(n => `${n} +1`), on1(r.seal) && '봉인 — 【마력】 2점을 써서 사용', d && `단장 ${num(r.dan)} · ${d.name}`, ...(c ? skillNotes(v, c, T) : [])].filter(Boolean).join(' · ');
+    const title = `《${r.name.trim() || '—'}》`, sub = c ? `《${SK[c.f][c.r]}》 목표치 ${T.t}` : r.skill.trim();
+    const ask = r.jg.trim() !== '' && !on1(r.jgd);
+    const after = Rr => { if (Rr.jc && Rr.jc.result > 0) setAttrs({ [`${r.p}jgd`]: '1' }); };
+    if (F.d3[r.type]) {
+      const s = `${TPL}${ask ? ` {{jc=[[${JC_Q}]]}}` : ''} {{e1=[[1d6]]}} {{e2=[[1d6]]}} {{e3=[[1d6]]}}${field('d3l', r.type === 'spell' ? '괴완' : '환기')}${field('title', title)}${field('sub', sub)}`
+        + `${field('dn', info)}${field('fx', r.eff)}${field('jgt', r.jg)}${imgField('img', r.img, title)}`;
+      post(s, Rr => { after(Rr); return {}; });
+      return;
+    }
+    check(v, F, { title, sub, target: T ? T.t : '', mod: mods.length - (c ? misIn(v, c.f, c.id) : 0), dn: info, fx: r.eff, jgt: r.jg, img: r.img, ask, after });
+  });
+}
+// 장비 💬 (지정특기 없음): 효과 · 충전 / 필요 — 켜짐 · 꺼짐
+function saySpell(sec, row) {
+  gather([], (v, R) => {
+    const r = R[sec].find(x => x.p === row); if (!r) return;
+    const need = needOf(r), st = sec === 'spells' && !freeOf(v) ? `충전 ${num(r.charge)} / ${need} — ${equipOn(v, r) ? '켜짐' : '꺼짐'}` : '';
+    const title = `《${r.name.trim() || '—'}》`;
+    post(`${TPL}${field('title', title)}${field('sub', meta(r).slice(0, 2).filter(Boolean).join(' · '))}${field('dn', st)}${field('fx', r.eff)}${imgField('img', r.img, title)}`);
+  });
+}
+['spells', 'yspells'].forEach(sec => {
+  on(`clicked:repeating_${sec}:roll`, e => { const row = rowOf(e, sec); if (row) rollSpell(sec, row); });
+  on(`clicked:repeating_${sec}:say`, e => { const row = rowOf(e, sec); if (row) saySpell(sec, row); });
+});
+// 충전 동그라미: 찬 칸을 누르면 거기부터 비우고, 빈 칸을 누르면 거기까지 (최종 근원력 밖은 못 누름)
+[1, 2, 3, 4, 5, 6, 7].forEach(k => on(`clicked:repeating_spells:c${k}`, e => {
+  const row = rowOf(e, 'spells'); if (!row) return;
+  getAttrs([`${row}charge`, 'src_cap'], v => { if (k > num(v.src_cap)) return; setAttrs({ [`${row}charge`]: String(k <= num(v[`${row}charge`]) ? k - 1 : k) }); });
+}));
+// 에이드: 충전 마소 1점 → 【마력】 1점 (최대치까지)
+on('clicked:repeating_spells:aid', e => {
+  const row = rowOf(e, 'spells'); if (!row) return;
+  getAttrs([`${row}charge`, `${row}name`, 'mp', 'mp_max'], v => {
+    const ch = num(v[`${row}charge`]), mp = num(v.mp), max = num(v.mp_max);
+    if (ch <= 0 || mp >= max) return;
+    setAttrs({ [`${row}charge`]: String(ch - 1), mp: String(mp + 1) });
+    post(`${TPL}${field('title', `에이드 · 《${String(v[`${row}name`] || '').trim() || '—'}》`)}${field('fx', `충전 마소 1 → 【마력】 ${mp} → ${mp + 1} / ${max}`)}`);
+  });
+});
+
+// ── 관계 💬: 이름 · 운명 · 속성 · 운명의 힘 · 설정(아이템은 효과) · 욕구(유물)
+ANC.forEach(i => on(`clicked:anc${i}`, () => getAttrs(['use', 'name', 'fate', 'att', 'set', 'want'].map(f => `anc${i}_${f}`), v => {
+  const g = f => String(v[`anc${i}_${f}`] || '').trim(), item = g('att') === '아이템';
+  const sub = [g('fate') && (item ? `${g('fate')}개` : `운명 ${g('fate')}`), g('att')].filter(Boolean).join(' · ');
+  const dn = [on1(v[`anc${i}_use`]) && '운명의 힘 사용함', g('want') && (g('fate') === '유물' || g('att') === '유물') && `욕구 ${g('want')}`].filter(Boolean).join(' · ');
+  post(`${TPL}${field('title', g('name') || '—')}${field('sub', sub)}${field('dn', dn)}${field('fx', v[`anc${i}_set`])}`);
+})));
+
+// ── 소양 🎲 (예행자): 특기로 판정 · 카드에 속성 · 설정 · 설정 강도 · 조력
+on('clicked:repeating_traits:roll', e => {
+  const row = rowOf(e, 'traits'); if (!row) return;
+  gather([...CTX, ...['att', 'set', 'str', 'skill', 'help', 'eff'].map(f => `${row}${f}`)], (v, R) => {
+    const g = f => String(v[`${row}${f}`] || '').trim(), F = fxOf(v, R), c = findSkill(g('skill')), T = c ? targetsOf(v, F)[c.id] : null;
+    const dn = ['소양', g('att'), g('set'), g('str') && `설정 강도 ${g('str')}`, g('help') && `조력 ${g('help')}`, ...(c ? skillNotes(v, c, T) : [])].filter(Boolean).join(' · ');
+    check(v, F, { title: c ? `《${SK[c.f][c.r]}》` : `《${g('skill') || '—'}》`, sub: c ? `목표치 ${T.t}` : '', target: T ? T.t : '', mod: c ? -misIn(v, c.f, c.id) : 0, dn, fx: v[`${row}eff`] });
+  });
+});
+
+// ── 진정한 모습: 해방 체크 하나마다 야수 변화(켜짐)만큼 【마력】 최대치 · 현재치 ± · 💬 = 효과 · 배경 「진정한 모습에 대해」
+on('change:true_1 change:true_2 change:true_3', e => {
+  if (e.sourceType !== 'player') return;
+  gather([], (v, R) => {
+    const F = fxOf(v, R), d = F.beast * (on1(e.newValue) ? 1 : -1);
+    if (!F.beast) return;
+    setAttrs({ mp: String(Math.max(0, num(v.mp) + d)), mp_max: String(Math.max(0, num(v.mp_max) + d)) });
+  });
+});
+on('clicked:true', () => getAttrs(['true_form', 'true_eff', 'true_1', 'true_2', 'true_3', 'bg_true', 'img_true'], v => {
+  const n = [1, 2, 3].filter(k => on1(v[`true_${k}`])).length, title = `진정한 모습 · ${String(v.true_form || '').trim() || '—'}`;
+  post(`${TPL}${field('title', title)}${field('sub', n ? `해방 ${n}` : '')}${field('fx', String(v.true_eff || '').trim() && `효과 — ${String(v.true_eff).trim()}`)}${field('bg', v.bg_true)}${imgField('img', v.img_true, title)}`);
+}));
+
+// 마력 결정: 【마력】 = 최종 근원력 + 1D6, 최대치도 같게(장정이면 최대치 +2). 기관이 아방궁(희박한 존재) · 세계 법칙 불안정이면 하나씩 더 굴려 가장 낮은 눈
 // 카드: 굴린 눈 그림(1 은 빨간 점, 여럿이면 채택한 눈을 검게) · 「눈 + 근원력 = 마력」. f1~f3 = 눈(채택이면 +10, 안 굴림 0)
-on('clicked:mpreset', () => getAttrs(['src_final', 'org', 'sheet_type', 'wl_unstable'], v => {
+on('clicked:mpreset', () => gather(['src_final', 'wl_unstable'], (v, R) => {
   const why = [v.sheet_type !== 'book' && String(v.org || '').includes('아방궁') && '희박한 존재', on1(v.wl_unstable) && '불안정'].filter(Boolean);
-  const n = 1 + why.length, src = num(v.src_final), up = 0;     // up = 장정 (최대치 +2) — 4단계
+  const n = 1 + why.length, src = num(v.src_final), up = fxOf(v, R).reset;
   const note = [up && `장정 최대치 +${up}`, why.length && `${why.join(' · ')} — 가장 낮은 눈`].filter(Boolean).join(' · ');
   const s = `${TPL} {{tot=[[0]]}} {{mch=[[0]]}} {{mpv=[[0]]}} {{f1=[[0]]}} {{f2=[[0]]}} {{f3=[[0]]}}`
     + [1, 2, 3].slice(0, n).map(j => ` {{m${j}=[[1d6]]}}`).join('') + ` {{mpr=1}}${field('title', '마력 결정')}${field('sub', '근원력 + 1D6')}${field('mpsrc', String(src))}${field('mpnote', note)}`;

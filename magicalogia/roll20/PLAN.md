@@ -71,7 +71,7 @@ magicalogia/roll20/
 - **특기 리스트** `sk_{영역}{2..12}_got` (66개) · `sk_…_mis` · 워커 계산 `sk_…_t`(목표치) · `gap_0..5` · `soul` · `soul_cost` · `fumble_at` · `special_at`
 - **세계 법칙** `wl_battle` · `wl_ill`(흉운 공간) · `wl_unstable`
 - **반복 줄**
-  - `repeating_anchors` 관계 (체크 · 이름 · 운명 · 속성 · 설정 · 욕구) — 상흔 · 유물 · 아이템 · 장서 갈래는 워커가 숨은 값으로
+  - 관계는 목업처럼 **고정 10줄** `anc1~10_use · name · fate · att · set · want` (+Add 없음) — 상흔 · 유물 · 아이템 갈래(`_k`)는 워커가 숨은 값으로
   - `repeating_spells` 장서 · 에너미 마법 (단장 · 이름 · 타입 · 지정특기 · 코스트 · 목표 · 충전 · 효과 · 주구 · 주구 영창 · 봉 · 그림 주소 · 그림 열림)
   - `repeating_traits` 소양 · `repeating_yspells` 예행자 장서 · `repeating_leaders` 단장
   - `repeating_archetypes` 원형 (상태 · 상시 · 이름 · 특기 · 레벨 · 이펙트 9종 · 대미지 · 메모 · 저항 목표치)
