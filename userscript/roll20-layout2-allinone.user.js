@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.133.0
+// @version      1.134.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.133.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.134.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -9948,6 +9948,7 @@ const quickFind = (() => {
         if (isGM() && btnVisible.bulk && FEAT.bulkEditor?.open) {
             add("✎", "일괄 편집기 열기", "저널 · BGM · 매크로 · 굴림표 · 덱", () => FEAT.bulkEditor.open());
             add("🔗", "링크 점검 열기", "안 열리는 · 너무 큰 그림 주소 찾아 고치기 — 일괄 편집기", () => FEAT.bulkEditor.open("links"));
+            add("📄", "템플릿으로 핸드아웃 여러 장", "템플릿 핸드아웃을 표의 줄마다 채워 만들기 — 일괄 편집기 저널", () => FEAT.bulkEditor.stamp());
             add("⛶", "일괄 편집기 최대화 · 이전 크기", "브라우저 안에서 꽉 채우기 / 최대화 전 자리 · 크기로", () => FEAT.bulkEditor.toggleMax());
         }
         if (btnVisible.winmem && FEAT.winMemory?.resetFront) add("↺", "시트 · 핸드아웃 창 원래 크기로", "맨 앞 창을 Roll20 기본 크기로 (다음에 열 때도)", () => FEAT.winMemory.resetFront());
@@ -15264,6 +15265,179 @@ const bulkEditor = (() => {
         ov.querySelector("input, textarea")?.focus();
         return close;
     };
+    // ── 템플릿으로 여러 장 (핸드아웃 찍어내기 — v1.134, 인세인 AutoHandout 확장 프로그램을 옮김) ──
+    // 템플릿 핸드아웃의 본문 · GM 노트에서 「핸드아웃 이름 · 핸드아웃 부연설명 · 핸드아웃 내용」 글자를 표의 줄마다 바꿔 넣어
+    // 새 핸드아웃을 저널 탭에 '저장 안 한 변경'으로 넣는다 ([저장] 때 만든다). 비밀 줄(㊙)은 비밀 템플릿(없으면 공개 템플릿)으로 · 이름 끝에 ㊙️
+    // 그림 등 템플릿의 설정은 복사 (보관함 표시는 풀고). 복제(dupOf)는 저장 때 원본 본문을 다시 읽으므로 쓰지 않는다. 표는 방마다 이 브라우저에 기억
+    const STAMP_KEYS = [["핸드아웃 이름", "name"], ["핸드아웃 부연설명", "sub"], ["핸드아웃 내용", "body"]];
+    const stampKey = () => "r20_be_stamp_" + (window.campaign_id || "");
+    // 자리 글자 → 값. 굵게 등으로 쪼개진 글자(여러 글자 마디에 걸친 것)도 찾는다 · 넣은 값은 다시 찾지 않는다 · found = 찾은 키
+    const stampFill = (html, row) => {
+        const doc = new DOMParser().parseFromString("<!doctype html><body>" + String(html || ""), "text/html"), found = new Set();
+        const norm = v => v.replace(/[​-‍﻿]/g, "").replace(/ /g, " ");
+        const value = k => {       // 내용은 줄바꿈을 <br> 로 · 이름 · 부연설명은 한 줄로
+            const v = String(row[k] ?? ""), frag = doc.createDocumentFragment();
+            (k === "body" ? v.split("\n") : [v.replace(/\s*\n\s*/g, " ")]).forEach((line, i) => {
+                if (i) frag.append(doc.createElement("br"));
+                const tn = doc.createTextNode(line); tn._stamp = true; frag.append(tn);
+            });
+            return frag;
+        };
+        for (const [ph, k] of STAMP_KEYS) {
+            for (let guard = 0; guard < 200; guard++) {
+                const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT), list = [];
+                let all = "";
+                for (let tn; (tn = w.nextNode());) {
+                    const t = tn._stamp ? "\u0000" : norm(tn.nodeValue);       // 넣은 값은 이어 찾기를 끊는다
+                    list.push([tn, all.length, t.length]); all += t;
+                }
+                const at = all.indexOf(ph);
+                if (at < 0) break;
+                found.add(k);
+                const end = at + ph.length;
+                let first = true;
+                for (const [tn, off, len] of list) {
+                    if (off + len <= at || off >= end) continue;
+                    const t = norm(tn.nodeValue), a = Math.max(at, off) - off, b = Math.min(end, off + len) - off;
+                    if (!first) { tn.nodeValue = t.slice(0, a) + t.slice(b); continue; }
+                    first = false;
+                    const frag = doc.createDocumentFragment();
+                    if (a) frag.append(t.slice(0, a));
+                    frag.append(value(k));
+                    if (b < t.length) frag.append(t.slice(b));
+                    tn.replaceWith(frag);
+                }
+            }
+        }
+        return { html: doc.body.innerHTML, found };
+    };
+    const openStamp = () => {
+        const t = S.journal || (S.journal = buildTab("journal"));
+        const isTpl = n => /템플릿|template/i.test(n.cur.name);
+        const hos = allNodes(t).filter(n => n.kind === "handout" && n.model && !n.deleted).sort((a, b) => isTpl(b) - isTpl(a));
+        if (!hos.length) return setStatus("템플릿으로 쓸 핸드아웃이 없어요 — 먼저 핸드아웃을 하나 만들어 주세요", "info");
+        let st = {};
+        try { st = JSON.parse(aioPref.get(stampKey()) || "{}") || {}; } catch (e) {}
+        const blank = () => ({ s: false, name: "", sub: "", body: "" });
+        const rows = (Array.isArray(st.rows) ? st.rows : []).map(r => ({ s: !!r?.s, name: String(r?.name ?? ""), sub: String(r?.sub ?? ""), body: String(r?.body ?? "") }));
+        if (!rows.length) rows.push(blank());
+        let sel = 0, pvTok = 0, pvTimer = 0;
+        const has = id => hos.some(n => n.id === id);
+        const opts = none => [...(none ? [el("option", { value: "" }, none)] : []), ...hos.map(n => el("option", { value: n.id }, n.cur.name || "(이름 없음)"))];
+        const pubSel = el("select", { class: "aio-in r20be-in", "aria-label": "공개 템플릿" }, ...opts());
+        const secSel = el("select", { class: "aio-in r20be-in", "aria-label": "비밀 템플릿" }, ...opts("공개 템플릿 그대로"));
+        pubSel.value = has(st.pub) ? st.pub : hos[0].id;
+        secSel.value = has(st.sec) ? st.sec : hos.find(n => n.id !== pubSel.value && (isSecret(n.cur.name) || /비밀/.test(n.cur.name)))?.id || "";
+        const preIn = el("input", { class: "aio-in r20be-in", value: String(st.pre ?? ""), "aria-label": "이름 앞에 붙일 말" });
+        const groups = groupList(t);
+        const folderSel = el("select", { class: "aio-in r20be-in", "aria-label": "넣을 폴더" },
+            el("option", { value: "" }, "맨 위 (폴더 밖)"), ...groups.map(({ n, label }) => el("option", { value: n.id }, label)));
+        folderSel.value = groups.some(g => g.n.id === st.folder) ? st.folder : "";
+        const shareSel = el("select", { class: "aio-in r20be-in", "aria-label": "보이는 사람" }, ...shareOptions("").map(o => el("option", { value: o.v }, o.label)));
+        if ([...shareSel.options].some(o => o.value === st.share)) shareSel.value = st.share;
+        const list = el("div", { class: "r20be-st" }), pv = el("iframe", { class: "r20be-st-pv", title: "미리보기" }), pvNote = el("span", { class: "r20be-note" });
+        pv.setAttribute("sandbox", "");        // 템플릿 글은 스크립트 없이 그림 · 서식만
+        const note = el("span", { class: "r20be-note" }), applyBtn = el("button", { type: "button", class: "aio-btn pri r20be-pri" });
+        const remember = () => { try { aioPref.set(stampKey(), JSON.stringify({ pub: pubSel.value, sec: secSel.value, pre: preIn.value, folder: folderSel.value, share: shareSel.value, rows })); } catch (e) {} };
+        const cache = new Map();       // 템플릿 id → [본문, GM 노트] (풀어 둔 HTML)
+        const tplOf = r => find(t, r.s && secSel.value ? secSel.value : pubSel.value);
+        const content = n => {
+            if (!cache.has(n.id)) cache.set(n.id, Promise.all(["notes", "gmnotes"].map(f => getBlob(n.model, f).then(v => decodeBlob(v).html))));
+            return cache.get(n.id);
+        };
+        const nameOf = r => secretName(preIn.value + (r.name.trim() || "새 핸드아웃"), r.s);
+        const live = () => rows.filter(r => r.name.trim() || r.sub.trim() || r.body.trim());
+        const preview = async () => {
+            const r = rows[sel], tpl = r && tplOf(r), my = ++pvTok;
+            if (!r || !tpl) { pv.srcdoc = ""; pvNote.textContent = ""; return; }
+            let out;
+            try { const [notes] = await content(tpl); out = stampFill(notes, r); }
+            catch (e) { if (my === pvTok) pvNote.textContent = `템플릿 '${tpl.cur.name}'의 내용을 읽지 못했어요`; return; }
+            if (my !== pvTok) return;
+            const miss = STAMP_KEYS.filter(([, k]) => !out.found.has(k)).map(([ph]) => `「${ph}」`);
+            pvNote.textContent = `${nameOf(r)} · 템플릿 ${tpl.cur.name}` + (miss.length ? ` — 템플릿 본문에 ${miss.join(" · ")} 글자가 없어요` : "");
+            pv.srcdoc = `<!doctype html><meta charset="utf-8"><style>body{margin:8px;font:13px/1.5 sans-serif;color:#222;background:#fff}img{max-width:100%}</style>${out.html}`;
+        };
+        const count = () => {
+            const n = live().length;
+            applyBtn.textContent = n ? `핸드아웃 ${n}장 만들기` : "만들기";
+            applyBtn.disabled = !n;
+            note.textContent = n ? "저널 목록에 넣은 뒤 [저장]으로 만들어요" : "줄에 이름이나 내용을 적어 주세요";
+        };
+        const changed = () => { remember(); count(); clearTimeout(pvTimer); pvTimer = setTimeout(preview, 250); };
+        const mark = () => list.querySelectorAll(".r20be-st-row").forEach((x, i) => x.classList.toggle("on", i === sel));
+        const draw = () => {
+            list.textContent = "";
+            rows.forEach((r, i) => {
+                const secBtn = el("button", { type: "button", class: "r20be-st-sec" + (r.s ? " on" : ""), "aria-pressed": String(r.s), "aria-label": `${i + 1}번 줄 비밀`,
+                    title: r.s ? "비밀 템플릿으로 만들어요 (누르면 공개)" : "공개 템플릿으로 만들어요 (누르면 비밀)", onclick: () => { r.s = !r.s; sel = i; changed(); draw(); } }, "㊙");
+                const nm = el("input", { class: "aio-in r20be-in", value: r.name, "aria-label": `${i + 1}번 이름` });
+                const sb = el("input", { class: "aio-in r20be-in", value: r.sub, "aria-label": `${i + 1}번 부연설명` });
+                const bd = el("textarea", { class: "aio-in r20be-in", rows: 2, value: r.body, "aria-label": `${i + 1}번 내용` });
+                [[nm, "name"], [sb, "sub"], [bd, "body"]].forEach(([e, k]) => {
+                    e.addEventListener("input", () => { r[k] = e.value; changed(); });
+                    e.addEventListener("focus", () => { if (sel !== i) { sel = i; mark(); preview(); } });
+                });
+                const del = el("button", { type: "button", class: "aio-btn r20be-sec sm", "aria-label": `${i + 1}번 줄 지우기`, title: "이 줄 지우기",
+                    onclick: () => { rows.splice(i, 1); if (!rows.length) rows.push(blank()); sel = Math.min(sel, rows.length - 1); changed(); draw(); } }, "✕");
+                list.append(el("div", { class: "r20be-st-row" + (i === sel ? " on" : "") }, secBtn, nm, sb, del, bd));
+            });
+            count(); preview();
+        };
+        const apply = async close => {
+            const go = live();
+            if (!go.length) return;
+            applyBtn.disabled = true; note.textContent = "템플릿을 읽는 중…";
+            try {
+                const parent = folderSel.value ? find(t, folderSel.value) : null;
+                let last = null;
+                for (const r of go) {
+                    const tpl = tplOf(r);
+                    if (!tpl) throw new Error("템플릿을 찾지 못했어요");
+                    const [notes, gm] = await content(tpl), filled = [stampFill(notes, r).html, stampFill(gm, r).html];
+                    const n = mkNode("new:" + uid(), "handout", null, { name: nameOf(r), share: shareSel.value });
+                    n.isNew = true; n.loaded = true; n.parent = parent;
+                    CONTENT.forEach((k, i) => {
+                        n.raw[k] = filled[i]; n.origText[k] = ""; n.rich[k] = RICH_RE.test(filled[i]);
+                        initMode(n, k);
+                        if (!n.htmlMode[k]) { n.mode[k] = "html"; n.htmlMode[k] = true; }       // 서식을 지키려고 HTML 로 둔다
+                        n.cur[k] = filled[i];
+                    });
+                    const a = copyAttrsOf(tpl.model);
+                    delete a.notes; delete a.gmnotes; a.archived = false;
+                    n.copyAttrs = a;
+                    listOf(t, parent).push(n); last = n;
+                }
+                t.structDirty = true;
+                if (parent) t.collapsed.delete(parent.id);
+                if (last) t.sel = last.id;
+                close();
+                if (S.tab !== "journal") switchTab("journal"); else render();
+                updateBar();
+                setStatus(`핸드아웃 ${go.length}장을 넣었어요 · 목록에서 확인한 뒤 [저장]`, "ok");
+            } catch (e) {
+                console.warn("[일괄 편집기] 템플릿으로 여러 장 실패:", e);
+                note.textContent = "만들지 못했어요: " + (e?.message || e); applyBtn.disabled = false;
+            }
+        };
+        [pubSel, secSel, folderSel, shareSel].forEach(x => x.addEventListener("change", changed));
+        preIn.addEventListener("input", changed);
+        openDialog("템플릿으로 여러 장", close => {
+            applyBtn.onclick = () => apply(close);
+            draw();
+            return [
+                el("div", { class: "r20be-grid" }, field("공개 템플릿", pubSel), field("비밀 템플릿 (㊙ 줄)", secSel), field("이름 앞에 붙일 말", preIn),
+                    field("넣을 폴더", folderSel), field("보이는 사람", shareSel)),
+                el("span", { class: "r20be-note" }, "템플릿 본문 · GM 노트의 「핸드아웃 이름」 「핸드아웃 부연설명」 「핸드아웃 내용」 글자를 줄마다 바꿔 넣어요. 그림 등 템플릿 설정도 복사돼요."),
+                el("div", { class: "r20be-st-head", "aria-hidden": "true" }, el("span", {}, "㊙"), el("span", {}, "이름"), el("span", {}, "부연설명 · 아래 칸은 내용"), el("span", {})),
+                list,
+                el("div", { class: "r20be-btns" },
+                    el("button", { type: "button", class: "aio-btn r20be-sec", onclick: () => { rows.push(blank()); sel = rows.length - 1; changed(); draw(); list.lastElementChild?.querySelector("input")?.focus(); } }, "＋ 줄 더하기"),
+                    el("button", { type: "button", class: "aio-btn r20be-sec", onclick: () => { rows.splice(0, rows.length, blank()); sel = 0; changed(); draw(); } }, "목록 비우기")),
+                el("div", { class: "r20be-st-pvh" }, el("strong", {}, "미리보기"), pvNote), pv,
+                el("div", { class: "r20be-acts" }, note, el("span", { class: "r20be-flex" }), el("button", { type: "button", class: "aio-btn r20be-sec", onclick: close }, "취소"), applyBtn)];
+        });
+    };
     const openTableTemplate = () => {
         const t = cur();
         let tpl = "2d6";
@@ -15852,11 +16026,11 @@ const bulkEditor = (() => {
         if (t.which === "macros") return createNode("macro");
         if (t.which === "pages") { if (!FB.nest) t.sel = null; return createNode("folder"); }        // 하위 폴더 적는 법을 모르면 맨 위에만
         if (t.which === "decks") return createNode("deck");
-        const items = t.which === "journal" ? [["handout", "핸드아웃"], ["char", "캐릭터"], ["folder", "폴더"]] : [["group", "플레이리스트"]];
+        const items = t.which === "journal" ? [["handout", "핸드아웃"], ["char", "캐릭터"], ["folder", "폴더"], ["stamp", "📄 템플릿으로 여러 장…"]] : [["group", "플레이리스트"]];
         ui.menu.textContent = "";
         items.forEach(([kind, label]) => ui.menu.append(el("button", { type: "button", disabled: kind === "group" && !hasGroup,
             title: kind === "group" && !hasGroup ? "Roll20에서 첫 플레이리스트를 만든 뒤 쓸 수 있습니다" : null,
-            onclick: () => { ui.menu.hidden = true; createNode(kind); } }, label)));
+            onclick: () => { ui.menu.hidden = true; if (kind === "stamp") openStamp(); else createNode(kind); } }, label)));
         ui.menu.style.left = ui.newBtn.offsetLeft + "px";
         ui.menu.hidden = false;
     };
@@ -16205,7 +16379,9 @@ const bulkEditor = (() => {
 
     // ⚙ 단추: 설정 화면이 떠 있으면 닫고, 아니면 연다
     const toggleMax = () => { if (!ui.root?.classList.contains("r20be-show")) open(); ui.toggleMax?.(); };
-    return { inject, setEnabled, open, toggleMax, openButton: () => el("button", { type: "button", class: "r20be-mini", onclick: () => open() }, "열기") };
+    // 빠른 찾기 명령: 저널 탭을 열고 템플릿으로 여러 장
+    const stamp = () => { open("journal"); if (ui?.root?.classList.contains("r20be-show")) openStamp(); };
+    return { inject, setEnabled, open, toggleMax, stamp, openButton: () => el("button", { type: "button", class: "r20be-mini", onclick: () => open() }, "열기") };
 })();
 
 addCss(`
@@ -16600,6 +16776,17 @@ addCss(`
             }
             & .r20be-msum { font-size:var(--aio-fs-md); font-weight:700; color:var(--aio-accent); }
             & .r20be-dlg.wide { width:min(640px, calc(100% - 32px)); max-height:calc(100% - 32px); overflow-y:auto; }
+            /* 템플릿으로 여러 장: 줄 = ㊙ · 이름 · 부연설명 · ✕ / 내용 · 미리보기는 스크립트 없는 iframe */
+            & .r20be-st { flex:none; display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto; }
+            & .r20be-st-head, & .r20be-st-row { display:grid; grid-template-columns:28px minmax(0,1fr) minmax(0,1.3fr) 30px; gap:4px 6px; align-items:center; }
+            & .r20be-st-head { padding:0 7px; font-size:var(--aio-fs-sm); color:var(--aio-ink-4); }
+            & .r20be-st-row { padding:6px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); }
+            & .r20be-st-row.on { border-color:var(--aio-accent-soft); background:var(--aio-accent-bg); }
+            & .r20be-st-row textarea { grid-column:2 / -1; min-height:44px; resize:vertical; }
+            & .r20be-st-sec { width:26px; height:26px; padding:0; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); color:var(--aio-ink-5); cursor:pointer; }
+            & .r20be-st-sec.on { background:var(--aio-ink); border-color:var(--aio-ink); color:var(--aio-ink-inv); }
+            & .r20be-st-pvh { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; }
+            & .r20be-st-pv { flex:none; width:100%; height:260px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:#fff; }
             & .r20be-tsplit { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:12px; }
             & .r20be-tprev { height:220px; overflow-y:auto; border:1px solid var(--aio-line-3); border-radius:var(--aio-r-sm); }
             & .r20be-tprev > div { display:grid; grid-template-columns:minmax(0, 1fr) 52px 48px; gap:6px; align-items:center; height:var(--aio-h-sm); padding:0 8px; border-bottom:1px solid var(--aio-line-4); font-size:var(--aio-fs-sm); }
