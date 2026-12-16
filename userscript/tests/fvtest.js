@@ -35,7 +35,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await p.click('#r20be .r20be-fv .r20be-tile:has-text("미오") .r20be-tl'); await p.waitForTimeout(300);
   console.log('picked:', await p.$eval('#r20be .r20be-ph strong', e => e.textContent), await p.$eval('#r20be .r20be-tree .r20be-row.sel', e => e.textContent.trim()));
   // 하위 폴더 만들기
-  await p.click('#r20be .r20be-tree .r20be-row:has-text("1장 · 성문") .r20be-nm'); await p.waitForTimeout(200);
+  await p.click('#r20be .r20be-ntree .r20be-nrow:has-text("1장 · 성문") .r20be-nn'); await p.waitForTimeout(200);      // v1.135: 왼쪽 폴더 나무로 → 지금 폴더 칸
   await p.click('#r20be .r20be-ph button:has-text("하위 폴더")'); await p.waitForTimeout(300);
   await p.keyboard.type('회상 장면'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
   await p.keyboard.press('Control+s'); await p.waitForTimeout(1200);

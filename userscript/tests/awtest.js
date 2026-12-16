@@ -9,7 +9,7 @@ const SHOT = process.env.SHOT;
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   await p.goto('http://127.0.0.1:8766/blank.html');
   await p.evaluate(() => {
-    localStorage.clear();
+    localStorage.clear(); localStorage.setItem('r20be_checks', '1');      // v1.135: 체크 칸은 설정으로 보이기
     document.body.innerHTML = '<div id="rightsidebar" style="position:fixed;right:0;top:0;bottom:0;width:300px"><div id="textchat-input"><textarea></textarea><button id="chatSendBtn">보내기</button></div></div>'
       + '<div id="journal"><div class="content"></div></div><div id="jukebox"><div class="content"></div></div><div id="sidebarcontrol" style="position:fixed;right:0;top:0;width:28px;height:28px"></div>';
     window.__chat = [];

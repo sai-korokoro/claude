@@ -11,7 +11,7 @@ const SHOT = process.env.SHOT;
   await p.route(/files\.d20\.io/, r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="#89a"/></svg>' }));
   await p.goto('http://127.0.0.1:8766/blank.html');
   await p.evaluate(() => {
-    localStorage.clear();
+    localStorage.clear(); localStorage.setItem('r20be_checks', '1');      // v1.135: 체크 칸은 설정으로 보이기
     const F1 = '-Mfolder000000000inse', F2 = '-Mfolder000000000cocx', F3 = '-Mfolder000000000subb';
     // Roll20 페이지 메뉴처럼: 폴더 카드(data-page-id = 폴더 아이디) — 이름은 카드 글자
     document.body.innerHTML = '<div class="vtt-page-card-menu" style="position:fixed;left:0;top:0;width:10px;height:10px;overflow:hidden">'

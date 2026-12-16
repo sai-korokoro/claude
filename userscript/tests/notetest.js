@@ -33,15 +33,16 @@ const ATELIER_HTML = `<table data-handout-part="frame" style="width:100%;max-wid
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(500);
   await p.evaluate(() => { if (!document.getElementById('sidebarcontrol')) document.body.insertAdjacentHTML('beforeend', '<div id="sidebarcontrol" style="position:fixed;right:0;top:0;width:28px;height:28px"></div>'); }); await p.waitForSelector('#r20-bebtn'); await p.$eval('#r20-bebtn', b => b.click()); await p.waitForSelector('#r20be.r20be-show');
-  await p.click('#r20be .r20be-row:has-text("마녀")'); await p.waitForSelector('#r20be .note-editable', { timeout: 5000 });
+  await p.dblclick('#r20be .r20be-row:has-text("1장 · 성문") .r20be-nm'); await p.waitForTimeout(150);      // v1.135: 폴더에 들어가서 · 두 번 눌러 편집
+  await p.dblclick('#r20be .r20be-row:has-text("마녀")'); await p.waitForSelector('#r20be .note-editable', { timeout: 5000 });
   const st = () => p.evaluate(() => ({ badge: document.querySelector('#r20be .r20be-badge').hidden ? 0 : document.querySelector('#r20be .r20be-badge').textContent,
     mode: [...document.querySelectorAll('#r20be .r20be-mode button')].map(x => (x.getAttribute('aria-checked') === 'true' ? '[' : '') + x.textContent).join(' ') }));
   console.log('opened:', await st(), '| editable:', (await p.$eval('#r20be .note-editable', e => e.innerHTML)).slice(0, 80));
   console.log('tooltip titles:', await p.$$eval('#r20be .note-toolbar button[title]', bs => bs.length), '| head:', (await p.$$eval('#r20be .r20be-ph > *', xs => xs.map(x => x.textContent.trim()).filter(Boolean))).join(' / '));
   await p.screenshot({ path: OUT + 'open.png' });
   // 손대지 않고 다른 항목 → 돌아와도 변경 없음
-  await p.click('#r20be .r20be-row:has-text("기사단장")'); await p.waitForTimeout(300);
-  await p.click('#r20be .r20be-row:has-text("마녀")'); await p.waitForTimeout(300);
+  await p.dblclick('#r20be .r20be-row:has-text("기사단장")'); await p.waitForTimeout(300);
+  await p.dblclick('#r20be .r20be-row:has-text("마녀")'); await p.waitForTimeout(300);
   console.log('untouched:', await st());
   // 진짜 붙여넣기 (클립보드 text/html)
   await p.evaluate(h => navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob(['마녀의 편지'], { type: 'text/plain' }) })]), ATELIER_HTML);

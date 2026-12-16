@@ -40,7 +40,8 @@ const mock = () => {
   // 일괄 편집기
   await p.evaluate(() => { if (!document.getElementById('sidebarcontrol')) document.body.insertAdjacentHTML('beforeend', '<div id="sidebarcontrol" style="position:fixed;right:0;top:0;width:28px;height:28px"></div>'); }); await p.waitForSelector('#r20-bebtn'); await p.$eval('#r20-bebtn', b => b.click()); await p.waitForSelector('#r20be.r20be-show'); await p.waitForTimeout(400);
   console.log('editor @150%:', await rect('#r20be'), '| header label:', await p.$eval('#r20be .aio-zv', e => e.textContent));
-  await p.click('#r20be .r20be-row:has-text("마녀")'); await p.waitForTimeout(300);
+  await p.dblclick('#r20be .r20be-row:has-text("1장 · 성문") .r20be-nm'); await p.waitForTimeout(150);      // v1.135: 폴더에 들어가서
+  await p.dblclick('#r20be .r20be-row:has-text("마녀")'); await p.waitForTimeout(300);
   await p.screenshot({ path: OUT + 'editor150.png' });
   // 머리줄에서 100% 로: 왼쪽 위 자리 유지
   const before = await rect('#r20be');

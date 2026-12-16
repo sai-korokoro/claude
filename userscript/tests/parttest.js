@@ -16,7 +16,7 @@ const PLAIN = `<table border="1"><tr><th>이름</th><th>역할</th></tr><tr><td>
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:8766' });
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
-  await p.goto('http://127.0.0.1:8766/blank.html'); await p.evaluate(() => localStorage.clear());
+  await p.goto('http://127.0.0.1:8766/blank.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('r20be_checks', '1'); });      // v1.135: 체크 칸은 설정으로 보이기
   for (const f of ['jquery.min.js', 'bootstrap.min.js', 'summernote.min.js']) await p.addScriptTag({ url: '/sn/' + f });
   for (const f of ['bootstrap.min.css', 'summernote.css']) await p.addStyleTag({ url: '/sn/' + f });
   await p.evaluate(([A, P]) => {
@@ -35,7 +35,8 @@ const PLAIN = `<table border="1"><tr><th>이름</th><th>역할</th></tr><tr><td>
   await p.evaluate(() => { if (!document.getElementById('sidebarcontrol')) document.body.insertAdjacentHTML('beforeend', '<div id="sidebarcontrol" style="position:fixed;right:0;top:0;width:28px;height:28px"></div>'); }); await p.waitForSelector('#r20-bebtn'); await p.$eval('#r20-bebtn', b => b.click()); await p.waitForSelector('#r20be.r20be-show');
   const st = () => p.evaluate(() => ({ badge: document.querySelector('#r20be .r20be-badge').hidden ? 0 : document.querySelector('#r20be .r20be-badge').textContent,
     mode: [...document.querySelectorAll('#r20be .r20be-mode button')].map(x => (x.getAttribute('aria-checked') === 'true' ? '[' : '') + x.textContent).join(' ') }));
-  await p.click('#r20be .r20be-row:has-text("에브리흐") .r20be-nm'); await p.waitForSelector('#r20be .r20be-stage');
+  await p.dblclick('#r20be .r20be-row:has-text("PC 핸드아웃") .r20be-nm'); await p.waitForTimeout(150);      // v1.135: 폴더에 들어가서 · 두 번 눌러 편집
+  await p.dblclick('#r20be .r20be-row:has-text("에브리흐") .r20be-nm'); await p.waitForSelector('#r20be .r20be-stage');
   console.log('h1 open:', await st(), '| parts:', (await p.$$eval('#r20be .r20be-plist button', bs => bs.map(x => x.textContent))).join(' / '));
   // 제목 바꾸기 (칸 안 전체 선택 → 입력)
   await p.click('#r20be .r20be-stage [data-r20be-lb="제목"]'); await p.keyboard.press('Control+a'); await p.keyboard.type('에브리흐 이스키');
@@ -60,12 +61,12 @@ const PLAIN = `<table border="1"><tr><th>이름</th><th>역할</th></tr><tr><td>
       leftovers: /contenteditable|data-r20be/.test(h), imgOk: [...d.querySelectorAll('img')].every(i => i.getAttribute('src').includes("stroke='%2377717f'")), credit: h.includes('쥬나 아틀리에'), h1: !!d.querySelector('h1') }; }, html);
   console.log('saved:', JSON.stringify(chk));
   // 표만 있는 일반 핸드아웃: 칸 이름 · 안쪽 표 칸 · 그림 칸 제외 · 비밀 이름 알아봄
-  await p.click('#r20be .r20be-row:has-text("HO2") .r20be-nm'); await p.waitForSelector('#r20be .r20be-stage');
+  await p.dblclick('#r20be .r20be-row:has-text("HO2") .r20be-nm'); await p.waitForSelector('#r20be .r20be-stage');
   console.log('h2:', await st(), '| parts:', (await p.$$eval('#r20be .r20be-plist button', bs => bs.map(x => x.textContent))).join(' / '), '| secret btn', await p.$eval('#r20be .r20be-secret', e => e.getAttribute('aria-pressed')));
   await p.click('#r20be .r20be-secret'); await p.waitForTimeout(150);
   console.log('h2 secret off:', await p.$eval('#r20be .r20be-row.sel .r20be-nm span', e => e.textContent));
   // 표 없는 핸드아웃: 파트 없음
-  await p.click('#r20be .r20be-row:has-text("HO3") .r20be-nm'); await p.waitForTimeout(300);
+  await p.dblclick('#r20be .r20be-row:has-text("HO3") .r20be-nm'); await p.waitForTimeout(300);
   console.log('h3:', await st());
   // 여러 개 → 비밀 넣기
   for (const x of ['HO1', 'HO2', 'HO3']) await p.click(`#r20be .r20be-row:has-text("${x}") .r20be-cb`);
