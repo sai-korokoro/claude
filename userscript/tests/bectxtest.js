@@ -51,7 +51,7 @@ const SHOT = process.env.SHOT;
   await p.keyboard.press('Escape'); await W();
   ok('esc closes', await p.$$eval('#r20be .r20be-ctx:popover-open', x => x.length), 0);
   await rc(row('1장'));
-  ok('folder menu', (await menu()).join(' / '), '[1장] / 열기 / 새로 만들기 / (붙여넣기 (이 폴더 안에)) / - / 이름 바꾸기 / 잘라내기 / 폴더째 복사 / 폴더로 옮기기 / - / 안을 이름순 정렬 / ★ 즐겨찾기에 / - / 폴더 지우기 (안은 위로)');
+  ok('folder menu', (await menu()).join(' / '), '[1장] / 열기 / 새로 만들기 / (붙여넣기 (이 폴더 안에)) / - / 이름 바꾸기 / 잘라내기 / 폴더째 복사 / 폴더로 옮기기 / ⇆ 나란히 보기 / - / 안을 이름순 정렬 / ★ 즐겨찾기에 / - / 폴더 지우기 (안은 위로)');
   await pick('★ 즐겨찾기에');
   ok('favorite in nav', await p.$$eval('#r20be .r20be-fav [data-fav]', bs => bs.map(b => b.textContent)), ['1장']);
   ok('favorite saved per room', await p.evaluate(() => localStorage.getItem('r20be_fav_77')), '["f1"]');

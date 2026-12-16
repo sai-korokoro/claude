@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.136.0
+// @version      1.137.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.136.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.137.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -12497,6 +12497,7 @@ const bulkEditor = (() => {
     const HINT = "더블클릭 · Enter: 열기 · 오른쪽 클릭: 메뉴 · F2: 이름 · Ctrl · Shift+클릭: 여러 개 · Ctrl+X C V: 잘라내기 · 복사 · 붙여넣기 · Ctrl+Z: 되돌리기 · 끌기(Ctrl: 복사) · Ctrl+S: 저장";
     const HINT_IMG = "그림을 눌러 고르기 (Shift: 범위) · 고른 그림을 덱 카드 · 굴림표 항목으로 넣거나 주소를 따서 매크로에 쓰기 · 같은 그림은 한 번만";
     const HINT_MAP = "지금 페이지의 그림 · Ctrl · Shift+클릭으로 여러 개 골라 오른쪽에서 한꺼번에 · 덮임 = 위의 그림 하나가 통째로 덮음(덮은 그림에 투명한 곳이 있으면 보일 수도) · Ctrl+S: 저장";
+    const HINT_DUO = "‹ › 옆 칸으로 · Ctrl+← → · 끌기(Ctrl: 복사) · Space: 미리듣기 · Tab: 다음 칸 · ▾ 칸에 펼칠 폴더 · Ctrl+Z: 되돌리기 · Ctrl+S: 저장";
     const HINT_ICON = "아이콘을 누르면 오른쪽에 미리보기 · 더블클릭: 편집 · Ctrl · Shift+클릭으로 여러 개 골라 폴더 이동·삭제 · −/+ 아이콘 크기 · Ctrl+S: 저장";
 
     const esc = escAttr;
@@ -12980,6 +12981,7 @@ const bulkEditor = (() => {
     };
     const rowEl = id => ui.tree.querySelector(`.r20be-row[data-id="${CSS.escape(id)}"]`);
     const renderTree = () => {
+        if (duoOn(cur())) return renderDuo();
         if (cur().which === "images") return renderImgTree();
         if (cur().which === "links") return renderLinkTree();
         if (cur().which === "map") cur().flags = mapFlags(cur());
@@ -13012,7 +13014,8 @@ const bulkEditor = (() => {
     };
     const updateBar = () => {
         const c = dirtyCount(), t = cur(), k = t && !["images", "links"].includes(t.which) ? selIds(t).length : 0;
-        ui.count.textContent = t && !["images", "links"].includes(t.which) ? `${t.visible.length}개${k ? ` · ${k}개 고름` : ""}` : "";
+        if (duoOn(t)) { const d = duoOf(t), ks = d.sel[d.act].size; ui.count.textContent = d.cols.slice(0, d.n).map((_, i) => duoList(t, i).length + "개").join(" · ") + (ks ? ` · ${ks}개 고름` : ""); }
+        else ui.count.textContent = t && !["images", "links"].includes(t.which) ? `${t.visible.length}개${k ? ` · ${k}개 고름` : ""}` : "";
         ui.badge.hidden = !c;
         ui.badge.textContent = `저장 안 한 변경 ${c}건`;
         ui.save.disabled = !c || saving;
@@ -13020,7 +13023,7 @@ const bulkEditor = (() => {
     };
     // 알림은 공용 알림(aioToast)으로 · 창 아래 줄은 지금 탭의 도움말만
     const setStatus = (msg, kind, extra) => {
-        ui.hint.textContent = (cur()?.which === "images" ? HINT_IMG : cur()?.which === "links" ? HINT_LINK : cur()?.which === "map" ? HINT_MAP : iconMode(cur()) ? HINT_ICON : HINT);
+        ui.hint.textContent = (duoOn(cur()) ? HINT_DUO : cur()?.which === "images" ? HINT_IMG : cur()?.which === "links" ? HINT_LINK : cur()?.which === "map" ? HINT_MAP : iconMode(cur()) ? HINT_ICON : HINT);
         ui.foot.className = "r20be-foot";
         if (msg) aioToast(msg, { kind: kind || (/중…$/.test(msg) ? "busy" : "info"), id: "r20be", ...extra });
     };
@@ -13167,7 +13170,7 @@ const bulkEditor = (() => {
         };
     };
     const pushUndo = (t, label) => {
-        if (!isEx(t)) return null;
+        if (!isEx(t) && t?.which !== "bgm") return null;
         const u = { t, label, back: snapTree(t) };
         (t.undo ||= []).push(u);
         if (t.undo.length > 30) t.undo.shift();
@@ -13227,7 +13230,7 @@ const bulkEditor = (() => {
     };
     // 끌어 놓기 · 붙여넣기 · 폴더로 옮기기가 같이 쓴다: before 앞(없으면 끝)에 옮기거나 복사 — 같은 폴더에 복사하면 '사본'
     const dropNodes = (t, list, parent, before, copy) => {
-        list = topOnly(list.filter(n => n && !n.deleted));
+        list = topOnly(list.filter(n => n && !n.deleted && !(t.which === "bgm" && parent && n.kids)));
         const to = listOf(t, parent);
         while (before && list.includes(before)) before = to[to.indexOf(before) + 1] || null;
         let done = 0;
@@ -13311,6 +13314,157 @@ const bulkEditor = (() => {
         if (S.tab === "journal") goTo(id);
     };
 
+    // ── 폴더 나란히 보기 (배경음악 · 저널): 폴더 2~4개를 칸에 펼쳐 ‹ › · 끌기로 옆 칸에 옮긴다 ──
+    // 칸 수 · 칸마다 폴더 · 켜짐은 방마다 · 갈래마다 기억 (폴더 id, null = 맨 위)
+    const duoKey = w => `r20be_duo_${w}_${window.campaign_id || ""}`;
+    const duoOf = t => {
+        if (t.duo) return t.duo;
+        let v = {};
+        try { v = JSON.parse(aioPref.get(duoKey(t.which)) || "{}") || {}; } catch (e) {}
+        const ok = id => id == null || !!find(t, id)?.kids;
+        const cols = (Array.isArray(v.cols) ? v.cols : []).map(id => ok(id) ? id : null);
+        return (t.duo = { on: !!v.on, n: Math.min(4, Math.max(2, +v.n || 2)), cols: [0, 1, 2, 3].map(i => i < cols.length ? cols[i] : undefined),
+            act: 0, sel: [0, 1, 2, 3].map(() => new Set()), foc: [null, null, null, null], anc: [null, null, null, null] });
+    };
+    const duoOn = t => (t?.which === "journal" || t?.which === "bgm") && !!duoOf(t).on;
+    const duoSave = t => { const d = duoOf(t); aioPref.set(duoKey(t.which), JSON.stringify({ on: d.on, n: d.n, cols: d.cols.map(x => x ?? null) })); };
+    // 칸에 펼칠 수 있는 폴더: 저널은 모든 폴더, 배경음악은 곡이 든 재생목록 (빈 재생목록 = 구분선)
+    const duoFolders = t => t.which === "bgm" ? t.roots.filter(n => n.kids?.length) : groupList(t).map(g => g.n);
+    // 비어 있는 칸은 아직 안 펼친 폴더로 채운다
+    const duoFill = t => {
+        const d = duoOf(t), all = duoFolders(t).map(n => n.id);
+        d.cols = d.cols.map(id => id === undefined || (id !== null && !all.includes(id)) ? undefined : id);
+        for (let i = 0; i < 4; i++) if (d.cols[i] === undefined) d.cols[i] = all.find(id => !d.cols.includes(id)) ?? null;
+    };
+    const openDuo = ids => {
+        const t = cur(), d = duoOf(t);
+        if (ids?.length) { d.cols = [...ids, ...d.cols.filter(x => !ids.includes(x))].slice(0, 4); d.n = Math.max(d.n, Math.min(4, ids.length)); }
+        duoFill(t);
+        d.on = true; d.act = 0; d.sel.forEach(x => x.clear());
+        duoSave(t); render();
+        ui.duo.querySelector(".r20be-dlist")?.focus({ preventScroll: true });
+    };
+    const closeDuo = () => { const t = cur(), d = duoOf(t); d.on = false; duoSave(t); render(); };
+    const duoSetN = n => { const t = cur(), d = duoOf(t); d.n = n; d.act = Math.min(d.act, n - 1); duoFill(t); duoSave(t); renderDuo(); };
+    // c 칸에 폴더 펼치기 — 다른 칸에 이미 있으면 서로 바꾼다
+    const duoSetCol = (c, id) => {
+        const t = cur(), d = duoOf(t), at = d.cols.indexOf(id);
+        if (at >= 0 && at !== c) d.cols[at] = d.cols[c];
+        d.cols[c] = id; d.act = c;
+        d.sel.forEach(x => x.clear()); d.foc.fill(null);
+        duoSave(t); renderDuo();
+    };
+    const colNode = (t, c) => { const id = duoOf(t).cols[c]; return id ? find(t, id) : null; };
+    const colName = (t, c) => colNode(t, c)?.cur.name || (t.which === "bgm" ? "재생목록 밖" : "저널 맨 위");
+    // 옮길 수 있는 줄: 배경음악 재생목록은 다른 재생목록 안에 못 넣으므로 곡만
+    const duoMovable = (t, n) => !!n && !n.ro && !(t.which === "bgm" && n.kids);
+    const duoRowHtml = (t, d, c, n) => {
+        const first = c === 0, last = c === d.n - 1, mv = duoMovable(t, n), track = n.kind === "track", pid = pvId(n), on = track && !!pid && FEAT.bgmPreview?.current() === pid;
+        const cls = ["r20be-drow", d.sel[c].has(n.id) && "sel", d.foc[c] === n.id && c === d.act && "foc", n.deleted && "del", clip?.cut && clip.t === t && clip.ids.includes(n.id) && "cut"].filter(Boolean).join(" ");
+        const go = (dir, ch) => mv ? `<button type="button" class="aio-btn r20be-go" data-go="${dir}" aria-label="${esc(colName(t, c + dir))}(으)로 옮기기" title="${esc(colName(t, c + dir))}(으)로 (Ctrl+${dir < 0 ? "←" : "→"})">${ch}</button>` : `<span class="r20be-gap"></span>`;
+        const sub = track ? tagList(n.cur.tags).map(x => "#" + x).join(" ") : n.kids ? `${KIND_NAME[n.kind]} ${n.kids.length}` : `${KIND_NAME[n.kind]} · ${meta(n)}`;
+        return `<div class="${cls}" data-id="${esc(n.id)}" role="option" aria-selected="${d.sel[c].has(n.id)}" draggable="${mv}">`
+            + (first ? `<span class="r20be-gap"></span>` : go(-1, "‹"))
+            + (track ? `<button type="button" class="r20be-dpl${on ? " on" : ""}" data-play="${esc(pid || "")}" aria-label="미리듣기 (나만)" aria-pressed="${on}">${on ? "■" : "▶"}</button>` : `<span class="r20be-dic">${ICON[n.kind] || ""}</span>`)
+            + `<span class="r20be-dnm"><b>${esc(n.cur.name || "(이름 없음)")}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>`
+            + (isDirty(n) ? `<span class="r20be-dot" title="저장 안 한 변경"></span>` : "")
+            + (last ? `<span class="r20be-gap"></span>` : go(1, "›")) + `</div>`;
+    };
+    const renderDuo = () => {
+        const t = cur(), d = duoOf(t), q = t.q.trim().toLowerCase();
+        const had = ui.duo.contains(document.activeElement);
+        duoFill(t);
+        ui.duo.style.setProperty("--n", d.n);
+        ui.duo.innerHTML = d.cols.slice(0, d.n).map((id, c) => {
+            const f = colNode(t, c), list = (f ? f.kids : t.roots).filter(n => !q || n.cur.name.toLowerCase().includes(q));
+            return `<section class="r20be-dcol${c === d.act ? " act" : ""}" data-c="${c}" aria-label="${c + 1}번 칸 ${esc(colName(t, c))}">`
+                + `<div class="r20be-dh"><span class="r20be-dno">${c + 1}</span>`
+                + `<button type="button" class="r20be-dpick" data-pick="${c}" aria-haspopup="menu" title="이 칸에 펼칠 폴더 고르기">${ICON[t.which === "bgm" ? "group" : "folder"] || ""}<span>${esc(colName(t, c))}</span><i>▾</i></button>`
+                + (f && t.which === "journal" ? `<button type="button" class="r20be-ib aio-ib" data-up="${c}" aria-label="위 폴더" title="위 폴더">↑</button>` : "")
+                + `<small>${list.length}개</small></div>`
+                + `<div class="r20be-dlist" tabindex="0" data-c="${c}" role="listbox" aria-multiselectable="true" aria-label="${c + 1}번 칸">`
+                + (list.map(n => duoRowHtml(t, d, c, n)).join("") || `<p class="aio-empty">${q ? "찾는 이름이 없어요" : "비어 있어요 — 옆 칸에서 옮겨 오세요"}</p>`) + `</div></section>`;
+        }).join("");
+        if (had) (ui.duo.querySelector(`.r20be-dcol[data-c="${d.act}"] .r20be-drow.foc`)?.closest(".r20be-dlist") || ui.duo.querySelector(`.r20be-dlist[data-c="${d.act}"]`))?.focus({ preventScroll: true });
+        ui.duo.querySelector(".r20be-drow.foc")?.scrollIntoView({ block: "nearest" });
+        updateBar(); renderNav();
+    };
+    const duoList = (t, c) => { const f = colNode(t, c); return f ? f.kids : t.roots; };
+    // 줄의 단추 · 메뉴: 고른 줄이면 그 칸에서 고른 것 모두, 아니면 그 줄만
+    const duoIds = (t, c, id) => { const d = duoOf(t); return d.sel[c].has(id) ? duoList(t, c).filter(n => d.sel[c].has(n.id)).map(n => n.id) : [id]; };
+    const duoMove = (c, ids, to, copy) => {
+        const t = cur(), d = duoOf(t);
+        if (to < 0 || to >= d.n || to === c) return;
+        const list = ids.map(id => find(t, id)).filter(n => duoMovable(t, n));
+        if (!list.length) return;
+        dropAct(t, list.map(n => n.id), colNode(t, to), null, copy);
+        d.sel[c].clear(); d.foc[c] = null;
+        renderDuo();
+    };
+    const duoPick = (c, n, e) => {
+        const t = cur(), d = duoOf(t), v = duoList(t, c).map(x => x.id);
+        d.act = c;
+        if (e?.shiftKey && v.includes(d.anc[c])) {
+            const a = v.indexOf(d.anc[c]), z = v.indexOf(n.id);
+            if (!(e.ctrlKey || e.metaKey)) d.sel[c].clear();
+            v.slice(Math.min(a, z), Math.max(a, z) + 1).forEach(id => d.sel[c].add(id));
+        } else if (e?.ctrlKey || e?.metaKey) { if (d.sel[c].has(n.id)) d.sel[c].delete(n.id); else d.sel[c].add(n.id); d.anc[c] = n.id; }
+        else { d.sel[c] = new Set([n.id]); d.anc[c] = n.id; }
+        d.foc[c] = n.id;
+        duoPaint();
+    };
+    // 미리듣기할 곡: 저장 전 복사본은 원본 곡으로
+    const pvId = n => n.model?.id || n.dupOf?.id || null;
+    const duoPlay = id => {
+        const pv = FEAT.bgmPreview, t = cur(), n = find(t, id), pid = n && pvId(n);
+        if (!pv || !pid || n.kind !== "track") return;
+        if (pv.current() === pid) pv.stop(); else pv.play(pid, n.cur.vol / 100);
+    };
+    // 고르기만 바뀔 때는 다시 그리지 않고 표시만 (두 번 누르기 · 키보드 초점이 끊기지 않게)
+    const duoPaint = () => {
+        const t = cur(), d = duoOf(t);
+        ui.duo.querySelectorAll(".r20be-dcol").forEach(col => {
+            const c = +col.dataset.c;
+            col.classList.toggle("act", c === d.act);
+            col.querySelectorAll(".r20be-drow").forEach(r => {
+                const on = d.sel[c].has(r.dataset.id);
+                r.classList.toggle("sel", on); r.setAttribute("aria-selected", String(on));
+                r.classList.toggle("foc", c === d.act && d.foc[c] === r.dataset.id);
+            });
+        });
+        ui.duo.querySelector(".r20be-drow.foc")?.scrollIntoView({ block: "nearest" });
+        updateBar();
+    };
+    // 열기: 폴더(재생목록)는 그 칸에서 들어가기, 저널 항목은 한 폴더 보기로 돌아가 편집 칸, 곡은 미리듣기
+    const duoOpen = (c, n) => {
+        const t = cur(), d = duoOf(t);
+        if (n.kids) return duoSetCol(c, n.id);
+        if (n.kind === "track") return duoPlay(n.id);
+        d.on = false; duoSave(t);
+        goTo(n.parent?.id || null);
+        openNode(n);
+    };
+    const duoPicker = (c, x, y) => {
+        const t = cur(), d = duoOf(t), shown = d.cols.slice(0, d.n);
+        const tag = id => { const k = shown.indexOf(id); return k >= 0 && k !== c ? `  (${k + 1}번 칸과 바꾸기)` : ""; };
+        const items = [{ t: `${c + 1}번 칸에 펼칠 폴더` }, { l: (t.which === "bgm" ? "재생목록 밖" : "저널 맨 위") + tag(null), f: () => duoSetCol(c, null) }, "-"];
+        if (t.which === "bgm") t.roots.filter(n => n.kids).forEach(n => items.push(n.kids.length ? { l: "♪ " + n.cur.name + tag(n.id), f: () => duoSetCol(c, n.id) } : { t: n.cur.name }));
+        else groupList(t).forEach(g => items.push({ l: "📁 " + g.label + tag(g.n.id), f: () => duoSetCol(c, g.n.id) }));
+        ctxShow(x, y, items);
+    };
+    const duoMenu = (c, n, x, y) => {
+        const t = cur(), d = duoOf(t);
+        if (!d.sel[c].has(n.id)) duoPick(c, n, {});
+        const ids = duoIds(t, c, n.id), many = ids.length > 1, list = ids.map(id => find(t, id)).filter(Boolean), mv = list.some(x => duoMovable(t, x));
+        const others = d.cols.slice(0, d.n).map((_, k) => k).filter(k => k !== c);
+        ctxShow(x, y, [{ t: many ? `${ids.length}개 고름` : n.cur.name },
+            ...others.map(k => ({ l: `${k < c ? "‹" : "›"} ${k + 1}번 칸 ${colName(t, k)}(으)로 옮기기`, f: () => duoMove(c, ids, k, false), dis: !mv })),
+            ...others.map(k => ({ l: `${k + 1}번 칸 ${colName(t, k)}에 복사`, f: () => duoMove(c, ids, k, true), dis: !mv })), "-",
+            n.kind === "track" ? { l: FEAT.bgmPreview?.current() === n.id ? "■ 미리듣기 멈추기" : "▶ 미리듣기 (나만)", k: "Space", f: () => duoPlay(n.id), dis: !FEAT.bgmPreview }
+                : { l: n.kids ? "이 칸에서 열기" : "편집 열기", k: "Enter", f: () => duoOpen(c, n) }, "-",
+            { l: "삭제", k: "Del", f: () => delSel(list), bad: true, dis: !mv }]);
+    };
+
     // ── 오른쪽 클릭 메뉴 (저널) — 빈 곳 · 폴더 · 항목 · 여러 개 · 왼쪽 폴더 나무 · 즐겨찾기 ──
     // 항목: { l: 글, f: 할 일, k: 단축키 글, sub: [하위], dis, bad } · "-" 줄 · { t: 제목 }
     // popover(auto): 바깥 누르기 · Esc 로 닫힘 · 맨 위 층. ↑↓ Enter → ← 로도
@@ -13362,12 +13516,13 @@ const bulkEditor = (() => {
             { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
         if (many) return [{ t: `${list.length}개 고름` }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, { l: "복사", k: "Ctrl+C", f: () => clipSet(false, list) }, { l: "복제", k: "Ctrl+D", f: () => dupSel(list) }, "-",
             { l: "폴더로 옮기기", sub: moveSub(t, list) }, { l: "보이는 사람", sub: shareSub(list), dis: !docs.length },
+            ...(list.length <= 4 && list.every(x => x.kids) ? [{ l: "⇆ 이 폴더들 나란히 보기", f: () => openDuo(list.map(x => x.id)) }] : []),
             { l: "㊙ 비밀 넣기", f: () => setSecretSel(true, list), dis: !docs.length }, { l: "㊙ 비밀 빼기", f: () => setSecretSel(false, list), dis: !docs.some(x => isSecret(x.cur.name)) },
             { l: "이름 찾아 바꾸기 · 앞에 붙이기…", f: () => ui.pane.querySelector(".r20be-pane-in input")?.focus() }, "-",
             { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
         if (n.kids) return [{ t: n.cur.name }, { l: "열기", k: "Enter", f: () => goTo(n.id) }, { l: "새로 만들기", sub: newSub(n) }, { l: "붙여넣기 (이 폴더 안에)", f: () => pasteInto(n), dis: !canPaste }, "-",
             { l: "이름 바꾸기", k: "F2", f: () => renameNode(n) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, { l: "폴더째 복사", k: "Ctrl+C", f: () => clipSet(false, list) },
-            { l: "폴더로 옮기기", sub: moveSub(t, [n]) }, "-",
+            { l: "폴더로 옮기기", sub: moveSub(t, [n]) }, { l: "⇆ 나란히 보기", f: () => openDuo(n.id === t.cwd ? [n.id] : [t.cwd ?? null, n.id]) }, "-",
             { l: "안을 이름순 정렬", f: () => act("안을 이름순 정렬", () => sortKids(t, n, folderFirst), `'${n.cur.name}' 안을 이름순으로 — 저장해야 반영돼요`), dis: n.kids.length < 2 },
             isFav(n.id) ? { l: "☆ 즐겨찾기에서 빼기", f: () => setFav(n.id, false) } : { l: "★ 즐겨찾기에", f: () => setFav(n.id, true) }, "-",
             { l: "폴더 지우기 (안은 위로)", k: "Del", f: () => delSel(list), bad: true }];
@@ -13683,7 +13838,19 @@ const bulkEditor = (() => {
         box._sync();
         return box;
     };
-    FEAT.bgmPreview?.onChange(() => { ui?.pane.querySelector(".r20be-pv")?._sync?.(); ui?.pane.querySelector(".r20be-tlist")?._sync?.(); });     // 미리듣기 묶음이 없으면 칸도 없다
+    FEAT.bgmPreview?.onChange(() => {
+        ui?.pane.querySelector(".r20be-pv")?._sync?.(); ui?.pane.querySelector(".r20be-tlist")?._sync?.();
+        if (!ui?.now) return;
+        // 나란히 보기의 ▶ 단추 · 상태 줄의 '지금 듣는 곡' (재생 시간마다 불리므로 글자 · 표시만)
+        const id = FEAT.bgmPreview.current(), m = id && window.Jukebox?.playlist?.get(id);
+        const txt = m ? `▶ ${m.get("title") || ""} — 나만 듣는 중` : "";
+        if (ui.now.textContent !== txt) ui.now.textContent = txt;
+        ui.duo?.querySelectorAll("[data-play]").forEach(b => {
+            const on = b.dataset.play === id;
+            if (b.classList.contains("on") === on) return;
+            b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "■" : "▶";
+        });
+    });     // 미리듣기 묶음이 없으면 칸도 없다
 
     const trackPane = n => {
         const t = cur();
@@ -15635,6 +15802,7 @@ const bulkEditor = (() => {
     };
     const renderPane = () => {
         const t = cur();
+        if (duoOn(t)) return;
         noteOff();
         ui.pane.textContent = "";
         if (t.which === "images") { ui.pane.append(imagePane(t)); return; }
@@ -16410,16 +16578,24 @@ const bulkEditor = (() => {
         const fl = favs().map(id => [id, jFolderName(id)]).filter(([, nm]) => nm != null), here = S.tab === "journal" && !setOn ? S.journal?.cwd : undefined;
         ui.fav.hidden = !fl.length;
         ui.fav.innerHTML = fl.length ? `<div class="r20be-nh">즐겨찾기</div>` + fl.map(([id, nm]) => `<button type="button" class="r20be-nn${here === id ? " on" : ""}" data-fav="${esc(id)}" title="${esc(nm)}">${ICON.folder}<span>${esc(nm || "(이름 없음)")}</span></button>`).join("") : "";
-        const t = S.tab === "journal" && !setOn ? S.journal : null;
+        // 저널: 폴더 나무 · 배경음악: 재생목록 (빈 재생목록 = 구분선 제목) — 나란히 보기면 칸 번호
+        const t = (S.tab === "journal" || S.tab === "bgm") && !setOn ? S[S.tab] : null;
         ui.ntree.hidden = !t;
         if (!t) { ui.ntree.textContent = ""; return; }
+        ui.ntree.setAttribute("aria-label", t.which === "bgm" ? "재생목록" : "저널 폴더");
+        const host = (t.which === "bgm" ? ui.segB : ui.segJ).parentElement;      // 나무는 지금 갈래 단추 바로 밑에
+        if (host.nextElementSibling !== ui.ntree) host.after(ui.ntree);
+        const duo = duoOn(t) && duoOf(t), shown = duo ? duo.cols.slice(0, duo.n) : [];
+        const onId = duo ? shown[duo.act] : t.which === "journal" ? t.cwd : undefined;
         const rows = [];
         const walk = (list, d) => list.forEach(n => {
             if (!n.kids) return;
-            const sub = n.kids.some(k => k.kids), shut = t.collapsed.has(n.id), on = n.id === t.cwd;
+            if (t.which === "bgm" && !n.kids.length) return rows.push(`<div class="r20be-nlab">${esc(n.cur.name)}</div>`);
+            const sub = t.which === "journal" && n.kids.some(k => k.kids), shut = t.collapsed.has(n.id), on = n.id === onId, at = shown.indexOf(n.id);
             rows.push(`<div class="r20be-nrow${on ? " on" : ""}" data-id="${esc(n.id)}" role="treeitem" aria-level="${d + 1}" aria-selected="${on}"${sub ? ` aria-expanded="${!shut}"` : ""} style="padding-left:${d * 12}px">`
                 + (sub ? `<button type="button" class="r20be-ib aio-ib" data-act="ntoggle" aria-label="펼치기/접기">${shut ? ICON.right : ICON.down}</button>` : `<span class="r20be-sp"></span>`)
-                + `<button type="button" class="r20be-nn" data-act="go" title="${esc(folderPath(n) === "폴더 밖" ? n.cur.name : folderPath(n) + " › " + n.cur.name)}">${ICON.folder}<span>${esc(n.cur.name || "(이름 없음)")}</span></button></div>`);
+                + `<button type="button" class="r20be-nn" data-act="go" title="${esc(folderPath(n) === "폴더 밖" ? n.cur.name : folderPath(n) + " › " + n.cur.name)}">${ICON[n.kind]}<span>${esc(n.cur.name || "(이름 없음)")}</span>`
+                + (at >= 0 ? `<b class="r20be-nno" title="${at + 1}번 칸">${at + 1}</b>` : t.which === "bgm" ? `<small>${n.kids.length}</small>` : "") + `</button></div>`);
             if (sub && !shut) walk(n.kids, d + 1);
         });
         walk(t.roots, 0);
@@ -16427,11 +16603,11 @@ const bulkEditor = (() => {
     };
     // 주소 줄: 저널은 ← → ↑ · 경로(누르면 그 폴더로), 다른 갈래는 이름만
     const renderAddr = () => {
-        const t = cur(), ex = isEx(t);
+        const t = cur(), ex = isEx(t) && !duoOn(t);
         [ui.back, ui.fwd, ui.up].forEach(b => { b.hidden = !ex; });
         ui.crumb.textContent = "";
         const tabBtn = { journal: ui.segJ, bgm: ui.segB, tables: ui.segT, macros: ui.segM, decks: ui.segD, images: ui.segI, map: ui.segP, links: ui.segL, pages: ui.segPg }[t.which];
-        if (!ex) { ui.crumb.append(el("b", {}, tabBtn?.textContent || "")); return; }
+        if (!ex) { ui.crumb.append(el("b", {}, tabBtn?.textContent || "")); if (duoOn(t)) ui.crumb.append(el("i", { "aria-hidden": "true" }, "›"), el("b", {}, "나란히 보기")); return; }
         ui.back.disabled = t.hi <= 0; ui.fwd.disabled = t.hi >= t.hist.length - 1; ui.up.disabled = !t.cwd;
         const path = [];
         for (let p = cwdOf(t); p; p = p.parent) path.unshift(p);
@@ -16476,6 +16652,18 @@ const bulkEditor = (() => {
         if (t.which !== "tables" && t.which !== "macros") ui.tl.hidden = true;
         if (t.which !== "journal") ui.aw.hidden = true;
         [[ui.vList, !VIEW.icons], [ui.vGrid, VIEW.icons]].forEach(([b, on]) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+        // 나란히 보기: 목록 · 편집 칸 대신 칸들 · 거르기 · 새로 만들기 등은 숨김
+        const duo = duoOn(t);
+        ui.root.classList.toggle("r20be-duomode", duo);
+        ui.duoBtn.hidden = t.which !== "journal" && t.which !== "bgm";
+        ui.duoBtn.setAttribute("aria-pressed", String(duo));
+        ui.duoBtn.classList.toggle("on", duo);
+        ui.duoBtn.textContent = duo ? "⇆ 나란히 보기 ✕" : "⇆ 나란히";
+        ui.duoSeg.hidden = !duo;
+        if (duo) {
+            [ui.chips, ui.view, ui.zoom, ui.fold, ui.selTools, ui.newBtn].forEach(x => { x.hidden = true; });
+            ui.duoSeg.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.n === duoOf(t).n)));
+        } else ui.chips.hidden = false;
         setStatus();      // 도움말을 지금 탭에 맞춘다
         renderAddr();
         renderTree(); renderPane(); renderNav();
@@ -16642,6 +16830,7 @@ const bulkEditor = (() => {
             else if (isEx(t) && e.altKey && k === "ArrowRight") goHist(1);
             else if (isEx(t) && e.altKey && k === "ArrowUp") goUp();
             else if (k === "Escape" && t.checked.size) { t.checked.clear(); renderTree(); renderPane(); }
+            else if (t.which === "bgm" && mod && !e.altKey && k.toLowerCase() === "z") undoLast();
             else if (isEx(t) && mod && !e.altKey && ["x", "c", "v", "d", "z"].includes(k.toLowerCase())) {
                 const c = k.toLowerCase();
                 if (c === "x" || c === "c") clipSet(c === "x"); else if (c === "v") pasteInto(); else if (c === "d") dupSel(); else undoLast();
@@ -16656,17 +16845,20 @@ const bulkEditor = (() => {
         // 왼쪽 저널 폴더 나무: 누르면 그 폴더로 · ▸ 펼치기 · 항목을 끌어 놓으면 그 폴더 안으로
         const nt = ui.ntree;
         nt.addEventListener("click", e => {
-            const row = e.target.closest(".r20be-nrow"), t = S.journal;
-            if (!row || !t) return;
+            const row = e.target.closest(".r20be-nrow"), t = cur();
+            if (!row || (t.which !== "journal" && t.which !== "bgm")) return;
+            const id = row.dataset.id;
             if (e.target.closest('[data-act="ntoggle"]')) {
-                if (t.collapsed.has(row.dataset.id)) t.collapsed.delete(row.dataset.id); else t.collapsed.add(row.dataset.id);
+                if (t.collapsed.has(id)) t.collapsed.delete(id); else t.collapsed.add(id);
                 return renderNav();
             }
-            goTo(row.dataset.id);
+            if (duoOn(t)) return duoSetCol(duoOf(t).act, id);
+            if (t.which === "bgm") { t.collapsed.delete(id); t.checked.clear(); t.sel = id; renderTree(); renderPane(); rowEl(id)?.scrollIntoView({ block: "start" }); return; }
+            goTo(id);
         });
         const navDrop = e => {
             const row = e.target.closest?.(".r20be-nrow"), t = cur(), d = dragId && find(t, dragId), f = row && find(t, row.dataset.id);
-            return d && f && f !== d && !isAncestor(d, f) ? { row, f, d } : null;
+            return d && f && f !== d && !isAncestor(d, f) && !(t.which === "bgm" && d.kids) ? { row, f, d } : null;
         };
         nt.addEventListener("contextmenu", e => {
             const row = e.target.closest(".r20be-nrow"), f = row && S.journal && find(S.journal, row.dataset.id);
@@ -16733,12 +16925,109 @@ const bulkEditor = (() => {
         });
         // 오른쪽 클릭 메뉴 (저널) · Shift+F10 · 메뉴 키
         tr.addEventListener("contextmenu", e => {
+            const tb = cur();
+            if (tb.which === "bgm" && !e.target.closest("input")) {
+                const row = e.target.closest(".r20be-row"), g = row && find(tb, row.dataset.id);
+                if (!g?.kids) return;
+                e.preventDefault();
+                const gs = [...tb.checked].map(id => find(tb, id)).filter(x => x?.kids?.length);
+                const ids = gs.length > 1 && gs.includes(g) ? gs.slice(0, 4).map(x => x.id) : [g.id];
+                return ctxShow(e.clientX, e.clientY, [{ t: g.cur.name }, { l: ids.length > 1 ? `⇆ 이 재생목록 ${ids.length}개 나란히 보기` : "⇆ 나란히 보기", f: () => openDuo(ids) }]);
+            }
             if (!isEx(cur()) || e.target.closest("input")) return;
             e.preventDefault();
             const row = e.target.closest(".r20be-row");
             ctxOpen(e.clientX, e.clientY, row && find(cur(), row.dataset.id));
         });
         tr.addEventListener("dragend", () => { dragId = null; dragIds = null; clearDrop(); });
+    };
+    // 나란히 보기 칸: 누르기 · 두 번 · 오른쪽 클릭 · 끌기 · 키보드
+    const bindDuo = () => {
+        const du = ui.duo;
+        const at = e => { const col = e.target.closest?.(".r20be-dcol"), row = e.target.closest?.(".r20be-drow"); return { col, c: col ? +col.dataset.c : -1, n: row && find(cur(), row.dataset.id), row }; };
+        du.addEventListener("click", e => {
+            const t = cur(), d = duoOf(t), { c, n } = at(e);
+            if (c < 0) return;
+            const pk = e.target.closest("[data-pick]");
+            if (pk) { const r = pk.getBoundingClientRect(); return duoPicker(c, r.left, r.bottom + 2); }
+            if (e.target.closest("[data-up]")) return duoSetCol(c, colNode(t, c)?.parent?.id || null);
+            if (n && e.target.closest("[data-go]")) return duoMove(c, duoIds(t, c, n.id), c + +e.target.closest("[data-go]").dataset.go, e.ctrlKey || e.metaKey);
+            if (n && e.target.closest("[data-play]")) { if (!d.sel[c].has(n.id)) duoPick(c, n, {}); return duoPlay(n.id); }
+            if (n) return duoPick(c, n, e);
+            if (d.act !== c || d.sel[c].size) { d.act = c; d.sel[c].clear(); duoPaint(); }
+        });
+        du.addEventListener("dblclick", e => {
+            const { c, n } = at(e);
+            if (n && !e.target.closest("button")) duoOpen(c, n);
+        });
+        du.addEventListener("contextmenu", e => {
+            const { c, n } = at(e);
+            if (!n) return;
+            e.preventDefault();
+            duoMenu(c, n, e.clientX, e.clientY);
+        });
+        // 끌기: 다른 칸 · 칸 안의 폴더 줄 · 왼쪽 탐색 칸 폴더로 (Ctrl = 복사)
+        let from = -1;
+        const clear = () => du.querySelectorAll(".drop, .drop-in").forEach(x => x.classList.remove("drop", "drop-in"));
+        const target = e => {
+            const t = cur(), { col, c, n, row } = at(e);
+            if (!dragId || c < 0) return null;
+            const d = find(t, dragId);
+            if (n?.kids && t.which === "journal" && n !== d && !isAncestor(d, n)) return { el: row, cls: "drop-in", dest: n };
+            if (c === from) return null;
+            return { el: col, cls: "drop", dest: colNode(t, c) };
+        };
+        du.addEventListener("dragstart", e => {
+            const t = cur(), d = duoOf(t), { c, n } = at(e);
+            if (!n || !duoMovable(t, n)) { e.preventDefault(); return; }
+            if (!d.sel[c].has(n.id)) { d.sel[c] = new Set([n.id]); d.anc[c] = d.foc[c] = n.id; d.act = c; }     // 끄는 중에 다시 그리면 끌기가 끊긴다
+            from = c; dragId = n.id; dragIds = duoIds(t, c, n.id);
+            e.dataTransfer.effectAllowed = "copyMove";
+            e.dataTransfer.setData("text/plain", n.id);
+        });
+        du.addEventListener("dragover", e => {
+            clear();
+            const tg = target(e);
+            if (!tg) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? "copy" : "move";
+            tg.el.classList.add(tg.cls);
+        });
+        du.addEventListener("drop", e => {
+            const tg = target(e), t = cur(), ids = dragIds || [dragId];
+            clear();
+            if (!tg) return;
+            e.preventDefault();
+            dragId = null; dragIds = null;
+            dropAct(t, ids, tg.dest, null, e.ctrlKey || e.metaKey);
+            duoOf(t).sel.forEach(x => x.clear());
+            renderDuo();
+        });
+        du.addEventListener("dragend", () => { dragId = null; dragIds = null; from = -1; clear(); });
+        // 키보드 (칸에 초점): ↑↓ Home End (Shift 범위) · Space 미리듣기 · Enter 열기 · Ctrl+← → 옆 칸으로 · Tab 다음 칸 · Ctrl+A · Del · Ctrl+Z · Esc
+        du.addEventListener("keydown", e => {
+            const l = e.target.closest?.(".r20be-dlist");
+            if (!l) return;
+            const t = cur(), d = duoOf(t), c = +l.dataset.c, v = duoList(t, c).filter(n => !t.q.trim() || n.cur.name.toLowerCase().includes(t.q.trim().toLowerCase()));
+            const i = v.findIndex(n => n.id === d.foc[c]), n = v[i], k = e.key, mod = e.ctrlKey || e.metaKey;
+            if ((k === "ArrowDown" || k === "ArrowUp" || k === "Home" || k === "End") && !mod && !e.altKey) {
+                if (!v.length) return;
+                const j = k === "Home" ? 0 : k === "End" ? v.length - 1 : Math.max(0, Math.min(v.length - 1, i < 0 ? 0 : i + (k === "ArrowDown" ? 1 : -1)));
+                const playing = FEAT.bgmPreview?.current();
+                duoPick(c, v[j], e.shiftKey ? { shiftKey: true } : {});
+                if (playing && v[j].kind === "track" && playing !== pvId(v[j])) duoPlay(v[j].id);      // 듣던 중이면 다음 곡도 이어서
+            }
+            else if (k === " " && n) { if (n.kind === "track") duoPlay(n.id); }
+            else if (k === "Enter" && n) duoOpen(c, n);
+            else if (mod && (k === "ArrowRight" || k === "ArrowLeft") && n) duoMove(c, duoIds(t, c, n.id), c + (k === "ArrowRight" ? 1 : -1), false);
+            else if (k === "Tab") { d.act = (c + (e.shiftKey ? d.n - 1 : 1)) % d.n; duoPaint(); ui.duo.querySelector(`.r20be-dlist[data-c="${d.act}"]`)?.focus(); }
+            else if (mod && k.toLowerCase() === "a") { d.sel[c] = new Set(v.map(x => x.id)); duoPaint(); }
+            else if (k === "Delete" && n) delSel(duoIds(t, c, n.id).map(id => find(t, id)).filter(x => duoMovable(t, x)));
+            else if (mod && k.toLowerCase() === "z") undoLast();
+            else if (k === "Escape" && d.sel[c].size) { d.sel[c].clear(); duoPaint(); }
+            else return;
+            e.preventDefault(); e.stopPropagation();
+        });
     };
     const bindPanel = head => {
         const p = ui.root;
@@ -16955,13 +17244,14 @@ const bulkEditor = (() => {
         // 아래 상태 줄: 개수 · 고른 수 · 도움말 · 저장 안 한 변경 · 되돌리기 · 저장
         ui.count = el("span", { class: "r20be-cnt", "aria-live": "polite" });
         ui.hint = el("span", { class: "r20be-hint" }, HINT);
-        ui.foot = el("div", { class: "r20be-foot" }, ui.count, ui.hint, el("span", { class: "r20be-flex" }), ui.badge, ui.revert, ui.save);
+        ui.now = el("span", { class: "r20be-now", "aria-live": "polite" });
+        ui.foot = el("div", { class: "r20be-foot" }, ui.count, ui.now, ui.hint, el("span", { class: "r20be-flex" }), ui.badge, ui.revert, ui.save);
         // 왼쪽 탐색 칸: 갈래 단추(예전 머리줄 탭을 옮겨 담음) · 저널 폴더 나무 · 도구 · ⚙ 설정
         ui.ntree = el("div", { class: "r20be-ntree", role: "tree", "aria-label": "저널 폴더", hidden: true });
         ui.fav = el("div", { class: "r20be-fav", role: "group", "aria-label": "즐겨찾기", hidden: true });
         ui.nav = el("nav", { class: "r20be-nav", "aria-label": "갈래" }, ui.fav,
-            el("div", { class: "r20be-seg" }, ui.segJ), ui.ntree,
-            el("div", { class: "r20be-seg" }, ui.segB, ui.segM, ui.segD, ui.segT, ui.segPg),
+            el("div", { class: "r20be-seg" }, ui.segJ), ui.ntree, el("div", { class: "r20be-seg" }, ui.segB),
+            el("div", { class: "r20be-seg" }, ui.segM, ui.segD, ui.segT, ui.segPg),
             el("div", { class: "r20be-nh" }, "도구"),
             el("div", { class: "r20be-seg" }, ui.segI, ui.segP, ui.segL),
             el("span", { class: "r20be-flex" }),
@@ -16972,12 +17262,18 @@ const bulkEditor = (() => {
         ui.fwd = el("button", { type: "button", class: "r20be-ib aio-ib", "aria-label": "앞으로", title: "앞으로 (Alt+→)", onclick: () => goHist(1) }, "→");
         ui.up = el("button", { type: "button", class: "r20be-ib aio-ib", "aria-label": "위 폴더", title: "위 폴더 (Alt+↑)", onclick: goUp }, "↑");
         ui.crumb = el("div", { class: "r20be-crumb", role: "navigation", "aria-label": "지금 위치" });
+        // 나란히 보기: 켜고 끄기 · 칸 수
+        ui.duoBtn = el("button", { type: "button", class: "aio-btn r20be-sec", "aria-pressed": "false", title: "폴더 2~4개를 칸에 나란히 펼쳐 옮기기 · 복사 (칸이 많으면 ⛶ 최대화로)",
+            onclick: () => duoOn(cur()) ? closeDuo() : openDuo() }, "⇆ 나란히");
+        ui.duoSeg = el("span", { class: "aio-seg r20be-dseg", role: "radiogroup", "aria-label": "칸 수", hidden: true },
+            ...[2, 3, 4].map(n => el("button", { type: "button", role: "radio", "data-n": String(n), "aria-checked": "false", title: `칸 ${n}개`, onclick: () => duoSetN(n) }, String(n))));
+        ui.duo = el("div", { class: "r20be-duo" });
         ui.root = el("section", { id: "r20be", "aria-label": "일괄 편집기" }, head,
             el("div", { class: "r20be-main" }, ui.nav,
                 el("div", { class: "r20be-work" },
-                    el("div", { class: "r20be-addr" }, ui.navBtn, ui.back, ui.fwd, ui.up, ui.crumb, ui.search),
+                    el("div", { class: "r20be-addr" }, ui.navBtn, ui.back, ui.fwd, ui.up, ui.crumb, ui.duoSeg, ui.duoBtn, ui.search),
                     el("div", { class: "r20be-tools" }, ui.chips, ui.view, ui.zoom, ui.fold, ui.selTools, el("span", { class: "r20be-flex" }), ui.pagesBtn, ui.bkBtn, ui.newBtn, ui.menu, ui.bk, ui.tl, ui.aw),
-                    el("div", { class: "r20be-body" }, el("div", { class: "r20be-col tree" }, ui.tree), el("div", { class: "r20be-col pane" }, ui.pane)),     // 스크롤 막대는 브라우저 것 (모양 AIO_SCROLL_CSS · 휠은 위 window 처리기)
+                    el("div", { class: "r20be-body" }, el("div", { class: "r20be-col tree" }, ui.tree), el("div", { class: "r20be-col pane" }, ui.pane), ui.duo),     // 스크롤 막대는 브라우저 것 (모양 AIO_SCROLL_CSS · 휠은 위 window 처리기)
                     ui.setWrap)),
             ui.foot);
         // 오른쪽 클릭 메뉴 (popover: 바깥 누르기 · Esc 로 닫힘)
@@ -16991,6 +17287,7 @@ const bulkEditor = (() => {
         ui.root.classList.toggle("r20be-cbon", aioPref.get("r20be_checks") === "1");
         ui.root.classList.toggle("r20be-navoff", aioPref.get("r20be_nav") === "0");
         bindTree();
+        bindDuo();
         bindPanel(head);
         bindSplit(ui.root.querySelector(".r20be-col.tree"));
         document.body.appendChild(ui.root);
@@ -17058,6 +17355,7 @@ addCss(`
         @container r20be (max-width: 640px) { #r20be:not(.r20be-navon) .r20be-nav { display:none; } }
         #r20be .r20be-col.tree { container:betree / inline-size; }
         @container betree (max-width: 280px) { #r20be .r20be-ex :is(.r20be-kd, .r20be-meta) { display:none; } }
+        @container r20be (max-width: 640px) { #r20be.r20be-duomode .r20be-duo { grid-template-columns:minmax(0, 1fr); grid-auto-rows:minmax(220px, 1fr); overflow-y:auto; } #r20be.r20be-duomode .r20be-dcol { border-left:0; border-top:1px solid var(--aio-line-3); } }
         /* ⛶ 최대화: 여백 없이 꽉 · Roll20 페이지 스크롤 막대(오른쪽 · 아래 틈)는 최대화 동안만 숨김 — Roll20 의 overflow 를 덮어써야 해서 !important */
         #r20be.r20be-maxed { max-width:none; max-height:none; border-radius:0; }
         html:has(#r20be.r20be-show.r20be-maxed), html:has(#r20be.r20be-show.r20be-maxed) body { overflow:hidden !important; }
@@ -17125,7 +17423,42 @@ addCss(`
             & .r20be-pvi dd { margin:0; min-width:0; overflow-wrap:anywhere; color:var(--aio-ink); }
             & .r20be-pvt { display:flex; flex:none; }
             & .r20be-pvf { flex:1 1 auto; width:100%; min-height:240px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-ink-inv); }
-            & .r20be-row.cut { opacity:.6; }
+            & .r20be-row.cut, & .r20be-drow.cut { opacity:.6; }
+            & .r20be-nlab { padding:6px 8px 2px 22px; overflow:hidden; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
+            & .r20be-nn small { margin-left:auto; padding-left:4px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); font-weight:400; }
+            & .r20be-nno { flex:none; margin-left:auto; min-width:15px; padding:0 3px; border-radius:var(--aio-r-sm); background:var(--aio-accent); color:var(--aio-ink-inv); font-size:var(--aio-fs-xs); text-align:center; }
+            & .r20be-now { flex:none; max-width:40%; overflow:hidden; color:var(--aio-accent); font-weight:700; white-space:nowrap; text-overflow:ellipsis; }
+            & .r20be-now:empty { display:none; }
+            & .r20be-duo { display:none; flex:1; min-width:0; min-height:0; grid-template-columns:repeat(var(--n, 2), minmax(0, 1fr)); }
+            &.r20be-duomode .r20be-body > .r20be-col, &.r20be-duomode .r20be-tools { display:none; }
+            &.r20be-duomode .r20be-duo { display:grid; }
+            & .r20be-dcol { display:flex; flex-direction:column; min-width:0; min-height:0; border-left:1px solid var(--aio-line-3); }
+            & .r20be-dcol:first-child { border-left:0; }
+            & .r20be-dcol.drop { outline:2px dashed var(--aio-accent); outline-offset:-3px; }
+            & .r20be-dcol.act .r20be-dh { box-shadow:inset 0 -2px 0 var(--aio-accent); }
+            & .r20be-dh { display:flex; flex:none; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid var(--aio-line-3); background:var(--aio-bg-3); }
+            & .r20be-dh small { flex:none; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
+            & .r20be-dno { flex:none; display:grid; place-items:center; width:18px; height:18px; border-radius:var(--aio-r-sm); background:var(--aio-accent); color:var(--aio-ink-inv); font-size:var(--aio-fs-xs); font-weight:700; }
+            & .r20be-dpick { flex:1; min-width:0; display:flex; align-items:center; gap:6px; height:var(--aio-h); padding:0 8px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); color:var(--aio-ink); font-size:var(--aio-fs-md); font-weight:700; text-align:left; cursor:pointer; }
+            & .r20be-dpick span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+            & .r20be-dpick svg { flex-shrink:0; }
+            & .r20be-dpick i { margin-left:auto; color:var(--aio-ink-5); font-style:normal; }
+            & .r20be-dlist { flex:1; min-height:0; overflow-y:auto; outline:none; }
+            & .r20be-dlist:focus-visible { box-shadow:inset 0 0 0 2px var(--aio-accent); }
+            & .r20be-drow { display:flex; align-items:center; gap:6px; min-height:40px; padding:3px 6px; border-bottom:1px solid var(--aio-line-4); }
+            & .r20be-drow:hover { background:var(--aio-accent-bg); }
+            & .r20be-drow.sel { background:var(--aio-accent-soft); }
+            & .r20be-drow.foc { box-shadow:var(--aio-mark); }
+            & .r20be-drow.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
+            & .r20be-drow.del .r20be-dnm b { color:var(--aio-ink-5); text-decoration:line-through; }
+            & .r20be-go { flex:none; width:26px; min-width:26px; padding:0; font-size:var(--aio-fs-xl); line-height:1; }
+            & .r20be-gap { flex:none; width:26px; }
+            & .r20be-dpl { flex:none; display:grid; place-items:center; width:22px; height:22px; padding:0; border:1px solid var(--aio-line); border-radius:50%; background:var(--aio-bg); color:var(--aio-ink-3); font-size:var(--aio-fs-xs); cursor:pointer; }
+            & .r20be-dpl.on { border-color:var(--aio-accent); background:var(--aio-accent); color:var(--aio-ink-inv); }
+            & .r20be-dic { flex:none; display:inline-flex; width:22px; justify-content:center; }
+            & .r20be-dnm { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+            & .r20be-dnm b { overflow:hidden; color:var(--aio-ink); font-size:var(--aio-fs-md); font-weight:400; white-space:nowrap; text-overflow:ellipsis; }
+            & .r20be-dnm small { overflow:hidden; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
             & .r20be-fav { display:flex; flex-direction:column; margin-bottom:4px; }
             & .r20be-fav .r20be-nh { padding-top:2px; }
             & .r20be-fav .r20be-nn { flex:none; padding-left:8px; border-radius:var(--aio-r-sm); }
