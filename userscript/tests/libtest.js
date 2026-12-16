@@ -24,7 +24,7 @@ const SHOT = process.env.SHOT;
   await p.hover('#imagedialog li:nth-child(5)');
   console.log('올림:', await p.$eval('#imagedialog li:nth-child(5) .r20ri-more', b => getComputedStyle(b).opacity));
   await p.click('#imagedialog li:nth-child(5) .r20ri-more'); await p.waitForTimeout(100);
-  console.log('메뉴:', await p.$eval('#imagedialog .r20ri-pop', m => m.querySelector('strong').textContent + ' / ' + m.querySelector('.r20ri-ph span').textContent + ' | ' + [...m.querySelectorAll('.r20ri-mi')].map(x => x.textContent).join(' · ')));
+  console.log('메뉴:', await p.$eval('#imagedialog .r20ri-pop', m => m.querySelector('strong').textContent + ' / ' + m.querySelector('.r20ri-ph span').textContent + ' | ' + [...m.querySelectorAll('.aio-mi')].map(x => x.textContent).join(' · ')));
   const box = await p.$eval('#imagedialog .r20ri-pop', m => { const r = m.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(','); });
   const li = await p.$eval('#imagedialog li:nth-child(5)', m => { const r = m.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.bottom)].join(','); });
   console.log('메뉴 자리:', box, '| 그림 왼쪽·아래:', li);

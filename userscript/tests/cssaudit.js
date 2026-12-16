@@ -1,5 +1,6 @@
 // CSS 점검: 공용 부품을 두고 새로 만든 모양 · 단계 밖 값 · 같은 선언을 따로 쓴 규칙을 찾는다 (2026-12-16)
-//   node tests/cssaudit.js [기준판.user.js]     → 기준판에 없던 규칙만 따로 표시 (기준판을 안 주면 전체)
+//   node tests/cssaudit.js 기준판.user.js      → 기준판에 없던 규칙만 따로 표시 (--all 이면 전체)
+//   node tests/cssaudit.js                    → 전체 수가 LIMIT 보다 늘면 ✗ (run.sh 에서 돈다 — 새 CSS 가 공용 부품을 두고 새로 만들지 않게)
 // 브라우저(CSSOM)로 읽혀 중첩을 펼친 뒤 본다 (cssom-same.js 와 같은 방식).
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const cur = path.join(__dirname, '..', 'roll20-layout2-allinone.user.js');
@@ -23,25 +24,39 @@ const blocks = f => { const src = fs.readFileSync(f, 'utf8'), out = [], re = /co
     return out;
   }, txt);
   const now = await flat(blocks(cur));
-  const base = process.argv[2] ? new Set((await flat(blocks(process.argv[2]))).map(r => r.ctx + r.sel + '{' + r.decl)) : null;
+  const CHECK = !process.argv[2];
+  const base = process.argv[2] && process.argv[2] !== '--all' ? new Set((await flat(blocks(process.argv[2]))).map(r => r.ctx + r.sel + '{' + r.decl)) : null;
   const isNew = r => !base || !base.has(r.ctx + r.sel + '{' + r.decl);
   const fresh = now.filter(isNew);
   console.log(`규칙 ${now.length}개${base ? ` · 기준판에 없던 것 ${fresh.length}개` : ''}`);
   const px = v => (v.match(/(-?[\d.]+)px/g) || []).map(x => parseFloat(x));
-  const show = (title, list, f) => { console.log(`\n== ${title}: ${list.length}`); list.forEach(r => console.log('  ' + (r.ctx || '') + r.sel + '  →  ' + f(r))); };
+  // 늘면 안 되는 수 (2026-12-16 v1.139.2 정리 뒤) — 일부러 둔 것: Roll20 덮어쓰기 · 썸네일 · 색 견본 · 채팅 입력줄 단추 · 일괄 편집기 정렬 머리줄
+  const LIMIT = { fs: 0, hoff: 85, hraw: 3, radius: 0, color: 51, ring: 1, btn: 18 };
+  const bad = [];
+  const show = (key, title, list, f) => {
+    if (CHECK) { if (list.length > LIMIT[key]) bad.push(`✗ ${title}: ${list.length} > ${LIMIT[key]}\n` + list.map(r => '    ' + (r.ctx || '') + r.sel + '  →  ' + f(r)).join('\n')); else console.log(`${title}: ${list.length}`); return; }
+    console.log(`\n== ${title}: ${list.length}`); list.forEach(r => console.log('  ' + (r.ctx || '') + r.sel + '  →  ' + f(r)));
+  };
   const get = (r, k) => (r.props.find(([x]) => x === k) || [])[1] || '';
   // 1) 단계 밖 값 (변수를 안 쓴 숫자)
   const FS_OK = [8, 9, 20, 21];
-  show('글자 크기 숫자 (변수 아님 · 8 9 20 21 제외)', fresh.filter(r => { const v = get(r, 'font-size'); return v && !v.includes('var(') && px(v).some(x => !FS_OK.includes(x)); }), r => get(r, 'font-size'));
+  show('fs', '글자 크기 숫자 (변수 아님 · 8 9 20 21 제외 · 0 은 글 숨기기)', fresh.filter(r => { const v = get(r, 'font-size'); return v && !v.includes('var(') && px(v).some(x => x && !FS_OK.includes(x)); }), r => get(r, 'font-size'));
   const H = ['height', 'min-height'];
-  show('높이 숫자 22 · 26 · 30 밖 (단추 · 줄)', fresh.filter(r => H.some(k => { const v = get(r, k); return v && !v.includes('var(') && px(v).some(x => x > 12 && x < 48 && ![22, 26, 30].includes(x)); })), r => H.map(k => get(r, k) && `${k}:${get(r, k)}`).filter(Boolean).join(' '));
-  show('높이 숫자 22 · 26 · 30 (→ --aio-h-sm · --aio-h · --aio-h-lg)', fresh.filter(r => H.some(k => { const v = get(r, k); return v && !v.includes('var(') && px(v).some(x => [22, 26, 30].includes(x)); })), r => H.map(k => get(r, k) && `${k}:${get(r, k)}`).filter(Boolean).join(' '));
-  show('모서리 숫자 (→ --aio-r-sm · --aio-r · --aio-r-lg · --aio-r-pill)', fresh.filter(r => { const v = get(r, 'border-radius'); return v && !v.includes('var(') && !/^(0|50%|0px)$/.test(v); }), r => get(r, 'border-radius'));
-  show('직접 쓴 색 (변수 아님)', fresh.filter(r => r.props.some(([k, v]) => /#[0-9a-f]{3,8}\b|rgba?\(/i.test(v.replace(/var\([^)]*\)/g, '')))), r => r.props.filter(([k, v]) => /#[0-9a-f]{3,8}\b|rgba?\(/i.test(v.replace(/var\([^)]*\)/g, ''))).map(([k, v]) => `${k}:${v}`).join(' '));
-  show('고리 · 띠를 직접 (→ --aio-ring-in · --aio-mark · --aio-drop-*)', fresh.filter(r => /inset 0 0 0 2px|inset 3px 0 0|inset 0 -2px 0/.test(get(r, 'box-shadow'))), r => get(r, 'box-shadow'));
+  show('hoff', '높이 숫자 22 · 26 · 30 밖 (단추 · 줄)', fresh.filter(r => H.some(k => { const v = get(r, k); return v && !v.includes('var(') && px(v).some(x => x > 12 && x < 48 && ![22, 26, 30].includes(x)); })), r => H.map(k => get(r, k) && `${k}:${get(r, k)}`).filter(Boolean).join(' '));
+  show('hraw', '높이 숫자 22 · 26 · 30 (→ --aio-h-sm · --aio-h · --aio-h-lg)', fresh.filter(r => H.some(k => { const v = get(r, k); return v && !v.includes('var(') && px(v).some(x => [22, 26, 30].includes(x)); })), r => H.map(k => get(r, k) && `${k}:${get(r, k)}`).filter(Boolean).join(' '));
+  show('radius', '모서리 숫자 (→ --aio-r-sm · --aio-r · --aio-r-lg · --aio-r-pill)', fresh.filter(r => { const v = get(r, 'border-radius'); return v && !v.includes('var(') && !/^(0|50%|0px)$/.test(v); }), r => get(r, 'border-radius'));
+  show('color', '직접 쓴 색 (변수 아님 · 변수 정의 :root 빼고)', fresh.filter(r => r.sel !== ':root' && r.props.some(([k, v]) => /#[0-9a-f]{3,8}\b|rgba?\(/i.test(v.replace(/var\([^)]*\)/g, '')))), r => r.props.filter(([k, v]) => /#[0-9a-f]{3,8}\b|rgba?\(/i.test(v.replace(/var\([^)]*\)/g, ''))).map(([k, v]) => `${k}:${v}`).join(' '));
+  show('ring', '고리 · 띠를 직접 (→ --aio-ring-in · --aio-mark · --aio-drop-*)', fresh.filter(r => /inset 0 0 0 2px|inset 3px 0 0|inset 0 -2px 0/.test(get(r, 'box-shadow'))), r => get(r, 'box-shadow'));
   // 2) 공용 부품을 두고 단추 모양을 새로 (높이 · 안쪽 여백 · 테두리 · 모서리 · 바탕 · 손가락 중 4개 이상)
+  //    0 · 없음 · 투명 · 물려받기처럼 '모양을 지우는' 값은 세지 않는다. 공용 부품(.aio-*) 규칙 · Roll20 단추 덮어쓰기(body.r20xx-on …)는 뺀다
   const BTN = ['height', 'padding-top', 'border-top-width', 'border-top-left-radius', 'background-color', 'cursor', 'font-size'];
-  show('단추 모양을 따로 만든 규칙 (→ .aio-btn · .aio-ib · .aio-chip · .aio-seg 부터)', fresh.filter(r => /button|btn|\b(r20be-(nn|dpick|dpl|go|lh))/.test(r.sel) && BTN.filter(k => get(r, k)).length >= 4), r => BTN.filter(k => get(r, k)).length + '개 속성');
+  const real = v => v && !/^(0|0px|none|transparent|rgba\(0, 0, 0, 0\)|auto|inherit|initial|normal|default)$/.test(v);
+  //    var() 가 든 줄임 속성(border: 1px solid var(--…))은 브라우저가 낱개 속성을 비워 두므로 줄임 속성 글에서 본다
+  const SH = { 'padding-top': 'padding', 'border-top-width': 'border', 'border-top-left-radius': 'border-radius', 'background-color': 'background', 'font-size': 'font' };
+  const has = (r, k) => real(get(r, k)) || (SH[k] && (r.decl.match(new RegExp('(?:^|; )' + SH[k] + ': ([^;]+)')) || [])[1]?.split(' ').some(real));
+  const btnN = r => BTN.filter(k => has(r, k)).length;
+  show('btn', '단추 모양을 따로 만든 규칙 (→ .aio-btn · .aio-ib · .aio-chip · .aio-seg 부터)', fresh.filter(r => /button|btn|\b(r20be-(nn|dpick|go|lh))/.test(r.sel) && !/\.aio-|^(html )?body\./.test(r.sel) && btnN(r) >= 4), r => btnN(r) + '개 속성');
+  if (CHECK) { console.log(bad.length ? bad.join('\n') : 'errors: []'); await b.close(); return; }
   // 3) 같은 선언을 다른 선택자로 여러 번 (합칠 수 있는 것)
   const by = new Map(); now.forEach(r => { const k = r.ctx + r.decl; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
   const dup = [...by.values()].filter(g => g.length > 1 && g.some(isNew));

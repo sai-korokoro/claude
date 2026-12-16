@@ -79,7 +79,7 @@ const SHOT = process.env.SHOT;
   await pick('› 3번 칸 잔잔한 일상(으)로 옮기기');
   ok('menu move', (await cols())[2], '잔잔한 일상:아침 카페,빗소리 피아노,별빛 왈츠');
   await p.click('#r20be .r20be-dcol[data-c="2"] [data-pick]'); await W();
-  ok('picker: separators are titles', await p.$$eval('#r20be .r20be-ctx:popover-open > *', xs => xs.map(x => x.matches('.r20be-mt') ? '[' + x.textContent + ']' : x.matches('.r20be-msep') ? '-' : x.querySelector('span')?.textContent)),
+  ok('picker: separators are titles', await p.$$eval('#r20be .r20be-ctx:popover-open > *', xs => xs.map(x => x.matches('.aio-cap') ? '[' + x.textContent + ']' : x.matches('.sep') ? '-' : x.querySelector('span')?.textContent)),
     ['[3번 칸에 펼칠 폴더]', '재생목록 밖', '-', '[━ 분위기 ━]', '♪ 우울, 몽환  (1번 칸과 바꾸기)', '♪ 로맨틱, 판타지  (2번 칸과 바꾸기)', '♪ 잔잔한 일상', '[━ 전투 ━]', '♪ 전투']);
   await pick('♪ 전투');
   ok('column 3 now 전투', (await cols())[2], '전투:칼날의 춤,달빛 무도회');

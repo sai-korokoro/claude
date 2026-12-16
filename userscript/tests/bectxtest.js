@@ -38,7 +38,7 @@ const SHOT = process.env.SHOT;
   const sel = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.filter(r => r.classList.contains('sel') || r.classList.contains('chk')).map(r => r.querySelector('.r20be-nm span').textContent));
   const pane = () => p.$eval('#r20be .r20be-pane', e => e.querySelector('.r20be-pvi') ? 'preview' : e.querySelector('textarea.r20be-ta, .r20be-rte') ? 'editor' : e.querySelector('.r20be-bulk, [class*=bulk]') ? 'bulk' : e.querySelector('.r20be-ph strong')?.textContent || e.textContent.slice(0, 20));
 
-  const menu = () => p.$$eval('#r20be .r20be-ctx:popover-open > *', xs => xs.map(x => x.matches('.r20be-mt') ? '[' + x.textContent + ']' : x.matches('.r20be-msep') ? '-' : (x.querySelector(':scope > button').disabled ? '(' : '') + x.querySelector(':scope > button span').textContent + (x.querySelector(':scope > button').disabled ? ')' : '')));
+  const menu = () => p.$$eval('#r20be .r20be-ctx:popover-open > *', xs => xs.map(x => x.matches('.aio-cap') ? '[' + x.textContent + ']' : x.matches('.sep') ? '-' : (x.querySelector(':scope > button').disabled ? '(' : '') + x.querySelector(':scope > button span').textContent + (x.querySelector(':scope > button').disabled ? ')' : '')));
   const pick = async label => { await p.click(`#r20be .r20be-ctx:popover-open .r20be-mi > button:has(span:text-is("${label}"))`); await W(); };
   const toast = () => p.$$eval('#aio-toasts > *', ts => ts.map(t => t.textContent).join(' | '));
   const rc = async sel => { await p.click(sel, { button: 'right' }); await W(); };

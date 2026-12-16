@@ -33,7 +33,7 @@ const SHOT = process.env.SHOT;
   const W = ms => p.waitForTimeout(ms || 120);
   const names = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.map(r => (r.classList.contains('sep') ? '[' : '') + r.querySelector('.r20be-nm span').textContent + (r.classList.contains('sep') ? ']' : '')));
   const row = name => `#r20be .r20be-tree .r20be-row:has(.r20be-nm span:text-is("${name}"))`;
-  const menu = () => p.$$eval('#r20be .r20be-ctx:popover-open > *', xs => xs.map(x => x.matches('.r20be-mt') ? '[' + x.textContent + ']' : x.matches('.r20be-msep') ? '-' : (x.querySelector(':scope > button').disabled ? '(' : '') + x.querySelector(':scope > button span').textContent + (x.querySelector(':scope > button').disabled ? ')' : '')));
+  const menu = () => p.$$eval('#r20be .r20be-ctx:popover-open > *', xs => xs.map(x => x.matches('.aio-cap') ? '[' + x.textContent + ']' : x.matches('.sep') ? '-' : (x.querySelector(':scope > button').disabled ? '(' : '') + x.querySelector(':scope > button span').textContent + (x.querySelector(':scope > button').disabled ? ')' : '')));
   const pick = async label => { await p.click(`#r20be .r20be-ctx:popover-open .r20be-mi > button:has(span:text-is("${label}"))`); await W(); };
   const crumb = () => p.$eval('#r20be .r20be-crumb', e => e.textContent);
   const cells = name => p.$eval(row(name), r => [r.querySelector('.r20be-kd')?.textContent, r.querySelector('.r20be-meta')?.textContent]);
@@ -75,7 +75,7 @@ const SHOT = process.env.SHOT;
   // 다른 재생목록으로 (하위 메뉴: 구분선은 제목)
   await p.click(row('떠도는 곡'), { button: 'right' }); await W();
   await p.hover('#r20be .r20be-ctx:popover-open .r20be-mi.sub:has(span:text-is("다른 재생목록으로")) > button'); await W(80);
-  ok('move submenu', await p.$$eval('#r20be .r20be-ctx:popover-open .r20be-subm > *', xs => xs.map(x => x.matches('.r20be-mt') ? '[' + x.textContent + ']' : x.querySelector('span').textContent)), ['재생목록 밖', '[━ 분위기 ━]', '♪ 잔잔', '[━ 전투 ━]', '♪ 전투']);
+  ok('move submenu', await p.$$eval('#r20be .r20be-ctx:popover-open .r20be-subm > *', xs => xs.map(x => x.matches('.aio-cap') ? '[' + x.textContent + ']' : x.querySelector('span').textContent)), ['재생목록 밖', '[━ 분위기 ━]', '♪ 잔잔', '[━ 전투 ━]', '♪ 전투']);
   await p.click('#r20be .r20be-ctx:popover-open .r20be-subm .r20be-mi > button:has(span:text-is("♪ 전투"))'); await W();
   ok('moved via submenu', await names(), ['[━ 분위기 ━]', '잔잔', '[━ 전투 ━]', '전투']);
 
