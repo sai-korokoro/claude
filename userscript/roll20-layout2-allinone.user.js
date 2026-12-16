@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.135.0
+// @version      1.136.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.135.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.136.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -254,7 +254,7 @@ const AIO_KEYS = [
     ["채팅 입력칸", [["Enter", "보내기 — desc · 사담 · 귓속말 · 다른 이름 머리말을 붙여서"], ["↑", "방금 보낸 글 (머리말은 빼고)"], ["Alt+D", "desc 켜고 끄기"], ["Alt+S", "사담"], ["Alt+W", "귓속말"], ["Alt+1 ~ 9", "커스텀 단추 1~9번"], ["Aa 단추", "서식 — 고른 글을 굵게 · 기울임 · 취소선 · 굴림 · 색 (고른 글이 없으면 빈 틀)"]]],
     ["빠른 찾기", [["Ctrl+F", "열기 — > 로 시작하면 명령"], ["↑ ↓ · Enter", "고르기 · 실행"], ["Shift+Enter", "일괄 편집기에서 열기 (GM)"], ["Tab", "찾을 곳 고르기"], ["Ctrl+C", "장면 찾기에서 고른 묶음 복사"]]],
     ["창", [["Esc", "닫기"], ["머리줄 두 번 누르기", "접기 · 펴기"], ["머리줄 끌기", "옮기기"], ["손잡이 두 번 누르기", "기본 크기로"]]],
-    ["일괄 편집기 (GM)", [["Ctrl+S", "저장"], ["두 번 누르기 · Enter", "열기 (폴더는 들어가기)"], ["F2", "이름 바꾸기"], ["Ctrl · Shift+누르기", "여러 개 · 범위로 고르기"], ["Ctrl+A · Del", "모두 고르기 · 지우기"], ["Backspace · Alt+← →", "뒤로 · 앞으로 (저널)"], ["Alt+↑", "위 폴더 (저널)"], ["Alt+↑ ↓ (편집 칸)", "다음 · 앞 문서"]]],
+    ["일괄 편집기 (GM)", [["Ctrl+S", "저장"], ["두 번 누르기 · Enter", "열기 (폴더는 들어가기)"], ["F2", "이름 바꾸기"], ["Ctrl · Shift+누르기", "여러 개 · 범위로 고르기"], ["Ctrl+A · Del", "모두 고르기 · 지우기"], ["Ctrl+X · C · V · D", "잘라내기 · 복사 · 붙여넣기 · 복제 (저널)"], ["Ctrl+Z", "되돌리기 (저널 · 저장 전)"], ["Shift+F10 · 오른쪽 클릭", "메뉴 (저널)"], ["Ctrl+끌기", "복사 (저널)"], ["Backspace · Alt+← →", "뒤로 · 앞으로 (저널)"], ["Alt+↑", "위 폴더 (저널)"], ["Alt+↑ ↓ (편집 칸)", "다음 · 앞 문서"]]],
     ["그 밖", [["대화 캡처", "메시지 누르기 · Shift 범위 · Esc 그만두기"], ["주크박스 서랍", "Shift+Enter 미리듣기 (나만)"], ["주크박스 곡 Alt+누르기", "단독 재생 — 다른 곡은 멈추고 이 곡만"], ["?", "이 창 (입력칸 밖에서)"]]],
 ];
 const showKeys = () => {
@@ -2038,6 +2038,45 @@ const jukeboxRow = (() => {
             const on = sepIds.has(f.dataset.globalfolderid);
             if (f.classList.contains("r20jb-sep") !== on) f.classList.toggle("r20jb-sep", on);
         });
+        applyFold();
+    };
+    // 구분선을 누르면 다음 구분선 전까지의 재생목록을 접기 · 펼치기 — 내 화면에서만 (Roll20 구조는 그대로) · 방마다 기억
+    const foldKey = () => "r20_jb_sepfold_" + (window.campaign_id || "");
+    let sepFold = null;
+    const foldSet = () => sepFold || (sepFold = new Set((() => { try { return JSON.parse(aioPref.get(foldKey()) || "[]"); } catch (e) { return []; } })()));
+    // 맨 위 단계 줄(재생목록 · 재생목록 밖 곡)만 차례로 본다
+    const topRows = () => [...document.querySelectorAll("#jukeboxfolderroot li")].filter(li => !li.parentElement.closest("#jukeboxfolderroot li"));
+    function applyFold() {
+        let shut = false, sep = null, n = 0;
+        const done = () => { const t = sep?.querySelector(":scope > .dd-content .folder-title"); if (t) t.dataset.n = n; };
+        topRows().forEach(li => {
+            if (li.classList.contains("r20jb-sep")) {
+                done();
+                sep = li; n = 0; shut = foldSet().has(li.dataset.globalfolderid);
+                if (li.classList.contains("r20jb-shut") !== shut) li.classList.toggle("r20jb-shut", shut);
+                const c = li.querySelector(":scope > .dd-content");
+                if (c && !c.hasAttribute("tabindex")) { c.tabIndex = 0; c.setAttribute("role", "button"); c.title = "눌러서 다음 구분선까지 접기 · 펼치기"; }
+                c?.setAttribute("aria-expanded", String(!shut));
+                return;
+            }
+            if (sep && !li.classList.contains("dd-item-dummy")) n++;
+            if (li.classList.contains("r20jb-folded") !== shut) li.classList.toggle("r20jb-folded", shut);
+        });
+        done();
+    }
+    const toggleSep = id => {
+        const f = foldSet();
+        if (f.has(id)) f.delete(id); else f.add(id);
+        aioPref.set(foldKey(), JSON.stringify([...f]));
+        applyFold();
+    };
+    // 접힌 곳 안의 줄을 보여 줘야 할 때 (서랍에서 곡 보여 주기 등): 그 구간을 편다
+    const unfoldFor = el => {
+        const top = topRows().find(li => li === el || li.contains(el));
+        if (!top?.classList.contains("r20jb-folded")) return;
+        let sep = top.previousElementSibling;
+        while (sep && !sep.classList.contains("r20jb-sep")) sep = sep.previousElementSibling;
+        if (sep && foldSet().has(sep.dataset.globalfolderid)) toggleSep(sep.dataset.globalfolderid);
     };
     // 저널도 빈 폴더는 구분선으로 (폴더 몇십 개의 class 만 보므로 가볍다)
     let jSepRaw = null, jSepIds = new Set();
@@ -2208,11 +2247,15 @@ const jukeboxRow = (() => {
     };
     document.addEventListener("keydown", e => {
         if ((e.key === "Enter" || e.key === " ") && btnVisible.jbrow && e.target.matches?.(TITLE)) { e.preventDefault(); e.stopPropagation(); playOf(e.target); }
+        if ((e.key === "Enter" || e.key === " ") && btnVisible.jbrow && e.target.matches?.("#jukeboxfolderroot li.r20jb-sep > .dd-content")) { e.preventDefault(); e.stopPropagation(); toggleSep(e.target.parentElement.dataset.globalfolderid); }
     }, true);
     document.addEventListener("click", e => {
         const ti = btnVisible.jbrow && e.isTrusted && e.target.closest?.(TITLE);
         if (ti) { e.preventDefault(); e.stopPropagation(); if (performance.now() - dropT > 300) { if (e.altKey) solo(ti.closest("li.jukeboxitem").dataset.itemid); else playOf(ti); } return; }      // 끌어 놓은 직후 click 은 무시
-        // 재생목록 제목 줄을 누르면 Roll20 의 +/− 단추를 대신 눌러 하위 트랙을 펼치거나 접는다 (구분선은 그대로)
+        // 구분선을 누르면 다음 구분선까지 접기 · 펼치기 (끌어 놓은 직후는 빼고)
+        const sh = btnVisible.jbrow && e.target.closest?.("#jukeboxfolderroot li.dd-folder.r20jb-sep > .dd-content");
+        if (sh) { e.preventDefault(); if (performance.now() - dropT > 300) toggleSep(sh.parentElement.dataset.globalfolderid); return; }
+        // 재생목록 제목 줄을 누르면 Roll20 의 +/− 단추를 대신 눌러 하위 트랙을 펼치거나 접는다
         const head = btnVisible.jbrow && e.target.closest?.("#jukeboxfolderroot li.dd-folder:not(.r20jb-sep) > .dd-content");
         if (head && !e.target.closest(".playlistcontrols")) {
             const tg = [...head.parentElement.querySelectorAll(":scope > button[data-action]")].find(b => getComputedStyle(b).display !== "none");
@@ -2286,7 +2329,7 @@ const jukeboxRow = (() => {
     // 미니 재생 줄 · 서랍 곡 찾기에서 쓰는 길 (줄이 있어야 함 — 없으면 false)
     const fade = id => { const li = aioJbRow(id); if (li) fadeOut(li); return !!li; };
     const setVol = (id, v) => { const li = aioJbRow(id); if (li) setVolTo(li, v); return !!li; };
-    return { inject, setEnabled, toggle, solo, playing: id => isPlaying(aioJbRow(id)), fade, setVol };
+    return { inject, setEnabled, toggle, solo, playing: id => isPlaying(aioJbRow(id)), fade, setVol, unfoldFor };
 })();
 
 addCss(`
@@ -2360,11 +2403,16 @@ addCss(`
                 /* 트랙 없는 재생목록 = 구분선: 접기·재생 단추 없이 다른 줄보다 왼쪽으로 (.r20jb-sep 은 jukeboxRow 가 붙인다) */
                 &:not(.r20jb-sep) > .dd-content { cursor:pointer; }
                 &.r20jb-sep > button[data-action] { display:none !important; }
-                &.r20jb-sep > .dd-content { min-height:18px !important; }
+                &.r20jb-sep > .dd-content { min-height:18px !important; cursor:pointer; }
             }
             & #jukeboxfolderroot li.dd-folder.r20jb-sep > .dd-content .folder-title, & #journalfolderroot li.dd-folder.r20jn-sep > .dd-content .folder-title { font-size:var(--aio-fs-xs) !important; line-height:18px !important; }
             & #jukeboxfolderroot {
                 & li.dd-folder.r20jb-sep > .dd-list { display:none !important; }
+                /* 구분선 접기: ▾ 펼침 · ▸ 접힘 (접힌 개수) — 접힌 줄은 Roll20 이 display 를 주기도 해서 !important */
+                & li.r20jb-folded { display:none !important; }
+                & li.r20jb-sep > .dd-content .folder-title::before { content:"▾"; display:inline-block; width:12px; color:var(--aio-ink-5); }
+                & li.r20jb-sep.r20jb-shut > .dd-content .folder-title::before { content:"▸"; }
+                & li.r20jb-sep.r20jb-shut > .dd-content .folder-title::after { content:" · " attr(data-n) "개 접힘"; color:var(--aio-ink-5); }
                 /* 빈 재생목록의 자리표시(끌어 넣기용)는 남기되 높이만 줄인다 */
                 & li.dd-item-dummy { min-height:0 !important; }
                 & li.dd-item-dummy > .dd-content { height:6px !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; }
@@ -2781,6 +2829,7 @@ const makeDrawer = cfg => {
     const show = id => {
         if (!on && !open()) return;
         const li = aioJbRow(id);
+        if (li) FEAT.jukeboxRow?.unfoldFor?.(li);      // 구분선으로 접힌 곳이면 편다
         if (!li?.getClientRects().length) return;
         li.scrollIntoView({ block: "center" });
         li.classList.add("r20jbd-flash");
@@ -12445,7 +12494,7 @@ const bulkEditor = (() => {
     const ATELIER = "https://atelier.zyuna.link/?type=handout";
     const NOTE_TOOLBAR = [["style", ["style"]], ["font", ["bold", "italic", "underline", "strikethrough", "clear"]], ["fontname", ["fontname", "fontsize"]],
         ["color", ["color"]], ["para", ["ul", "ol", "paragraph"]], ["insert", ["table", "picture", "link", "hr"]], ["history", ["undo", "redo"]]];
-    const HINT = "더블클릭 · Enter: 열기 · F2: 이름 바꾸기 · Ctrl · Shift+클릭: 여러 개 · Del: 지우기 · 끌어서 폴더로 · Ctrl+S: 저장";
+    const HINT = "더블클릭 · Enter: 열기 · 오른쪽 클릭: 메뉴 · F2: 이름 · Ctrl · Shift+클릭: 여러 개 · Ctrl+X C V: 잘라내기 · 복사 · 붙여넣기 · Ctrl+Z: 되돌리기 · 끌기(Ctrl: 복사) · Ctrl+S: 저장";
     const HINT_IMG = "그림을 눌러 고르기 (Shift: 범위) · 고른 그림을 덱 카드 · 굴림표 항목으로 넣거나 주소를 따서 매크로에 쓰기 · 같은 그림은 한 번만";
     const HINT_MAP = "지금 페이지의 그림 · Ctrl · Shift+클릭으로 여러 개 골라 오른쪽에서 한꺼번에 · 덮임 = 위의 그림 하나가 통째로 덮음(덮은 그림에 투명한 곳이 있으면 보일 수도) · Ctrl+S: 저장";
     const HINT_ICON = "아이콘을 누르면 오른쪽에 미리보기 · 더블클릭: 편집 · Ctrl · Shift+클릭으로 여러 개 골라 폴더 이동·삭제 · −/+ 아이콘 크기 · Ctrl+S: 저장";
@@ -12498,7 +12547,7 @@ const bulkEditor = (() => {
         icons: aioPref.get("r20be_icons") !== "0",
         size: Math.max(56, Math.min(140, parseInt(aioPref.get("r20be_icon_size"), 10) || 84))
     };
-    let ui = null, dragId = null, saving = false;
+    let ui = null, dragId = null, dragIds = null, saving = false;
     const cur = () => S[S.tab];
 
     const mkNode = (id, kind, model, attrs) => ({
@@ -12864,7 +12913,7 @@ const bulkEditor = (() => {
     };
     const rowHtml = ({ n, depth, flat }) => {
         const t = cur(), sel = t.sel === n.id, chk = t.checked.has(n.id), shut = t.collapsed.has(n.id), ex = isEx(t);
-        const cls = ["r20be-row", sel && "sel", chk && "chk", n.deleted && "del"].filter(Boolean).join(" ");
+        const cls = ["r20be-row", sel && "sel", chk && "chk", n.deleted && "del", clip?.cut && clip.t === t && clip.ids.includes(n.id) && "cut"].filter(Boolean).join(" ");
         // 탐색기 보기: 폴더는 펼치지 않고 두 번 눌러 들어간다 · 종류 칸 · 폴더의 개수는 종류 칸에
         return `<div class="${cls}" data-id="${esc(n.id)}" role="treeitem" aria-level="${depth + 1}" aria-selected="${sel || chk}"`
             + `${n.kids && !ex ? ` aria-expanded="${!shut}"` : ""} draggable="true" style="padding-left:${4 + depth * 16}px">`
@@ -13086,18 +13135,266 @@ const bulkEditor = (() => {
         const t = cur(), n = t.sel && find(t, t.sel), row = n && rowEl(n.id);
         if (row && !n.deleted && n.kind !== "mlayer" && !n.ro) startRename(row, n);
     };
-    // Del: 지울 것으로 표시 (저장해야 반영) — 폴더가 섞이면 지금처럼 확인을 받는다
-    const delSel = () => {
+    // Del: 지울 것으로 표시 (저장해야 반영) — 폴더가 섞이면 지금처럼 확인을 받는다 · 저널은 Ctrl+Z 로 되돌리기
+    const delSel = async list => {
         const t = cur();
         if (!["journal", "bgm", "macros", "tables", "decks", "pages"].includes(t.which)) return;
-        const list = selIds(t).map(id => find(t, id)).filter(n => n && !n.ro);
+        list = (list || selIds(t).map(id => find(t, id))).filter(n => n && !n.ro);
         if (!list.length) return;
-        if (list.length > 1) return bulkDelete(list);
-        const n = list[0], was = n.deleted;
-        toggleDelete(n).then(() => {
-            if (n.kids || n.isNew || was) return;
+        const n = list[0], was = n.deleted, u = pushUndo(t, "지우기"), sig = treeSig(t);
+        if (list.length > 1) await bulkDelete(list); else await toggleDelete(n);
+        if (u && treeSig(t) === sig) return dropUndo(u);       // 확인 창에서 그만둠
+        if (u) return setStatus(list.length > 1 || n.kids ? `${list.length}개 지움 — 저장해야 반영돼요` : `'${n.cur.name}' ${was ? "되살림" : "지울 것으로 표시 — 저장해야 반영돼요"}`, "info", { undo: () => undoTo(u) });
+        if (list.length === 1 && !n.kids && !n.isNew && !was)
             setStatus(`'${n.cur.name}' 지울 것으로 표시 — 저장해야 반영돼요`, "info", { undo: () => { n.deleted = false; renderTree(); renderPane(); } });
+    };
+
+    // ── 되돌리기 (Ctrl+Z · 저널 목록에서 한 일 · 저장 전까지) ──
+    // 구조(차례 · 부모 · 옮김 · 지움) + 이름 · 보이는 사람만 되돌린다 — 편집 칸에서 고친 글은 그대로 둔다
+    const treeSig = t => allNodes(t).map(n => n.id + (n.deleted ? "x" : "") + (n.parent?.id || "")).join() + "|" + t.roots.length;
+    const snapTree = t => {
+        const nodes = allNodes(t), lists = [[t.roots, [...t.roots]], ...nodes.filter(n => n.kids).map(n => [n.kids, [...n.kids]])];
+        const st = nodes.map(n => [n, n.parent, n.moved, n.deleted, n.movedTo, n.cur.name, n.cur.share]);
+        const meta = { structDirty: t.structDirty, removed: t.removed };
+        return () => {
+            lists.forEach(([a, v]) => a.splice(0, a.length, ...v));
+            st.forEach(([n, p, mv, del, mt, name, share]) => {
+                Object.assign(n, { parent: p, moved: mv, deleted: del, movedTo: mt });
+                if (n.cur.name !== name) setField(n, "name", name);
+                if (n.cur.share !== share) setField(n, "share", share);
+            });
+            Object.assign(t, meta);
+        };
+    };
+    const pushUndo = (t, label) => {
+        if (!isEx(t)) return null;
+        const u = { t, label, back: snapTree(t) };
+        (t.undo ||= []).push(u);
+        if (t.undo.length > 30) t.undo.shift();
+        return u;
+    };
+    const dropUndo = u => { const l = u?.t.undo, i = l ? l.indexOf(u) : -1; if (i >= 0) l.splice(i, 1); };
+    // 알림의 [되돌리기]: 그 일 뒤에 한 일까지 함께 되돌린다 (그 일 바로 전 상태로)
+    const undoTo = u => {
+        const t = u.t, i = t.undo?.indexOf(u) ?? -1;
+        if (i < 0 || S[t.which] !== t) return setStatus("저장했거나 이미 되돌려서 되돌릴 수 없어요", "info");
+        u.back(); t.undo.length = i;
+        t.checked.clear(); t.edit = null;
+        if (t.sel && !find(t, t.sel)) t.sel = null;
+        if (clip?.t === t) clip.ids = clip.ids.filter(id => find(t, id));
+        if (cur() === t) render();
+        setStatus(`되돌렸어요: ${u.label}`, "ok");
+    };
+    const undoLast = () => { const u = cur().undo?.at(-1); if (u) undoTo(u); else setStatus("되돌릴 것이 없어요 (저장 전에 목록에서 한 일만)", "info"); };
+    // 목록에서 하는 일 하나: 기록 → 하기 → 다시 그리기 → 알림 [되돌리기]
+    const act = (label, fn, msg) => {
+        const t = cur(), u = pushUndo(t, label), sig = treeSig(t) + allNodes(t).map(n => n.cur.name + "\u0001" + n.cur.share).join();
+        fn(t);
+        if (u && treeSig(t) + allNodes(t).map(n => n.cur.name + "\u0001" + n.cur.share).join() === sig) { dropUndo(u); renderTree(); renderPane(); return; }
+        renderTree(); renderPane();
+        setStatus(typeof msg === "function" ? msg() : msg || label, "ok", u ? { undo: () => undoTo(u) } : undefined);
+    };
+
+    // ── 잘라내기 · 복사 · 붙여넣기 (저널) ──
+    let clip = null;        // { t, ids, cut }
+    const topOnly = list => list.filter(n => !list.some(o => o !== n && isAncestor(o, n)));     // 폴더와 그 안의 것을 같이 고르면 폴더만
+    const selNodes = t => topOnly(selIds(t).map(id => find(t, id)).filter(n => n && !n.deleted));
+    const clipSet = (cutting, list) => {
+        const t = cur();
+        if (!isEx(t)) return;
+        list = list || selNodes(t);
+        if (!list.length) return setStatus("먼저 항목을 고르세요", "info");
+        clip = { t, ids: list.map(n => n.id), cut: cutting };
+        renderTree();
+        setStatus(`${list.length}개를 ${cutting ? "잘라냈어요" : "복사했어요"} — 넣을 폴더를 열고 붙여넣기 (Ctrl+V)`, "info");
+    };
+    // 복사본: 저장된 핸드아웃 · 캐릭터는 저장할 때 Roll20 에서 복제(dupOf — 원본을 고친 것은 먼저 저장된 뒤에 읽힌다),
+    // 저장 전 새 항목은 지금 글째로, 폴더는 안의 것까지
+    const copyNode = (n, parent, name = n.cur.name) => {
+        if (n.kids) {
+            const f = mkNode(uid(), "folder", null, { name });
+            Object.assign(f, { isNew: true, loaded: true, parent, extra: { ...n.extra } });
+            f.kids = n.kids.filter(k => !k.deleted).map(k => copyNode(k, f));
+            return f;
+        }
+        const d = mkNode("new:" + uid(), n.kind, null, { ...n.cur, name });
+        Object.assign(d, { isNew: true, loaded: true, parent, dupOf: n.model || n.dupOf || null });
+        if (!d.dupOf) {
+            ["raw", "origText", "rich", "htmlMode", "mode", "enc"].forEach(k => { d[k] = { ...n[k] }; });
+            if (n.copyAttrs) d.copyAttrs = { ...n.copyAttrs };
+        }
+        return d;
+    };
+    // 끌어 놓기 · 붙여넣기 · 폴더로 옮기기가 같이 쓴다: before 앞(없으면 끝)에 옮기거나 복사 — 같은 폴더에 복사하면 '사본'
+    const dropNodes = (t, list, parent, before, copy) => {
+        list = topOnly(list.filter(n => n && !n.deleted));
+        const to = listOf(t, parent);
+        while (before && list.includes(before)) before = to[to.indexOf(before) + 1] || null;
+        let done = 0;
+        const out = [];
+        list.forEach(n => {
+            if (copy) {
+                const d = copyNode(n, parent, n.parent === parent ? `${n.cur.name} 사본` : n.cur.name), i = before ? to.indexOf(before) : -1;
+                to.splice(i < 0 ? to.length : i, 0, d);
+                out.push(d); done++;
+            } else if (n.parent !== parent || before) { if (moveNode(t, n, parent, before)) { out.push(n); done++; } }
         });
+        if (done) t.structDirty = true;
+        if (parent) t.collapsed.delete(parent.id);
+        return out;
+    };
+    const dropAct = (t, ids, parent, before, copy) => {
+        let out = [];
+        act(copy ? "끌어서 복사" : "끌어서 옮기기", () => { out = dropNodes(t, ids.map(id => find(t, id)), parent, before, copy); },
+            () => `${out.length}개 ${copy ? "복사" : "옮김"}${parent ? ` → '${parent.cur.name}'` : ""} — 저장해야 반영돼요`);
+        if (copy && out.length) { t.checked = new Set(out.filter(n => n.parent === cwdOf(t)).map(n => n.id)); renderTree(); renderPane(); }
+    };
+    const pasteInto = into => {
+        const t = cur();
+        if (!isEx(t)) return;
+        if (!clip || clip.t !== t || !clip.ids.length) return setStatus("붙여넣을 것이 없어요 — 먼저 잘라내기 · 복사 (Ctrl+X · C)", "info");
+        const dest = into === undefined ? cwdOf(t) : into, c = clip;
+        const list = c.ids.map(id => find(t, id)).filter(Boolean);
+        if (into && into.id !== t.cwd) goTo(into.id);
+        let out = [];
+        act(c.cut ? "잘라내 붙여넣기" : "붙여넣기", () => { out = dropNodes(t, list, dest, null, !c.cut); },
+            () => out.length ? `${out.length}개 ${c.cut ? "옮김" : "붙여넣음"} — 저장해야 반영돼요` : "그 폴더에 이미 있어요");
+        if (c.cut && out.length) clip = null;
+        if (out.length) { t.checked = new Set(out.map(n => n.id)); t.sel = out.at(-1).id; t.edit = null; renderTree(); renderPane(); }
+    };
+    // Ctrl+D 복제: 같은 폴더 바로 뒤에 '사본'
+    const dupSel = list => {
+        const t = cur();
+        if (!isEx(t)) return;
+        list = list || selNodes(t);
+        if (!list.length) return;
+        const out = [];
+        act("복제", () => list.forEach(n => {
+            const d = copyNode(n, n.parent, `${n.cur.name} 사본`), l = listOf(t, n.parent);
+            l.splice(l.indexOf(n) + 1, 0, d); out.push(d); t.structDirty = true;
+        }), () => `${out.length}개 복제 — 저장하면 Roll20 에 생겨요`);
+        t.checked = new Set(out.map(n => n.id)); t.sel = out.at(-1)?.id || t.sel; t.edit = null;
+        renderTree(); renderPane();
+    };
+    // 폴더로 옮기기 (메뉴)
+    const moveSel = (dest, list) => {
+        const t = cur();
+        list = list || selNodes(t);
+        let out = [];
+        act("폴더로 옮기기", () => { out = dropNodes(t, list, dest, null, false); }, () => `${out.length}개 → ${dest ? `'${dest.cur.name}'` : "맨 위"} — 저장해야 반영돼요`);
+    };
+    const setShareSel = (v, list) => { const t = cur(); list = (list || selNodes(t)).filter(n => !n.kids); act("보이는 사람", () => list.forEach(n => setField(n, "share", v)), `${list.length}개: ${shareText(v)}`); };
+    const setSecretSel = (on, list) => { const t = cur(); list = (list || selNodes(t)).filter(n => !n.kids); act(on ? "㊙ 비밀 넣기" : "㊙ 비밀 빼기", () => list.forEach(n => setField(n, "name", secretName(n.cur.name, on))), `${list.length}개 ${on ? "㊙ 넣음" : "㊙ 뺌"}`); };
+
+    // ── 즐겨찾기: 저널 폴더 (방마다 기억) — 왼쪽 탐색 칸 맨 위 ──
+    const favKey = () => "r20be_fav_" + (window.campaign_id || "");
+    const favs = () => { try { const v = JSON.parse(aioPref.get(favKey()) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const isFav = id => favs().includes(id);
+    const setFav = (id, on) => {
+        const l = favs().filter(x => x !== id);
+        if (on) l.push(id);
+        aioPref.set(favKey(), JSON.stringify(l));
+        renderNav();
+        setStatus(on ? "즐겨찾기에 넣었어요" : "즐겨찾기에서 뺐어요", "ok");
+    };
+    // 저널을 아직 안 읽었어도 이름을 보이게 Roll20 폴더 구조에서 찾는다
+    const jFolderName = id => {
+        const n = S.journal && find(S.journal, id);
+        if (n) return n.kids ? n.cur.name : null;
+        let name = null;
+        const w = l => (Array.isArray(l) ? l : []).forEach(x => { if (x && typeof x === "object") { if (x.id === id) name = x.n || ""; w(x.i); } });
+        try { w(JSON.parse(window.Campaign?.get?.("journalfolder") || "[]")); } catch (e) {}
+        return name;
+    };
+    const goFav = id => {
+        if (S.tab !== "journal" || setOn) switchTab("journal");
+        if (S.tab === "journal") goTo(id);
+    };
+
+    // ── 오른쪽 클릭 메뉴 (저널) — 빈 곳 · 폴더 · 항목 · 여러 개 · 왼쪽 폴더 나무 · 즐겨찾기 ──
+    // 항목: { l: 글, f: 할 일, k: 단축키 글, sub: [하위], dis, bad } · "-" 줄 · { t: 제목 }
+    // popover(auto): 바깥 누르기 · Esc 로 닫힘 · 맨 위 층. ↑↓ Enter → ← 로도
+    const ctxShow = (x, y, items) => {
+        const m = ui.ctx;
+        if (m.matches(":popover-open")) m.hidePopover();
+        const build = (list, box) => list.forEach(it => {
+            if (it === "-") return box.append(el("div", { class: "r20be-msep", role: "separator" }));
+            if (it.t != null) return box.append(el("div", { class: "r20be-mt" }, it.t));
+            const b = el("button", { type: "button", role: "menuitem", class: it.bad ? "bad" : null, disabled: !!it.dis, "aria-haspopup": it.sub ? "menu" : null },
+                el("span", {}, it.l), it.sub ? el("i", { "aria-hidden": "true" }, "▸") : it.k ? el("kbd", {}, it.k) : null);
+            const w = el("div", { class: "r20be-mi" + (it.sub ? " sub" : "") }, b);
+            if (it.sub) { const sm = el("div", { class: "r20be-ctx r20be-subm", role: "menu" }); build(it.sub, sm); w.append(sm); b.addEventListener("click", () => w.classList.toggle("open")); }
+            else b.addEventListener("click", () => { m.hidePopover(); it.f?.(); });
+            box.append(w);
+        });
+        m.textContent = "";
+        build(items, m);
+        m.showPopover();
+        // 화면 밖으로 나가지 않게 (창 확대 배율에 맞춰 zpx) · 하위 메뉴는 오른쪽이 모자라면 왼쪽으로
+        const r = m.getBoundingClientRect();
+        const left = Math.max(4, Math.min(x, innerWidth - r.width - 4)), top = Math.max(4, Math.min(y, innerHeight - r.height - 4));
+        Object.assign(m.style, { left: zpx(left), top: zpx(top) });
+        m.classList.toggle("flip", left + r.width * 2 > innerWidth);
+    };
+    // 키보드: 지금 단계의 항목 사이 ↑↓ · → 하위 열기 · ← 닫기 (Enter · Space 는 단추 그대로)
+    const ctxKeys = e => {
+        const m = ui.ctx, a = document.activeElement, box = a?.closest(".r20be-ctx") || m;
+        const btns = [...box.querySelectorAll(":scope > .r20be-mi > button:not(:disabled)")];
+        const i = btns.indexOf(a);
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") btns[(i + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length]?.focus();
+        else if (e.key === "ArrowRight" && a?.parentElement.classList.contains("sub")) { a.parentElement.classList.add("open"); a.parentElement.querySelector(".r20be-subm .r20be-mi > button:not(:disabled)")?.focus(); }
+        else if (e.key === "ArrowLeft" && box !== m) { box.parentElement.classList.remove("open"); box.parentElement.querySelector(":scope > button").focus(); }
+        else if (e.key === "Home" || e.key === "End") btns.at(e.key === "Home" ? 0 : -1)?.focus();
+        else return;
+        e.preventDefault(); e.stopPropagation();
+    };
+    const KEYS_NEW = [["handout", "📄 핸드아웃"], ["char", "👤 캐릭터"], ["folder", "📁 폴더"]];
+    const newSub = into => [...KEYS_NEW.map(([k, l]) => ({ l, f: () => createNode(k, into) })), "-", { l: "📄 템플릿으로 여러 장…", f: () => { if (into && into.id !== cur().cwd) goTo(into.id); openStamp(); } }];
+    const moveSub = (t, list) => [{ l: "맨 위 (폴더 밖)", f: () => moveSel(null, list), dis: list.every(n => !n.parent) },
+        ...groupList(t).filter(g => !list.some(n => n === g.n || isAncestor(n, g.n))).map(g => ({ l: "📁 " + g.label, f: () => moveSel(g.n, list), dis: list.every(n => n.parent === g.n) }))];
+    const shareSub = list => shareOptions("").map(o => ({ l: o.label, f: () => setShareSel(o.v, list) }));
+    // list: 메뉴가 다룰 것 (줄 = 고른 것 · 왼쪽 나무 = 그 폴더 하나)
+    const ctxItems = (t, n, list) => {
+        const many = list.length > 1, docs = list.filter(x => !x.kids), canPaste = clip?.t === t && clip.ids.length > 0;
+        if (!n) return [{ t: cwdOf(t)?.cur.name || "저널" }, { l: "새로 만들기", sub: newSub(null) }, { l: "붙여넣기", k: "Ctrl+V", f: () => pasteInto(), dis: !canPaste }, "-",
+            { l: "정렬", sub: [["name", "이름"], ["kind", "종류"], ["share", "보이는 사람"]].map(([k, l]) => ({ l: (t.sort?.k === k ? (t.sort.d > 0 ? "▲ " : "▼ ") : "") + l,
+                f: () => { t.sort = t.sort?.k === k && t.sort.d > 0 ? { k, d: -1 } : { k, d: 1 }; renderTree(); } })).concat("-", { l: "원래 순서 (Roll20)", f: () => { t.sort = null; renderTree(); }, dis: !t.sort }) },
+            { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
+        if (many) return [{ t: `${list.length}개 고름` }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, { l: "복사", k: "Ctrl+C", f: () => clipSet(false, list) }, { l: "복제", k: "Ctrl+D", f: () => dupSel(list) }, "-",
+            { l: "폴더로 옮기기", sub: moveSub(t, list) }, { l: "보이는 사람", sub: shareSub(list), dis: !docs.length },
+            { l: "㊙ 비밀 넣기", f: () => setSecretSel(true, list), dis: !docs.length }, { l: "㊙ 비밀 빼기", f: () => setSecretSel(false, list), dis: !docs.some(x => isSecret(x.cur.name)) },
+            { l: "이름 찾아 바꾸기 · 앞에 붙이기…", f: () => ui.pane.querySelector(".r20be-pane-in input")?.focus() }, "-",
+            { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
+        if (n.kids) return [{ t: n.cur.name }, { l: "열기", k: "Enter", f: () => goTo(n.id) }, { l: "새로 만들기", sub: newSub(n) }, { l: "붙여넣기 (이 폴더 안에)", f: () => pasteInto(n), dis: !canPaste }, "-",
+            { l: "이름 바꾸기", k: "F2", f: () => renameNode(n) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, { l: "폴더째 복사", k: "Ctrl+C", f: () => clipSet(false, list) },
+            { l: "폴더로 옮기기", sub: moveSub(t, [n]) }, "-",
+            { l: "안을 이름순 정렬", f: () => act("안을 이름순 정렬", () => sortKids(t, n, folderFirst), `'${n.cur.name}' 안을 이름순으로 — 저장해야 반영돼요`), dis: n.kids.length < 2 },
+            isFav(n.id) ? { l: "☆ 즐겨찾기에서 빼기", f: () => setFav(n.id, false) } : { l: "★ 즐겨찾기에", f: () => setFav(n.id, true) }, "-",
+            { l: "폴더 지우기 (안은 위로)", k: "Del", f: () => delSel(list), bad: true }];
+        const secret = isSecret(n.cur.name);
+        return [{ t: n.cur.name }, { l: "편집 열기", k: "Enter", f: () => openNode(n) }, { l: "Roll20 창으로 열기", f: () => n.model.view?.showDialog?.(), dis: !n.model?.view?.showDialog }, "-",
+            { l: "이름 바꾸기", k: "F2", f: () => renameNode(n) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, { l: "복사", k: "Ctrl+C", f: () => clipSet(false, list) }, { l: "복제", k: "Ctrl+D", f: () => dupSel(list) }, "-",
+            { l: "보이는 사람", sub: shareSub(list) }, { l: secret ? "㊙ 비밀 빼기" : "㊙ 비밀 넣기", f: () => setSecretSel(!secret, list) }, { l: "폴더로 옮기기", sub: moveSub(t, [n]) }, "-",
+            { l: "이것을 템플릿으로 여러 장…", f: () => openStamp(n.id), dis: n.kind !== "handout" || !n.model }, "-",
+            { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
+    };
+    // 줄을 오른쪽 클릭: 안 고른 줄이면 그것만 고르고, 고른 줄이면 고른 것 그대로 (탐색기처럼)
+    // nav: 왼쪽 나무 · 즐겨찾기의 폴더 — 고른 것은 그대로 두고 그 폴더만
+    const ctxOpen = (x, y, n, nav) => {
+        const t = cur();
+        if (!isEx(t)) return;
+        if (nav) return ctxShow(x, y, ctxItems(t, n, [n]));
+        if (n && !selIds(t).includes(n.id)) { t.checked.clear(); t.lastCheck = n.id; select(n.id); renderTree(); }
+        if (!n && (t.sel || t.checked.size)) { t.sel = null; t.checked.clear(); t.edit = null; renderTree(); renderPane(); }
+        ctxShow(x, y, ctxItems(t, n, n ? selNodes(t) : []));
+    };
+    // F2 · 메뉴의 이름 바꾸기: 목록에 줄이 있으면 그 자리에서, 없으면(왼쪽 나무의 폴더 등) 오른쪽 이름 칸으로
+    const renameNode = n => {
+        const row = rowEl(n.id);
+        if (row && !n.deleted) return startRename(row, n);
+        select(n.id);
+        const inp = ui.pane.querySelector(".r20be-pane-in input.r20be-in");
+        inp?.focus(); inp?.select();
     };
 
     const startRename = (row, n) => {
@@ -13112,7 +13409,7 @@ const bulkEditor = (() => {
             if (done) return;
             done = true;
             const v = cleanName(n, inp.value.trim());
-            if (ok && v) setField(n, "name", v);
+            if (ok && v && v !== n.cur.name) { pushUndo(cur(), "이름 바꾸기"); setField(n, "name", v); }
             renderTree(); renderPane();
         };
         inp.addEventListener("keydown", e => { if (e.key === "Enter") finish(true); else if (e.key === "Escape") finish(false); });
@@ -13556,6 +13853,7 @@ const bulkEditor = (() => {
         // 이름: 찾아 바꾸기 → 앞에 붙이기 (이미 그 말로 시작하면 건너뜀)
         const rename = s => { if (st.find) s = s.split(st.find).join(st.rep); return st.pre && !s.startsWith(st.pre) ? st.pre + s : s; };
         const apply = el("button", { type: "button", class: "aio-btn pri r20be-pri", onclick: () => {
+            const u = pushUndo(t, "일괄 적용");
             if (st.find || st.pre) list.forEach(n => { const v = rename(n.cur.name); if (v !== n.cur.name) setField(n, "name", v); });
             if (shareOn()) list.forEach(n => { if (!n.kids && n.cur.share !== st.share) setField(n, "share", st.share); });
             if (st.move) {
@@ -13564,7 +13862,7 @@ const bulkEditor = (() => {
             }
             t.bulk = { find: "", rep: "", pre: "", move: "", share: "_keep" };
             renderTree(); renderPane();
-            setStatus(`${list.length}개에 적용했습니다 (저장해야 Roll20에 반영)`, "ok");
+            setStatus(`${list.length}개에 적용했습니다 (저장해야 Roll20에 반영)`, "ok", u ? { undo: () => undoTo(u) } : undefined);
         } }, `${list.length}개에 적용`);
         const draw = () => {
             prev.textContent = "";
@@ -13624,6 +13922,7 @@ const bulkEditor = (() => {
                 const docs = list.filter(n => !n.kids && !n.deleted);
                 const op = on => {
                     let c = 0;
+                    pushUndo(t, on ? "㊙ 비밀 넣기" : "㊙ 비밀 빼기");
                     docs.forEach(n => { const v = secretName(n.cur.name, on); if (v !== n.cur.name) { setField(n, "name", v); c++; } });
                     renderTree(); renderPane();
                     setStatus(`${c}개에 비밀 표시를 ${on ? "넣었" : "뺐"}습니다 (저장해야 Roll20에 반영)`, "ok");
@@ -15358,6 +15657,7 @@ const bulkEditor = (() => {
     const createNode = (kind, into) => {
         const t = cur();
         if (into && isEx(t) && into.id !== t.cwd) goTo(into.id);
+        pushUndo(t, "새로 만들기");
         const sel = t.sel && find(t, t.sel);
         // 저널: 지금 폴더 안 · 그 밖: 고른 게 폴더면 그 안, 항목이면 같은 폴더, 없으면 맨 위. 주크박스 플레이리스트는 겹치지 않음
         const parent = ["group", "rtable", "macro", "deck"].includes(kind) ? null : into || (isEx(t) && !isFlat(t) ? cwdOf(t) : !sel ? null : sel.kids ? sel : sel.parent);
@@ -15486,7 +15786,7 @@ const bulkEditor = (() => {
         }
         return { html: doc.body.innerHTML, found };
     };
-    const openStamp = () => {
+    const openStamp = pre => {
         const t = S.journal || (S.journal = buildTab("journal"));
         const isTpl = n => /템플릿|template/i.test(n.cur.name);
         const hos = allNodes(t).filter(n => n.kind === "handout" && n.model && !n.deleted).sort((a, b) => isTpl(b) - isTpl(a));
@@ -15501,7 +15801,7 @@ const bulkEditor = (() => {
         const opts = none => [...(none ? [el("option", { value: "" }, none)] : []), ...hos.map(n => el("option", { value: n.id }, n.cur.name || "(이름 없음)"))];
         const pubSel = el("select", { class: "aio-in r20be-in", "aria-label": "공개 템플릿" }, ...opts());
         const secSel = el("select", { class: "aio-in r20be-in", "aria-label": "비밀 템플릿" }, ...opts("공개 템플릿 그대로"));
-        pubSel.value = has(st.pub) ? st.pub : hos[0].id;
+        pubSel.value = has(pre) ? pre : has(st.pub) ? st.pub : hos[0].id;
         secSel.value = has(st.sec) ? st.sec : hos.find(n => n.id !== pubSel.value && (isSecret(n.cur.name) || /비밀/.test(n.cur.name)))?.id || "";
         const preIn = el("input", { class: "aio-in r20be-in", value: String(st.pre ?? ""), "aria-label": "이름 앞에 붙일 말" });
         const groups = groupList(t);
@@ -16106,6 +16406,10 @@ const bulkEditor = (() => {
     // 왼쪽 저널 폴더 나무 (폴더만) — 누르면 그 폴더로, 끌어 놓으면 그 폴더 안으로
     const renderNav = () => {
         if (!ui?.ntree) return;
+        // 즐겨찾기 (없어진 폴더는 안 보임)
+        const fl = favs().map(id => [id, jFolderName(id)]).filter(([, nm]) => nm != null), here = S.tab === "journal" && !setOn ? S.journal?.cwd : undefined;
+        ui.fav.hidden = !fl.length;
+        ui.fav.innerHTML = fl.length ? `<div class="r20be-nh">즐겨찾기</div>` + fl.map(([id, nm]) => `<button type="button" class="r20be-nn${here === id ? " on" : ""}" data-fav="${esc(id)}" title="${esc(nm)}">${ICON.folder}<span>${esc(nm || "(이름 없음)")}</span></button>`).join("") : "";
         const t = S.tab === "journal" && !setOn ? S.journal : null;
         ui.ntree.hidden = !t;
         if (!t) { ui.ntree.textContent = ""; return; }
@@ -16338,6 +16642,14 @@ const bulkEditor = (() => {
             else if (isEx(t) && e.altKey && k === "ArrowRight") goHist(1);
             else if (isEx(t) && e.altKey && k === "ArrowUp") goUp();
             else if (k === "Escape" && t.checked.size) { t.checked.clear(); renderTree(); renderPane(); }
+            else if (isEx(t) && mod && !e.altKey && ["x", "c", "v", "d", "z"].includes(k.toLowerCase())) {
+                const c = k.toLowerCase();
+                if (c === "x" || c === "c") clipSet(c === "x"); else if (c === "v") pasteInto(); else if (c === "d") dupSel(); else undoLast();
+            }
+            else if (isEx(t) && (k === "ContextMenu" || (e.shiftKey && k === "F10"))) {
+                const r = (t.sel && rowEl(t.sel) || ui.tree).getBoundingClientRect();
+                ctxOpen(r.left + 24, r.top + Math.min(r.height, 28), n);
+            }
             else return;
             e.preventDefault(); e.stopPropagation();
         });
@@ -16356,11 +16668,18 @@ const bulkEditor = (() => {
             const row = e.target.closest?.(".r20be-nrow"), t = cur(), d = dragId && find(t, dragId), f = row && find(t, row.dataset.id);
             return d && f && f !== d && !isAncestor(d, f) ? { row, f, d } : null;
         };
+        nt.addEventListener("contextmenu", e => {
+            const row = e.target.closest(".r20be-nrow"), f = row && S.journal && find(S.journal, row.dataset.id);
+            if (!f || S.tab !== "journal") return;
+            e.preventDefault();
+            ctxOpen(e.clientX, e.clientY, f, true);
+        });
         nt.addEventListener("dragover", e => {
             nt.querySelectorAll(".drop-in").forEach(r => r.classList.remove("drop-in"));
             const tg = navDrop(e);
             if (!tg) return;
             e.preventDefault();
+            e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? "copy" : "move";
             tg.row.classList.add("drop-in");
         });
         nt.addEventListener("dragleave", e => { if (!nt.contains(e.relatedTarget)) nt.querySelectorAll(".drop-in").forEach(r => r.classList.remove("drop-in")); });
@@ -16369,8 +16688,19 @@ const bulkEditor = (() => {
             nt.querySelectorAll(".drop-in").forEach(r => r.classList.remove("drop-in"));
             if (!tg) return;
             e.preventDefault();
-            dragId = null;
-            if (moveNode(cur(), tg.d, tg.f, null)) { renderTree(); renderPane(); setStatus(`'${tg.d.cur.name}' → '${tg.f.cur.name}' 폴더로 옮김 — 저장해야 반영돼요`, "info"); }
+            const ids = dragIds || [dragId];
+            dragId = null; dragIds = null;
+            dropAct(cur(), ids, tg.f, null, e.ctrlKey || e.metaKey);
+        });
+        // 즐겨찾기: 누르면 그 폴더로 · 오른쪽 클릭 = 그 폴더 메뉴 (빼기 포함)
+        ui.fav.addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (b) goFav(b.dataset.fav); });
+        ui.fav.addEventListener("contextmenu", e => {
+            const b = e.target.closest("[data-fav]");
+            if (!b) return;
+            e.preventDefault();
+            const f = S.journal && find(S.journal, b.dataset.fav);
+            if (f && S.tab === "journal" && !setOn) ctxOpen(e.clientX, e.clientY, f, true);
+            else ctxShow(e.clientX, e.clientY, [{ t: b.textContent }, { l: "열기", f: () => goFav(b.dataset.fav) }, { l: "☆ 즐겨찾기에서 빼기", f: () => setFav(b.dataset.fav, false) }]);
         });
         // 끌어서 옮기기
         const clearDrop = () => tr.querySelectorAll(".drop-in,.drop-before").forEach(r => r.classList.remove("drop-in", "drop-before"));
@@ -16378,12 +16708,16 @@ const bulkEditor = (() => {
             const row = e.target.closest?.(".r20be-row");
             if (!row || !["journal", "bgm", "pages"].includes(cur().which) || (cur().which === "pages" && find(cur(), row.dataset.id)?.ro)) { e.preventDefault(); return; }
             dragId = row.dataset.id;
-            e.dataTransfer.effectAllowed = "move";
+            const t = cur();
+            // 저널: 고른 줄을 끌면 고른 것 모두 (보이는 차례대로) · 놓을 때 Ctrl = 복사
+            dragIds = isEx(t) && t.checked.has(dragId) && t.checked.size > 1 ? t.visible.filter(id => t.checked.has(id)) : [dragId];
+            e.dataTransfer.effectAllowed = isEx(t) ? "copyMove" : "move";
             e.dataTransfer.setData("text/plain", dragId);
         });
         tr.addEventListener("dragover", e => {
             if (!dragId) return;
             e.preventDefault();
+            if (isEx(cur())) e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? "copy" : "move";
             clearDrop();
             const tg = dropTarget(e);
             if (tg?.row) tg.row.classList.add(tg.into ? "drop-in" : "drop-before");
@@ -16392,11 +16726,19 @@ const bulkEditor = (() => {
             if (!dragId) return;
             e.preventDefault();
             clearDrop();
-            const t = cur(), tg = dropTarget(e), d = find(t, dragId);
-            dragId = null;
+            const t = cur(), tg = dropTarget(e), d = find(t, dragId), ids = dragIds || [dragId];
+            dragId = null; dragIds = null;
+            if (tg && d && isEx(t)) return dropAct(t, ids, tg.parent, tg.before, e.ctrlKey || e.metaKey);
             if (tg && d && moveNode(t, d, tg.parent, tg.before)) { renderTree(); renderPane(); }
         });
-        tr.addEventListener("dragend", () => { dragId = null; clearDrop(); });
+        // 오른쪽 클릭 메뉴 (저널) · Shift+F10 · 메뉴 키
+        tr.addEventListener("contextmenu", e => {
+            if (!isEx(cur()) || e.target.closest("input")) return;
+            e.preventDefault();
+            const row = e.target.closest(".r20be-row");
+            ctxOpen(e.clientX, e.clientY, row && find(cur(), row.dataset.id));
+        });
+        tr.addEventListener("dragend", () => { dragId = null; dragIds = null; clearDrop(); });
     };
     const bindPanel = head => {
         const p = ui.root;
@@ -16616,7 +16958,8 @@ const bulkEditor = (() => {
         ui.foot = el("div", { class: "r20be-foot" }, ui.count, ui.hint, el("span", { class: "r20be-flex" }), ui.badge, ui.revert, ui.save);
         // 왼쪽 탐색 칸: 갈래 단추(예전 머리줄 탭을 옮겨 담음) · 저널 폴더 나무 · 도구 · ⚙ 설정
         ui.ntree = el("div", { class: "r20be-ntree", role: "tree", "aria-label": "저널 폴더", hidden: true });
-        ui.nav = el("nav", { class: "r20be-nav", "aria-label": "갈래" },
+        ui.fav = el("div", { class: "r20be-fav", role: "group", "aria-label": "즐겨찾기", hidden: true });
+        ui.nav = el("nav", { class: "r20be-nav", "aria-label": "갈래" }, ui.fav,
             el("div", { class: "r20be-seg" }, ui.segJ), ui.ntree,
             el("div", { class: "r20be-seg" }, ui.segB, ui.segM, ui.segD, ui.segT, ui.segPg),
             el("div", { class: "r20be-nh" }, "도구"),
@@ -16637,6 +16980,14 @@ const bulkEditor = (() => {
                     el("div", { class: "r20be-body" }, el("div", { class: "r20be-col tree" }, ui.tree), el("div", { class: "r20be-col pane" }, ui.pane)),     // 스크롤 막대는 브라우저 것 (모양 AIO_SCROLL_CSS · 휠은 위 window 처리기)
                     ui.setWrap)),
             ui.foot);
+        // 오른쪽 클릭 메뉴 (popover: 바깥 누르기 · Esc 로 닫힘)
+        ui.ctx = el("div", { class: "r20be-ctx", role: "menu", "aria-label": "메뉴", popover: "auto", onkeydown: ctxKeys });
+        ui.ctx.addEventListener("toggle", e => {
+            if (e.newState === "open") ui.ctx.querySelector(".r20be-mi > button:not(:disabled)")?.focus({ preventScroll: true });
+            // 닫히면 초점이 메뉴 · 문서 바탕에 남는다 → 목록으로 (할 일이 다른 칸에 초점을 줬으면 그대로)
+            else { const a = document.activeElement; if (!a || a === document.body || a === ui.tree || ui.ctx.contains(a)) (cur().sel && rowEl(cur().sel)?.querySelector('[data-act="pick"]') || ui.tree).focus({ preventScroll: true }); }
+        });
+        ui.root.append(ui.ctx);
         ui.root.classList.toggle("r20be-cbon", aioPref.get("r20be_checks") === "1");
         ui.root.classList.toggle("r20be-navoff", aioPref.get("r20be_nav") === "0");
         bindTree();
@@ -16774,6 +17125,26 @@ addCss(`
             & .r20be-pvi dd { margin:0; min-width:0; overflow-wrap:anywhere; color:var(--aio-ink); }
             & .r20be-pvt { display:flex; flex:none; }
             & .r20be-pvf { flex:1 1 auto; width:100%; min-height:240px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-ink-inv); }
+            & .r20be-row.cut { opacity:.6; }
+            & .r20be-fav { display:flex; flex-direction:column; margin-bottom:4px; }
+            & .r20be-fav .r20be-nh { padding-top:2px; }
+            & .r20be-fav .r20be-nn { flex:none; padding-left:8px; border-radius:var(--aio-r-sm); }
+            & .r20be-fav .r20be-nn:hover { background:var(--aio-accent-bg); }
+            & .r20be-fav .r20be-nn.on { background:var(--aio-accent-soft); color:var(--aio-ink); font-weight:700; }
+            & .r20be-ctx { min-width:190px; max-width:320px; padding:4px 0; border:1px solid var(--aio-line); border-radius:var(--aio-r); background:var(--aio-bg); box-shadow:var(--aio-shadow-md); color:var(--aio-ink-2); font-size:var(--aio-fs-md); }
+            & .r20be-ctx[popover] { position:fixed; inset:auto; margin:0; overflow:visible; }
+            & .r20be-mt { max-width:300px; padding:4px 12px 3px; overflow:hidden; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
+            & .r20be-msep { height:1px; margin:4px 0; background:var(--aio-line-3); }
+            & .r20be-mi { position:relative; }
+            & .r20be-mi > button { display:flex; align-items:center; gap:14px; width:100%; height:var(--aio-h); padding:0 12px; border:0; border-radius:0; background:transparent; color:inherit; font-size:var(--aio-fs-md); text-align:left; white-space:nowrap; cursor:pointer; }
+            & .r20be-mi > button span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+            & .r20be-mi > button:hover, & .r20be-mi > button:focus-visible, & .r20be-mi.open > button { background:var(--aio-accent-bg); color:var(--aio-ink); outline:none; }
+            & .r20be-mi > button:disabled { opacity:.4; background:transparent; cursor:default; }
+            & .r20be-mi > button.bad { color:var(--aio-bad); }
+            & .r20be-mi kbd, & .r20be-mi i { color:var(--aio-ink-5); font:inherit; font-size:var(--aio-fs-xs); font-style:normal; }
+            & .r20be-subm { display:none; position:absolute; top:-5px; left:100%; z-index:1; max-height:min(60vh, 420px); overflow-y:auto; }
+            & .r20be-ctx.flip .r20be-subm { left:auto; right:100%; }
+            & .r20be-mi.sub:hover > .r20be-subm, & .r20be-mi.sub.open > .r20be-subm, & .r20be-mi.sub:focus-within > .r20be-subm { display:block; }
             & .r20be-chips { display:flex; flex-wrap:wrap; gap:4px; }
             & .r20be-in { width:100%; }
             & .r20be-search { flex:1 1 160px; max-width:240px; width:auto; }
