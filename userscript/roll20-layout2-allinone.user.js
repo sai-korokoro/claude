@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.138.0
+// @version      1.139.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.138.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.139.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -12547,7 +12547,8 @@ const bulkEditor = (() => {
     const VIEW = {
         icons: aioPref.get("r20be_icons") !== "0",
         size: Math.max(56, Math.min(140, parseInt(aioPref.get("r20be_icon_size"), 10) || 84)),
-        bgmTree: aioPref.get("r20be_bgm_view") === "tree"       // 배경음악: 폴더로 들어가기(기본) · 전체 펼쳐 보기
+        bgmTree: aioPref.get("r20be_bgm_view") === "tree",       // 배경음악: 폴더로 들어가기(기본) · 전체 펼쳐 보기
+        pagesTree: aioPref.get("r20be_pages_view") === "tree"    // 페이지도 같은 두 가지
     };
     let ui = null, dragId = null, dragIds = null, saving = false;
     const cur = () => S[S.tab];
@@ -12605,7 +12606,7 @@ const bulkEditor = (() => {
     // 굴림표 · 매크로 · 덱 탭이 함께 쓰는 탭 상태
     const flatTab = (which, roots) => ({ which, roots, sel: null, checked: new Set(), collapsed: new Set(), lastCheck: null, visible: [],
         structDirty: false, removed: 0, q: "", filter: "all", ctab: "notes", bulk: { find: "", rep: "", move: "" },
-        tbulk: { pattern: "{n}", start: 1, w: 1 }, adding: false });
+        tbulk: { pattern: "{n}", start: 1, w: 1 }, adding: false, cwd: null, hist: [null], hi: 0, sort: null, edit: null });
     // 매크로: GM 본인의 매크로 (보이는 사람·토큰 액션·내용)
     const macrosColl = () => window.currentPlayer?.macros || null;
     const buildMacros = () => flatTab("macros", (macrosColl()?.models || []).map(m => {
@@ -12890,6 +12891,10 @@ const bulkEditor = (() => {
         // 핸드아웃·캐릭터만 볼 때는 폴더 없이 한 줄로 모은다 (어느 폴더인지는 오른쪽에 표시)
         if (t.which === "pages" && isFlat(t)) return pageLeaves(t).map(n => ({ n, depth: 0, flat: true }));
         if (isFlat(t)) { const l = allNodes(t).filter(n => !n.kids && n.kind === t.filter && hit(n)); return (isEx(t) ? exSort(t, l) : l).map(n => ({ n, depth: 0, flat: true })); }
+        if (isEx(t) && t.which === "pages") {
+            const c = cwdOf(t), ok = n => n.kids ? !q || n.cur.name.toLowerCase().includes(q) : pageOk(t, n) && pageHit(t, n);
+            return exSort(t, (q ? allNodes(t) : c ? c.kids : t.roots).filter(n => q ? ok(n) : n.kids || pageOk(t, n))).map(n => ({ n, depth: 0, flat: !!q }));
+        }
         if (isEx(t)) { const c = cwdOf(t); return exSort(t, q ? allNodes(t).filter(hit) : c ? c.kids : t.roots).map(n => ({ n, depth: 0, flat: !!q })); }
         if (isFlatEx(t)) return exSort(t, t.roots.filter(hit)).map(n => ({ n, depth: 0 }));
         const walk = (list, depth) => list.flatMap(n => {
@@ -12904,7 +12909,7 @@ const bulkEditor = (() => {
     };
     const isFlat = t => t.which === "pages" ? VIEW.icons : t.which === "journal" && t.filter !== "all";
     // ── 탐색기 보기 (1단계: 저널) — 가운데 목록은 지금 폴더(t.cwd) 안만, 찾기 · 거르기는 모든 폴더에서 ──
-    const isEx = t => t?.which === "journal" || (t?.which === "bgm" && !VIEW.bgmTree);
+    const isEx = t => t?.which === "journal" || (t?.which === "bgm" && !VIEW.bgmTree) || (t?.which === "pages" && !VIEW.icons && !VIEW.pagesTree);      // 페이지 썸네일 보기는 예전처럼
     const FLATX = ["macros", "tables", "decks"];      // 폴더 없는 목록: 자세히 보기 칸 · 메뉴 · 되돌리기만
     const isFlatEx = t => FLATX.includes(t?.which);
     const cwdOf = t => (t.cwd && find(t, t.cwd)) || null;
@@ -12917,7 +12922,9 @@ const bulkEditor = (() => {
         bgm: { a: ["태그", n => n.kids ? `재생목록 ${n.kids.length}곡` : tagList(n.cur.tags).map(x => "#" + x).join(" ")], b: ["볼륨", n => n.kids ? "" : `${n.cur.vol}%${n.cur.loop ? " · 반복" : ""}`] },
         macros: { a: ["보이는 사람", n => n.cur.share ? shareShort(n.cur.share) : "나만"], b: ["토큰 · 🎯", n => meta(n)] },
         tables: { a: ["항목", n => `${n.items.filter(it => !it.deleted).length}개`], b: ["보이기 · 🎯", n => [n.cur.show ? "보임" : "", (k => k ? `🎯${k}` : "")(tlCount(n.model?.get("name")))].filter(Boolean).join(" · ")] },
-        decks: { a: ["카드", n => `${n.items.filter(it => !it.deleted).length}장`], b: ["", () => ""] }
+        decks: { a: ["카드", n => `${n.items.filter(it => !it.deleted).length}장`], b: ["", () => ""] },
+        pages: { a: ["크기", n => n.kids ? `폴더 ${allNodes({ roots: n.kids }).filter(x => x.kind === "page").length}` : `${n.cur.width}×${n.cur.height}`],
+            b: ["표시", n => n.kids ? "" : [isPlayerPage(n.id) ? "▶ 플레이어" : "", n.cur.archived ? "보관" : "", n.cur.showgrid ? "" : "격자 숨김"].filter(Boolean).join(" · ")] }
     };
     const exCols = t => EX_COLS[t.which] || EX_COLS.journal;
     const EX_KEY = { name: n => n.cur.name || "", kind: (n, t) => exCols(t).a[1](n), share: (n, t) => exCols(t).b[1](n) };
@@ -13177,16 +13184,17 @@ const bulkEditor = (() => {
     const treeSig = t => allNodes(t).map(n => n.id + (n.deleted ? "x" : "") + (n.parent?.id || "")).join() + "|" + t.roots.length;
     const snapTree = t => {
         const nodes = allNodes(t), lists = [[t.roots, [...t.roots]], ...nodes.filter(n => n.kids).map(n => [n.kids, [...n.kids]])];
-        const st = nodes.map(n => [n, n.parent, n.moved, n.deleted, n.movedTo, n.cur.name, n.cur.share, n.cur.token, n.cur.show]);
-        const meta = { structDirty: t.structDirty, removed: t.removed };
+        const st = nodes.map(n => [n, n.parent, n.moved, n.deleted, n.movedTo, n.cur.name, n.cur.share, n.cur.token, n.cur.show, n.cur.archived]);
+        const meta = { structDirty: t.structDirty, removed: t.removed, ...(t.delFolders ? { delFolders: [...t.delFolders] } : {}) };
         return () => {
             lists.forEach(([a, v]) => a.splice(0, a.length, ...v));
-            st.forEach(([n, p, mv, del, mt, name, share, token, show]) => {
+            st.forEach(([n, p, mv, del, mt, name, share, token, show, archived]) => {
                 Object.assign(n, { parent: p, moved: mv, deleted: del, movedTo: mt });
                 if (n.cur.name !== name) setField(n, "name", name);
                 if (n.cur.share !== share) setField(n, "share", share);
                 if (n.cur.token !== token) setField(n, "token", token);      // 매크로 토큰 단추
                 if (n.cur.show !== show) setField(n, "show", show);          // 굴림표 플레이어에게 보이기
+                if (n.cur.archived !== archived && n.kind === "page") setField(n, "archived", archived);
             });
             Object.assign(t, meta);
         };
@@ -13213,7 +13221,7 @@ const bulkEditor = (() => {
     const undoLast = () => { const u = cur().undo?.at(-1); if (u) undoTo(u); else setStatus("되돌릴 것이 없어요 (저장 전에 목록에서 한 일만)", "info"); };
     // 목록에서 하는 일 하나: 기록 → 하기 → 다시 그리기 → 알림 [되돌리기]
     const act = (label, fn, msg) => {
-        const fsig = () => treeSig(t) + allNodes(t).map(n => [n.cur.name, n.cur.share, n.cur.token, n.cur.show].join("\u0001")).join();
+        const fsig = () => treeSig(t) + allNodes(t).map(n => [n.cur.name, n.cur.share, n.cur.token, n.cur.show, n.cur.archived].join("\u0001")).join();
         const t = cur(), u = pushUndo(t, label), sig = fsig();
         fn(t);
         if (u && fsig() === sig) { dropUndo(u); renderTree(); renderPane(); return; }
@@ -13228,6 +13236,7 @@ const bulkEditor = (() => {
     const clipSet = (cutting, list) => {
         const t = cur();
         if (!isEx(t)) return;
+        if (t.which === "pages" && !cutting) return setStatus("페이지 복사는 아직 안 돼요 — 잘라내기(옮기기)만", "info");
         list = list || selNodes(t);
         if (!list.length) return setStatus("먼저 항목을 고르세요", "info");
         clip = { t, ids: list.map(n => n.id), cut: cutting };
@@ -13253,7 +13262,7 @@ const bulkEditor = (() => {
     };
     // 끌어 놓기 · 붙여넣기 · 폴더로 옮기기가 같이 쓴다: before 앞(없으면 끝)에 옮기거나 복사 — 같은 폴더에 복사하면 '사본'
     const dropNodes = (t, list, parent, before, copy) => {
-        list = topOnly(list.filter(n => n && !n.deleted && !(t.which === "bgm" && parent && n.kids)));
+        list = topOnly(list.filter(n => n && !n.deleted && !(t.which === "bgm" && parent && n.kids) && !(t.which === "pages" && n.kids && (!FB.nest || n.ro))));
         const to = listOf(t, parent);
         while (before && list.includes(before)) before = to[to.indexOf(before) + 1] || null;
         let done = 0;
@@ -13299,7 +13308,7 @@ const bulkEditor = (() => {
             else dupMany(list, false);
             return;
         }
-        if (!isEx(t)) return;
+        if (!isEx(t) || t.which === "pages") return;
         list = list || selNodes(t);
         if (!list.length) return;
         const out = [];
@@ -13581,7 +13590,32 @@ const bulkEditor = (() => {
             ...extra, ...(t.which !== "decks" ? [{ l: "🎯 토큰에 연결…", f: () => { select(n.id); tlOpen(n); }, dis: n.isNew || n.deleted }] : []), ...(t.which !== "decks" || extra.length ? ["-"] : []),
             { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
     };
+    // 페이지: 열기 · 플레이어를 여기로는 바로 반영(지금 단추와 같음), 나머지는 저장할 때
+    const ctxItemsPages = (t, n, list) => {
+        const C = window.Campaign, many = list.length > 1, pages = list.filter(x => x.kind === "page" && !x.deleted);
+        const moveSubPg = l => [{ l: "폴더 밖", f: () => moveSel(null, l), dis: l.every(x => !x.parent) },
+            ...groupList(t).filter(g => !l.some(x => x === g.n || isAncestor(x, g.n))).map(g => ({ l: "📁 " + g.label, f: () => moveSel(g.n, l), dis: l.every(x => x.parent === g.n) }))];
+        const arch = on => act(on ? "보관" : "보관 해제", () => pages.forEach(x => setField(x, "archived", on)), `${pages.length}개 ${on ? "보관" : "보관 해제"} — 저장해야 반영돼요`);
+        const sortSub = [["name", "이름"], ["kind", "크기"], ["share", "표시"]].map(([k, l]) => ({ l: (t.sort?.k === k ? (t.sort.d > 0 ? "▲ " : "▼ ") : "") + l,
+            f: () => { t.sort = t.sort?.k === k && t.sort.d > 0 ? { k, d: -1 } : { k, d: 1 }; renderTree(); } })).concat("-", { l: "원래 순서 (Roll20)", f: () => { t.sort = null; renderTree(); }, dis: !t.sort });
+        if (!n) return [{ t: cwdOf(t)?.cur.name || "페이지" }, { l: "새 폴더", f: () => createNode("folder"), dis: !FB.ok }, "-", { l: "정렬", sub: sortSub }, { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
+        if (many) return [{ t: `${list.length}개 고름` }, { l: "보관", f: () => arch(true), dis: !pages.some(x => !x.cur.archived) }, { l: "보관 해제", f: () => arch(false), dis: !pages.some(x => x.cur.archived) },
+            { l: "폴더로 옮기기", sub: moveSubPg(list) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, "-", { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
+        if (n.kids) return [{ t: n.cur.name }, { l: "열기", k: "Enter", f: () => goTo(n.id) },
+            { l: "새 하위 폴더", f: () => createNode("folder", n), dis: !FB.ok || !FB.nest || n.ro }, "-",
+            { l: "이름 바꾸기", k: "F2", f: () => renameNode(n), dis: n.ro }, { l: "폴더로 옮기기", sub: moveSubPg([n]), dis: !FB.nest || n.ro },
+            { l: `안의 페이지 모두 고르기`, f: () => { goTo(n.id); t.checked = new Set(n.kids.filter(x => x.kind === "page").map(x => x.id)); renderTree(); renderPane(); }, dis: !n.kids.some(x => x.kind === "page") }, "-",
+            { l: "폴더 지우기 (안은 위로)", k: "Del", f: () => delSel([n]), bad: true, dis: n.ro }];
+        const pl = isPlayerPage(n.id);
+        return [{ t: n.cur.name },
+            { l: "이 페이지 열기 (GM 만)", f: () => { try { C.switchPageById(n.id); setStatus(`'${n.cur.name}' 페이지를 열었어요 (GM 만)`, "ok"); } catch (e) { aioErr("페이지 열기", e); setStatus("페이지를 못 열었어요", "err"); } }, dis: n.deleted || typeof C?.switchPageById !== "function" },
+            { l: "▶ 플레이어를 여기로", f: () => { try { C.save({ playerpageid: n.id, playerspecificpages: false }); setStatus(`플레이어를 '${n.cur.name}'으로 옮겼어요`, "ok"); } catch (e) { aioErr("플레이어 이동", e); setStatus("플레이어를 못 옮겼어요", "err"); } renderTree(); renderPane(); }, dis: pl || n.deleted }, "-",
+            { l: "이름 바꾸기", k: "F2", f: () => renameNode(n) }, { l: n.cur.archived ? "보관 해제" : "보관", f: () => arch(!n.cur.archived), dis: n.deleted },
+            { l: "폴더로 옮기기", sub: moveSubPg(list) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, "-",
+            { l: n.deleted ? "삭제 취소" : "삭제", k: "Del", f: () => delSel(list), bad: !n.deleted }];
+    };
     const ctxItems = (t, n, list) => {
+        if (t.which === "pages") return ctxItemsPages(t, n, list);
         if (t.which === "bgm") return ctxItemsBgm(t, n, list);
         if (isFlatEx(t)) return ctxItemsFlat(t, n, list);
         const many = list.length > 1, docs = list.filter(x => !x.kids), canPaste = clip?.t === t && clip.ids.length > 0;
@@ -15903,7 +15937,7 @@ const bulkEditor = (() => {
         pushUndo(t, "새로 만들기");
         const sel = t.sel && find(t, t.sel);
         // 저널: 지금 폴더 안 · 그 밖: 고른 게 폴더면 그 안, 항목이면 같은 폴더, 없으면 맨 위. 주크박스 플레이리스트는 겹치지 않음
-        const parent = ["group", "rtable", "macro", "deck"].includes(kind) ? null : into || (isEx(t) && !isFlat(t) ? cwdOf(t) : !sel ? null : sel.kids ? sel : sel.parent);
+        const parent = ["group", "rtable", "macro", "deck"].includes(kind) || (t.which === "pages" && !FB.nest) ? null : into || (isEx(t) && !isFlat(t) ? cwdOf(t) : !sel ? null : sel.kids ? sel : sel.parent);
         // 폴더는 구조에만 있으므로 바로 쓸 ID, 항목은 저장 때 Roll20 ID로 바뀌는 임시 ID
         const n = kind === "folder" || kind === "group" ? mkNode(uid(), kind, null, { name: `새 ${KIND_NAME[kind]}` })
             : kind === "rtable" ? Object.assign(mkNode("new:" + uid(), kind, null, { name: "새굴림표", show: false }), { items: [], checkedItems: new Set() })
@@ -16654,11 +16688,11 @@ const bulkEditor = (() => {
         ui.fav.hidden = !fl.length;
         ui.fav.innerHTML = fl.length ? `<div class="r20be-nh">즐겨찾기</div>` + fl.map(([id, nm]) => `<button type="button" class="r20be-nn${here === id ? " on" : ""}" data-fav="${esc(id)}" title="${esc(nm)}">${ICON.folder}<span>${esc(nm || "(이름 없음)")}</span></button>`).join("") : "";
         // 저널: 폴더 나무 · 배경음악: 재생목록 (빈 재생목록 = 구분선 제목) — 나란히 보기면 칸 번호
-        const t = (S.tab === "journal" || S.tab === "bgm") && !setOn ? S[S.tab] : null;
+        const t = ((S.tab === "journal" || S.tab === "bgm") || (S.tab === "pages" && isEx(S.pages))) && !setOn ? S[S.tab] : null;
         ui.ntree.hidden = !t;
         if (!t) { ui.ntree.textContent = ""; return; }
-        ui.ntree.setAttribute("aria-label", t.which === "bgm" ? "재생목록" : "저널 폴더");
-        const host = (t.which === "bgm" ? ui.segB : ui.segJ).parentElement;      // 나무는 지금 갈래 단추 바로 밑에
+        ui.ntree.setAttribute("aria-label", { bgm: "재생목록", pages: "페이지 폴더" }[t.which] || "저널 폴더");
+        const host = ({ bgm: ui.segB, pages: ui.segPg }[t.which] || ui.segJ).parentElement;      // 나무는 지금 갈래 단추 바로 밑에
         if (host.nextElementSibling !== ui.ntree) host.after(ui.ntree);
         const duo = duoOn(t) && duoOf(t), shown = duo ? duo.cols.slice(0, duo.n) : [];
         const onId = duo ? shown[duo.act] : isEx(t) ? t.cwd : undefined;
@@ -16666,7 +16700,7 @@ const bulkEditor = (() => {
         const walk = (list, d) => list.forEach(n => {
             if (!n.kids) return;
             if (t.which === "bgm" && !n.kids.length) return rows.push(`<div class="r20be-nlab">${esc(n.cur.name)}</div>`);
-            const sub = t.which === "journal" && n.kids.some(k => k.kids), shut = t.collapsed.has(n.id), on = n.id === onId, at = shown.indexOf(n.id);
+            const sub = t.which !== "bgm" && n.kids.some(k => k.kids), shut = t.collapsed.has(n.id), on = n.id === onId, at = shown.indexOf(n.id);
             rows.push(`<div class="r20be-nrow${on ? " on" : ""}" data-id="${esc(n.id)}" role="treeitem" aria-level="${d + 1}" aria-selected="${on}"${sub ? ` aria-expanded="${!shut}"` : ""} style="padding-left:${d * 12}px">`
                 + (sub ? `<button type="button" class="r20be-ib aio-ib" data-act="ntoggle" aria-label="펼치기/접기">${shut ? ICON.right : ICON.down}</button>` : `<span class="r20be-sp"></span>`)
                 + `<button type="button" class="r20be-nn" data-act="go" title="${esc(folderPath(n) === "폴더 밖" ? n.cur.name : folderPath(n) + " › " + n.cur.name)}">${ICON[n.kind]}<span>${esc(n.cur.name || "(이름 없음)")}</span>`
@@ -16729,8 +16763,8 @@ const bulkEditor = (() => {
         [[ui.vList, !VIEW.icons], [ui.vGrid, VIEW.icons]].forEach(([b, on]) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
         // 나란히 보기: 목록 · 편집 칸 대신 칸들 · 거르기 · 새로 만들기 등은 숨김
         const duo = duoOn(t);
-        ui.bgmView.hidden = t.which !== "bgm";
-        ui.bgmView.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String((b.dataset.v === "tree") === VIEW.bgmTree)));
+        ui.bgmView.hidden = t.which !== "bgm" && !(t.which === "pages" && !VIEW.icons);
+        ui.bgmView.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String((b.dataset.v === "tree") === (t.which === "pages" ? VIEW.pagesTree : VIEW.bgmTree))));
         ui.root.classList.toggle("r20be-duomode", duo);
         ui.duoBtn.hidden = t.which !== "journal" && t.which !== "bgm";
         ui.duoBtn.setAttribute("aria-pressed", String(duo));
@@ -16781,6 +16815,7 @@ const bulkEditor = (() => {
             if (!FB.ok || !t || t.removed || allNodes(t).some(nodeDirty)) return;
             const keep = { sel: t.sel, q: t.q, filter: t.filter };
             S.pages = Object.assign(buildPages(), keep);
+            restoreEx(S.pages, { cwd: t.cwd, hist: t.hist, hi: t.hi, sort: t.sort });
             if (S.tab === "pages" && ui.root.classList.contains("r20be-show")) render();
         });
         // 다른 페이지로 옮겼고 맵 탭에 저장 안 한 변경이 없으면 새로 읽는다
@@ -16832,7 +16867,8 @@ const bulkEditor = (() => {
         const t = cur(), d = find(t, dragId);
         if (!d) return null;
         const row = e.target.closest(".r20be-row");
-        if (!row) return { parent: isEx(t) && !t.q.trim() && !isFlat(t) ? cwdOf(t) : null, before: null, row: null };     // 빈 곳: 맨 위 단계(저널은 지금 폴더) 끝
+        if (!row) return t.which === "pages" && d.kids && (!FB.nest || d.ro) && isEx(t) && t.cwd ? null
+            : { parent: isEx(t) && !t.q.trim() && !isFlat(t) ? cwdOf(t) : null, before: null, row: null };     // 빈 곳: 맨 위 단계(폴더 보기는 지금 폴더) 끝
         const n = find(t, row.dataset.id);
         if (!n || n === d) return null;
         if (t.which === "pages" && d.kids && !FB.nest) return n.parent === d.parent ? { parent: n.parent, before: n, row } : null;     // 하위 폴더 적는 법을 모름: 같은 곳에서 차례만
@@ -16926,7 +16962,7 @@ const bulkEditor = (() => {
         const nt = ui.ntree;
         nt.addEventListener("click", e => {
             const row = e.target.closest(".r20be-nrow"), t = cur();
-            if (!row || (t.which !== "journal" && t.which !== "bgm")) return;
+            if (!row || !["journal", "bgm", "pages"].includes(t.which)) return;
             const id = row.dataset.id;
             if (e.target.closest('[data-act="ntoggle"]')) {
                 if (t.collapsed.has(id)) t.collapsed.delete(id); else t.collapsed.add(id);
@@ -17249,7 +17285,7 @@ const bulkEditor = (() => {
         ui.segPg = el("button", { type: "button", title: "페이지 메뉴 정리 — 폴더 옮기기 · 이름 · 보관 · 삭제 · 크기", onclick: () => switchTab("pages") }, "페이지");
         // 페이지 탭: 보이는 페이지(찾기 · 보관 거르기 반영)를 한꺼번에 고르기 — 기본방을 복사한 방에서 안 쓰는 페이지를 지울 때
         const selOp = op => {
-            const t = cur(), ids = pageLeaves(t).map(n => n.id);
+            const t = cur(), ids = (isEx(t) ? t.visible.map(id => find(t, id)).filter(n => n?.kind === "page") : pageLeaves(t)).map(n => n.id);
             if (op === "all") ids.forEach(id => t.checked.add(id));
             else if (op === "none") t.checked.clear();
             else if (op === "inv") ids.forEach(id => { if (t.checked.has(id)) t.checked.delete(id); else t.checked.add(id); });
@@ -17297,11 +17333,16 @@ const bulkEditor = (() => {
         ui.vList = el("button", { type: "button", "aria-label": "목록으로 보기", title: "목록", html: ICON.list, onclick: () => setView(false) });
         ui.vGrid = el("button", { type: "button", "aria-label": "아이콘으로 보기", title: "아이콘", html: ICON.grid, onclick: () => setView(true) });
         ui.view = el("span", { class: "r20be-vw aio-tabs", role: "group", "aria-label": "보기 방식", hidden: true }, ui.vList, ui.vGrid);
-        // 배경음악 보기: 폴더로 들어가기(탐색기) · 전체 펼쳐 보기(재생목록과 곡을 한 나무로)
-        const setBgmView = tree => { VIEW.bgmTree = tree; aioPref.set("r20be_bgm_view", tree ? "tree" : "folder"); const t = S.bgm; if (t) { t.filter = "all"; t.checked.clear(); } render(); };
-        ui.bgmView = el("span", { class: "aio-seg r20be-bgmv", role: "radiogroup", "aria-label": "배경음악 보기", hidden: true },
-            el("button", { type: "button", role: "radio", "aria-checked": "false", "data-v": "folder", title: "재생목록을 두 번 눌러 들어가기", onclick: () => setBgmView(false) }, "폴더로"),
-            el("button", { type: "button", role: "radio", "aria-checked": "false", "data-v": "tree", title: "재생목록과 곡을 한꺼번에 펼쳐 보기 (예전 모양)", onclick: () => setBgmView(true) }, "펼쳐 보기"));
+        // 배경음악 · 페이지 보기: 폴더로 들어가기(탐색기) · 전체 펼쳐 보기(한 나무로 · 예전 모양)
+        const setBgmView = tree => {
+            const pg = S.tab === "pages", t = cur();
+            if (pg) { VIEW.pagesTree = tree; aioPref.set("r20be_pages_view", tree ? "tree" : "folder"); }
+            else { VIEW.bgmTree = tree; aioPref.set("r20be_bgm_view", tree ? "tree" : "folder"); if (t) t.filter = "all"; }
+            t?.checked.clear(); render();
+        };
+        ui.bgmView = el("span", { class: "aio-seg r20be-bgmv", role: "radiogroup", "aria-label": "목록 보기", hidden: true },
+            el("button", { type: "button", role: "radio", "aria-checked": "false", "data-v": "folder", title: "폴더(재생목록)를 두 번 눌러 들어가기", onclick: () => setBgmView(false) }, "폴더로"),
+            el("button", { type: "button", role: "radio", "aria-checked": "false", "data-v": "tree", title: "폴더와 안의 것을 한꺼번에 펼쳐 보기 (예전 모양)", onclick: () => setBgmView(true) }, "펼쳐 보기"));
         ui.zoom = el("span", { class: "r20be-izm aio-pm sm", hidden: true },
             el("button", { type: "button", "aria-label": "아이콘 작게", onclick: () => zoom(-1) }, "−"),
             el("button", { type: "button", "aria-label": "아이콘 크게", onclick: () => zoom(1) }, "+"));
@@ -17336,7 +17377,7 @@ const bulkEditor = (() => {
         ui.fav = el("div", { class: "r20be-fav", role: "group", "aria-label": "즐겨찾기", hidden: true });
         ui.nav = el("nav", { class: "r20be-nav", "aria-label": "갈래" }, ui.fav,
             el("div", { class: "r20be-seg" }, ui.segJ), ui.ntree, el("div", { class: "r20be-seg" }, ui.segB),
-            el("div", { class: "r20be-seg" }, ui.segM, ui.segD, ui.segT, ui.segPg),
+            el("div", { class: "r20be-seg" }, ui.segM, ui.segD, ui.segT), el("div", { class: "r20be-seg" }, ui.segPg),
             el("div", { class: "r20be-nh" }, "도구"),
             el("div", { class: "r20be-seg" }, ui.segI, ui.segP, ui.segL),
             el("span", { class: "r20be-flex" }),
@@ -17383,10 +17424,10 @@ const bulkEditor = (() => {
         if (!isGM()) { aioToast("일괄 편집기는 이 방의 GM 만 쓸 수 있어요.", { kind: "info", ms: 8000 }); return; }
         if (!window.Campaign?.handouts) { aioToast("Roll20 데이터를 아직 불러오는 중입니다. 잠시 후 다시 열어 주세요.", { kind: "info", ms: 8000 }); return; }
         ensureUi();
-        const exKeep = ["journal", "bgm"].map(k => S[k] && [k, { cwd: S[k].cwd, hist: S[k].hist, hi: S[k].hi, sort: S[k].sort }]).filter(Boolean);
+        const exKeep = ["journal", "bgm", "pages"].map(k => S[k] && [k, { cwd: S[k].cwd, hist: S[k].hist, hi: S[k].hi, sort: S[k].sort }]).filter(Boolean);
         if (!dirtyCount()) TABS.forEach(k => { S[k] = null; });     // 저장 안 한 변경이 없으면 늘 최신 상태로 연다
         exKeep.forEach(([k, o]) => {        // 닫았다 열어도 보던 폴더
-            if (S[k] || !(k === "journal" ? window.Campaign?.handouts : window.Jukebox?.playlist)) return;
+            if (S[k] || !({ journal: window.Campaign?.handouts, bgm: window.Jukebox?.playlist, pages: pagesColl() }[k])) return;
             S[k] = buildTab(k); restoreEx(S[k], o);
         });
         ui.root.classList.add("r20be-show");

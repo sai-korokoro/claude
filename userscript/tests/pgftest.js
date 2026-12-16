@@ -10,7 +10,7 @@ const SHOT = process.env.SHOT;
   let confirmMsg = ''; p.on('dialog', d => { confirmMsg += d.message().replace(/\s+/g, ' ') + ' / '; d.accept(); });
   await p.goto('http://127.0.0.1:8766/blank.html');
   await p.evaluate(() => {
-    localStorage.clear();
+    localStorage.clear(); localStorage.setItem('r20be_pages_view', 'tree');      // v1.139: 나무 모양(펼쳐 보기)으로
     document.body.innerHTML = '<div id="rightsidebar" style="position:fixed;right:0;top:0;bottom:0;width:300px"></div><div id="journal"><div class="content"></div></div><div id="jukebox"><div class="content"></div></div><div id="sidebarcontrol" style="position:fixed;right:300px;top:0;width:28px;height:28px"></div>';
     window.__w = []; window.__fb = [];
     const F1 = '-Mfolder000000000inse', F2 = '-Mfolder000000000cocx', F3 = '-Mfolder000000000subb', F4 = '-Mfolder000000000empt';
