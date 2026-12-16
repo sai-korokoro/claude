@@ -7,6 +7,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   p.on('dialog', d => d.accept());
   await p.goto('http://127.0.0.1:8766/blank.html');
   await p.evaluate(() => {
+    localStorage.setItem("r20be_bgm_view", "tree");      // v1.138: 곡 차례를 한 나무로 보려고 '펼쳐 보기'
     document.body.innerHTML = '<div id="journal"><div class="content"></div></div><div id="jukebox"><div class="content"></div></div>';
     const M = (id, a) => ({ id, attributes: a, get: k => a[k], set: (k, v) => { if (typeof k === 'object') Object.assign(a, k); else a[k] = v; }, save: function (o) { if (o) Object.assign(a, o); } });
     const coll = arr => ({ models: arr, get: id => arr.find(x => x.id === id), on() {}, create: o => { const m = M('new' + arr.length, o); arr.push(m); return m; }, forEach: f => arr.forEach(f) });
