@@ -21,14 +21,30 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   const before = await rect();
   ok('보통 때 단추 ⛶ 최대화', await btn(), ['⛶', '최대화', 'false']);
   ok('Aa 와 ✕ 사이', await p.$eval('#r20be .r20be-max', b => [b.previousElementSibling?.classList.contains('r20be-aa'), b.nextElementSibling?.getAttribute('aria-label')]), [true, '닫기']);
+  await p.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div class="master-toolbar-outer" style="position:fixed;left:0;top:40px;width:40px;height:300px;z-index:99999"></div>'));
+  const tbar = () => p.$eval('.master-toolbar-outer', e => getComputedStyle(e).visibility);
+  ok('보통 때 Roll20 왼쪽 도구 줄 보임', await tbar(), 'visible');
   await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);
   ok('최대화 → 여백 없이 꽉', await rect(), [0, 0, 1366, 768]);
+  ok('v1.139.1 최대화 동안 Roll20 왼쪽 도구 줄은 숨김 (창 밑으로)', await tbar(), 'hidden');
   ok('최대화 때 단추 ❐ 이전 크기', await btn(), ['❐', '이전 크기', 'true']);
   // 닫았다 열어도 최대화
   await p.click('#r20be .r20be-head [aria-label="닫기"]'); await p.waitForTimeout(100); await p.click('#r20-bebtn'); await p.waitForTimeout(200);
   ok('닫았다 열어도 최대화', await rect(), [0, 0, 1366, 768]);
   await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);
   ok('❐ → 최대화 전 자리 · 크기', await rect(), before);
+  ok('이전 크기면 도구 줄 다시 보임', await tbar(), 'visible');
+  // v1.139.1 글자 크기 150% 에서 최대화한 채 탭을 바꿔도 최대화 그대로 (너비 글자 반올림을 손으로 바꾼 것으로 보던 버그)
+  await p.evaluate(() => { localStorage.setItem('r20_aio_zoom', '1.5'); });
+  await p.click('#r20be .aio-zv').catch(() => {});
+  await p.evaluate(() => document.querySelector('#r20be .r20be-aa').classList.contains('open') || document.querySelector('#r20be .r20be-aab').click());
+  for (let i = 0; i < 5; i++) await p.click('#r20be .aio-zm [data-d="1"]').catch(() => {});
+  await p.waitForTimeout(150);
+  const zoomed = await p.evaluate(() => getComputedStyle(document.getElementById('r20be')).zoom);
+  await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);
+  for (const tab of ['배경음악', '매크로', '저널']) { await p.click(`#r20be .r20be-seg button:text-is("${tab}")`); await p.waitForTimeout(120); }
+  ok('글자 크기 키운 채 탭 바꿔도 최대화 유지', [zoomed !== '1', await p.$eval('#r20be', r => r.classList.contains('r20be-maxed'))], [true, true]);
+  await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);
   ok('단추 다시 ⛶', (await btn())[0], '⛶');
   // 최대화 중 머리줄을 끌면 풀림 (끈 자리 · 그때 크기가 새 보통)
   await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);

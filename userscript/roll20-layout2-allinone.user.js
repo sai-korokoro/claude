@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.139.0
+// @version      1.139.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.139.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.139.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -13544,21 +13544,23 @@ const bulkEditor = (() => {
     };
     const KEYS_NEW = [["handout", "📄 핸드아웃"], ["char", "👤 캐릭터"], ["folder", "📁 폴더"]];
     const newSub = into => [...KEYS_NEW.map(([k, l]) => ({ l, f: () => createNode(k, into) })), "-", { l: "📄 템플릿으로 여러 장…", f: () => { if (into && into.id !== cur().cwd) goTo(into.id); openStamp(); } }];
-    const moveSub = (t, list) => [{ l: "맨 위 (폴더 밖)", f: () => moveSel(null, list), dis: list.every(n => !n.parent) },
-        ...groupList(t).filter(g => !list.some(n => n === g.n || isAncestor(n, g.n))).map(g => ({ l: "📁 " + g.label, f: () => moveSel(g.n, list), dis: list.every(n => n.parent === g.n) }))];
+    // 메뉴 공용: 폴더로 옮기기 ▸ (배경음악은 재생목록 · 구분선은 제목) · 정렬 ▸ (칸 이름은 갈래마다 · 보기만)
+    const moveSub = (t, list) => {
+        const top = { l: { bgm: "재생목록 밖", pages: "폴더 밖" }[t.which] || "맨 위 (폴더 밖)", f: () => moveSel(null, list), dis: list.every(n => !n.parent) };
+        if (t.which === "bgm") return [top, ...t.roots.filter(g => g.kids).map(g => g.kids.length || g.isNew ? { l: "♪ " + g.cur.name, f: () => moveSel(g, list), dis: list.every(x => x.parent === g) } : { t: g.cur.name })];
+        return [top, ...groupList(t).filter(g => !list.some(n => n === g.n || isAncestor(n, g.n))).map(g => ({ l: "📁 " + g.label, f: () => moveSel(g.n, list), dis: list.every(n => n.parent === g.n) }))];
+    };
+    const sortSub = t => { const c = exCols(t); return [["name", "이름"], ["kind", c.a[0]], ...(c.b[0] ? [["share", c.b[0]]] : [])].map(([k, l]) => ({ l: (t.sort?.k === k ? (t.sort.d > 0 ? "▲ " : "▼ ") : "") + l,
+        f: () => { t.sort = t.sort?.k === k && t.sort.d > 0 ? { k, d: -1 } : { k, d: 1 }; renderTree(); } })).concat("-", { l: "원래 순서 (Roll20)", f: () => { t.sort = null; renderTree(); }, dis: !t.sort }); };
     const shareSub = list => shareOptions("").map(o => ({ l: o.label, f: () => setShareSel(o.v, list) }));
     // list: 메뉴가 다룰 것 (줄 = 고른 것 · 왼쪽 나무 = 그 폴더 하나)
     const ctxItemsBgm = (t, n, list) => {
         const many = list.length > 1, canPaste = clip?.t === t && clip.ids.length > 0, hasGroup = t.roots.some(x => x.kids);
-        const moveSubBgm = l => [{ l: "재생목록 밖", f: () => moveSel(null, l), dis: l.every(x => !x.parent) },
-            ...t.roots.filter(g => g.kids).map(g => g.kids.length || g.isNew ? { l: "♪ " + g.cur.name, f: () => moveSel(g, l), dis: l.every(x => x.parent === g) } : { t: g.cur.name })];
-        const sortSub = [["name", "이름"], ["kind", "태그"], ["share", "볼륨"]].map(([k, l]) => ({ l: (t.sort?.k === k ? (t.sort.d > 0 ? "▲ " : "▼ ") : "") + l,
-            f: () => { t.sort = t.sort?.k === k && t.sort.d > 0 ? { k, d: -1 } : { k, d: 1 }; renderTree(); } })).concat("-", { l: "원래 순서 (Roll20)", f: () => { t.sort = null; renderTree(); }, dis: !t.sort });
         if (!n) return [{ t: cwdOf(t)?.cur.name || "배경음악" }, { l: "새 플레이리스트", f: () => createNode("group"), dis: !hasGroup }, { l: "붙여넣기", k: "Ctrl+V", f: () => pasteInto(), dis: !canPaste }, "-",
-            { l: "정렬", sub: sortSub }, { l: "⇆ 나란히 보기", f: () => openDuo() }, { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
+            { l: "정렬", sub: sortSub(t) }, { l: "⇆ 나란히 보기", f: () => openDuo() }, { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
         const tracks = list.filter(x => !x.kids), groups = list.filter(x => x.kids);
         if (many) return [{ t: `${list.length}개 고름` }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, tracks), dis: !tracks.length }, { l: "복사", k: "Ctrl+C", f: () => clipSet(false, tracks), dis: !tracks.length },
-            { l: "복제", k: "Ctrl+D", f: () => dupSel(list) }, "-", { l: "다른 재생목록으로", sub: moveSubBgm(tracks), dis: !tracks.length },
+            { l: "복제", k: "Ctrl+D", f: () => dupSel(list) }, "-", { l: "다른 재생목록으로", sub: moveSub(t, tracks), dis: !tracks.length },
             ...(groups.length > 1 && groups.length <= 4 && !tracks.length ? [{ l: `⇆ 이 재생목록 ${groups.length}개 나란히 보기`, f: () => openDuo(groups.map(x => x.id)) }] : []), "-",
             { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
         if (n.kids) return [{ t: n.cur.name }, { l: "열기", k: "Enter", f: () => goTo(n.id) }, { l: "⇆ 나란히 보기", f: () => openDuo(n.id === t.cwd ? [n.id] : [n.id, t.cwd ?? null].filter((x, i) => i === 0 || x)) },
@@ -13570,15 +13572,13 @@ const bulkEditor = (() => {
         const on = FEAT.bgmPreview?.current() === pvId(n);
         return [{ t: n.cur.name }, { l: on ? "■ 미리듣기 멈추기" : "▶ 미리듣기 (나만)", k: "Space", f: () => duoPlay(n.id), dis: !FEAT.bgmPreview || !pvId(n) }, "-",
             { l: "이름 바꾸기", k: "F2", f: () => renameNode(n) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, { l: "복사", k: "Ctrl+C", f: () => clipSet(false, list) }, { l: "복제", k: "Ctrl+D", f: () => dupSel(list) }, "-",
-            { l: "다른 재생목록으로", sub: moveSubBgm(list) }, "-",
+            { l: "다른 재생목록으로", sub: moveSub(t, list) }, "-",
             { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
     };
     // 매크로 · 굴림표 · 덱 (폴더 없음)
     const ctxItemsFlat = (t, n, list) => {
         const many = list.length > 1, NEW = { macros: ["새 매크로", () => createNode("macro")], tables: ["새 굴림표…", openTableTemplate], decks: ["새 덱", () => createNode("deck")] }[t.which];
-        const sortSub = [["name", "이름"], ["kind", exCols(t).a[0]], ...(exCols(t).b[0] ? [["share", exCols(t).b[0]]] : [])].map(([k, l]) => ({ l: (t.sort?.k === k ? (t.sort.d > 0 ? "▲ " : "▼ ") : "") + l,
-            f: () => { t.sort = t.sort?.k === k && t.sort.d > 0 ? { k, d: -1 } : { k, d: 1 }; renderTree(); } })).concat("-", { l: "원래 순서 (Roll20)", f: () => { t.sort = null; renderTree(); }, dis: !t.sort });
-        if (!n) return [{ t: { macros: "매크로", tables: "굴림표", decks: "덱" }[t.which] }, { l: NEW[0], f: NEW[1] }, "-", { l: "정렬", sub: sortSub }, { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
+        if (!n) return [{ t: { macros: "매크로", tables: "굴림표", decks: "덱" }[t.which] }, { l: NEW[0], f: NEW[1] }, "-", { l: "정렬", sub: sortSub(t) }, { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
         const live = list.filter(x => !x.deleted), saved = live.filter(x => !x.isNew);
         const extra = t.which === "macros" ? [
                 { l: "보이는 사람", sub: shareOptions("").map(o => ({ l: o.v ? o.label : "나만", f: () => act("보이는 사람", () => live.forEach(x => setField(x, "share", o.v)), `${live.length}개: ${o.v ? o.label : "나만"}`) })) },
@@ -13593,17 +13593,13 @@ const bulkEditor = (() => {
     // 페이지: 열기 · 플레이어를 여기로는 바로 반영(지금 단추와 같음), 나머지는 저장할 때
     const ctxItemsPages = (t, n, list) => {
         const C = window.Campaign, many = list.length > 1, pages = list.filter(x => x.kind === "page" && !x.deleted);
-        const moveSubPg = l => [{ l: "폴더 밖", f: () => moveSel(null, l), dis: l.every(x => !x.parent) },
-            ...groupList(t).filter(g => !l.some(x => x === g.n || isAncestor(x, g.n))).map(g => ({ l: "📁 " + g.label, f: () => moveSel(g.n, l), dis: l.every(x => x.parent === g.n) }))];
         const arch = on => act(on ? "보관" : "보관 해제", () => pages.forEach(x => setField(x, "archived", on)), `${pages.length}개 ${on ? "보관" : "보관 해제"} — 저장해야 반영돼요`);
-        const sortSub = [["name", "이름"], ["kind", "크기"], ["share", "표시"]].map(([k, l]) => ({ l: (t.sort?.k === k ? (t.sort.d > 0 ? "▲ " : "▼ ") : "") + l,
-            f: () => { t.sort = t.sort?.k === k && t.sort.d > 0 ? { k, d: -1 } : { k, d: 1 }; renderTree(); } })).concat("-", { l: "원래 순서 (Roll20)", f: () => { t.sort = null; renderTree(); }, dis: !t.sort });
-        if (!n) return [{ t: cwdOf(t)?.cur.name || "페이지" }, { l: "새 폴더", f: () => createNode("folder"), dis: !FB.ok }, "-", { l: "정렬", sub: sortSub }, { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
+        if (!n) return [{ t: cwdOf(t)?.cur.name || "페이지" }, { l: "새 폴더", f: () => createNode("folder"), dis: !FB.ok }, "-", { l: "정렬", sub: sortSub(t) }, { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
         if (many) return [{ t: `${list.length}개 고름` }, { l: "보관", f: () => arch(true), dis: !pages.some(x => !x.cur.archived) }, { l: "보관 해제", f: () => arch(false), dis: !pages.some(x => x.cur.archived) },
-            { l: "폴더로 옮기기", sub: moveSubPg(list) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, "-", { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
+            { l: "폴더로 옮기기", sub: moveSub(t, list) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, "-", { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
         if (n.kids) return [{ t: n.cur.name }, { l: "열기", k: "Enter", f: () => goTo(n.id) },
             { l: "새 하위 폴더", f: () => createNode("folder", n), dis: !FB.ok || !FB.nest || n.ro }, "-",
-            { l: "이름 바꾸기", k: "F2", f: () => renameNode(n), dis: n.ro }, { l: "폴더로 옮기기", sub: moveSubPg([n]), dis: !FB.nest || n.ro },
+            { l: "이름 바꾸기", k: "F2", f: () => renameNode(n), dis: n.ro }, { l: "폴더로 옮기기", sub: moveSub(t, [n]), dis: !FB.nest || n.ro },
             { l: `안의 페이지 모두 고르기`, f: () => { goTo(n.id); t.checked = new Set(n.kids.filter(x => x.kind === "page").map(x => x.id)); renderTree(); renderPane(); }, dis: !n.kids.some(x => x.kind === "page") }, "-",
             { l: "폴더 지우기 (안은 위로)", k: "Del", f: () => delSel([n]), bad: true, dis: n.ro }];
         const pl = isPlayerPage(n.id);
@@ -13611,7 +13607,7 @@ const bulkEditor = (() => {
             { l: "이 페이지 열기 (GM 만)", f: () => { try { C.switchPageById(n.id); setStatus(`'${n.cur.name}' 페이지를 열었어요 (GM 만)`, "ok"); } catch (e) { aioErr("페이지 열기", e); setStatus("페이지를 못 열었어요", "err"); } }, dis: n.deleted || typeof C?.switchPageById !== "function" },
             { l: "▶ 플레이어를 여기로", f: () => { try { C.save({ playerpageid: n.id, playerspecificpages: false }); setStatus(`플레이어를 '${n.cur.name}'으로 옮겼어요`, "ok"); } catch (e) { aioErr("플레이어 이동", e); setStatus("플레이어를 못 옮겼어요", "err"); } renderTree(); renderPane(); }, dis: pl || n.deleted }, "-",
             { l: "이름 바꾸기", k: "F2", f: () => renameNode(n) }, { l: n.cur.archived ? "보관 해제" : "보관", f: () => arch(!n.cur.archived), dis: n.deleted },
-            { l: "폴더로 옮기기", sub: moveSubPg(list) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, "-",
+            { l: "폴더로 옮기기", sub: moveSub(t, list) }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, "-",
             { l: n.deleted ? "삭제 취소" : "삭제", k: "Del", f: () => delSel(list), bad: !n.deleted }];
     };
     const ctxItems = (t, n, list) => {
@@ -13620,8 +13616,7 @@ const bulkEditor = (() => {
         if (isFlatEx(t)) return ctxItemsFlat(t, n, list);
         const many = list.length > 1, docs = list.filter(x => !x.kids), canPaste = clip?.t === t && clip.ids.length > 0;
         if (!n) return [{ t: cwdOf(t)?.cur.name || "저널" }, { l: "새로 만들기", sub: newSub(null) }, { l: "붙여넣기", k: "Ctrl+V", f: () => pasteInto(), dis: !canPaste }, "-",
-            { l: "정렬", sub: [["name", "이름"], ["kind", "종류"], ["share", "보이는 사람"]].map(([k, l]) => ({ l: (t.sort?.k === k ? (t.sort.d > 0 ? "▲ " : "▼ ") : "") + l,
-                f: () => { t.sort = t.sort?.k === k && t.sort.d > 0 ? { k, d: -1 } : { k, d: 1 }; renderTree(); } })).concat("-", { l: "원래 순서 (Roll20)", f: () => { t.sort = null; renderTree(); }, dis: !t.sort }) },
+            { l: "정렬", sub: sortSub(t) },
             { l: "모두 고르기", k: "Ctrl+A", f: selectAll }];
         if (many) return [{ t: `${list.length}개 고름` }, { l: "잘라내기", k: "Ctrl+X", f: () => clipSet(true, list) }, { l: "복사", k: "Ctrl+C", f: () => clipSet(false, list) }, { l: "복제", k: "Ctrl+D", f: () => dupSel(list) }, "-",
             { l: "폴더로 옮기기", sub: moveSub(t, list) }, { l: "보이는 사람", sub: shareSub(list), dis: !docs.length },
@@ -17168,7 +17163,9 @@ const bulkEditor = (() => {
             window.addEventListener("mouseup", up);
         });
         // 모서리로 크기를 바꾼 뒤 기억 (최대화 중이었으면 그 크기가 새 보통 크기)
-        p.addEventListener("mouseup", () => { if (maxed() && (p.style.width !== fill.w || p.style.height !== fill.h)) dropMax(); keep(); });
+        // 글자 크기 배율이 100% 가 아니면 브라우저가 너비 글자를 반올림해 돌려준다(910.6666… → 910.667) → 숫자로 1px 넘게 다를 때만 손으로 바꾼 것
+        const off = (a, b2) => Math.abs((parseFloat(a) || 0) - (parseFloat(b2) || 0)) > 1;
+        p.addEventListener("mouseup", () => { if (maxed() && (off(p.style.width, fill.w) || off(p.style.height, fill.h))) dropMax(); keep(); });
         // ⛶ 최대화 · ❐ 이전 크기: 최대화 전 자리 · 크기는 r20be_rect_prev, 최대화 여부는 r20be_max (닫았다 열어도 최대화로)
         const mxb = head.querySelector(".r20be-max");
         function maxed() { return p.classList.contains("r20be-maxed"); }
@@ -17488,6 +17485,7 @@ addCss(`
         /* ⛶ 최대화: 여백 없이 꽉 · Roll20 페이지 스크롤 막대(오른쪽 · 아래 틈)는 최대화 동안만 숨김 — Roll20 의 overflow 를 덮어써야 해서 !important */
         #r20be.r20be-maxed { max-width:none; max-height:none; border-radius:0; }
         html:has(#r20be.r20be-show.r20be-maxed), html:has(#r20be.r20be-show.r20be-maxed) body { overflow:hidden !important; }
+        html:has(#r20be.r20be-show.r20be-maxed) :is(.master-toolbar-outer, #floatingtoolbar) { visibility:hidden !important; }
         #r20be {
             & *, & *::before, & *::after { box-sizing:border-box; }
             & button:focus-visible, & input:focus-visible, & select:focus-visible, & textarea:focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
