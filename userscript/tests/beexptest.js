@@ -42,7 +42,8 @@ const SHOT = process.env.SHOT;
   const pane = () => p.$eval('#r20be .r20be-pane', e => e.querySelector('.r20be-pvi') ? 'preview' : e.querySelector('textarea.r20be-ta, .r20be-rte') ? 'editor' : e.querySelector('.r20be-bulk, [class*=bulk]') ? 'bulk' : e.querySelector('.r20be-ph strong')?.textContent || e.textContent.slice(0, 20));
 
   // ── 틀 ──
-  ok('tab bar under head', await p.$eval('#r20be .r20be-head', h => h.nextElementSibling.matches('.r20be-tabs.aio-tabs.page')), true);
+  ok('tabs in the title row', await p.$eval('#r20be .r20be-head', h => [!!h.querySelector(':scope > .r20be-tabs.aio-tabs.page'), Math.round(h.getBoundingClientRect().height)]), [true, 32]);
+  ok('active tab joins the content (sits on the head bottom)', await p.$eval('#r20be .r20be-tabs button.on', b => { const h = b.closest('.r20be-head').getBoundingClientRect(), r = b.getBoundingClientRect(); return Math.round(r.bottom - h.bottom); }), 0);
   ok('tab buttons', await p.$$eval('#r20be .r20be-tabs button', bs => bs.map(b => b.textContent.trim())), ['저널', '배경음악', '매크로', '덱', '굴림표', '페이지', '방 이미지', '맵', '링크 점검', '⚙ 설정']);
   ok('journal on', await p.$eval('#r20be .r20be-tabs button.on', b => [b.textContent, b.getAttribute('aria-current')]), ['저널', 'page']);
   ok('no left column', await p.$$eval('#r20be :is(.r20be-nav, .r20be-ntree, .r20be-fav)', x => x.length), 0);

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.140.0
+// @version      1.140.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.140.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.140.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -17368,11 +17368,15 @@ const bulkEditor = (() => {
         zmPop.id = "r20be-zm"; zmPop.popover = "auto";
         const aaBtn = el("button", { type: "button", class: "r20be-ib aio-ib r20be-aab", title: "글자 크기", "aria-label": "글자 크기", popovertarget: "r20be-zm" }, "Aa");
         zmWrap.append(aaBtn, zmPop);
+        // 탭 줄 (브라우저 탭 모양 · 제목과 한 줄 — 세로 자리를 아낀다): 자료 갈래 · | · 도구 · ⚙ 설정(오른쪽 끝)
+        ui.tabs = el("nav", { class: "r20be-tabs aio-tabs page", "aria-label": "갈래" },
+            ui.segJ, ui.segB, ui.segM, ui.segD, ui.segT, ui.segPg, el("i", { class: "sep", "aria-hidden": "true" }), ui.segI, ui.segP, ui.segL,
+            el("span", { class: "r20be-flex" }), ui.segS);
         const head = el("div", { class: "r20be-head" },
             el("span", { class: "aio-drag", "aria-hidden": "true", title: "끌어서 옮기기" }, "⠿"),
             el("strong", {}, "일괄 편집기"),
             SCRIPT_VER ? el("small", { class: "r20be-ver" }, "v" + SCRIPT_VER) : null,
-            el("span", { class: "r20be-flex" }),
+            ui.tabs,
             zmWrap,
             el("button", { type: "button", class: "r20be-ib aio-ib r20be-max", "aria-label": "최대화", "aria-pressed": "false" }, "⛶"),
             el("button", { type: "button", class: "r20be-ib aio-ib", "aria-label": "닫기", title: "닫기 (저장 안 한 변경은 남아 있음)", html: ICON.x, onclick: close }));
@@ -17433,10 +17437,6 @@ const bulkEditor = (() => {
         ui.hint = el("span", { class: "r20be-hint" }, HINT);
         ui.now = el("span", { class: "r20be-now", "aria-live": "polite" });
         ui.foot = el("div", { class: "r20be-foot" }, ui.count, ui.now, ui.hint, el("span", { class: "r20be-flex" }), ui.badge, ui.revert, ui.save);
-        // 위 탭 줄 (브라우저 탭 모양): 자료 갈래 · | · 도구 · ⚙ 설정(오른쪽 끝)
-        ui.tabs = el("nav", { class: "r20be-tabs aio-tabs page", "aria-label": "갈래" },
-            ui.segJ, ui.segB, ui.segM, ui.segD, ui.segT, ui.segPg, el("i", { class: "sep", "aria-hidden": "true" }), ui.segI, ui.segP, ui.segL,
-            el("span", { class: "r20be-flex" }), ui.segS);
         // 주소 줄: ← → ↑ · 경로 · ☆ ▾ 즐겨찾기 · 찾기
         ui.favBtn = el("button", { type: "button", class: "r20be-ib aio-ib r20be-favb", hidden: true, onclick: () => { const id = cur().cwd; if (id) setFav(id, !isFav(id)); } }, "☆");
         ui.favMenu = el("button", { type: "button", class: "r20be-ib aio-ib", hidden: true, "aria-label": "즐겨찾기 목록", title: "즐겨찾기 목록", "aria-haspopup": "menu", onclick: favMenuOpen }, "▾");
@@ -17450,7 +17450,7 @@ const bulkEditor = (() => {
         ui.duoSeg = el("span", { class: "aio-seg r20be-dseg", role: "radiogroup", "aria-label": "칸 수", hidden: true },
             ...[2, 3, 4].map(n => el("button", { type: "button", role: "radio", "data-n": String(n), "aria-checked": "false", title: `칸 ${n}개`, onclick: () => duoSetN(n) }, String(n))));
         ui.duo = el("div", { class: "r20be-duo" });
-        ui.root = el("section", { id: "r20be", "aria-label": "일괄 편집기" }, head, ui.tabs,
+        ui.root = el("section", { id: "r20be", "aria-label": "일괄 편집기" }, head,
             el("div", { class: "r20be-main" },
                 el("div", { class: "r20be-work" },
                     el("div", { class: "r20be-addr" }, ui.back, ui.fwd, ui.up, ui.crumb, ui.favBtn, ui.favMenu, ui.duoSeg, ui.duoBtn, ui.search),
@@ -17537,6 +17537,8 @@ addCss(`
         #r20be.r20be-show { display:flex !important; }
         #r20be { container:r20be / inline-size; }
         #r20be .r20be-col.tree { container:betree / inline-size; }
+        /* 좁은 창: 판 번호는 숨기고 탭 여백을 줄여 머리줄 한 줄에 */
+        @container r20be (max-width: 640px) { #r20be .r20be-ver { display:none; } #r20be .r20be-head .r20be-tabs.page > button { padding:0 6px; } }
         @container betree (max-width: 280px) { #r20be .r20be-ex :is(.r20be-kd, .r20be-meta) { display:none; } }
         @container r20be (max-width: 640px) { #r20be.r20be-duomode .r20be-duo { grid-template-columns:minmax(0, 1fr); grid-auto-rows:minmax(220px, 1fr); overflow-y:auto; } #r20be.r20be-duomode .r20be-dcol { border-left:0; border-top:1px solid var(--aio-line-3); } }
         /* ⛶ 최대화: 여백 없이 꽉 · Roll20 페이지 스크롤 막대(오른쪽 · 아래 틈)는 최대화 동안만 숨김 — Roll20 의 overflow 를 덮어써야 해서 !important */
@@ -17563,7 +17565,11 @@ addCss(`
             & .r20be-sethost { flex:1; min-width:0; overflow-y:auto; }
             & .r20be-tools { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid var(--aio-line-3); flex-shrink:0; }
             & .r20be-main { flex:1 1 0; min-height:0; display:flex; }
-            & .r20be-tabs { flex-shrink:0; }
+            /* 머리줄 안 탭: 아래 끝에 붙여 고른 탭이 내용과 이어지게 · 좁으면 탭이 줄어듦 (빈 곳을 끌면 창이 옮겨짐) */
+            & .r20be-head { gap:6px; }
+            & .r20be-head > :is(strong, .r20be-ver) { flex:none; }
+            & .r20be-head .r20be-tabs { align-self:flex-end; flex:1 1 auto; min-width:0; padding:0 0 0 6px; border-bottom:0; background:none; }
+            & .r20be-head .r20be-tabs > button { height:var(--aio-h); padding:0 12px; }
             & .r20be-work { flex:1; min-width:0; display:flex; flex-direction:column; }
             & .r20be-addr { display:flex; align-items:center; gap:4px; padding:6px 8px 0; flex-shrink:0; }
             & .r20be-addr .aio-ib { font-size:var(--aio-fs-lg); }
