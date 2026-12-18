@@ -126,6 +126,22 @@ const SHOT = process.env.SHOT;
   // ── 덱 ──
   await p.click('#r20be .r20be-tabs button:text-is("덱")'); await W(200);
   ok('deck header + cells', [await p.$$eval('#r20be .r20be-lh button', bs => bs.map(x => x.textContent)), await cells('타로')], [['이름', '카드'], ['22장', '']]);
+  // 덱 칸: 카드 여러 장 추가 (굴림표와 같은 추가 칸) · 고르기 뒤집기
+  await p.click(row('타로') + ' .r20be-nm'); await W(200);
+  await p.click('#r20be .r20be-pane button:has-text("카드 추가")'); await p.fill('#r20be .r20be-add textarea', '새 카드 | https://files.d20.io/images/9/x/thumb.png\nhttps://files.d20.io/images/9/y/thumb.png');
+  await p.click('#r20be .r20be-add button:text-is("추가")'); await W();
+  ok('deck: cards added', [await p.$$eval('#r20be .r20be-tgrid .r20be-card', x => x.length), await p.$eval('#r20be .r20be-add textarea', t => t.value), (await p.$$eval('#aio-toasts > *', ts => ts.map(t => t.textContent).join(' | '))).includes('카드 2장을 추가했습니다')], [24, '', true]);
+  await p.click('#r20be .r20be-tbar button:text-is("선택 반전")'); await W();
+  ok('deck: invert picks all', await p.$eval('#r20be .r20be-tbar strong', e => e.textContent), '24장 선택');
+  // 합치기 창 (공용 작은 창 openDialog · 아래 줄 dlgActs)
+  await p.click('#r20be .r20be-pane button:text-is("합치기…")'); await W();
+  const dlg = '#r20be .r20be-ov .r20be-dlg';
+  ok('merge dialog', [await p.$eval(dlg, d => [d.getAttribute('aria-label'), d.classList.contains('wide')]), await p.$eval(dlg + ' .r20be-msum', e => e.textContent), await p.$eval(dlg + ' .r20be-pri', b => b.disabled)],
+    [['‘타로’에 합치기', false], '합칠 것을 고르세요', true]);
+  await p.click(dlg + ' .r20be-mrow:has-text("트럼프") input'); await W(60);
+  ok('merge sum', await p.$eval(dlg + ' .r20be-msum', e => e.textContent), '1개 · 4장 추가 → 합치면 28장');
+  await p.click(dlg + ' .r20be-pri'); await W();
+  ok('merged: dialog closed · 28 cards', [await p.$$eval('#r20be .r20be-ov', x => x.length), await p.$$eval('#r20be .r20be-tgrid .r20be-card', x => x.length)], [0, 28]);
   await p.click(row('트럼프'), { button: 'right' }); await W();
   ok('deck menu', (await menu()).join(' / '), '[트럼프] / 열기 / 이름 바꾸기 / 복제 / 복제 후 원본 삭제 (순서 정리) / - / 삭제');
   await pick('삭제');

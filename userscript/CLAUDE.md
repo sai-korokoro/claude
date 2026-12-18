@@ -147,6 +147,15 @@
     (#, 쉼표도 받아 띄어쓰기로 · ▶ 는 미리듣기 그대로 · Ctrl · Shift+누르기는 고르기만 · `beduotest`)
     - (v1.143.1) 29줄 늘었다는 지적 → 그 자리 입력칸 4벌(장면 목차 이름 · 일괄 편집기 이름 · 곡 태그 · 값 알림 이름)을 `aioInline` 하나로: 1.142.0 보다 +5줄
     - 남긴 것: 상태 · 모드 · 내용 변형(.tr.ch · .dock · .maxed 등 — 설계된 덮어쓰기), Roll20 입력줄 · 대화창 안 규칙(Roll20 CSS 를 이기려는 것), 자리(margin · position · width)
+  - [x] (v1.143.2) 같은 코드 전수 정리 (2026-12-18 사용자 — '이런 식으로 중복된 코드 전부'): 토큰 단위로 되풀이를 찾는 도구(이름 · 글 · 숫자는 같은 것으로 봄)로 찾아 함수 하나로 — 19,704줄 → 19,265줄 (−439)
+    - 공용(전역)으로: `aioPref.json`(JSON 읽기 38곳) · `aioEl`(일괄 편집기 `el`) · `aioRow`(설정 줄 6벌) · `aioDockBtn`/`aioDockOff`(단추줄 단추 4벌) · `aioPopWin`(떠 있는 작은 창 4벌)
+      · `aioGrip`(크기 손잡이 4벌) · `aioDragFrom`(손으로 만든 머리줄 끌기 4벌 → onStart) · `aioGeo`/`aioBox`/`aioCenterBy`(맵 그림 자리 · 가운데로) · `aioBlobText` · `aioCenterDlg` · `aioMemo` · `aioSize`(−/+ 크기 5벌)
+      · `aioOpenItem`(저널 항목 열기 3벌) · `aioCanvas`/`aioPng`(그림 만들기 · 복사 6곳) · `aioFrames`(iframe 마다) · `aioDlgBtn`(Roll20 대화창 단추 고르기)
+    - 일괄 편집기 안: 메뉴 줄 `MI` · 끌어 놓기 `dndBind`(목록 · 폴더 미리보기 · 곡 목록 · 트리 · 나란히 보기 5벌) · 새 항목 `newNode`(7곳) · 공개 범위 칸 `shareSelect`
+      · 작은 창 `openDialog`(합치기 창도) + 아래 줄 `dlgActs` · 칩 줄 `chipRow` · 내용 탭 줄 `ctabs` · 불러오기 안내 `loadNote` · 굴림표 · 덱 저장 `saveWithItems` · `destroyNode` · 페이지 `pageOpen` · `pageToPlayers`
+      · 카드 · 항목 `itemKit` · `addLines` · `tickItem` · `subNode` · 갈래 탭 `flatTab` · 덱 뒷면 · 툴팁 한꺼번에 · 창 자리 저장
+    - 그 밖: 채팅 입력줄 켜고 끄는 단추 · 주크박스 · 저널 구분선 표시 · 맵 메뉴 고른 그림 · 맵 가져오기 진행 · 요약 글 · 빠른 찾기 갈래 읽기 · 뜻 같은 옛 함수(imgKey · esc · getBlob 둘)
+    - 그대로 둔 것: 모양만 닮은 데이터 · 목록(룰별 칸 이름 · 단축키 표 · 아이콘 그림 · 메뉴 글), 기능마다 FEAT 등록 줄, 누르기 위임(단추마다 하는 일이 다름), 굴림표 · 덱 편집 칸(칸 · 단추가 서로 다름)
   - [x] 남은 색 중 쓰임새가 분명한 것 (v1.89.4): 강조색 옅게 14곳 → `color-mix(in srgb, var(--aio-accent) n%, transparent)`, 검은 덮개 3곳 → `--aio-scrim`
   - 일부러 두는 색: 어두운 바탕 위 반투명 흰색(알림 · 배지), 여러 바탕 위에 얹는 스크롤 막대 회색, 한 번 쓰는 표시색(노랑 강조 · 보라 등)
 - [~] 3단계 `!important`: 1,109개 중 약 918개가 Roll20 요소(주크박스 · 채팅 입력칸 · 페이지 메뉴 등)를 덮어쓰는 것 — Roll20 의 인라인 스타일 · 자체 !important 를 이기려면 필요해서 둔다.
@@ -175,11 +184,11 @@
 
 - 기능 하나 = FEAT 모듈 (`inject` · `setEnabled` · `watch`). 묶음은 `addBundle`.
 - 새 창은 `AIO_ZOOMED`에 넣는다 (글자 크기 확대가 먹게).
-- 공용 함수를 먼저 쓴다: `aioToast`(알림) · `aioTip`(말풍선) · `aioAsk`(확인 · 입력 창) · `aioModal`(모달 창 틀) · `aioTrayPop`(맵 서랍 옆 창) · `aioMk`(요소 하나) · `aioInline`(그 자리 입력칸 — Enter · 바깥 = 끝, Esc = 그만, 한글 조합 Enter 건너뜀) · `aioSleep`(기다리기) · `aioId`(짧은 id) · `el` · `escAttr` · `copyText` · `r20img` · `sizedUrl` · `grpDrop` · `tblHead` · `tblSections` · `aioErr` · `btnVisible`.
+- 공용 함수를 먼저 쓴다: `aioToast`(알림) · `aioTip`(말풍선) · `aioAsk`(확인 · 입력 창) · `aioModal`(모달 창 틀) · `aioTrayPop`(맵 서랍 옆 창) · `aioMk`(요소 하나) · `aioEl`(속성 · 자식까지) · `aioInline`(그 자리 입력칸 — Enter · 바깥 = 끝, Esc = 그만, 한글 조합 Enter 건너뜀) · `aioRow`(설정 줄: 이름 + 조작) · `aioDockBtn` · `aioDockOff`(단추줄 단추) · `aioPopWin`(떠 있는 작은 창) · `aioGrip`(크기 손잡이) · `aioDragFrom`(머리줄 끌기) · `aioSize`(−/+ 크기 기억) · `aioMemo`(항목마다 기억) · `aioCanvas` · `aioPng`(그림 만들어 복사) · `aioOpenItem`(저널 항목 열기) · `aioSleep`(기다리기) · `aioId`(짧은 id) · `escAttr` · `copyText` · `r20img` · `sizedUrl` · `grpDrop` · `tblHead` · `tblSections` · `aioErr` · `btnVisible`.
   - 캐릭터 시트 값: `aioAttrs.load(캐릭터)` (시트를 연 적 없는 캐릭터는 속성이 비어 있다 → 받아 온 뒤에 읽는다) · `aioAttrs.find(캐릭터, 이름)`.
   - 채팅에 대신 올리기: `chatPost(글)` (쓰던 글 · 한글 조합을 지킨다) · 값은 `chatPost.safe(값)` 으로 풀어서 넣는다.
 - 이름 앞머리: 기능별 `r20xx-`, 공용 부품은 `aio-`.
-- 저장 키: `localStorage` `r20_<기능>_<항목>`. 읽기 `aioPref.get(키)` · 켜고 끄기 `aioPref.on(키)`(기본 켬) · 쓰기 `aioPref.set(키, 값)` · 지우기 `aioPref.del(키)`.
+- 저장 키: `localStorage` `r20_<기능>_<항목>`. 읽기 `aioPref.get(키)` (JSON 은 `aioPref.json(키, 기본값)`) · 켜고 끄기 `aioPref.on(키)`(기본 켬) · 쓰기 `aioPref.set(키, 값)` · 지우기 `aioPref.del(키)`.
   `localStorage` 를 직접 쓰지 않는다 (저장 공간이 꽉 차거나 막힌 브라우저에서 멈춤 — 2026-12-05 정리). 실패를 알려야 하면 `aioPref.set` 의 결과(false)로.
 - 진단 줄 번호: `const AIO_LINE_OFF` 는 파일 26째 줄에 둔다 (잡히지 않은 오류의 `함수 L줄` 을 원본 줄로 맞춘다 · 위쪽 머리말을 늘리고 줄이면 숫자도 같이 — cleantest 가 본다).
 - 설정 줄(이름 + 값 고르기)은 `aioSegRow(이름, 설명, [[값, 글]…], get, set)`.

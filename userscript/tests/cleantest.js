@@ -108,7 +108,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   const once = re => (us.match(re) || []).length;
   ok('R: one chosung / image key / num / page / blob / unescape / jukebox row helper',
     once(/"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"/g) === 1 && once(/\/\(\?:thumb\|med\|max\|original\)\\\.\[a-z0-9\]\+\$\/i, ""\)/g) === 1
-    && once(/parseFloat\(m\.get\(k\)\)/g) === 1 && once(/_getLatestBlob\(/g) === 1 && !/const unesc = /.test(us) && once(/li\.jukeboxitem\[data-itemid="\$\{CSS\.escape\(id\)\}"\]/g) === 1);
+    && once(/parseFloat\(m\?\.get\?\.\(k\)\)/g) === 1 && once(/_getLatestBlob\(/g) === 1 && !/const unesc = /.test(us) && once(/li\.jukeboxitem\[data-itemid="\$\{CSS\.escape\(id\)\}"\]/g) === 1);
   ok('R: no unused jukebox indent measuring, no dead .r20jb-step', !/--r20jb-ind"|ResizeObserver\(es => \{\n\s+rootShown|\.r20jb-step/.test(us));
   // 이모지 창: 그리기 (내 것 목록은 한 번만 읽음)
   await p.evaluate(() => document.getElementById('custom-emoji-toggle')?.click()); await p.waitForTimeout(200);

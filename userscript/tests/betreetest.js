@@ -77,6 +77,18 @@ const SHOT = process.env.SHOT;
   await p.focus('#r20be .r20be-tree'); await p.keyboard.press('Control+z'); await W();
   ok('undo drag', await names(), ['하루카']);
   await p.click(nrow('저널') + ' .r20be-nn'); await W();
+  // 목록 줄 → 목록의 폴더 줄 (안으로) · 폴더 미리보기 칸의 카드 → 다른 폴더 칸 (끌어 놓기 공용 틀 dndBind)
+  await p.dragAndDrop(row('밖 핸드아웃'), row('NPC')); await W();
+  ok('list row onto list folder', await names(), ['1장', 'NPC']);
+  await p.focus('#r20be .r20be-tree'); await p.keyboard.press('Control+z'); await W();
+  await p.click(row('1장')); await W(200);
+  const fsec = () => p.$$eval('#r20be .r20be-fsec', ss => ss.map(s => s.dataset.fid + ':' + [...s.querySelectorAll('.r20be-tile')].map(x => x.dataset.id).join()));
+  ok('folder view sections (지도 접힘)', await fsec(), ['f1:h1,c1', 'f2:']);
+  await p.dragAndDrop('#r20be .r20be-fsec[data-fid="f1"] .r20be-tile[data-id="h1"]', '#r20be .r20be-fsec[data-fid="f2"] header'); await W();
+  ok('tile into folded section → 펼침', await fsec(), ['f1:c1', 'f2:h3,h2,h1']);
+  await p.dragAndDrop('#r20be .r20be-fsec[data-fid="f2"] .r20be-tile[data-id="h1"]', '#r20be .r20be-fsec[data-fid="f1"] .r20be-tile[data-id="c1"]'); await W();
+  ok('tile back before 미오', await fsec(), ['f1:h1,c1', 'f2:h3,h2']);
+  await p.click('#r20be .r20be-nh button'); await p.click(nrow('저널') + ' .r20be-nn'); await W();
 
   // v1.142 트리에서 폴더 끌기: 줄 위 1/4 = 앞 · 가운데 = 안 · 아래 1/4 = 뒤 (선 · 테두리로 표시)
   const at = { top: { x: 40, y: 2 }, mid: { x: 40, y: 13 }, bot: { x: 40, y: 24 } };
