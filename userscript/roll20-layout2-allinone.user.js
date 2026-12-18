@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.140.1
+// @version      1.140.2
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.140.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.140.2";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1538,9 +1538,9 @@ const AIO_PARTS_CSS = `
             & .aio-tabs > button { height:var(--aio-h-sm); margin:0; padding:0 9px; border:0; border-radius:var(--aio-r-sm); background:transparent; box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-md); line-height:1; white-space:nowrap; cursor:pointer; }
             & .aio-tabs > button:hover { color:var(--aio-ink); }
             & .aio-tabs > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { background:var(--aio-bg); color:var(--aio-ink); font-weight:700; box-shadow:var(--aio-shadow-sm); }
-            /* .page: 창 맨 위 브라우저 탭 모양 (고른 탭이 아래 내용과 이어짐 · 위 강조 띠) · 묶음 사이 .sep */
-            & .aio-tabs.page { display:flex; align-items:flex-end; gap:2px; padding:4px 8px 0; border-bottom:1px solid var(--aio-line); border-radius:0; background:var(--aio-bg-3); }
-            & .aio-tabs.page > button { position:relative; top:1px; flex:0 1 auto; min-width:0; height:var(--aio-h-lg); overflow:hidden; padding:0 14px; text-overflow:ellipsis; border:1px solid transparent; border-bottom:0; border-radius:var(--aio-r) var(--aio-r) 0 0; }
+            /* .page: 창 머리줄 안 브라우저 탭 모양 — 남은 폭을 채우고 아래 끝에 붙어 고른 탭이 내용과 이어짐 · 좁으면 탭 여백 · 폭이 줄어듦 · 묶음 사이 .sep */
+            & .aio-tabs.page { display:flex; flex:1 1 auto; align-self:flex-end; align-items:flex-end; gap:2px; min-width:0; padding:0 0 0 6px; border-radius:0; background:none; }
+            & .aio-tabs.page > button { position:relative; top:1px; flex:0 1 auto; min-width:0; height:var(--aio-h); overflow:hidden; padding:0 min(12px, 1.2cqi); text-overflow:ellipsis; border:1px solid transparent; border-bottom:0; border-radius:var(--aio-r) var(--aio-r) 0 0; }
             & .aio-tabs.page > button:hover { background:var(--aio-bg-4); }
             & .aio-tabs.page > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { border-color:var(--aio-line); background:var(--aio-bg); box-shadow:inset 0 2px 0 var(--aio-accent); }
             & .aio-tabs.page > .sep { flex:none; width:1px; height:16px; margin:0 6px 7px; background:var(--aio-line); }
@@ -17537,8 +17537,6 @@ addCss(`
         #r20be.r20be-show { display:flex !important; }
         #r20be { container:r20be / inline-size; }
         #r20be .r20be-col.tree { container:betree / inline-size; }
-        /* 좁은 창: 판 번호는 숨기고 탭 여백을 줄여 머리줄 한 줄에 */
-        @container r20be (max-width: 640px) { #r20be .r20be-ver { display:none; } #r20be .r20be-head .r20be-tabs.page > button { padding:0 6px; } }
         @container betree (max-width: 280px) { #r20be .r20be-ex :is(.r20be-kd, .r20be-meta) { display:none; } }
         @container r20be (max-width: 640px) { #r20be.r20be-duomode .r20be-duo { grid-template-columns:minmax(0, 1fr); grid-auto-rows:minmax(220px, 1fr); overflow-y:auto; } #r20be.r20be-duomode .r20be-dcol { border-left:0; border-top:1px solid var(--aio-line-3); } }
         /* ⛶ 최대화: 여백 없이 꽉 · Roll20 페이지 스크롤 막대(오른쪽 · 아래 틈)는 최대화 동안만 숨김 — Roll20 의 overflow 를 덮어써야 해서 !important */
@@ -17549,14 +17547,14 @@ addCss(`
             & *, & *::before, & *::after { box-sizing:border-box; }
             & button:focus-visible, & input:focus-visible, & select:focus-visible, & textarea:focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
             & .r20be-head { cursor:default; user-select:none; }
-            & .r20be-head strong { font-size:var(--aio-fs-md); color:var(--aio-ink-3); }
+            & .r20be-head strong { flex:none; font-size:var(--aio-fs-md); color:var(--aio-ink-3); }
             & .r20be-head .aio-drag { margin-right:-4px; }
             & .r20be-aa { position:relative; display:flex; }
             & .r20be-aab { font-size:var(--aio-fs-md); font-weight:700; anchor-name:--r20be-aa; }
             & .r20be-aa > .aio-zm { position:fixed; position-anchor:--r20be-aa; inset:auto; top:calc(anchor(bottom) + 4px); right:anchor(right); margin:0; padding:4px; overflow:visible; border:1px solid var(--aio-line); border-radius:var(--aio-r); background:var(--aio-bg); color:inherit; box-shadow:var(--aio-shadow-md); }
             & .r20be-aa > .aio-zm:not(:popover-open) { display:none; }      /* 공용 .aio-pm 의 display 가 브라우저 popover 숨김을 이기므로 */
             & .r20be-aa > .aio-zm:popover-open { display:flex; }
-            & .r20be-ver { margin-right:6px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
+            & .r20be-ver { flex:none; margin-right:6px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
             & .r20be-flex { flex:1; }
             & .r20be-ico { display:inline-flex; flex-shrink:0; }
             &.r20be-setmode .r20be-addr, &.r20be-setmode .r20be-tools, &.r20be-setmode .r20be-body, &.r20be-setmode .r20be-foot { display:none; }
@@ -17565,11 +17563,6 @@ addCss(`
             & .r20be-sethost { flex:1; min-width:0; overflow-y:auto; }
             & .r20be-tools { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid var(--aio-line-3); flex-shrink:0; }
             & .r20be-main { flex:1 1 0; min-height:0; display:flex; }
-            /* 머리줄 안 탭: 아래 끝에 붙여 고른 탭이 내용과 이어지게 · 좁으면 탭이 줄어듦 (빈 곳을 끌면 창이 옮겨짐) */
-            & .r20be-head { gap:6px; }
-            & .r20be-head > :is(strong, .r20be-ver) { flex:none; }
-            & .r20be-head .r20be-tabs { align-self:flex-end; flex:1 1 auto; min-width:0; padding:0 0 0 6px; border-bottom:0; background:none; }
-            & .r20be-head .r20be-tabs > button { height:var(--aio-h); padding:0 12px; }
             & .r20be-work { flex:1; min-width:0; display:flex; flex-direction:column; }
             & .r20be-addr { display:flex; align-items:center; gap:4px; padding:6px 8px 0; flex-shrink:0; }
             & .r20be-addr .aio-ib { font-size:var(--aio-fs-lg); }
