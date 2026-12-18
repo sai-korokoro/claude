@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.145.0
+// @version      1.145.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.145.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.145.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1020,6 +1020,8 @@ const aioDlgBtn = (dlg, re) => { const bs = [...dlg.querySelectorAll(".ui-dialog
 const aioCanvas = (w, h) => Object.assign(document.createElement("canvas"), { width: Math.round(w), height: Math.round(h) });
 const aioPng = (cv, msg = "이미지를 만들지 못했어요") => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error(msg)), "image/png"));
 // 핸드아웃 · 캐릭터 창 열기 (모델에 창이 없으면 저널 목록의 그 줄을 대신 누른다)
+// 캐릭터 얼굴: 저널 목록에 Roll20 이 그려 둔 썸네일 (모델의 avatar 주소는 안 열리는 것이 있다) · 기본 그림이면 ""
+const aioFaceSrc = id => { const img = document.querySelector(`li.character[data-itemid="${CSS.escape(id)}"] img`), src = img?.getAttribute("src") || img?.getAttribute("data-src") || ""; return /images\/character\.png|default/.test(src) ? "" : src; };
 const aioOpenItem = (m, id = m?.id) => {
     if (typeof m?.view?.showDialog === "function") return m.view.showDialog();
     const li = id && document.querySelector(`#journal li.journalitem[data-itemid="${CSS.escape(id)}"]`);
@@ -9168,14 +9170,9 @@ const quickJournal = (() => {
         const order = aioPref.json(ORD, []);
         chars = order.length ? [...order.map(v => raw.find(c => c.value === v)).filter(Boolean), ...raw.filter(c => !order.includes(c.value))] : raw;
     };
-    // 포트레이트: 저널 목록에 Roll20 이 그려 둔 썸네일 (모델의 avatar 주소는 안 열리는 것이 있다) · 없으면 이름 첫 글자
-    const avatar = c => {
-        const img = c.id ? document.querySelector(`li.character[data-itemid="${CSS.escape(c.id)}"] img`) : null;
-        const src = img ? img.getAttribute("src") || img.getAttribute("data-src") || "" : "";
-        return src && !src.includes("images/character.png") && !src.includes("default")
-            ? `<img class="cj-av" src="${escAttr(src)}" alt="" draggable="false">`
-            : `<span class="cj-av cj-ini">${escAttr([...c.name.trim()][0] || "?")}</span>`;
-    };
+    // 포트레이트 (없으면 이름 첫 글자)
+    const avatar = c => { const src = c.id && aioFaceSrc(c.id);
+        return src ? `<img class="cj-av" src="${escAttr(src)}" alt="" draggable="false">` : `<span class="cj-av cj-ini">${escAttr([...c.name.trim()][0] || "?")}</span>`; };
     const recent = () => aioPref.json(REC, []);
     const remember = v => { if (v) aioPref.set(REC, JSON.stringify([v, ...recent().filter(x => x !== v)].slice(0, 5))); };
     const hit = (c, q) => { const n = c.name.toLowerCase().replace(/\s+/g, ""); return !q || n.includes(q) || aioCho(n).includes(q); };
@@ -10774,24 +10771,17 @@ const winMemory = (() => {
         const w = Math.round(Math.max(320, Math.min(dlg.r20wmDW || op.b.char?.w || dlg.r20wmBase?.w || dlg.offsetWidth, right - 60)));
         return { l: right - w, t: top, w, h: innerHeight - top, full: true };
     };
-    const shown = d => d.getClientRects().length > 0 && !!content(d)?.getClientRects().length;      // Roll20 이 접은 창(내용 숨김)은 건드리지 않는다
-    const reflow = () => document.querySelectorAll(".ui-dialog.r20wm-drawer").forEach(d => { if (shown(d)) put(d, drawerGeom(d)); });
+    const reflow = () => document.querySelectorAll(".ui-dialog.r20wm-drawer").forEach(d => { if (content(d)?.getClientRects().length) put(d, drawerGeom(d)); });      // Roll20 이 접은 창(내용 숨김)은 그대로
     const sheetEdge = () => { const ls = [...document.querySelectorAll(".ui-dialog.r20wm-drawer")].filter(d => d.getClientRects().length).map(d => d.getBoundingClientRect().left); return ls.length ? Math.min(...ls) : null; };
     // 서랍에 붙인 동안은 제목줄 · 모서리로 옮기거나 키우지 않는다 (Roll20 jQuery UI 창 옵션) — 폭은 왼쪽 끝 손잡이로
-    const jqOpt = (dlg, o) => { const $ = window.jQuery, c = content(dlg); try { if ($ && c && ($(c).data("ui-dialog") || $(c).data("uiDialog"))) $(c).dialog("option", o); } catch (e) { /* jQuery UI 창이 아님 */ } };
+    const jqOpt = (dlg, o) => { const $ = window.jQuery, c = content(dlg); try { if ($ && c && ($(c).data("ui-dialog") || $(c).data("uiDialog"))) { $(c).dialog("option", o); return true; } } catch (e) { /* jQuery UI 창이 아님 */ } return false; };
     const drawerLock = (dlg, on) => {
         if (dlg.classList.contains("r20wm-drawer") === on) return;
         dlg.classList.toggle("r20wm-drawer", on);
         jqOpt(dlg, { draggable: !on, resizable: !on });
         dlg.querySelector(":scope > .r20wm-grip")?.remove();
-        if (on) {
-            const g = document.createElement("div");
-            g.className = "r20wm-grip";
-            g.title = "끌어서 폭 조절 (이번에 연 동안만) · 두 번 누르면 기본 폭";
-            aioGrip(g, ev => { dlg.r20wmDW = Math.round(Math.max(320, dlg.offsetLeft + dlg.offsetWidth - ev.clientX)); put(dlg, drawerGeom(dlg)); },
-                () => FEAT.screenUI?.place(), () => { delete dlg.r20wmDW; FEAT.screenUI?.place(); });
-            dlg.append(g);
-        }
+        if (on) aioGrip(dlg.appendChild(aioEl("div", { class: "r20wm-grip", title: "끌어서 폭 조절 (이번에 연 동안만) · 두 번 누르면 기본 폭" })),
+            ev => { dlg.r20wmDW = Math.round(Math.max(320, dlg.offsetLeft + dlg.offsetWidth - ev.clientX)); put(dlg, drawerGeom(dlg)); }, () => FEAT.screenUI?.place(), () => { delete dlg.r20wmDW; FEAT.screenUI?.place(); });
         setTimeout(() => FEAT.screenUI?.place(), 0);        // 단추줄 · 말하는 사람 고르기를 시트 왼쪽으로 (또는 되돌림)
     };
     const save = (dlg, resized) => {        // 여는 폭은 크기를 바꿨을 때만 (옮기기만 했으면 그대로)
@@ -10811,11 +10801,9 @@ const winMemory = (() => {
         const w = Math.min(g.w, W - pad), h = Math.min(g.h, H - pad);
         const l = Math.max(0, Math.min(g.l, W - w)), t = Math.max(0, Math.min(g.t, H - h));
         if ([dlg.offsetWidth - w, dlg.offsetHeight - h, dlg.offsetLeft - l, dlg.offsetTop - t].every(d => Math.abs(d) < 2)) return;      // 이미 그 자리 · 크기
-        const c = content(dlg), $ = window.jQuery;
-        let done = false;
+        const c = content(dlg);
         // jQuery UI 의 width 는 안쪽 너비(테두리 · 여백 빼고), height 는 바깥 높이다
-        try { if ($ && c && ($(c).data("ui-dialog") || $(c).data("uiDialog"))) { $(c).dialog("option", { width: w - (dlg.offsetWidth - $(dlg).width()), height: h }); done = true; } } catch (e) { /* jQuery UI 창이 아님 */ }
-        if (!done) {
+        if (!jqOpt(dlg, { width: w - (dlg.offsetWidth - (window.jQuery?.(dlg).width() ?? dlg.offsetWidth)), height: h })) {
             const inner = c ? dlg.offsetHeight - c.offsetHeight : 0;
             dlg.style.width = w + "px";
             dlg.style.height = h + "px";
@@ -10905,17 +10893,13 @@ const winMemory = (() => {
     const FAV = () => "r20_sheet_fav_" + (window.campaign_id || "");
     const favs = () => aioPref.json(FAV(), []);
     const sheetDlg = id => [...document.querySelectorAll(".ui-dialog")].find(d => { const f = info(d); return f?.kind === "char" && f.id === id; });
-    const isFront = d => { const z = x => +getComputedStyle(x).zIndex || 0; return ![...document.querySelectorAll(".ui-dialog")].some(o => o !== d && o.getClientRects().length && z(o) > z(d)); };
-    const setFav = (id, on) => {
-        const L = favs().filter(x => x !== id);
-        if (on) L.push(id);
-        aioPref.set(FAV(), JSON.stringify(L));
-        favRow();
-    };
+    const front = ok => [...document.querySelectorAll(".ui-dialog")].filter(d => d.getClientRects().length && ok(d)).sort((a, b) => (+getComputedStyle(b).zIndex || 0) - (+getComputedStyle(a).zIndex || 0))[0];
+    const saveFavs = L => { aioPref.set(FAV(), JSON.stringify(L)); favRow(); };
+    const setFav = (id, on) => saveFavs([...favs().filter(x => x !== id), ...(on ? [id] : [])]);
     const favOpen = id => {
         const m = window.Campaign?.characters?.get?.(id), d = sheetDlg(id);
         if (!m) return;
-        if (d?.getClientRects().length && isFront(d)) return d.querySelector(".ui-dialog-titlebar-close")?.click();
+        if (d && front(() => true) === d) return d.querySelector(".ui-dialog-titlebar-close")?.click();
         forceId = id;
         aioOpenItem(m);
         setTimeout(() => {          // 이미 열려 있던 창은 Roll20 이 다시 열지 않으므로 여기서 서랍으로 · 맨 앞으로
@@ -10929,12 +10913,8 @@ const winMemory = (() => {
     };
     let favMenu = null, dragFav = null;
     const favMenuAt = (id, x, y) => {
-        if (!favMenu) {
-            favMenu = Object.assign(document.createElement("div"), { id: "r20-sfav-menu", className: "aio-menu", popover: "auto" });
-            favMenu.setAttribute("role", "menu");
-            favMenu.addEventListener("click", e => { const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return; favMenu.hidePopover(); if (a === "open") favOpen(favMenu.dataset.id); else setFav(favMenu.dataset.id, false); });
-            document.body.append(favMenu);
-        }
+        favMenu ??= document.body.appendChild(aioEl("div", { id: "r20-sfav-menu", class: "aio-menu", popover: "auto", role: "menu",
+            onclick: e => { const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return; favMenu.hidePopover(); if (a === "open") favOpen(favMenu.dataset.id); else setFav(favMenu.dataset.id, false); } }));
         favMenu.dataset.id = id;
         favMenu.innerHTML = `<div class="aio-cap">${escAttr(window.Campaign?.characters?.get?.(id)?.get("name") || "")}</div><button type="button" class="aio-mi" role="menuitem" data-a="open">열기 (서랍)</button>`
             + '<div class="sep" role="separator"></div><button type="button" class="aio-mi" role="menuitem" data-a="del">☆ 즐겨찾기에서 빼기</button>';
@@ -10942,43 +10922,24 @@ const winMemory = (() => {
         Object.assign(favMenu.style, { left: Math.max(4, Math.min(x, innerWidth - favMenu.offsetWidth - 4)) + "px", top: Math.max(4, Math.min(y, innerHeight - favMenu.offsetHeight - 4)) + "px" });
         favMenu.querySelector(".aio-mi")?.focus();
     };
-    // 얼굴: 저널 목록에 Roll20 이 그려 둔 썸네일 → 없으면 캐릭터 그림 (안 열리면 숨김)
-    const face = (id, m) => {
-        const src = document.querySelector(`#journal li[data-itemid="${CSS.escape(id)}"] img`)?.getAttribute("src") || (m.get("avatar") ? sizedUrl(r20img(m.get("avatar")), "thumb") : "");
-        return src && !/images\/character\.png|default/.test(src) ? `<img class="aio-th xs face" src="${escAttr(src)}" alt="" draggable="false">` : "";
-    };
     const favRow = () => {
         const box = document.getElementById("textchat-input"), C = window.Campaign?.characters;
         if (!box || !C) return;
         let row = document.getElementById("r20-sfav");
-        if (!row) {
-            row = Object.assign(document.createElement("div"), { id: "r20-sfav" });
-            row.setAttribute("role", "toolbar"); row.setAttribute("aria-label", "즐겨찾는 시트");
-            row.addEventListener("click", e => { const c = e.target.closest("[data-fav]"); if (c) favOpen(c.dataset.fav); });
-            row.addEventListener("contextmenu", e => { const c = e.target.closest("[data-fav]"); if (!c) return; e.preventDefault(); favMenuAt(c.dataset.fav, e.clientX, e.clientY); });
-            // 끌어서 차례: 놓은 칩 앞으로 (빈 곳이면 맨 뒤)
-            row.addEventListener("dragstart", e => { const c = e.target.closest("[data-fav]"); if (!c) return; dragFav = c.dataset.fav; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragFav); });
-            row.addEventListener("dragover", e => { if (dragFav) e.preventDefault(); });
-            row.addEventListener("drop", e => {
-                if (!dragFav) return;
-                e.preventDefault();
-                const L = favs().filter(x => x !== dragFav), at = L.indexOf(e.target.closest("[data-fav]")?.dataset.fav);
-                L.splice(at < 0 ? L.length : at, 0, dragFav);
-                dragFav = null;
-                aioPref.set(FAV(), JSON.stringify(L)); favRow();
-            });
-            row.addEventListener("dragend", () => { dragFav = null; });
-            row.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.remove(); }, true);      // 안 열리는 얼굴은 빼고 이름만
-            box.prepend(row);
-        }
+        const at = e => e.target.closest("[data-fav]")?.dataset.fav;
+        // 끌어서 차례: 놓은 칩 앞으로 (빈 곳이면 맨 뒤)
+        if (!row) row = box.insertBefore(aioEl("div", { id: "r20-sfav", role: "toolbar", "aria-label": "즐겨찾는 시트", onclick: e => at(e) && favOpen(at(e)),
+            oncontextmenu: e => { if (!at(e)) return; e.preventDefault(); favMenuAt(at(e), e.clientX, e.clientY); },
+            ondragstart: e => { dragFav = at(e); if (dragFav) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragFav); } },
+            ondragover: e => { if (dragFav) e.preventDefault(); }, ondragend: () => { dragFav = null; },
+            ondrop: e => { if (!dragFav) return; e.preventDefault(); const L = favs().filter(x => x !== dragFav), i = L.indexOf(at(e)); L.splice(i < 0 ? L.length : i, 0, dragFav); dragFav = null; saveFavs(L); } }), box.firstChild);
         const L = favs().map(id => [id, C.get(id)]).filter(([, m]) => m);
         row.hidden = !L.length;
         const html = L.map(([id, m]) => { const nm = m.get("name") || "(이름 없음)", d = sheetDlg(id), on = !!d?.getClientRects().length;
-            return `<button type="button" class="aio-chip" draggable="true" data-fav="${escAttr(id)}" aria-pressed="${on}" title="${escAttr(nm)} — 시트를 서랍 자리로 ${on ? "(열림 · 맨 앞이면 닫기)" : "열기"} · 오른쪽 클릭: 메뉴 · 끌어서 차례">${face(id, m)}<span>${escAttr(nm)}</span></button>`; }).join("");
+            return `<button type="button" class="aio-chip" draggable="true" data-fav="${escAttr(id)}" aria-pressed="${on}" title="${escAttr(nm)} — 시트를 서랍 자리로 ${on ? "(열림 · 맨 앞이면 닫기)" : "열기"} · 오른쪽 클릭: 메뉴 · 끌어서 차례">${(src => src ? `<img class="aio-th xs face" src="${escAttr(src)}" alt="" draggable="false">` : "")(aioFaceSrc(id))}<span>${escAttr(nm)}</span></button>`; }).join("");
         if (row.r20h !== html) { row.innerHTML = html; row.r20h = html; }        // 창이 바뀔 때마다 불리므로 바뀐 때만 다시 그림
-        document.querySelectorAll(".ui-dialog .r20wm-fav").forEach(b => { const f = info(b.closest(".ui-dialog")), on = !!f && favs().includes(f.id);
-            b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
-            b.setAttribute("aria-label", "즐겨찾기"); b.title = on ? "즐겨찾기에서 빼기 (채팅 입력칸 위 바로가기)" : "즐겨찾기 — 채팅 입력칸 위에 바로가기 (누르면 서랍 자리로)"; });
+        document.querySelectorAll(".ui-dialog .r20wm-fav").forEach(b => { const on = favs().includes(info(b.closest(".ui-dialog"))?.id);
+            b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     };
     const inject = () => {
         if (!btnVisible.winmem) return;
@@ -11017,14 +10978,8 @@ const winMemory = (() => {
                 const after = bar.querySelector(".r20shot") || bar.querySelector(".ui-dialog-title");
                 after ? after.after(b) : bar.prepend(b);
                 paint(b, dlg);
-                if (info(dlg).kind === "char") {
-                    const fv = document.createElement("button");
-                    fv.type = "button";
-                    fv.className = "r20wm-fav aio-ib g-md";
-                    fv.addEventListener("mousedown", e => e.stopPropagation());        // 창 끌기 시작 막기
-                    fv.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); const f = info(dlg); if (f) setFav(f.id, !favs().includes(f.id)); });
-                    b.before(fv);
-                }
+                if (info(dlg).kind === "char") b.before(aioEl("button", { type: "button", class: "r20wm-fav aio-ib g-md", "aria-label": "즐겨찾기", title: "즐겨찾기 — 채팅 입력칸 위 바로가기 (누르면 서랍 자리로)",
+                    onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); const f = info(dlg); if (f) setFav(f.id, !favs().includes(f.id)); } }));      // mousedown: 창 끌기 시작 막기
                 if (dockable(info(dlg))) {
                     const f0 = info(dlg);
                     const sg = aioDockSeg([["dock", "붙임"], ...(f0.kind === "char" ? [["drawer", "서랍"]] : []), ["float", "떠 있기"]], drawerOn(dlg) ? "drawer" : sheetMode(f0), v => {
@@ -11126,8 +11081,7 @@ const winMemory = (() => {
     };
     // 빠른 찾기 명령: 맨 앞에 열린 시트 · 핸드아웃 창을 원래 크기로
     const resetFront = () => {
-        const ds = [...document.querySelectorAll(".ui-dialog")].filter(d => d.getClientRects().length && dockable(info(d)));
-        const d = ds.sort((a, b) => (+getComputedStyle(b).zIndex || 0) - (+getComputedStyle(a).zIndex || 0))[0];
+        const d = front(x => dockable(info(x)));
         if (!d) return aioToast("열린 캐릭터 시트 · 핸드아웃 창이 없어요", { kind: "info" });
         resetSize(d);
     };

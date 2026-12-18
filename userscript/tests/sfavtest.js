@@ -18,7 +18,7 @@ const SHOT = process.env.SHOT;
     document.body.style.cssText = 'margin:0;height:100vh;background:#3c4a3a';
     document.body.innerHTML = `<div id="rightsidebar" style="position:fixed;right:0;top:0;width:300px;height:100%;background:#fff;display:flex;flex-direction:column">
         <ul class="tabmenu"><li><a href="#textchat">💬</a></li><li><a href="#journal">📒</a></li></ul>
-        <div id="textchat" style="flex:1;display:flex;flex-direction:column"><div class="content" style="flex:1">채팅</div><div id="textchat-input" style="padding:4px"><textarea></textarea></div></div><div id="journal"></div></div>
+        <div id="textchat" style="flex:1;display:flex;flex-direction:column"><div class="content" style="flex:1">채팅</div><div id="textchat-input" style="padding:4px"><textarea></textarea></div></div><div id="journal"><ol><li class="dd-item character" data-itemid="c1"><img src="https://files.d20.io/images/1/a/thumb.png"></li></ol></div></div>
       <div id="sidebarcontrol" style="position:fixed;right:300px;top:6px;width:28px;height:28px;background:#eee"></div>`;
     $('#rightsidebar').tabs();
     const coll = arr => ({ models: arr, get: id => arr.find(x => x.id === id), on() {}, off() {}, forEach: f => arr.forEach(f), filter: f => arr.filter(f), map: f => arr.map(f), length: arr.length });
