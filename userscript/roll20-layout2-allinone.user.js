@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.139.3
+// @version      1.139.4
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.139.3";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.139.4";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1002,7 +1002,7 @@ const grpDrop = (groups, cur, total, onPick) => {
     const draw = () => {
         btn.innerHTML = `${pic(thumb(cur))}<span>${escAttr(label(cur))}</span><b>${k2n(cur)}</b><em aria-hidden="true">▾</em>`;
         menu.innerHTML = [-1, ...groups.map((_, k) => k)].filter(k => k < 0 || !groups[k].hidden).map(k =>
-            `<div role="option" id="${id}-${k + 1}" class="aio-gd-op${k === act ? " act" : ""}" data-g="${k}" aria-selected="${k === cur}">${pic(thumb(k))}<span>${escAttr(label(k))}</span><b>${k2n(k)}</b></div>`).join("");
+            `<div role="option" id="${id}-${k + 1}" class="aio-row aio-gd-op${k === act ? " act" : ""}" data-g="${k}" aria-selected="${k === cur}">${pic(thumb(k))}<span>${escAttr(label(k))}</span><b>${k2n(k)}</b></div>`).join("");
         btn.setAttribute("aria-activedescendant", `${id}-${act + 1}`);
     };
     const k2n = k => k >= 0 ? groups[k].count : total ?? groups.reduce((a, g) => a + (g.hidden ? 0 : g.count), 0);
@@ -1468,14 +1468,119 @@ const AIO_SCROLL_CSS = `
             :where(*) { scrollbar-color:auto; }
             :is(.ui-dialog, .ui-dialog .ui-dialog-content, .el-splitter-panel, .el-textarea__inner) { scrollbar-width:auto !important; scrollbar-color:auto !important; }
             ::-webkit-scrollbar { width:6px; height:6px; }
-            ::-webkit-scrollbar-thumb { border-radius:3px; background:rgba(128,128,128,0.45); }
-            ::-webkit-scrollbar-thumb:hover { background:rgba(128,128,128,0.75); }
+            ::-webkit-scrollbar-thumb { border-radius:var(--aio-r-pill); background:var(--aio-scroll); }
+            ::-webkit-scrollbar-thumb:hover { background:var(--aio-scroll-hover); }
             ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background:transparent; }
             ::-webkit-scrollbar-button { display:none; }
         }
 `;
+// 공용 부품 (단추 · 칩 · 아이콘 단추 · 스위치 · 메뉴 · 입력칸 …) — 편집기(CORE_CSS)와 채팅 아카이브 페이지(로그 백업)가 같이 쓴다
+const AIO_PARTS_CSS = `
+        /* 공용 부품: 글자 단추 .aio-btn (26px · .sm 22px · .lg 30px · .pri 강조) · 칩 .aio-chip (22px 알약 · .on / aria-pressed 면 강조색 옅게) */
+        .aio-btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:var(--aio-h); margin:0; padding:0 10px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-2); font-size:var(--aio-fs-md); line-height:1; text-decoration:none; white-space:nowrap; cursor:pointer; }
+        .aio-btn:hover:not(:disabled) { background:var(--aio-bg-3); color:var(--aio-ink); }
+        .aio-btn:disabled { color:var(--aio-ink-5); cursor:default; }
+        .aio-btn.sm { height:var(--aio-h-sm); padding:0 8px; font-size:var(--aio-fs-sm); }
+        .aio-btn.lg { height:var(--aio-h-lg); padding:0 14px; }
+        .aio-btn.pri { padding:0 14px; border-color:var(--aio-accent); background:var(--aio-accent); color:var(--aio-ink-inv); font-weight:700; }
+        .aio-btn.pri:hover:not(:disabled) { border-color:var(--aio-accent-dark); background:var(--aio-accent-dark); color:var(--aio-ink-inv); }
+        .aio-btn.pri:disabled { border-color:var(--aio-accent-mid); background:var(--aio-accent-mid); color:var(--aio-ink-inv); }
+        /* 되돌릴 수 없는 일(삭제 · 덮어쓰기)의 단추 */
+        .aio-btn.bad { padding:0 14px; border-color:var(--aio-bad); background:var(--aio-bad); color:var(--aio-ink-inv); font-weight:700; }
+        .aio-btn.bad:hover:not(:disabled) { border-color:color-mix(in srgb, var(--aio-bad) 85%, black); background:color-mix(in srgb, var(--aio-bad) 85%, black); color:var(--aio-ink-inv); }
+        .aio-chip { display:inline-flex; align-items:center; gap:3px; height:var(--aio-h-sm); margin:0; padding:0 9px; border:1px solid var(--aio-line-2); border-radius:var(--aio-r-pill); background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); line-height:1; white-space:nowrap; cursor:pointer; }
+        .aio-chip.lg { height:var(--aio-h); padding:0 10px; border-radius:var(--aio-r-pill); }
+        .aio-chip:hover { background:var(--aio-bg-3); color:var(--aio-ink); }
+        .aio-chip.pri { border-color:var(--aio-accent); color:var(--aio-accent-dark); font-weight:700; }
+        .aio-chip:is(.on, [aria-pressed="true"]) { border-color:var(--aio-accent); background:var(--aio-accent-bg); color:var(--aio-accent-dark); font-weight:700; }
+        .aio-chip.warn { border-color:var(--aio-warn); background:var(--aio-warn-bg); color:var(--aio-warn-ink); }
+        .aio-chip.inv { border-color:color-mix(in srgb, var(--aio-ink-inv) 35%, transparent); background:transparent; color:var(--aio-ink-inv); }
+        .aio-chip.inv:hover { background:color-mix(in srgb, var(--aio-ink-inv) 12%, transparent); color:var(--aio-ink-inv); }
+        .aio-fb { display:flex; align-items:center; justify-content:center; width:var(--aio-h); height:var(--aio-h); margin:0; padding:0; border:0; border-radius:var(--aio-r); background:var(--aio-float); box-shadow:var(--aio-shadow-sm); color:var(--aio-ink-3); cursor:pointer; }
+        .aio-fb:hover { color:var(--aio-accent); }
+        .aio-fb:disabled { opacity:.4; cursor:progress; }
+        .aio-fb:focus-visible, .aio-swatch:focus-visible, .aio-card:focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
+        .aio-swatch { flex:none; width:20px; height:20px; margin:0; padding:0; border:2px solid var(--aio-bg); border-radius:50%; background:repeating-linear-gradient(45deg, var(--aio-bg) 0 3px, var(--aio-bg-4) 3px 6px); box-shadow:0 0 0 1px var(--aio-line); cursor:pointer; }
+        .aio-swatch[aria-checked="true"] { box-shadow:0 0 0 2px var(--aio-ink-2); }
+        .aio-card { margin:0; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg); color:inherit; text-align:left; cursor:pointer; }
+        .aio-card:hover { border-color:var(--aio-accent-mid); }
+        .aio-card:is(.on, .sel, .now, [aria-pressed="true"], :has(> input:checked)) { border-color:var(--aio-accent); background:var(--aio-accent-bg); box-shadow:inset 0 0 0 1px var(--aio-accent); }
+        /* 고른 그림 칸(그림이 칸을 꽉 채워 안쪽 고리가 가려짐 → 바깥 고리): 일괄 편집기 아이콘 · 이미지 창 */
+        :is(#r20be .r20be-tile.sel, li.r20ri-tile.on) { box-shadow:var(--aio-ring); background:var(--aio-accent-bg); }
+        /* 공용 부품: 머리줄 아이콘 단추 .aio-ib (📌 · ✕ — 22px · 테두리 없음) · 스위치 .aio-sw (button role=switch + <i>) · 고르기 막대 .aio-seg (값 고르기 — role=radio) · 탭 막대 .aio-tabs (화면 바꾸기 — .on · aria-pressed · aria-selected) · 입력칸 .aio-in (26px · .sm 22px — input · select · textarea · 찾기칸 모두)
+           · 썸네일 .aio-th (32px · .sm 24 · .lg 44 · .face 얼굴은 원형 꽉 차게) · 빈 칸 안내 .aio-empty · 꼬리표 .aio-tag (16px · .ok .warn .bad .pri · 그림 위 개수 .ov)
+           · 메뉴 .aio-menu + 줄 .aio-mi (26px) · .sep · 제목 .aio-cap · 왼쪽 목록 .aio-nav > button / .aio-nb (26px · .on)
+           · 아이콘 단추 변형 .aio-ib .lg(26) .box(테두리) .on .inv(색 바탕 위) .ov(그림 위) · 글자 링크 단추 .aio-link
+           · 떠 있는 단추 .aio-fb (26 · 화면 가장자리) · 색 견본 .aio-swatch (20) · 누르는 카드 .aio-card (.on .sel .now · 고르면 강조색 테두리 2px + 옅은 바탕)
+           · 칩 변형 .aio-chip.warn .inv · 목록 줄 상태 .aio-row (올림 · .hl · .act · .cur · aria-selected / .on · .sel) · 묶음 머리줄 .aio-gh (작은 굵은 회색 글 + 뒤 가는 줄)
+           :is(html, #r20be) — 어디서나 맞되 구체성은 id 급이라 창마다 쓴 '#창 button' 규칙보다 앞선다. 자리마다 고칠 때는 '#창 .이름' 으로 */
+        :is(html, #r20be) {
+            & .aio-ib { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:var(--aio-h-sm); height:var(--aio-h-sm); margin:0; padding:0; border:0; border-radius:var(--aio-r-sm); background:transparent; box-shadow:none; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); line-height:1; cursor:pointer; }
+            & .aio-ib:hover { background:var(--aio-bg-3); color:var(--aio-ink); }
+            & .aio-sw { display:inline-flex; align-items:center; gap:6px; flex:none; height:var(--aio-h-sm); margin:0; padding:0 4px; border:0; background:none; box-shadow:none; color:inherit; font-size:var(--aio-fs-sm); font-weight:400; cursor:pointer; }
+            & .aio-sw i { position:relative; flex:none; width:26px; height:14px; border-radius:var(--aio-r); background:var(--aio-bg-5); }
+            & .aio-sw i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--aio-bg); transition:left .15s; }
+            & .aio-sw[aria-checked=true] i { background:var(--aio-accent); }
+            & .aio-sw[aria-checked=true] i::after { left:14px; }
+            & .aio-seg { display:inline-flex; flex-shrink:0; border:1px solid var(--aio-line-2); border-radius:var(--aio-r-sm); overflow:hidden; }
+            & .aio-seg button { height:20px; margin:0; padding:0 7px; border:0; border-left:1px solid var(--aio-line-2); border-radius:0; background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); cursor:pointer; }
+            & .aio-seg button:first-child { border-left:0; }
+            & .aio-seg button[aria-checked="true"] { background:var(--aio-accent); color:var(--aio-ink-inv); font-weight:700; }
+            & .aio-seg button:focus-visible { outline:2px solid var(--aio-accent); outline-offset:-2px; }
+            & .aio-in { box-sizing:border-box; height:var(--aio-h); margin:0; padding:0 8px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-2); font-size:var(--aio-fs-md); line-height:normal; vertical-align:middle; }
+            & .aio-in.sm { height:var(--aio-h-sm); padding:0 6px; font-size:var(--aio-fs-sm); }
+            & select.aio-in { padding:0 4px; }
+            & textarea.aio-in { height:auto; padding:6px 8px; line-height:1.5; resize:vertical; }
+            & .aio-in:focus { border-color:var(--aio-accent); box-shadow:0 0 0 1px var(--aio-accent); outline:none; }
+            & .aio-in.ghost:not(:focus) { border-color:transparent; background:transparent; }
+            & .aio-in.ghost:hover:not(:focus) { border-color:var(--aio-line-2); }
+            & .aio-tabs { display:inline-flex; flex:none; gap:2px; padding:2px; border-radius:var(--aio-r); background:var(--aio-bg-4); }
+            & .aio-tabs > button { height:var(--aio-h-sm); margin:0; padding:0 9px; border:0; border-radius:var(--aio-r-sm); background:transparent; box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-md); line-height:1; white-space:nowrap; cursor:pointer; }
+            & .aio-tabs > button:hover { color:var(--aio-ink); }
+            & .aio-tabs > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { background:var(--aio-bg); color:var(--aio-ink); font-weight:700; box-shadow:var(--aio-shadow-sm); }
+            & .aio-th { flex:none; width:32px; height:32px; border-radius:var(--aio-r-sm); background:var(--aio-bg-3); object-fit:contain; }
+            & .aio-th.sm { width:24px; height:24px; }
+            & .aio-th.lg { width:44px; height:44px; }
+            & .aio-th.face { border-radius:50%; object-fit:cover; }
+            & .aio-tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; border-radius:var(--aio-r-lg); background:var(--aio-bg-4); color:var(--aio-ink-3); font-size:var(--aio-fs-xs); font-style:normal; font-weight:700; line-height:1; white-space:nowrap; }
+            & .aio-tag.ok { background:var(--aio-ok-bg); color:var(--aio-ok); }
+            & .aio-tag.warn { background:var(--aio-warn-bg); color:var(--aio-warn-ink); }
+            & .aio-tag.bad { background:var(--aio-bad-bg); color:var(--aio-bad); }
+            & .aio-tag.pri { background:var(--aio-accent); color:var(--aio-ink-inv); }
+            & .aio-tag.ov { position:absolute; background:var(--aio-scrim); color:var(--aio-ink-inv); }
+            & .aio-empty { margin:0; padding:14px 8px; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); text-align:center; }
+            & .aio-cap { overflow:hidden; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); font-weight:400; white-space:nowrap; text-overflow:ellipsis; }
+            & .aio-menu { min-width:170px; padding:4px 0; color:var(--aio-ink-2); font-size:var(--aio-fs-md); }
+            & .aio-menu .sep { height:1px; margin:4px 0; background:var(--aio-line-3); }
+            & .aio-menu > .aio-cap { max-width:300px; padding:4px 12px 3px; }
+            & .aio-mi { display:flex; align-items:center; gap:14px; width:100%; height:var(--aio-h); margin:0; padding:0 12px; border:0; border-radius:0; background:transparent; box-shadow:none; color:inherit; font-size:var(--aio-fs-md); text-align:left; white-space:nowrap; cursor:pointer; }
+            & .aio-mi:is(:hover, :focus-visible) { background:var(--aio-accent-bg); color:var(--aio-ink); outline:none; }
+            & .aio-mi:disabled { opacity:.4; background:transparent; cursor:default; }
+            & :is(.aio-nav > button, .aio-nb) { display:flex; align-items:center; gap:4px; flex:none; min-width:0; height:var(--aio-h); margin:0; padding:0 8px; border:0; border-radius:var(--aio-r-sm); background:transparent; box-shadow:none; color:var(--aio-ink-2); font-size:var(--aio-fs-md); text-align:left; white-space:nowrap; overflow:hidden; cursor:pointer; }
+            & :is(.aio-nav > button, .aio-nb) > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+            & .aio-row { cursor:pointer; }
+            & :is(.aio-nav > button, .aio-nb, .aio-row):is(:hover, .hl, .act, .cur, [aria-selected="true"]) { background:var(--aio-accent-bg); }
+            & :is(.aio-nav > button, .aio-nb):hover { color:var(--aio-ink); }
+            & :is(.aio-nav > button, .aio-nb, .aio-row):is(.on, .sel) { background:var(--aio-accent-soft); }
+            & :is(.aio-nav > button, .aio-nb).on { color:var(--aio-ink); font-weight:700; }
+            & .aio-gh { display:flex; align-items:center; gap:6px; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); font-weight:700; }
+            & .aio-gh::after { content:""; order:1; flex:1; min-width:8px; height:1px; background:var(--aio-line-3); }
+            & .aio-gh > :is(button, .aio-chip) { order:2; }
+            & .aio-ib.lg { width:var(--aio-h); height:var(--aio-h); }
+            & .aio-ib.box { border:1px solid var(--aio-line-2); background:var(--aio-bg); color:var(--aio-ink-3); }
+            & .aio-ib.box:hover { border-color:var(--aio-accent); background:var(--aio-bg); color:var(--aio-accent); }
+            & .aio-ib:is(.on, [aria-pressed="true"]) { background:var(--aio-accent-bg); color:var(--aio-accent-dark); }
+            & .aio-ib.box:is(.on, [aria-pressed="true"]) { border-color:var(--aio-accent); }
+            & .aio-ib.inv { background:color-mix(in srgb, var(--aio-ink-inv) 20%, transparent); color:var(--aio-ink-inv); }
+            & .aio-ib.inv:hover { background:color-mix(in srgb, var(--aio-ink-inv) 32%, transparent); color:var(--aio-ink-inv); }
+            & .aio-ib.ov { background:var(--aio-scrim); color:var(--aio-ink-inv); }
+            & .aio-ib:focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
+            & .aio-link { height:auto; margin:0; padding:0 2px; border:0; background:none; box-shadow:none; color:var(--aio-accent); font-size:inherit; text-align:left; cursor:pointer; }
+            & .aio-link:hover { text-decoration:underline; }
+        }
+`;
 // 색 · 모서리 · 크기 이름표 — 강조색은 Roll20 핫핑크(Roll20 자체 팔레트 값). 바꿀 땐 여기만. 편집기(CORE_CSS)와 채팅 아카이브 페이지(로그 백업)가 같이 쓴다
-const AIO_TOKENS = `:root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-scrim-soft:rgba(0,0,0,0.35); --aio-n1:rgba(128,128,128,0.12); --aio-n2:rgba(128,128,128,0.2); --aio-n3:rgba(128,128,128,0.28); --aio-ink-n:#888; --aio-hl:#ffe14d; --aio-hit:#fff3a8; --aio-hit-cur:#ffb347; --aio-code-bg:#1e1e22; --aio-code-ink:#ddd; --aio-code-k:#ff9ad5; --aio-code-a:#7ee2a8; --aio-code-w-bg:#5a3a10; --aio-code-w:#ffd28a; --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-mark-b:inset 0 -2px 0 var(--aio-accent); --aio-mark-soft:inset 3px 0 0 var(--aio-accent-mid); --aio-edge:inset 0 0 0 1px rgba(0,0,0,0.06); --aio-shadow-side:-6px 0 18px rgba(0,0,0,0.22); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }`;
+const AIO_TOKENS = `:root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-scrim-soft:rgba(0,0,0,0.35); --aio-n1:rgba(128,128,128,0.12); --aio-n2:rgba(128,128,128,0.2); --aio-n3:rgba(128,128,128,0.28); --aio-scroll:rgba(128,128,128,0.45); --aio-scroll-hover:rgba(128,128,128,0.75); --aio-ink-n:#888; --aio-hl:#ffe14d; --aio-ic-folder:#b7791f; --aio-ic-group:#7c3aed; --aio-ic-doc:#4b5563; --aio-ic-char:#1867c7; --aio-ic-media:#0f766e; --aio-ic-table:#8a6d2b; --aio-ic-macro:#be185d; --aio-ic-deck:#7c3a7c; --aio-ic-layer:#64748b; --aio-ic-page:#0e7490; --aio-hit:#fff3a8; --aio-hit-cur:#ffb347; --aio-code-bg:#1e1e22; --aio-code-ink:#ddd; --aio-code-k:#ff9ad5; --aio-code-a:#7ee2a8; --aio-code-w-bg:#5a3a10; --aio-code-w:#ffd28a; --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-mark-b:inset 0 -2px 0 var(--aio-accent); --aio-mark-soft:inset 3px 0 0 var(--aio-accent-mid); --aio-edge:inset 0 0 0 1px rgba(0,0,0,0.06); --aio-shadow-side:-6px 0 18px rgba(0,0,0,0.22); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }`;
 const CORE_CSS = `
         ${AIO_TOKENS}
         /* 누구나 읽고 쓸 수 있게 (UX 원칙 5): 키보드로 옮길 때 어디인지 늘 보이게 · '움직임 줄이기'면 미끄러짐 끔 */
@@ -1545,100 +1650,7 @@ const CORE_CSS = `
             & > button:hover { background:var(--aio-bg-3); color:var(--aio-ink); }
         }
         ${AIO_SCROLL_CSS}
-        /* 공용 부품: 글자 단추 .aio-btn (26px · .sm 22px · .lg 30px · .pri 강조) · 칩 .aio-chip (22px 알약 · .on / aria-pressed 면 강조색 옅게) */
-        .aio-btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:var(--aio-h); margin:0; padding:0 10px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-2); font-size:var(--aio-fs-md); line-height:1; text-decoration:none; white-space:nowrap; cursor:pointer; }
-        .aio-btn:hover:not(:disabled) { background:var(--aio-bg-3); color:var(--aio-ink); }
-        .aio-btn:disabled { color:var(--aio-ink-5); cursor:default; }
-        .aio-btn.sm { height:var(--aio-h-sm); padding:0 8px; font-size:var(--aio-fs-sm); }
-        .aio-btn.lg { height:var(--aio-h-lg); padding:0 14px; }
-        .aio-btn.pri { padding:0 14px; border-color:var(--aio-accent); background:var(--aio-accent); color:var(--aio-ink-inv); font-weight:700; }
-        .aio-btn.pri:hover:not(:disabled) { border-color:var(--aio-accent-dark); background:var(--aio-accent-dark); color:var(--aio-ink-inv); }
-        .aio-btn.pri:disabled { border-color:var(--aio-accent-mid); background:var(--aio-accent-mid); color:var(--aio-ink-inv); }
-        /* 되돌릴 수 없는 일(삭제 · 덮어쓰기)의 단추 */
-        .aio-btn.bad { padding:0 14px; border-color:var(--aio-bad); background:var(--aio-bad); color:var(--aio-ink-inv); font-weight:700; }
-        .aio-btn.bad:hover:not(:disabled) { border-color:color-mix(in srgb, var(--aio-bad) 85%, black); background:color-mix(in srgb, var(--aio-bad) 85%, black); color:var(--aio-ink-inv); }
-        .aio-chip { display:inline-flex; align-items:center; gap:3px; height:var(--aio-h-sm); margin:0; padding:0 9px; border:1px solid var(--aio-line-2); border-radius:var(--aio-r-pill); background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); line-height:1; white-space:nowrap; cursor:pointer; }
-        .aio-chip.lg { height:var(--aio-h); padding:0 10px; border-radius:var(--aio-r-pill); }
-        .aio-chip:hover { background:var(--aio-bg-3); color:var(--aio-ink); }
-        .aio-chip.pri { border-color:var(--aio-accent); color:var(--aio-accent-dark); font-weight:700; }
-        .aio-chip:is(.on, [aria-pressed="true"]) { border-color:var(--aio-accent); background:var(--aio-accent-bg); color:var(--aio-accent-dark); font-weight:700; }
-        .aio-chip.warn { border-color:var(--aio-warn); background:var(--aio-warn-bg); color:var(--aio-warn-ink); }
-        .aio-chip.inv { border-color:color-mix(in srgb, var(--aio-ink-inv) 35%, transparent); background:transparent; color:var(--aio-ink-inv); }
-        .aio-chip.inv:hover { background:color-mix(in srgb, var(--aio-ink-inv) 12%, transparent); color:var(--aio-ink-inv); }
-        .aio-fb { display:flex; align-items:center; justify-content:center; width:var(--aio-h); height:var(--aio-h); margin:0; padding:0; border:0; border-radius:var(--aio-r); background:var(--aio-float); box-shadow:var(--aio-shadow-sm); color:var(--aio-ink-3); cursor:pointer; }
-        .aio-fb:hover { color:var(--aio-accent); }
-        .aio-fb:disabled { opacity:.4; cursor:progress; }
-        .aio-fb:focus-visible, .aio-swatch:focus-visible, .aio-card:focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
-        .aio-swatch { flex:none; width:20px; height:20px; margin:0; padding:0; border:2px solid var(--aio-bg); border-radius:50%; background:repeating-linear-gradient(45deg, var(--aio-bg) 0 3px, var(--aio-bg-4) 3px 6px); box-shadow:0 0 0 1px var(--aio-line); cursor:pointer; }
-        .aio-swatch[aria-checked="true"] { box-shadow:0 0 0 2px var(--aio-ink-2); }
-        .aio-card { margin:0; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg); color:inherit; text-align:left; cursor:pointer; }
-        .aio-card:hover { border-color:var(--aio-accent-mid); }
-        .aio-card:is(.on, .sel, .now, [aria-pressed="true"], :has(> input:checked)) { border-color:var(--aio-accent); background:var(--aio-accent-bg); box-shadow:inset 0 0 0 1px var(--aio-accent); }
-        /* 고른 그림 칸(그림이 칸을 꽉 채워 안쪽 고리가 가려짐 → 바깥 고리): 일괄 편집기 아이콘 · 이미지 창 */
-        :is(#r20be .r20be-tile.sel, li.r20ri-tile.on) { box-shadow:var(--aio-ring); background:var(--aio-accent-bg); }
-        /* 공용 부품: 머리줄 아이콘 단추 .aio-ib (📌 · ✕ — 22px · 테두리 없음) · 스위치 .aio-sw (button role=switch + <i>) · 고르기 막대 .aio-seg (값 고르기 — role=radio) · 탭 막대 .aio-tabs (화면 바꾸기 — .on · aria-pressed · aria-selected) · 입력칸 .aio-in (26px · .sm 22px — input · select · textarea · 찾기칸 모두)
-           · 썸네일 .aio-th (32px · .sm 24 · .lg 44 · .face 얼굴은 원형 꽉 차게) · 빈 칸 안내 .aio-empty · 꼬리표 .aio-tag (16px · .ok .warn .bad .pri · 그림 위 개수 .ov)
-           · 메뉴 .aio-menu + 줄 .aio-mi (26px) · .sep · 제목 .aio-cap · 왼쪽 목록 .aio-nav > button / .aio-nb (26px · .on)
-           · 아이콘 단추 변형 .aio-ib .lg(26) .box(테두리) .on .inv(색 바탕 위) .ov(그림 위) · 글자 링크 단추 .aio-link
-           · 떠 있는 단추 .aio-fb (26 · 화면 가장자리) · 색 견본 .aio-swatch (20) · 누르는 카드 .aio-card (.on .sel .now · 고르면 강조색 테두리 2px + 옅은 바탕)
-           · 칩 변형 .aio-chip.warn .inv
-           :is(html, #r20be) — 어디서나 맞되 구체성은 id 급이라 창마다 쓴 '#창 button' 규칙보다 앞선다. 자리마다 고칠 때는 '#창 .이름' 으로 */
-        :is(html, #r20be) {
-            & .aio-ib { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:var(--aio-h-sm); height:var(--aio-h-sm); margin:0; padding:0; border:0; border-radius:var(--aio-r-sm); background:transparent; box-shadow:none; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); line-height:1; cursor:pointer; }
-            & .aio-ib:hover { background:var(--aio-bg-3); color:var(--aio-ink); }
-            & .aio-sw { display:inline-flex; align-items:center; gap:6px; flex:none; height:var(--aio-h-sm); margin:0; padding:0 4px; border:0; background:none; box-shadow:none; color:inherit; font-size:var(--aio-fs-sm); font-weight:400; cursor:pointer; }
-            & .aio-sw i { position:relative; flex:none; width:26px; height:14px; border-radius:var(--aio-r); background:var(--aio-bg-5); }
-            & .aio-sw i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--aio-bg); transition:left .15s; }
-            & .aio-sw[aria-checked=true] i { background:var(--aio-accent); }
-            & .aio-sw[aria-checked=true] i::after { left:14px; }
-            & .aio-seg { display:inline-flex; flex-shrink:0; border:1px solid var(--aio-line-2); border-radius:var(--aio-r-sm); overflow:hidden; }
-            & .aio-seg button { height:20px; margin:0; padding:0 7px; border:0; border-left:1px solid var(--aio-line-2); border-radius:0; background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); cursor:pointer; }
-            & .aio-seg button:first-child { border-left:0; }
-            & .aio-seg button[aria-checked="true"] { background:var(--aio-accent); color:var(--aio-ink-inv); font-weight:700; }
-            & .aio-seg button:focus-visible { outline:2px solid var(--aio-accent); outline-offset:-2px; }
-            & .aio-in { box-sizing:border-box; height:var(--aio-h); margin:0; padding:0 8px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-2); font-size:var(--aio-fs-md); line-height:normal; vertical-align:middle; }
-            & .aio-in.sm { height:var(--aio-h-sm); padding:0 6px; font-size:var(--aio-fs-sm); }
-            & select.aio-in { padding:0 4px; }
-            & textarea.aio-in { height:auto; padding:6px 8px; line-height:1.5; resize:vertical; }
-            & .aio-in:focus { border-color:var(--aio-accent); box-shadow:0 0 0 1px var(--aio-accent); outline:none; }
-            & .aio-tabs { display:inline-flex; flex:none; gap:2px; padding:2px; border-radius:var(--aio-r); background:var(--aio-bg-4); }
-            & .aio-tabs > button { height:var(--aio-h-sm); margin:0; padding:0 9px; border:0; border-radius:var(--aio-r-sm); background:transparent; box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-md); line-height:1; white-space:nowrap; cursor:pointer; }
-            & .aio-tabs > button:hover { color:var(--aio-ink); }
-            & .aio-tabs > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { background:var(--aio-bg); color:var(--aio-ink); font-weight:700; box-shadow:var(--aio-shadow-sm); }
-            & .aio-th { flex:none; width:32px; height:32px; border-radius:var(--aio-r-sm); background:var(--aio-bg-3); object-fit:contain; }
-            & .aio-th.sm { width:24px; height:24px; }
-            & .aio-th.lg { width:44px; height:44px; }
-            & .aio-th.face { border-radius:50%; object-fit:cover; }
-            & .aio-tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; border-radius:var(--aio-r-lg); background:var(--aio-bg-4); color:var(--aio-ink-3); font-size:var(--aio-fs-xs); font-style:normal; font-weight:700; line-height:1; white-space:nowrap; }
-            & .aio-tag.ok { background:var(--aio-ok-bg); color:var(--aio-ok); }
-            & .aio-tag.warn { background:var(--aio-warn-bg); color:var(--aio-warn-ink); }
-            & .aio-tag.bad { background:var(--aio-bad-bg); color:var(--aio-bad); }
-            & .aio-tag.pri { background:var(--aio-accent); color:var(--aio-ink-inv); }
-            & .aio-tag.ov { position:absolute; background:var(--aio-scrim); color:var(--aio-ink-inv); }
-            & .aio-empty { margin:0; padding:14px 8px; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); text-align:center; }
-            & .aio-cap { overflow:hidden; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); font-weight:400; white-space:nowrap; text-overflow:ellipsis; }
-            & .aio-menu { min-width:170px; padding:4px 0; color:var(--aio-ink-2); font-size:var(--aio-fs-md); }
-            & .aio-menu .sep { height:1px; margin:4px 0; background:var(--aio-line-3); }
-            & .aio-menu > .aio-cap { max-width:300px; padding:4px 12px 3px; }
-            & .aio-mi { display:flex; align-items:center; gap:14px; width:100%; height:var(--aio-h); margin:0; padding:0 12px; border:0; border-radius:0; background:transparent; box-shadow:none; color:inherit; font-size:var(--aio-fs-md); text-align:left; white-space:nowrap; cursor:pointer; }
-            & .aio-mi:is(:hover, :focus-visible) { background:var(--aio-accent-bg); color:var(--aio-ink); outline:none; }
-            & .aio-mi:disabled { opacity:.4; background:transparent; cursor:default; }
-            & :is(.aio-nav > button, .aio-nb) { display:flex; align-items:center; gap:4px; flex:none; min-width:0; height:var(--aio-h); margin:0; padding:0 8px; border:0; border-radius:var(--aio-r-sm); background:transparent; box-shadow:none; color:var(--aio-ink-2); font-size:var(--aio-fs-md); text-align:left; white-space:nowrap; overflow:hidden; cursor:pointer; }
-            & :is(.aio-nav > button, .aio-nb) > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-            & :is(.aio-nav > button, .aio-nb):hover { background:var(--aio-accent-bg); color:var(--aio-ink); }
-            & :is(.aio-nav > button, .aio-nb).on { background:var(--aio-accent-soft); color:var(--aio-ink); font-weight:700; }
-            & .aio-ib.lg { width:var(--aio-h); height:var(--aio-h); }
-            & .aio-ib.box { border:1px solid var(--aio-line-2); background:var(--aio-bg); color:var(--aio-ink-3); }
-            & .aio-ib.box:hover { border-color:var(--aio-accent); background:var(--aio-bg); color:var(--aio-accent); }
-            & .aio-ib:is(.on, [aria-pressed="true"]) { background:var(--aio-accent-bg); color:var(--aio-accent-dark); }
-            & .aio-ib.box:is(.on, [aria-pressed="true"]) { border-color:var(--aio-accent); }
-            & .aio-ib.inv { background:color-mix(in srgb, var(--aio-ink-inv) 20%, transparent); color:var(--aio-ink-inv); }
-            & .aio-ib.inv:hover { background:color-mix(in srgb, var(--aio-ink-inv) 32%, transparent); color:var(--aio-ink-inv); }
-            & .aio-ib.ov { background:var(--aio-scrim); color:var(--aio-ink-inv); }
-            & .aio-ib:focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
-            & .aio-link { height:auto; margin:0; padding:0 2px; border:0; background:none; box-shadow:none; color:var(--aio-accent); font-size:inherit; text-align:left; cursor:pointer; }
-            & .aio-link:hover { text-decoration:underline; }
-        }
+        ${AIO_PARTS_CSS}
         /* 공용 창 틀 — ⠿ 끌기 손잡이 · 자리 고르기 (aioDockSeg) */
         .aio-drag { flex:none; width:14px; color:var(--aio-ink-5); font-size:var(--aio-fs-lg); line-height:1; text-align:center; cursor:move; user-select:none; touch-action:none; }
         :is(#r20-ccf, #r20-fit, #r20-mscn) {
@@ -1662,12 +1674,11 @@ const CORE_CSS = `
             & > b { flex-shrink:0; color:var(--aio-ink-5); font-size:var(--aio-fs-sm); font-weight:400; }
         }
         .aio-gd-btn > em { flex-shrink:0; color:var(--aio-ink-4); font-size:var(--aio-fs-xs); font-style:normal; }
-        .aio-gd-menu { position:absolute; left:0; top:calc(100% + 3px); z-index:20; width:max-content; min-width:100%; max-width:min(420px, 80vw); max-height:min(48vh, 400px); overflow-y:auto; padding:3px; }
-        .aio-gd-op { display:flex; align-items:center; gap:8px; padding:3px 8px 3px 3px; border-radius:var(--aio-r-sm); color:var(--aio-ink-2); font-size:var(--aio-fs-md); cursor:pointer; }
+        .aio-gd-menu { position:absolute; left:0; top:calc(100% + 3px); z-index:20; width:max-content; min-width:100%; max-width:min(420px, 80vw); max-height:min(48vh, 400px); overflow-y:auto; padding:4px 0; }
+        .aio-gd-op { display:flex; align-items:center; gap:8px; padding:3px 12px 3px 6px; color:var(--aio-ink-2); font-size:var(--aio-fs-md); }
         .aio-gd-op {
             & > img, & > i { width:64px !important; height:36px !important; line-height:36px !important; }
             & > span { flex:1; font-weight:400 !important; }
-            &:hover, &.act { background:var(--aio-bg-3); }
             &[aria-selected="true"] { color:var(--aio-accent); }
             &[aria-selected="true"] > span { font-weight:700 !important; }
         }
@@ -2681,7 +2692,7 @@ const drawerCss = (P, pane, hh) => `
         body.r20${P}-open #${pane} { display:block !important; position:fixed !important; top:calc(var(--${P}-t, 0px) + ${hh}px) !important; right:var(--${P}-r, 300px) !important; bottom:0 !important; left:auto !important; width:var(--${P}-w, 300px) !important; height:auto !important; max-height:none !important; margin:0 !important; padding:6px 8px 10px !important; overflow-y:auto !important; overscroll-behavior:contain; z-index:var(--aio-z-win) !important; background:var(--aio-bg) !important; border-left:1px solid var(--aio-line-3); box-shadow:var(--aio-shadow-side); box-sizing:border-box; }
         #r20-${P}-hd, #r20-${P}-grip, #r20-${P}-hgrip { display:none; }
         body.r20${P}-open #r20-${P}-hd { position:fixed; z-index:calc(var(--aio-z-win) + 1); display:flex; align-items:center; gap:2px; top:var(--${P}-t, 0px); right:var(--${P}-r, 300px); width:var(--${P}-w, 300px); height:${hh}px; padding:4px 4px 4px 8px; flex-wrap:wrap; align-content:space-between; row-gap:4px; border-left:1px solid var(--aio-line-3); border-bottom:1px solid var(--aio-line-4); border-radius:var(--aio-r-lg) 0 0 0; background:var(--aio-bg); color:var(--aio-ink-2); font:var(--aio-fs-md)/1 sans-serif; box-sizing:border-box; }
-        body.r20${P}-half #r20-${P}-hd { border-top:1px solid var(--aio-line-3); box-shadow:-6px -4px 14px rgba(0,0,0,0.16); }
+        body.r20${P}-half #r20-${P}-hd { border-top:1px solid var(--aio-line-3); box-shadow:var(--aio-shadow-side); }
         body.r20${P}-open #r20-${P}-hd {
             & .tt { color:var(--aio-ink-2); font-size:var(--aio-fs-md); white-space:nowrap; }
             & .sp { flex:1; }
@@ -2790,7 +2801,7 @@ const makeDrawer = cfg => {
         if (!v) return;
         const playing = id => !!FEAT.jukeboxRow?.playing?.(id), pv = pvOn() ? FEAT.bgmPreview.current() : null;
         // 🎧 = 나만 미리듣기 (bgmPreview) · 곡 이름 = 모두에게 재생 · 정지 — 미리듣기 묶음을 끄면 예전처럼 ▶ ■ 표시만
-        res.innerHTML = hits.length ? hits.map((h, i) => `<div class="r${i === at ? " on" : ""}${playing(h.id) ? " pl" : ""}" role="option" aria-selected="${i === at}" data-i="${i}" data-id="${escAttr(h.id)}">`
+        res.innerHTML = hits.length ? hits.map((h, i) => `<div class="aio-row r${playing(h.id) ? " pl" : ""}" role="option" aria-selected="${i === at}" data-i="${i}" data-id="${escAttr(h.id)}">`
             + (pvOn() ? `<button type="button" class="pv aio-ib box${pv === h.id ? " on" : ""}" tabindex="-1" title="미리듣기 — 나만 듣기 (Shift+Enter)" aria-label="미리듣기">${pv === h.id ? "■" : "🎧"}</button>` : `<span class="ic">${playing(h.id) ? "■" : "▶"}</span>`)
             + `<span class="nm" title="누르면 모두에게 재생 · 정지">${h.html}</span>${pv === h.id ? '<span class="tm"></span>' : ""}${pvOn() && playing(h.id) ? '<span class="st">■ 재생 중</span>' : ""}</div>`).join("")
             : '<div class="msg">맞는 곡이 없어요</div>';
@@ -2906,7 +2917,7 @@ const sbFrames = (() => {
             if (!d?.head || d.getElementById("aio-sb")) return;
             const st = d.createElement("style");
             st.id = "aio-sb";
-            st.textContent = AIO_SCROLL_CSS;
+            st.textContent = AIO_TOKENS + AIO_SCROLL_CSS;
             d.head.appendChild(st);
         } catch (e) { /* 다른 출처 */ }
     };
@@ -2935,9 +2946,7 @@ addCss(`
         }
         #r20-jbd-res { position:fixed; z-index:calc(var(--aio-z-win) + 3); top:calc(var(--jbd-t, 0px) + 62px); right:var(--jbd-r, 300px); width:var(--jbd-w, 300px); max-height:236px; overflow-y:auto; padding:3px; border:1px solid var(--aio-line-3); border-top:0; background:var(--aio-bg); box-shadow:var(--aio-shadow-md); color:var(--aio-ink-2); font:var(--aio-fs-md)/1.4 sans-serif; box-sizing:border-box; }
         #r20-jbd-res {
-            & .r { display:flex; align-items:center; gap:6px; height:var(--aio-h); padding:0 6px; border-radius:var(--aio-r-sm); cursor:pointer; }
-            & .r:hover { background:var(--aio-bg-3); }
-            & .r.on { background:var(--aio-accent-bg); }
+            & .r { display:flex; align-items:center; gap:6px; height:var(--aio-h); padding:0 6px; border-radius:var(--aio-r-sm); }
             & .ic { flex-shrink:0; width:12px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); text-align:center; }
             & .r.pl .ic, & .r.pl .nm { color:var(--aio-accent-dark); font-weight:700; }
             & .nm { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
@@ -4144,7 +4153,7 @@ const logBackup = (() => {
             const row = document.createElement("div"), im = document.createElement("img"), b = document.createElement("b"), inp = document.createElement("input");
             im.src = u; im.alt = ""; im.loading = "lazy";
             b.textContent = label; b.title = u;
-            inp.type = "url"; inp.placeholder = "바꿀 주소 https://…"; inp.value = imgMap[u] || "";
+            inp.type = "url"; inp.className = "aio-in sm"; inp.placeholder = "바꿀 주소 https://…"; inp.value = imgMap[u] || "";
             inp.setAttribute("aria-label", label + " 바꿀 주소");
             row.classList.toggle("ok", !!imgMap[u]);
             inp.addEventListener("input", () => {
@@ -4173,11 +4182,11 @@ const logBackup = (() => {
         pop.setAttribute("role", "dialog");
         pop.setAttribute("aria-label", "로그 백업");
         pop.innerHTML = '<div class="hd"><b>📜 로그 백업</b><span class="st"></span><button type="button" class="x aio-ib" aria-label="닫기">✕</button></div>'
-            + '<div class="bd"><div class="rg"><span>범위</span><button type="button" data-k="a">▶ 시작 찍기</button><button type="button" data-k="b">끝 찍기 ■</button><button type="button" data-k="all">전체</button></div>'
+            + '<div class="bd"><div class="rg"><span>범위</span><button type="button" class="aio-btn sm" data-k="a">▶ 시작 찍기</button><button type="button" class="aio-btn sm" data-k="b">끝 찍기 ■</button><button type="button" class="aio-btn sm" data-k="all">전체</button></div>'
             + '<div class="hint" aria-live="polite"></div>'
-            + '<button type="button" class="sw" role="switch"><i aria-hidden="true"></i>귓속말 · GM 굴림 빼기</button>'
+            + '<button type="button" class="sw aio-sw" role="switch"><i aria-hidden="true"></i>귓속말 · GM 굴림 빼기</button>'
             + '<div class="lbl">Roll20 저장소 그림 <b class="cnt"></b><br>바꿀 주소를 넣으면 그 주소로, 비워 두면 빼요 (아바타 · 채팅 그림)</div><div class="imgs"></div><div class="noimg">Roll20 저장소 그림이 없어요</div>'
-            + '<div class="go"><button type="button" class="pri" data-go="log">로그 복사</button><button type="button" data-go="cast">명단 복사</button></div></div>';
+            + '<div class="go"><button type="button" class="aio-btn sm pri" data-go="log">로그 복사</button><button type="button" class="aio-btn sm" data-go="cast">명단 복사</button></div></div>';
         pop.addEventListener("click", async e => {
             const b = e.target.closest("button");
             if (!b) return;
@@ -4196,7 +4205,7 @@ const logBackup = (() => {
         document.body.appendChild(pop);
     };
     const isOpen = () => !!pop && !pop.hidden;
-    const paintBtn = () => { const b = btn(); if (!b) return; b.style.color = isOpen() ? "#8a3d9e" : ""; b.setAttribute("aria-expanded", String(isOpen())); };
+    const paintBtn = () => { const b = btn(); if (!b) return; b.style.color = isOpen() ? "var(--aio-alt)" : ""; b.setAttribute("aria-expanded", String(isOpen())); };
     const open = () => { if (!pop) build(); pop.hidden = false; place(); refresh(); paintBtn(); };
     const close = () => { if (!pop) return; pop.hidden = true; mode = null; paintRange(); paintBtn(); };
     // 찍는 동안 메시지를 누르면 시작 · 끝만 정한다 (Roll20 동작은 막는다)
@@ -4216,7 +4225,7 @@ const logBackup = (() => {
     const archive = () => {
         if (!btnVisible.logbak) return;
         const st = document.createElement("style");
-        st.textContent = AIO_TOKENS + LB_CSS;
+        st.textContent = AIO_TOKENS + AIO_PARTS_CSS + LB_CSS;
         document.head.appendChild(st);
         const b = document.createElement("button");
         b.type = "button";
@@ -4225,51 +4234,42 @@ const logBackup = (() => {
         b.setAttribute("aria-label", "로그 백업");
         b.innerHTML = ICON;
         b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); isOpen() ? close() : open(); });
-        b.classList.add("r20lb-float");
+        b.className = "r20lb-float aio-fb";
         document.body.appendChild(b);
     };
     return { archive };
 })();
 
 const LB_CSS = `
-        #r20-logbak { position:fixed; z-index:calc(var(--aio-z-win) + 3); display:flex; flex-direction:column; max-height:calc(70vh / var(--aio-z, 1)); background:var(--aio-bg); border:1px solid var(--aio-line); border-radius:var(--aio-r-lg); box-shadow:0 8px 24px rgba(0,0,0,0.2); font:var(--aio-fs-md)/1.5 sans-serif; color:var(--aio-ink-2); }
+        #r20-logbak { position:fixed; z-index:calc(var(--aio-z-win) + 3); display:flex; flex-direction:column; max-height:calc(70vh / var(--aio-z, 1)); background:var(--aio-bg); border:1px solid var(--aio-line); border-radius:var(--aio-r-lg); box-shadow:var(--aio-shadow-lg); font:var(--aio-fs-md)/1.5 sans-serif; color:var(--aio-ink-2); }
         #r20-logbak[hidden] { display:none; }
-        #r20-logbak .hd { display:flex; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid #eee; }
+        #r20-logbak .hd { display:flex; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid var(--aio-line-4); }
         #r20-logbak .hd b { font-size:var(--aio-fs-md); }
-        #r20-logbak .st { flex:1; color:#888; font-size:var(--aio-fs-sm); }
-        #r20-logbak button { height:var(--aio-h-sm); margin:0; padding:0 9px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); color:var(--aio-ink-2); font:700 var(--aio-fs-sm)/20px sans-serif; cursor:pointer; }
-        #r20-logbak button:focus-visible { outline:2px solid var(--aio-alt); outline-offset:1px; }
-        #r20-logbak button[aria-pressed=true] { background:var(--aio-alt); border-color:var(--aio-alt); color:var(--aio-ink-inv); }
-        #r20-logbak button:disabled { opacity:.7; cursor:default; }
+        #r20-logbak .st { flex:1; color:var(--aio-ink-n); font-size:var(--aio-fs-sm); }
+        #r20-logbak .rg .aio-btn[aria-pressed=true] { border-color:var(--aio-alt); background:var(--aio-alt); color:var(--aio-ink-inv); }
         #r20-logbak .bd { display:flex; flex-direction:column; gap:6px; padding:6px 8px 8px; overflow-y:auto; }
         #r20-logbak .rg { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
-        #r20-logbak .rg span, #r20-logbak .lbl { color:#888; font-size:var(--aio-fs-sm); }
-        #r20-logbak .hint { min-height:18px; color:var(--aio-alt); font-size:var(--aio-fs-sm); }
-        #r20-logbak .sw { display:flex; align-items:center; gap:6px; align-self:flex-start; padding:0; border:0; background:none; font-weight:400; }
-        #r20-logbak .sw i { position:relative; width:26px; height:14px; border-radius:7px; background:#c8c8cc; }
-        #r20-logbak .sw i::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--aio-bg); transition:left .15s; }
-        #r20-logbak .sw[aria-checked=true] i { background:var(--aio-accent); }
-        #r20-logbak .sw[aria-checked=true] i::after { left:14px; }
+        #r20-logbak .rg span, #r20-logbak .lbl { color:var(--aio-ink-n); font-size:var(--aio-fs-sm); }
+        #r20-logbak .hint { min-height:1lh; color:var(--aio-alt); font-size:var(--aio-fs-sm); }
+        #r20-logbak .sw { align-self:flex-start; }
         #r20-logbak .lbl b { color:var(--aio-alt); }
         #r20-logbak .imgs { display:flex; flex-direction:column; gap:4px; }
         #r20-logbak .imgs > div { display:flex; align-items:center; gap:6px; min-width:0; }
-        #r20-logbak .imgs img { width:24px; height:24px; flex-shrink:0; border-radius:var(--aio-r-sm); object-fit:cover; background:#eee; }
+        #r20-logbak .imgs img { width:24px; height:24px; flex-shrink:0; border-radius:var(--aio-r-sm); object-fit:cover; background:var(--aio-bg-4); }
         #r20-logbak .imgs b { flex:0 0 96px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--aio-fs-sm); font-weight:700; }
-        #r20-logbak .imgs input { flex:1; min-width:0; height:var(--aio-h-sm); margin:0; padding:0 6px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); font:var(--aio-fs-sm)/20px sans-serif; color:var(--aio-ink-2); background:var(--aio-bg); }
-        #r20-logbak .imgs input:focus { outline:2px solid var(--aio-alt); outline-offset:-1px; border-color:var(--aio-alt); }
-        #r20-logbak .imgs .ok input { border-color:#2e8b57; background:#f1fbf5; }
-        #r20-logbak .noimg { color:#aaa; font-size:var(--aio-fs-sm); }
+        #r20-logbak .imgs input { flex:1; min-width:0; }
+        #r20-logbak .imgs .ok input { border-color:var(--aio-ok); background:var(--aio-ok-bg); }
+        #r20-logbak .noimg { color:var(--aio-ink-n); font-size:var(--aio-fs-sm); }
         #r20-logbak .go { display:flex; gap:5px; margin-top:2px; }
-        #r20-logbak .go .pri { background:var(--aio-accent); border-color:var(--aio-accent); color:var(--aio-ink-inv); }
         /* 범위: 밖은 흐리게, 시작 · 끝에 표시 */
-        .message.r20lb-out { opacity:.3; }
+        .message.r20lb-out { opacity:.4; }
         .message.r20lb-a, .message.r20lb-b { position:relative; }
         .message.r20lb-a::before, .message.r20lb-b::after { position:absolute; right:4px; z-index:1; padding:0 6px; border-radius:var(--aio-r-lg); background:var(--aio-alt); color:var(--aio-ink-inv); font:700 var(--aio-fs-xs)/15px sans-serif; pointer-events:none; }
         .message.r20lb-a::before { content:"▶ 여기부터"; top:-2px; }
         .message.r20lb-b::after { content:"여기까지 ■"; bottom:-2px; }
         body.r20lb-pick .message { cursor:crosshair; }
         body.r20lb-pick .message:hover { outline:2px dashed var(--aio-alt); outline-offset:-2px; }
-        .r20lb-float { position:fixed; right:16px; bottom:16px; z-index:calc(var(--aio-z-win) + 3); width:40px; height:40px; display:flex; align-items:center; justify-content:center; padding:0; border:1px solid var(--aio-line); border-radius:50%; background:var(--aio-bg); color:var(--aio-alt); box-shadow:0 2px 8px rgba(0,0,0,.2); cursor:pointer; }
+        .r20lb-float { position:fixed; right:16px; bottom:16px; z-index:calc(var(--aio-z-win) + 3); width:var(--aio-h-lg); height:var(--aio-h-lg); border-radius:50%; color:var(--aio-alt); }
         .r20lb-float svg { width:18px; height:18px; }
 `;
 // @share-swap-end logBackup
@@ -5981,7 +5981,7 @@ const mapScenes = (() => {
         const n = k => objsOf(pg, [k], false).length, pcs = objsOf(pg, ["objects"], false).filter(o => o.k === "g" && isPC(o.m)).length;
         const chk = (k, label, on) => `<label><input type="checkbox" name="L" value="${k}"${on ? " checked" : ""}> ${label}<span>${n(k)}개</span></label>`;
         const f = $(".fm");
-        f.innerHTML = `<input type="text" class="nm" value="${escAttr("장면 " + (P(pg).list.length + 1))}" aria-label="장면 이름" maxlength="60">`
+        f.innerHTML = `<input type="text" class="nm aio-in" value="${escAttr("장면 " + (P(pg).list.length + 1))}" aria-label="장면 이름" maxlength="60">`
             + chk("map", "맵 층 (배경 그림)", true) + chk("objects", "토큰 층", true)
             + `<label class="sub"><input type="checkbox" name="keepPC" checked> 플레이어 말은 빼기 — 장면이 바뀌어도 그대로<span>${pcs}개</span></label>`
             + chk("gmlayer", "GM 층", false) + chk("walls", "벽 · 조명 선", false)
@@ -6104,7 +6104,7 @@ addCss(`
             & .hd .pg { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
             & .bd { display:flex; flex-direction:column; gap:6px; min-height:0; padding:6px 8px 8px; overflow-y:auto; }
             & .fm { display:flex; flex-direction:column; gap:2px; padding:8px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg-2); }
-            & .fm .nm { height:var(--aio-h); margin:0 0 4px; padding:0 8px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); font-size:var(--aio-fs-md); }
+            & .fm .nm { margin:0 0 4px; }
             & .fm label { display:flex; align-items:center; gap:6px; margin:0; font-weight:400; }
             & .fm label.sub { padding-left:20px; color:var(--aio-ink-3); }
             & .fm label span { margin-left:auto; color:var(--aio-ink-5); font-size:var(--aio-fs-sm); white-space:nowrap; }
@@ -7232,7 +7232,7 @@ const tokenActs = (() => {
     };
     const ib = (name, d, off, fn, cls = "r20ta-ib") => {
         const b = document.createElement("button");
-        b.type = "button"; b.className = cls; b.setAttribute("role", "menuitem");
+        b.type = "button"; b.className = "aio-mi " + cls; b.setAttribute("role", "menuitem");
         b.innerHTML = d.startsWith("<") ? `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` : d;
         b.setAttribute("aria-label", name); b.dataset.tip = name;
         if (off) { b.classList.add("off"); b.setAttribute("aria-disabled", "true"); }
@@ -7240,13 +7240,13 @@ const tokenActs = (() => {
         return b;
     };
     const row3 = (...cells) => { const r = document.createElement("div"); r.className = "r20ta-g3"; r.append(...cells); return r; };
-    const hr = () => Object.assign(document.createElement("div"), { className: "r20ta-hr" });
+    const hr = () => Object.assign(document.createElement("div"), { className: "sep" });
     // 레이어 하위 판: 우클릭 레이어 묶음과 같은 내용(지금 레이어 빼기 · 아이콘 3칸 줄). 마우스를 올리면 열고 0.3초 여유를 두고 닫는다
     const layerFly = (at, anchor, spec) => {
         const f = document.createElement("div");
-        f.className = "r20ta-fly"; f.setAttribute("role", "menu"); f.setAttribute("aria-label", "레이어"); f.hidden = true;
+        f.className = "r20ta-fly aio-menu"; f.setAttribute("role", "menu"); f.setAttribute("aria-label", "레이어"); f.hidden = true;
         spec.forEach(x => {
-            if (!x.icons) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = x.name;
+            if (!x.icons) { const b = document.createElement("button"); b.type = "button"; b.className = "aio-mi"; b.setAttribute("role", "menuitem"); b.textContent = x.name;
                 if (x.off) b.classList.add("off"); b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); if (!x.off) act(at, { path: x.path }); }); f.appendChild(b); return; }
             f.appendChild(row3(...x.icons.map(i => { const b = ib(i.name, i.svg, i.off, () => act(at, { path: i.path })); if (i.on) { b.classList.add("on"); b.setAttribute("aria-pressed", "true"); } return b; })));
         });
@@ -7265,7 +7265,7 @@ const tokenActs = (() => {
     const open = (at, info, list) => {
         close();
         pop = document.createElement("div");
-        pop.className = "r20ta-pop";
+        pop.className = "r20ta-pop aio-menu";
         pop.setAttribute("role", "menu");
         pop.setAttribute("aria-label", "토큰 메뉴");
         pop._info = !!info;
@@ -7284,6 +7284,7 @@ const tokenActs = (() => {
         list.forEach(orig => {
             const b = document.createElement("button");
             b.type = "button";
+            b.className = "aio-mi";
             b.setAttribute("role", "menuitem");
             b.textContent = orig.textContent.trim() || "(이름 없음)";
             b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); close(); orig.click(); });
@@ -7858,7 +7859,7 @@ const portraits = (() => {
     const setHtml = () => {
         const c = cfg();
         return `<div class="r"><b>자리</b>${SEG("pos", [["bl", "왼쪽 아래"], ["tl", "왼쪽 위"]], c.pos)}</div>`
-            + `<div class="r"><b>크기</b><input type="range" min="48" max="200" step="4" value="${c.size || 150}" aria-label="포트레이트 크기"><span class="sv">${c.size ? c.size + "px" : "원래"}</span><button type="button" class="rs" data-a="orig" title="Roll20 원래 크기">원래</button></div>`
+            + `<div class="r"><b>크기</b><input type="range" min="48" max="200" step="4" value="${c.size || 150}" aria-label="포트레이트 크기"><span class="sv">${c.size ? c.size + "px" : "원래"}</span><button type="button" class="rs aio-chip" data-a="orig" title="Roll20 원래 크기">원래</button></div>`
             + `<div class="r"><b>줄</b>${SEG("dir", [["row", "가로"], ["col", "세로"]], c.dir)}</div>`
             + `<div class="r"><b>포트레이트</b>${SEG("pics", [["1", "보임"], ["0", "숨김"]], c.pics ? "1" : "0")}</div>`
             + `<div class="r"><b>이름</b>${SEG("names", [["1", "보임"], ["0", "숨김"]], c.names ? "1" : "0")}</div>`
@@ -7873,8 +7874,8 @@ const portraits = (() => {
         return `<div class="r vb"><b title="말하는 사람을 캐릭터로 바꾸면 그 캐릭터의 이 값들이 포트레이트 옆에 — 모든 캐릭터 공통">값</b>`
             + `<span class="vbs">${rows.map(([a, l], i) => `<span class="vr"><input class="vl aio-in sm" data-i="${i}" value="${escAttr(l)}" placeholder="이름" aria-label="${i + 1}번 보일 이름" title="판에 보일 이름 (비우면 속성 이름)">`
                 + `<input class="va" data-i="${i}" value="${escAttr(a)}" list="r20pz-vbl" placeholder="속성" aria-label="${i + 1}번 속성 이름" title="시트의 속성 이름 — 지금 말하는 캐릭터의 값에서 고를 수 있어요" spellcheck="false">`
-                + `<button type="button" class="vm" data-a="vdel" data-i="${i}" aria-label="${i + 1}번 빼기" title="빼기">−</button></span>`).join("")}`
-            + `<button type="button" class="vp" data-a="vadd" aria-label="값 더하기" title="값 더하기 (${V.MAX}개까지)"${rows.length >= V.MAX ? " disabled" : ""}>＋</button></span></div>`
+                + `<button type="button" class="vm aio-ib box" data-a="vdel" data-i="${i}" aria-label="${i + 1}번 빼기" title="빼기">−</button></span>`).join("")}`
+            + `<button type="button" class="vp aio-ib box" data-a="vadd" aria-label="값 더하기" title="값 더하기 (${V.MAX}개까지)"${rows.length >= V.MAX ? " disabled" : ""}>＋</button></span></div>`
             + '<datalist id="r20pz-vbl"></datalist>';
     };
     // 속성 이름 고르기 목록은 창을 그린 뒤에 채운다 (말하는 캐릭터의 값을 받아 와야 해서)
@@ -8014,9 +8015,7 @@ addCss(`
             & .vr { display:flex; gap:4px; }
             & .vr input { min-width:0; }
             & .vl { flex:2; } & .va { flex:3; }
-            & :is(.vm, .vp) { flex:none; width:22px; height:var(--aio-h-sm); padding:0; border:1px solid var(--aio-line-2); border-radius:var(--aio-r-sm); background:var(--aio-bg); color:var(--aio-ink-3); }
             & .vp { align-self:flex-start; }
-            & :is(.vm, .vp):hover:not(:disabled) { background:var(--aio-bg-3); color:var(--aio-ink); }
             & .vp:disabled { opacity:.4; cursor:default; }
             & .pe, & .pn { margin:2px 4px; color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
         }
@@ -8282,26 +8281,23 @@ addCss(`
         #vm_zoom_buttons .r20-vpause[aria-pressed=true] { color:var(--aio-accent) !important; }
         /* 토큰 액션: 위쪽 줄은 숨기고 토큰을 클릭한 자리에 메뉴로 */
         body.r20ta-on #secondary-toolbar.r20ta-hide { visibility:hidden !important; pointer-events:none !important; }
-        .r20ta-pop { position:fixed; z-index:calc(var(--aio-z-tip) + 2); min-width:150px; max-width:280px; padding:4px; border-radius:var(--aio-r-lg); background:var(--aio-bg-3); box-shadow:var(--aio-shadow-lg); font-family:inherit; }
+        .r20ta-pop { position:fixed; z-index:calc(var(--aio-z-tip) + 2); max-width:280px; font-family:inherit; }
         /* 숨긴 우클릭 메뉴(왼클릭 메뉴가 읽고 누르는 동안) */
         body.r20ta-probe .context-menu, body.r20ta-probe .context-menu * { visibility:hidden !important; }
-        .r20ta-pop {
-            & button { display:flex; align-items:center; width:100%; height:var(--aio-h-lg); margin:0; padding:0 10px; border:0; border-radius:var(--aio-r); background:transparent; color:var(--aio-ink-2); font-size:var(--aio-fs-lg); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:clip; cursor:pointer; }
-            & button:hover, & button:focus-visible { background:var(--aio-bg-3); outline:none; }
+        :is(html, #r20be) .r20ta-pop {
             &:has(.r20ta-g3) { min-width:186px; }
             & .r20ta-g3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:0; }
             & .r20ta-g3 > * { position:relative; }
             & .r20ta-g3 > * + *::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:1px; background:var(--aio-n3); pointer-events:none; }
-            & .r20ta-ib { justify-content:center; height:var(--aio-h-lg); padding:0; }
+            & .r20ta-ib { justify-content:center; padding:0; }
             & .r20ta-ib svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
             & .r20ta-face { display:flex; align-items:center; min-width:0; padding:0 3px; }
-            & .r20ta-face .r20ta-ib { flex:1 1 auto; min-width:0; }
-            & .r20ta-nav { flex:0 0 16px; width:16px; height:var(--aio-h-lg); padding:0; justify-content:center; font-size:var(--aio-fs-xl); color:var(--aio-ink-3); }
+            & .r20ta-face .r20ta-ib { flex:1 1 auto; width:auto; min-width:0; }
+            & .r20ta-nav { flex:0 0 16px; width:16px; padding:0; justify-content:center; font-size:var(--aio-fs-xl); color:var(--aio-ink-3); }
             & .off { opacity:.6; cursor:default; }
             & .off:hover { background:transparent; }
-            & .on { background:var(--aio-bg-4); }
-            & .r20ta-hr { height:1px; margin:3px 6px; background:var(--aio-n3); }
-            & .r20ta-fly { position:absolute; left:calc(100% + 4px); min-width:160px; padding:4px; border-radius:var(--aio-r-lg); background:var(--aio-bg-3); box-shadow:var(--aio-shadow-lg); }
+            & .on { background:var(--aio-accent-soft); }
+            & .r20ta-fly { position:absolute; left:calc(100% + 4px); min-width:160px; }
             & .r20ta-fly.left { left:auto; right:calc(100% + 4px); }
         }
         .context-menu .r20tm-nav { position:absolute; right:6px; top:50%; transform:translateY(-50%); display:inline-flex; gap:2px; }
@@ -8732,7 +8728,7 @@ const roomImages = (() => {
             if (!its.length) return;
             its.forEach(it => seen.add(it));
             const open = !!v || opened.has(g.name);
-            html += `<section><button type="button" class="r20ri-gh" data-g="${esc(g.name)}" aria-expanded="${open}"><span aria-hidden="true">${open ? "▾" : "▸"}</span>${esc(g.name)} <small>${its.length}장</small></button>`
+            html += `<section><button type="button" class="aio-gh r20ri-gh" data-g="${esc(g.name)}" aria-expanded="${open}"><span aria-hidden="true">${open ? "▾" : "▸"}</span>${esc(g.name)} <small>${its.length}장</small></button>`
                 + (open ? `<ul class="r20ri-grid">${its.map(tileHtml).join("")}</ul>` : "") + "</section>";
         });
         root.querySelector(".r20ri-list").innerHTML = html || `<p class="r20ri-empty aio-empty">${groups.length ? "찾는 그림이 없어요" : "그림이 없어요"}</p>`;
@@ -9344,7 +9340,7 @@ const quickJournal = (() => {
         const list = chars.filter(c => hit(c, q)), box = pop.querySelector(".cj-list");
         if (hl >= list.length) hl = list.length - 1;
         box.classList.toggle("grid", g);
-        box.innerHTML = list.map((c, i) => `<div class="cj-item${c.value === cur ? " cj-selected" : ""}${i === hl ? " hl" : ""}" role="option" aria-selected="${c.value === cur}" data-char-value="${escAttr(c.value)}" title="${escAttr(c.name)}">${avatar(c)}<span class="cj-nm">${escAttr(c.name)}</span></div>`).join("")
+        box.innerHTML = list.map((c, i) => `<div class="aio-row cj-item${c.value === cur ? " cj-selected on" : ""}${i === hl ? " hl" : ""}" role="option" aria-selected="${c.value === cur}" data-char-value="${escAttr(c.value)}" title="${escAttr(c.name)}">${avatar(c)}<span class="cj-nm">${escAttr(c.name)}</span></div>`).join("")
             || '<div class="cj-none aio-empty">맞는 이름이 없어요</div>';
         pop.querySelector(".cj-ft").hidden = !g;
         pop.querySelector("[data-a='view']").setAttribute("aria-pressed", String(g));
@@ -9575,9 +9571,8 @@ addCss(`
             & .cj-ri.on { background:var(--aio-accent-bg); }
             & .cj-ri.on .cj-av { box-shadow:var(--aio-ring); }
             & .cj-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:3px 0; }
-            & .cj-item { display:flex; align-items:center; gap:7px; height:var(--aio-h-lg); padding:0 8px; cursor:pointer; user-select:none; }
-            & .cj-item:is(:hover, .hl) { background:var(--aio-bg-3); }
-            & .cj-item.cj-selected { background:var(--aio-accent-bg); color:var(--aio-accent-dark); font-weight:700; }
+            & .cj-item { display:flex; align-items:center; gap:7px; height:var(--aio-h-lg); padding:0 8px; user-select:none; }
+            & .cj-item.cj-selected { color:var(--aio-accent-dark); font-weight:700; }
             & .cj-item .cj-av { width:24px; height:24px; border-radius:50%; font-size:var(--aio-fs-sm); }
             & .cj-nm { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
             /* 크게 보기: 포트레이트 크게 + 그 밑에 이름 작게 (두 줄까지) */
@@ -9655,11 +9650,10 @@ addCss(`
             & .r20ri-note[hidden] { display:none; }
             & .r20ri-note span { flex:1; overflow-wrap:anywhere; }
             & .r20ri-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-            & button.r20ri-gh { display:flex; align-items:center; gap:6px; width:100%; height:auto; padding:7px 2px 5px; border:0; background:none; font-size:var(--aio-fs-sm); font-weight:700; color:var(--aio-ink-3); text-align:left; }
+            & button.r20ri-gh { width:100%; height:auto; margin:0; padding:7px 2px 5px; border:0; background:none; text-align:left; cursor:pointer; }
             & button.r20ri-gh:hover { color:var(--aio-ink); }
             & .r20ri-gh > span { width:10px; flex-shrink:0; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
             & .r20ri-gh small { font-weight:400; color:var(--aio-ink-4); display:inline !important; position:static !important; top:auto !important; }
-            & .r20ri-gh::after { content:""; flex:1; height:1px; background:var(--aio-bg-3); }
             & ul.r20ri-grid { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(var(--ri-size, 72px), 1fr)); gap:6px; margin:0 !important; padding:0 2px 2px !important; list-style:none; }
         }
         li.r20ri-tile { position:relative; float:none !important; display:block !important; width:auto !important; height:auto !important; aspect-ratio:1; margin:0 !important; padding:0 !important; border:0 !important; border-radius:var(--aio-r); overflow:hidden; background:var(--aio-bg-3) !important; box-shadow:var(--aio-edge); list-style:none; cursor:grab; }
@@ -10134,26 +10128,26 @@ const quickFind = (() => {
     };
     const rowHtml = (r, i) => {
         const a = `role="option" id="r20-qf-o${i}" data-i="${i}" aria-selected="${i === sel}"`;
-        if (r.t === "cmd") return `<div class="qf-it qf-cmd" ${a} title="${escAttr(r.c.sub)}"><span class="qf-th" aria-hidden="true">${r.c.icon}</span><span class="qf-nm">${r.html}</span><span class="qf-pt">${escAttr(r.c.sub)}</span><span class="qf-act aio-chip">실행</span></div>`;
-        if (r.t === "more") return `<div class="qf-it qf-more" ${a}><span class="qf-th" aria-hidden="true">⋯</span><span class="qf-pt">${GLABEL[r.g]} ${r.n}개 더 — ${r.g === "chat" ? "채팅만 켜면 앞뒤까지 보여요" : "이것만 켜서 보기"}</span></div>`;
+        if (r.t === "cmd") return `<div class="aio-row qf-it qf-cmd" ${a} title="${escAttr(r.c.sub)}"><span class="qf-th" aria-hidden="true">${r.c.icon}</span><span class="qf-nm">${r.html}</span><span class="qf-pt">${escAttr(r.c.sub)}</span><span class="qf-act aio-chip">실행</span></div>`;
+        if (r.t === "more") return `<div class="aio-row qf-it qf-more" ${a}><span class="qf-th" aria-hidden="true">⋯</span><span class="qf-pt">${GLABEL[r.g]} ${r.n}개 더 — ${r.g === "chat" ? "채팅만 켜면 앞뒤까지 보여요" : "이것만 켜서 보기"}</span></div>`;
         if (r.t === "scn") {
             const v = r.s;
-            return `<div class="qf-it qf-sc" ${a} style="padding-left:${2 + v.d * 14}px"><span class="qf-nm">${r.html}</span><span class="qf-pt">${escAttr(v.span)}${v.live ? ' <b class="qf-live">진행 중</b>' : ""}</span>`
+            return `<div class="aio-row qf-it qf-sc" ${a} style="padding-left:${2 + v.d * 14}px"><span class="qf-nm">${r.html}</span><span class="qf-pt">${escAttr(v.span)}${v.live ? ' <b class="qf-live">진행 중</b>' : ""}</span>`
                 + (v.live ? '<button type="button" class="qf-bb aio-chip" data-a="end" title="채팅에서 끝 선언을 눌러 끝내기">끝 찍기</button>' : "")
                 + '<button type="button" class="qf-ib aio-ib qf-ed" data-a="edit" title="이름 고치기 · 시작/끝 다시 찍기 · 지우기" aria-label="고치기">✎</button><span class="qf-act aio-chip">보기</span></div>';
         }
-        if (r.t === "chat") return `<div class="qf-it qf-wide" ${a}><span class="qf-th" aria-hidden="true">💬</span><span class="qf-nm">${r.html}</span><span class="qf-pt">${r.sn}</span><span class="qf-act aio-chip">보기</span></div>`;
+        if (r.t === "chat") return `<div class="aio-row qf-it qf-wide" ${a}><span class="qf-th" aria-hidden="true">💬</span><span class="qf-nm">${r.html}</span><span class="qf-pt">${r.sn}</span><span class="qf-act aio-chip">보기</span></div>`;
         if (r.t === "blk") {
             const c0 = r.rows[Math.min(...r.hits) - r.a];
             r.go = document.querySelector(`${CHAT_MSG}[data-messageid="${CSS.escape(c0.id)}"]`) ? c0.id : null;
-            return `<div class="qf-blk" ${a}><div class="qf-bh"><b>${escAttr(when(c0))}</b>${r.hits.size > 1 ? `<span>${r.hits.size}곳</span>` : ""}`
-                + `<button type="button" class="qf-bb" data-a="copy">복사</button>${r.go ? '<button type="button" class="qf-bb" data-a="go" title="채팅에서 그 자리로">가기</button>' : ""}</div><div class="qf-bl">`
+            return `<div class="qf-blk" ${a}><div class="aio-gh qf-bh"><b>${escAttr(when(c0))}</b>${r.hits.size > 1 ? `<span>${r.hits.size}곳</span>` : ""}`
+                + `<button type="button" class="qf-bb aio-chip" data-a="copy">복사</button>${r.go ? '<button type="button" class="qf-bb aio-chip" data-a="go" title="채팅에서 그 자리로">가기</button>' : ""}</div><div class="qf-bl">`
                 + r.rows.map((c, k) => { const h = r.hits.has(r.a + k); return `<div class="qf-row${h ? " hit" : ""}${pick?.a === c.id ? " pa" : ""}${pick?.b === c.id ? " pb" : ""}" data-id="${escAttr(c.id)}"><span class="qf-who" title="${escAttr(c.who)}">${escAttr(c.who)}</span><span class="qf-tx">${h ? hl(c.t, r.re) : escAttr(c.t)}</span></div>`; }).join("")
                 + "</div></div>";
         }
-        if (r.t === "body") return `<div class="qf-it qf-wide" ${a} title="${escAttr([KIND[r.it.k], r.it.path].filter(Boolean).join(" · "))}">${thumb(r.it)}<span class="qf-nm">${r.html}</span>`
+        if (r.t === "body") return `<div class="aio-row qf-it qf-wide" ${a} title="${escAttr([KIND[r.it.k], r.it.path].filter(Boolean).join(" · "))}">${thumb(r.it)}<span class="qf-nm">${r.html}</span>`
             + `<span class="qf-pt">${r.gm ? '<em class="qf-tag aio-tag warn">GM 메모</em>' : ""}“${r.sn}”</span><span class="qf-act aio-chip">${verb(r.it)}</span></div>`;
-        return `<div class="qf-it" ${a} title="${escAttr([KIND[r.it.k], r.it.path].filter(Boolean).join(" · "))}">${thumb(r.it)}`
+        return `<div class="aio-row qf-it" ${a} title="${escAttr([KIND[r.it.k], r.it.path].filter(Boolean).join(" · "))}">${thumb(r.it)}`
             + `<span class="qf-nm">${r.html}</span><span class="qf-pt">${escAttr(sub(r.it))}</span><span class="qf-act aio-chip">${verb(r.it)}</span></div>`;
     };
     const draw = () => {
@@ -10164,7 +10158,7 @@ const quickFind = (() => {
         rows.forEach(r => {
             if (r.g !== g && r.t !== "blk" && !(solo === "chat" && r.t === "note")) {
                 g = r.g;
-                html += `<div class="qf-grp" role="presentation"><span>${GLABEL[g]}</span><i class="qf-ln"></i>${g === "recent" ? '<button type="button" class="qf-clr">지우기</button>' : g === "scene" ? '<button type="button" class="qf-bb qf-tocb" title="시나리오 내비게이터(📖)의 🎬 장면 — 목차 | 그 장면 로그">목차</button><button type="button" class="qf-bb qf-add" title="채팅에서 시작 · 끝 선언을 차례로 눌러 구간 정하기">+ 구간</button>' : `<span class="qf-gs">${r.t === "note" ? "" : escAttr(status(g))}</span>`}</div>`;
+                html += `<div class="aio-gh qf-grp" role="presentation"><span>${GLABEL[g]}</span>${g === "recent" ? '<button type="button" class="qf-clr">지우기</button>' : g === "scene" ? '<button type="button" class="qf-bb aio-chip qf-tocb" title="시나리오 내비게이터(📖)의 🎬 장면 — 목차 | 그 장면 로그">목차</button><button type="button" class="qf-bb aio-chip qf-add" title="채팅에서 시작 · 끝 선언을 차례로 눌러 구간 정하기">+ 구간</button>' : `<span class="qf-gs">${r.t === "note" ? "" : escAttr(status(g))}</span>`}</div>`;
             }
             html += r.t === "note" ? `<div class="qf-note">${r.html}</div>` : rowHtml(r, i++);
         });
@@ -11242,13 +11236,10 @@ addCss(`
             & .qf-re:hover { color:var(--aio-accent); }
             & .qf-bad { color:var(--aio-bad); }
             & .qf-list { flex:1; min-height:60px; overflow-y:auto; overscroll-behavior:contain; padding:2px 10px 6px; }
-            & .qf-grp { display:flex; align-items:center; gap:6px; margin-top:6px; padding:6px 0 4px; color:var(--aio-accent-dark); font-size:var(--aio-fs-sm); font-weight:700; }
-            & .qf-ln { flex:1; height:1px; background:var(--aio-accent-soft); }
+            & .qf-grp { margin-top:6px; padding:6px 0 4px; }
             & .qf-clr { padding:0; border:0; background:none; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); font-weight:400; }
             & .qf-clr:hover { color:var(--aio-accent); text-decoration:underline; }
-            & .qf-it { display:flex; align-items:center; gap:6px; height:var(--aio-h-lg); padding:0 2px; border-bottom:1px solid var(--aio-line-4); cursor:pointer; }
-            & .qf-it:hover { background:var(--aio-bg-2); }
-            & .qf-it[aria-selected="true"] { background:var(--aio-accent-bg); }
+            & .qf-it { display:flex; align-items:center; gap:6px; height:var(--aio-h-lg); padding:0 2px; border-bottom:1px solid var(--aio-line-4); }
             & .qf-th { flex:none; display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:var(--aio-r-sm); background:var(--aio-bg-3); color:var(--aio-ink-4); font-size:var(--aio-fs-sm); object-fit:cover; }
             & .qf-th.char { border-radius:50%; }
             & .qf-nm { flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--aio-ink-2); }
@@ -11267,7 +11258,7 @@ addCss(`
             /* 채팅만: 앞뒤 n개 묶음 (글은 끌어서 고를 수 있음) */
             & .qf-blk { margin:6px 0; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); overflow:hidden; }
             & .qf-blk[aria-selected="true"] { border-color:var(--aio-accent); box-shadow:0 0 0 1px var(--aio-accent-soft); }
-            & .qf-bh { display:flex; align-items:center; gap:6px; height:var(--aio-h); padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:var(--aio-bg-2); color:var(--aio-ink-4); font-size:var(--aio-fs-sm); cursor:pointer; }
+            & .qf-bh { min-height:var(--aio-h); padding:4px 4px 0 8px; cursor:pointer; }
             & .qf-bh b { color:var(--aio-ink-2); }
             & .qf-bb:first-of-type { margin-left:auto; }
             & .qf-bb.done { border-color:var(--aio-ok); color:var(--aio-ok); }
@@ -11746,8 +11737,8 @@ const scenNav = (() => {
             + '<div class="pk" hidden><input type="search" class="pq aio-in sm" placeholder="폴더 찾기 — 이름 · 초성" aria-label="폴더 찾기" spellcheck="false" autocomplete="off"><div class="pl" role="listbox" aria-label="시나리오 폴더"></div></div>'
             + '<div class="cfg" hidden><label>열기 매크로<select class="aio-in sm" data-k="a" aria-label="장면 열기 매크로"></select></label><label>닫기 매크로<select class="aio-in sm" data-k="b" aria-label="장면 닫기 매크로"></select></label>'
             + '<p>실행하면 열기 = ▶ + 이름 칸, 닫기 = 그 장면 ■ · 닫은 뒤 다시 닫으면 다음 열기 전까지 마지막 닫기가 끝</p></div>'
-            + '<div class="sp"><div class="toc" role="tree" aria-label="목차"><div class="br" data-b="scen" hidden role="button" aria-expanded="true"><i></i><span class="bn">📖 시나리오</span></div><div class="ls"></div>'
-            + '<div class="br sc" data-b="scn" hidden role="button" aria-expanded="false"><i></i><span class="bn">🎬 장면</span><span class="dot" hidden></span></div><div class="lc" hidden></div></div>'
+            + '<div class="sp"><div class="toc" role="tree" aria-label="목차"><div class="aio-gh br" data-b="scen" hidden role="button" aria-expanded="true"><i></i><span class="bn">📖 시나리오</span></div><div class="ls"></div>'
+            + '<div class="aio-gh br sc" data-b="scn" hidden role="button" aria-expanded="false"><i></i><span class="bn">🎬 장면</span><span class="dot" hidden></span></div><div class="lc" hidden></div></div>'
             + '<div class="tgr" role="separator" aria-orientation="vertical" aria-label="목차 너비" title="끌어서 목차 너비 · 두 번 누르면 기본"></div>'
             + '<button type="button" data-a="toc" class="tsw" title="목차 접기 · 펴기" aria-label="목차 접기 · 펴기"></button><div class="pane">'
             + '<div class="tb"><input type="search" class="q aio-in sm" placeholder="이 시나리오에서 찾기" aria-label="이 시나리오에서 찾기" spellcheck="false" autocomplete="off"><span class="qn"></span>'
@@ -11973,7 +11964,7 @@ const scenNav = (() => {
             h.id = "sn-h" + n++;
             heads.push({ el: h, ch: true, c: sec.dataset.id, key: sec.classList.contains("key"), t: h.querySelector(".cn").textContent });
         });
-        $(".ls").innerHTML = heads.map((h, i) => `<div class="tr${h.ch ? " ch" : h.grp ? " grp" : " h h" + h.lv}${h.key ? " key" : ""}${h.ch && isGM() ? " pmx" : ""}" role="treeitem" data-i="${i}"${h.c ? ` data-c="${escAttr(h.c)}"` : ""} title="${escAttr(h.t)}">${rowInner(h)}</div>`).join("")
+        $(".ls").innerHTML = heads.map((h, i) => `<div class="aio-row tr${h.ch ? " ch" : h.grp ? " grp" : " h h" + h.lv}${h.key ? " key" : ""}${h.ch && isGM() ? " pmx" : ""}" role="treeitem" data-i="${i}"${h.c ? ` data-c="${escAttr(h.c)}"` : ""} title="${escAttr(h.t)}">${rowInner(h)}</div>`).join("")
             || '<div class="msg">핸드아웃이 없어요</div>';
         applyGfold();
         const r = recent().find(x => x.path === path);
@@ -12126,11 +12117,11 @@ const scenNav = (() => {
         const L = A.list();
         $('.br[data-b="scn"] .dot').hidden = !L.some(v => v.live);
         if (!lc.hidden && !lc.querySelector(".tr.ed"))         // 이름 고치는 중이면 그대로
-            lc.innerHTML = L.map(x => `<div class="tr sc${view === "scn" && x.r.id === scnId ? " on" : ""}" role="treeitem" data-s="${escAttr(x.r.id)}" style="padding-left:${4 + x.d * 7}px" title="${escAttr(x.r.n + "\n" + x.span + (x.live ? " 진행 중" : ""))}">`
+            lc.innerHTML = L.map(x => `<div class="aio-row tr sc${view === "scn" && x.r.id === scnId ? " on" : ""}" role="treeitem" data-s="${escAttr(x.r.id)}" style="padding-left:${4 + x.d * 7}px" title="${escAttr(x.r.n + "\n" + x.span + (x.live ? " 진행 중" : ""))}">`
                 + `<span class="tn">${escAttr(x.r.n)}</span>${x.live ? '<i class="dot" aria-label="진행 중"></i>' : ""}`
                 + `<span class="ta"><button type="button" class="aio-ib box" data-a="ra" title="시작 다시 찍기">▶</button><button type="button" class="aio-ib box" data-a="rb" title="${x.live ? "끝 찍기" : "끝 다시 찍기"}">■</button><button type="button" class="aio-ib box" data-a="del" title="지우기 (두 번)">✕</button></span></div>`).join("")
                 + (A.busy() && !L.length ? '<div class="te">읽는 중…</div>' : "")
-                + '<div class="tr add" role="treeitem" title="채팅에서 시작 · 끝 선언을 차례로 눌러 구간 정하기">＋ 구간</div>';
+                + '<div class="aio-row tr add" role="treeitem" title="채팅에서 시작 · 끝 선언을 차례로 눌러 구간 정하기">＋ 구간</div>';
         if (view === "scn") renderLog();
     };
     const renderLog = () => {
@@ -12326,26 +12317,24 @@ addCss(`
             & .tr.h1 { font-weight:600; }
             & .tr.h2 { padding-left:22px; color:var(--aio-ink-3); }
             & .toc.sep .tr.h:not(.cur) { display:none; }
-            & .tr:hover { background:var(--aio-bg-3); }
             & .tr.ch { margin-top:2px; color:var(--aio-ink-3); font-weight:700; font-size:var(--aio-fs-sm); }
             & .tr.ch.key { color:var(--aio-accent-dark); }
-            & .tr.ch.cur { background:var(--aio-bg-3); }
             & .tr.grp { margin-top:6px; color:var(--aio-ink-5); font-weight:700; font-size:var(--aio-fs-xs); cursor:pointer; }
             & .tr.grp::before { content:"▾ "; }
             & .tr.grp[aria-expanded=false]::before { content:"▸ "; }
             & .tr.grp[data-n]::after { content:attr(data-n); font-weight:400; }
             & .ls .tr.gf { display:none; }
-            & .tr.on { background:var(--aio-accent-bg); color:var(--aio-accent-dark); font-weight:700; }
+            & .tr.on { color:var(--aio-accent-dark); font-weight:700; }
             /* 목차 두 갈래 (GM): 📖 시나리오 · 🎬 장면 */
-            & .br { display:flex; align-items:center; gap:2px; height:var(--aio-h-sm); margin:0 0 2px; padding:0 4px 0 0; border-bottom:1px solid var(--aio-line-3); color:var(--aio-ink-2); font-size:var(--aio-fs-md); font-weight:700; white-space:nowrap; overflow:hidden; cursor:pointer; user-select:none; }
-            & .br .bn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-            & .br:hover { background:var(--aio-bg-3); }
+            & .br { gap:2px; min-height:var(--aio-h-sm); margin:0 0 2px; padding:0 4px 0 0; cursor:pointer; }
+            & .br .bn { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+            & .br:hover { color:var(--aio-ink-2); }
             & .br.sc { margin-top:8px; color:var(--aio-alt); }
             & .br i { flex:none; width:14px; font-style:normal; font-size:var(--aio-fs-md); text-align:center; color:var(--aio-ink-4); }
             & :is(.br, .tr.sc) .dot { flex:none; width:5px; height:5px; margin-left:auto; border-radius:50%; background:var(--aio-accent); }
-            & .tr.sc { --tr-bg:var(--aio-bg-3); position:relative; display:flex; align-items:center; gap:3px; color:var(--aio-alt); }
+            & .tr.sc { --tr-bg:var(--aio-accent-bg); position:relative; display:flex; align-items:center; gap:3px; color:var(--aio-alt); }
             & .tr.sc:hover { background:var(--tr-bg); }
-            & .tr.sc.on { --tr-bg:var(--aio-accent-bg); color:var(--aio-accent-dark); }
+            & .tr.sc.on { --tr-bg:var(--aio-accent-soft); color:var(--aio-accent-dark); }
             & .tr.sc.sure { --tr-bg:var(--aio-bad-bg); background:var(--tr-bg); color:var(--aio-bad); }
             & .tr.add { color:var(--aio-ink-4); font-size:var(--aio-fs-sm); }
             & .ls .msg { margin:4px 4px 6px; text-align:left; font-size:var(--aio-fs-sm); line-height:1.4; }
@@ -12411,8 +12400,8 @@ addCss(`
             & .pm-c.via { border-style:dashed; font-weight:400; }
             & .pp { position:absolute; z-index:4; width:250px; padding:6px 8px; font-size:var(--aio-fs-sm); }
             & .pp > b { display:block; margin-bottom:3px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-            & .tr.pmx { --tr-bg:var(--aio-bg-3); position:relative; display:flex; align-items:center; gap:3px; }
-            & .tr.pmx.on { --tr-bg:var(--aio-accent-bg); }
+            & .tr.pmx { --tr-bg:var(--aio-accent-bg); position:relative; display:flex; align-items:center; gap:3px; }
+            & .tr.pmx.on { --tr-bg:var(--aio-accent-soft); }
             & .tr.pmx:hover .ta { display:flex; }
             & .tr.pmx:hover .who { visibility:hidden; }
             & .who { display:inline-flex; flex:none; align-items:center; gap:1px; margin-left:auto; font-size:var(--aio-fs-sm); line-height:1; }
@@ -12445,12 +12434,12 @@ addCss(`
 const bulkEditor = (() => {
     const SVG = (d, extra = "") => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
     const ICON = {
-        folder:  SVG('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', ' style="color:#b7791f"'),
-        group:   SVG('<path d="M3 6h12M3 12h12M3 18h7"/><path d="M15 15v6l5-3z"/>', ' style="color:#7c3aed"'),
-        handout: SVG('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', ' style="color:#4b5563"'),
-        char:    SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', ' style="color:#1867c7"'),
-        track:   SVG('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>', ' style="color:#0f766e"'),
-        rtable:  SVG('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/>', ' style="color:#8a6d2b"'),
+        folder:  SVG('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', ' style="color:var(--aio-ic-folder)"'),
+        group:   SVG('<path d="M3 6h12M3 12h12M3 18h7"/><path d="M15 15v6l5-3z"/>', ' style="color:var(--aio-ic-group)"'),
+        handout: SVG('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', ' style="color:var(--aio-ic-doc)"'),
+        char:    SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', ' style="color:var(--aio-ic-char)"'),
+        track:   SVG('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>', ' style="color:var(--aio-ic-media)"'),
+        rtable:  SVG('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/>', ' style="color:var(--aio-ic-table)"'),
         down:    SVG('<path d="m6 9 6 6 6-6"/>'),
         right:   SVG('<path d="m9 6 6 6-6 6"/>'),
         check:   SVG('<path d="m5 12 5 5 9-10"/>', ' style="stroke-width:3.2"'),
@@ -12459,11 +12448,11 @@ const bulkEditor = (() => {
         pen:     SVG('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
         phones:  SVG('<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/>'),
         list:    SVG('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
-        macro:   SVG('<path d="m7 8-4 4 4 4M17 8l4 4-4 4M14 4l-4 16"/>', ' style="color:#be185d"'),
-        deck:    SVG('<rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/>', ' style="color:#7c3a7c"'),
-        gfx:     SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-8 8"/>', ' style="color:#0f766e"'),
-        mlayer:  SVG('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>', ' style="color:#64748b"'),
-        page:    SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/>', ' style="color:#0e7490"'),
+        macro:   SVG('<path d="m7 8-4 4 4 4M17 8l4 4-4 4M14 4l-4 16"/>', ' style="color:var(--aio-ic-macro)"'),
+        deck:    SVG('<rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/>', ' style="color:var(--aio-ic-deck)"'),
+        gfx:     SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-8 8"/>', ' style="color:var(--aio-ic-media)"'),
+        mlayer:  SVG('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>', ' style="color:var(--aio-ic-layer)"'),
+        page:    SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/>', ' style="color:var(--aio-ic-page)"'),
         grid:    SVG('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')
     };
     const KIND_NAME = { page: "페이지", folder: "폴더", group: "플레이리스트", handout: "핸드아웃", char: "캐릭터", track: "트랙", rtable: "굴림표", macro: "매크로", deck: "덱" };
@@ -12930,7 +12919,7 @@ const bulkEditor = (() => {
     };
     const rowHtml = ({ n, depth, flat }) => {
         const t = cur(), sel = t.sel === n.id, chk = t.checked.has(n.id), shut = t.collapsed.has(n.id), ex = isEx(t), cols = exList(t) && exCols(t);
-        const cls = ["r20be-row", sel && "sel", chk && "chk", n.deleted && "del", clip?.cut && clip.t === t && clip.ids.includes(n.id) && "cut", ex && isSepRow(t, n) && "sep"].filter(Boolean).join(" ");
+        const cls = ["aio-row r20be-row", sel && "sel", chk && "chk", n.deleted && "del", clip?.cut && clip.t === t && clip.ids.includes(n.id) && "cut", ex && isSepRow(t, n) && "sep"].filter(Boolean).join(" ");
         const pid = ex && t.which === "bgm" && n.kind === "track" && pvId(n), on = !!pid && FEAT.bgmPreview?.current() === pid;
         // 탐색기 보기: 폴더는 펼치지 않고 두 번 눌러 들어간다 · 종류 칸 · 폴더의 개수는 종류 칸에
         return `<div class="${cls}" data-id="${esc(n.id)}" role="treeitem" aria-level="${depth + 1}" aria-selected="${sel || chk}"`
@@ -12987,7 +12976,7 @@ const bulkEditor = (() => {
     };
     const tileHtml = n => {
         const t = cur(), sel = t.sel === n.id, chk = t.checked.has(n.id);
-        const cls = ["r20be-row r20be-tile", sel && "sel", chk && "chk", n.deleted && "del"].filter(Boolean).join(" ");
+        const cls = ["aio-row r20be-row r20be-tile", sel && "sel", chk && "chk", n.deleted && "del"].filter(Boolean).join(" ");
         const name = n.cur.name || "(이름 없음)", src = avatarOf(n);
         return `<div class="${cls}" data-id="${esc(n.id)}" role="treeitem" aria-selected="${sel}">`
             + `<button type="button" class="r20be-tl" data-act="pick" title="${esc(name + " · " + folderPath(n))}">`
@@ -13019,7 +13008,7 @@ const bulkEditor = (() => {
             rows.forEach(({ n }) => { const k = n.parent ? n.parent.id : ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(n); });
             t.visible = [...groups.values()].flat().map(n => n.id);       // Shift 범위 선택도 보이는 순서대로
             ui.tree.innerHTML = [...groups.values()].map(list =>
-                `<div class="r20be-igh">${ICON.folder}<span>${esc(folderPath(list[0]))}</span><small>${list.length}</small></div>`
+                `<div class="aio-gh r20be-igh">${ICON.folder}<span>${esc(folderPath(list[0]))}</span><small>${list.length}</small></div>`
                 + `<div class="r20be-igrid" role="group">${list.map(tileHtml).join("")}</div>`).join("");
         } else ui.tree.innerHTML = lh + rows.map(rowHtml).join("");
         if (hadFocus) (t.sel && rowEl(t.sel)?.querySelector('[data-act="pick"]') || ui.tree).focus({ preventScroll: true });
@@ -13392,7 +13381,7 @@ const bulkEditor = (() => {
     const duoMovable = (t, n) => !!n && !n.ro && !(t.which === "bgm" && n.kids);
     const duoRowHtml = (t, d, c, n) => {
         const first = c === 0, last = c === d.n - 1, mv = duoMovable(t, n), track = n.kind === "track", pid = pvId(n), on = track && !!pid && FEAT.bgmPreview?.current() === pid;
-        const cls = ["r20be-drow", d.sel[c].has(n.id) && "sel", d.foc[c] === n.id && c === d.act && "foc", n.deleted && "del", clip?.cut && clip.t === t && clip.ids.includes(n.id) && "cut"].filter(Boolean).join(" ");
+        const cls = ["aio-row r20be-drow", d.sel[c].has(n.id) && "sel", d.foc[c] === n.id && c === d.act && "foc", n.deleted && "del", clip?.cut && clip.t === t && clip.ids.includes(n.id) && "cut"].filter(Boolean).join(" ");
         const go = (dir, ch) => mv ? `<button type="button" class="aio-btn r20be-go" data-go="${dir}" aria-label="${esc(colName(t, c + dir))}(으)로 옮기기" title="${esc(colName(t, c + dir))}(으)로 (Ctrl+${dir < 0 ? "←" : "→"})">${ch}</button>` : `<span class="r20be-gap"></span>`;
         const sub = track ? tagList(n.cur.tags).map(x => "#" + x).join(" ") : n.kids ? `${KIND_NAME[n.kind]} ${n.kids.length}` : `${KIND_NAME[n.kind]} · ${meta(n)}`;
         return `<div class="${cls}" data-id="${esc(n.id)}" role="option" aria-selected="${d.sel[c].has(n.id)}" draggable="${mv}">`
@@ -14901,9 +14890,9 @@ const bulkEditor = (() => {
                 return (`<div class="qe-r k-${k}${E.sel.has(r.id) ? " sel" : ""}${E.cur === r.id ? " cur" : ""}${chg ? " chg" : ""}" data-id="${r.id}">`
                     + `<input type="checkbox" class="qe-cb" ${E.sel.has(r.id) ? "checked" : ""} aria-label="고르기">`
                     + `<span class="qe-dr" title="끌어서 순서 바꾸기">⋮⋮</span>`
-                    + (k === "grp" ? `<span class="qe-g"><button type="button" class="qe-fd aio-ib" aria-expanded="${!E.fold.has(r.id)}" title="접기 · 펴기">${E.fold.has(r.id) ? "▸" : "▾"}</button><input class="qe-l" value="${escAttr(r.label)}" spellcheck="false" aria-label="묶음 이름"><small>${cnt}</small></span>`
-                        : `<input class="qe-l" value="${escAttr(r.label)}" spellcheck="false" aria-label="${k === "sep" ? "구분선" : "이름"}">`)
-                    + (k === "opt" ? `<input class="qe-v" value="${escAttr(r.value)}" spellcheck="false" aria-label="값">` : `<span class="qe-vn">${k === "grp" ? "(묶음 이름 — 값 없음)" : "(구분선)"}</span>`)
+                    + (k === "grp" ? `<span class="qe-g"><button type="button" class="qe-fd aio-ib" aria-expanded="${!E.fold.has(r.id)}" title="접기 · 펴기">${E.fold.has(r.id) ? "▸" : "▾"}</button><input class="qe-l aio-in sm ghost" value="${escAttr(r.label)}" spellcheck="false" aria-label="묶음 이름"><small>${cnt}</small></span>`
+                        : `<input class="qe-l aio-in sm ghost" value="${escAttr(r.label)}" spellcheck="false" aria-label="${k === "sep" ? "구분선" : "이름"}">`)
+                    + (k === "opt" ? `<input class="qe-v aio-in sm ghost" value="${escAttr(r.value)}" spellcheck="false" aria-label="값">` : `<span class="qe-vn">${k === "grp" ? "(묶음 이름 — 값 없음)" : "(구분선)"}</span>`)
                     + `<span class="qe-th">${k === "opt" ? thumb(r) : ""}</span>`
                     + `<button type="button" class="qe-x aio-ib" title="이 줄 지우기" aria-label="지우기">✕</button>`
                     + (nv != null ? `<div class="qe-new"><s>${escAttr(E.tgt === "label" ? r.label : r.value)}</s><span>${escAttr(nv)}</span></div>` : "")
@@ -15289,7 +15278,7 @@ const bulkEditor = (() => {
     };
     const renderLinkTree = () => {
         const t = cur(), G = linkGroups(t);
-        const row = (key, name, n, cls = "") => `<div class="r20be-row${t.gsel === key ? " sel" : ""}${cls}" data-g="${esc(key)}" role="treeitem" aria-selected="${t.gsel === key}">`
+        const row = (key, name, n, cls = "") => `<div class="aio-row r20be-row${t.gsel === key ? " sel" : ""}${cls}" data-g="${esc(key)}" role="treeitem" aria-selected="${t.gsel === key}">`
             + `<button type="button" class="r20be-nm"><span>${esc(name)}</span></button><span class="r20be-meta">${n}</span></div>`;
         t.visible = [];
         ui.tree.classList.remove("r20be-icons");
@@ -15563,7 +15552,7 @@ const bulkEditor = (() => {
     const renderImgTree = () => {
         const t = cur(), vis = imgGroups(t);
         if (t.gsel && !vis.some(v => v.g.key === t.gsel)) t.gsel = "";
-        const row = (key, icon, name, n) => `<div class="r20be-row${t.gsel === key ? " sel" : ""}" data-g="${esc(key)}" role="treeitem" aria-selected="${t.gsel === key}">`
+        const row = (key, icon, name, n) => `<div class="aio-row r20be-row${t.gsel === key ? " sel" : ""}" data-g="${esc(key)}" role="treeitem" aria-selected="${t.gsel === key}">`
             + `<button type="button" class="r20be-nm">${ICON[icon]}<span>${esc(name)}</span></button><span class="r20be-meta">${n}장</span></div>`;
         t.visible = [];
         ui.tree.classList.remove("r20be-icons");
@@ -15882,7 +15871,7 @@ const bulkEditor = (() => {
                     folderOptions(t).map(([v, l]) => el("option", { value: v, selected: (n.parent?.id || "") === v }, l))))),
             el("div", { class: "r20be-pgrow" }, el("span", { class: "r20be-lb" }, "크기 (칸)"), num("width", "가로 칸"), "×", num("height", "세로 칸"), ratio(16 / 9, "16:9"), ratio(4 / 3, "4:3"), ratio(1, "1:1")),
             el("div", { class: "r20be-pgrow" }, el("span", { class: "r20be-lb" }, "격자"), seg(n.cur.showgrid, v => { setField(n, "showgrid", v); renderPane(); }),
-                el("span", { class: "r20be-lb" }, "배경색"), el("input", { type: "color", class: "r20be-clr", value: /^#[0-9a-f]{6}$/i.test(n.cur.background_color) ? n.cur.background_color : "#ffffff", "aria-label": "배경색",
+                el("span", { class: "r20be-lb" }, "배경색"), el("input", { type: "color", class: "r20be-clr aio-in sm", value: /^#[0-9a-f]{6}$/i.test(n.cur.background_color) ? n.cur.background_color : "#ffffff", "aria-label": "배경색",
                     onchange: e => { setField(n, "background_color", e.target.value); renderPane(); } }), el("span", { class: "r20be-note" }, n.cur.background_color)),
             thumb ? el("img", { class: "r20be-pgth", src: r20img(thumb), alt: "", loading: "lazy" }) : null);
     };
@@ -17286,7 +17275,7 @@ const bulkEditor = (() => {
             el("button", { type: "button", class: "aio-btn sm", title: "고르기 모두 풀기", onclick: () => selOp("none") }, "해제"),
             el("button", { type: "button", class: "aio-btn sm", title: "보이는 페이지의 고르기 뒤집기", onclick: () => selOp("inv") }, "반전"),
             el("button", { type: "button", class: "aio-btn sm danger", title: "고른 페이지 지우기 (저장할 때 확인)", onclick: () => selOp("del") }, "삭제"));
-        ui.segS = el("button", { type: "button", class: "r20be-segS", title: "올인원 설정 — 기능 켜고 끄기 · 글자 크기 · 채팅 단추 · 점검", onclick: () => showSettings(true) }, "⚙ 설정");
+        ui.segS = el("button", { type: "button", class: "r20be-segS aio-nb", title: "올인원 설정 — 기능 켜고 끄기 · 글자 크기 · 채팅 단추 · 점검", onclick: () => showSettings(true) }, "⚙ 설정");
         ui.setNav = el("nav", { class: "r20be-setnav aio-nav", "aria-label": "설정 갈래" });
         ui.setHost = el("div", { class: "r20be-sethost" });
         ui.setWrap = el("div", { class: "r20be-set", hidden: true }, ui.setNav, ui.setHost);
@@ -17561,8 +17550,6 @@ addCss(`
             & .r20be-dlist { flex:1; min-height:0; overflow-y:auto; outline:none; }
             & .r20be-dlist:focus-visible { box-shadow:var(--aio-ring-in); }
             & .r20be-drow { display:flex; align-items:center; gap:6px; min-height:40px; padding:3px 6px; border-bottom:1px solid var(--aio-line-4); }
-            & .r20be-drow:hover { background:var(--aio-accent-bg); }
-            & .r20be-drow.sel { background:var(--aio-accent-soft); }
             & .r20be-drow.foc { box-shadow:var(--aio-mark); }
             & .r20be-drow.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
             & .r20be-drow.del .r20be-dnm b { color:var(--aio-ink-5); text-decoration:line-through; }
@@ -17600,8 +17587,6 @@ addCss(`
             & .r20be-tree { padding-right:8px; }
             & .r20be-pane { padding:14px 20px 14px 16px; }
             & .r20be-row { display:flex; align-items:center; gap:3px; min-height:28px; padding-right:6px; border-bottom:1px solid var(--aio-line-4); }
-            & .r20be-row:hover, & .r20be-row.chk { background:var(--aio-accent-bg); }
-            & .r20be-row.sel { background:var(--aio-accent-soft); }
             & .r20be-row.del .r20be-nm span, & .r20be-tile.del .r20be-tn { color:var(--aio-ink-5); text-decoration:line-through; }
             & .r20be-row.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
             & .r20be-row.drop-before { box-shadow:var(--aio-drop-top); }
@@ -17620,10 +17605,9 @@ addCss(`
             & .r20be-zm { display:flex; gap:2px; }
             & .r20be-tz .aio-zv { width:auto; padding:0 6px; font-size:var(--aio-fs-md); }
             & .r20be-tree.r20be-icons { padding:2px 10px 12px; }
-            & .r20be-igh { display:flex; align-items:center; gap:6px; padding:10px 4px 4px; font-size:var(--aio-fs-sm); font-weight:700; color:var(--aio-ink-3); }
+            & .r20be-igh { padding:10px 4px 4px; }
             & .r20be-igh span { min-width:0; overflow:hidden; text-overflow:clip; white-space:nowrap; }
             & .r20be-igh small { font-weight:400; color:var(--aio-ink-3); }
-            & .r20be-igh::after { content:""; flex:1; height:1px; background:var(--aio-bg-3); }
             & .r20be-igrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(var(--be-icon, 84px), 1fr)); gap:4px; }
             & .r20be-row.r20be-tile { position:relative; display:block; min-height:0; padding:0; border:0; border-radius:var(--aio-r-lg); }
             & .r20be-tl { display:flex; flex-direction:column; align-items:center; gap:5px; width:100%; padding:6px 4px 8px; border:0; border-radius:var(--aio-r-lg); background:transparent; cursor:pointer; }
@@ -17664,9 +17648,7 @@ addCss(`
             & .qe-hd { position:sticky; top:0; z-index:2; min-height:24px; background:var(--aio-bg-3); color:var(--aio-ink-5); font-size:var(--aio-fs-sm); font-weight:700; content-visibility:visible; }
             & .qe-r input[type="checkbox"] { margin:0; }
             & .qe-dr { color:var(--aio-bg-5); font-size:var(--aio-fs-xs); letter-spacing:-2px; cursor:grab; touch-action:none; user-select:none; }
-            & .qe-r :is(.qe-l, .qe-v) { width:100%; min-width:0; height:var(--aio-h-sm); margin:0; padding:0 6px; border:1px solid transparent; border-radius:var(--aio-r-sm); background:transparent; color:var(--aio-ink-2); font-size:var(--aio-fs-md); box-shadow:none; }
-            & .qe-r :is(.qe-l, .qe-v):hover { border-color:var(--aio-line-2); }
-            & .qe-r :is(.qe-l, .qe-v):focus { border-color:var(--aio-accent); background:var(--aio-bg); outline:none; }
+            & .qe-r :is(.qe-l, .qe-v) { width:100%; min-width:0; font-size:var(--aio-fs-md); }
             & .qe-r .qe-v { color:var(--aio-ink-3); font-family:Consolas, monospace; font-size:var(--aio-fs-sm); }
             & .qe-vn { padding-left:6px; color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
             & .qe-g { display:flex; align-items:center; gap:2px; min-width:0; } & .qe-g .qe-l { font-weight:700; } & .qe-g small { color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
@@ -17753,7 +17735,7 @@ addCss(`
             & .r20be-num { width:64px; }
             & .r20be-pgrow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; }
             & .r20be-pgrow .r20be-lb { min-width:56px; }
-            & .r20be-clr { width:34px; height:var(--aio-h-sm); margin:0; padding:0 2px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); }
+            & .r20be-clr { width:34px; padding:0 2px; }
             & .r20be-pgth { display:block; max-width:min(100%, 420px); max-height:240px; margin-top:8px; border-radius:var(--aio-r-sm); object-fit:contain; background:var(--aio-bg-3); }
             & .r20be-fold .danger { color:var(--aio-bad); }
             & .r20be-sec.r20be-secret.on { background:var(--aio-bad); color:var(--aio-ink-inv); }
@@ -18989,7 +18971,7 @@ const abTok = (() => {
                 go = `<button type="button" class="aio-btn pri mk" data-mk="copy"${src < 0 ? " disabled" : ""}>복사해서 연결</button>`;
             } else if (tab === "deck") {
                 body = ds.length ? `<label class="opt">덱 <select class="deck aio-in sm">${ds.map(d => `<option value="${escAttr(d.id)}"${d === dk ? " selected" : ""}>${escAttr(d.get("name") || "이름 없는 덱")}</option>`).join("")}</select></label>`
-                    + `<div class="grid">${cards.map((m, i) => `<button type="button" class="tile cd${i === card ? " sel" : ""}" data-i="${i}" aria-pressed="${i === card}">${thumb(m.get("avatar"), m.get("name") || "이름 없음")}</button>`).join("")}</div>`
+                    + `<div class="grid">${cards.map((m, i) => `<button type="button" class="tile cd aio-card${i === card ? " sel" : ""}" data-i="${i}" aria-pressed="${i === card}">${thumb(m.get("avatar"), m.get("name") || "이름 없음")}</button>`).join("")}</div>`
                     : `<p>그림이 든 덱이 없어요.</p>`;
                 go = `<button type="button" class="aio-btn pri mk" data-mk="deck"${card < 0 ? " disabled" : ""}>꺼내서 연결</button>`;
             } else {

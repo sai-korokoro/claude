@@ -4,9 +4,16 @@
 // 브라우저(CSSOM)로 읽혀 중첩을 펼친 뒤 본다 (cssom-same.js 와 같은 방식).
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const cur = path.join(__dirname, '..', 'roll20-layout2-allinone.user.js');
-const blocks = f => { const src = fs.readFileSync(f, 'utf8'), out = [], re = /const CORE_CSS = `|addCss\(`/g; let m;
-  const tokens = (src.match(/const AIO_TOKENS = `([^`]*)`/) || [])[1] || '';
-  while ((m = re.exec(src))) { const s = m.index + m[0].length; out.push(src.slice(s, src.indexOf('`', s)).replace('${AIO_TOKENS}', tokens).replace(/\$\{[^}]*\}/g, 'X')); } return out.join('\n'); };
+const blocks = f => { const src = fs.readFileSync(f, 'utf8'), out = [], re = /const (?:CORE_CSS|LB_CSS) = `|addCss\(`/g; let m;
+  const tpl = name => (src.match(new RegExp('const ' + name + ' = `([^`]*)`')) || [])[1] || '';
+  // 다른 CSS 를 끼워 넣는 자리도 펼쳐서 본다 (공용 부품 · 스크롤 막대 · 서랍 틀)
+  const drawer = (src.match(/const drawerCss = \(P, pane, hh\) => `([^`]*)`/) || [])[1] || '';
+  const expand = t => t.replace('${AIO_TOKENS}', tpl('AIO_TOKENS')).replace('${AIO_PARTS_CSS}', tpl('AIO_PARTS_CSS')).replace('${AIO_SCROLL_CSS}', tpl('AIO_SCROLL_CSS'))
+    .replace(/\$\{drawerCss\("(\w+)", "(\w+)", (\d+)\)\}/g, (_, P, pane, hh) => drawer.replace(/\$\{P\}/g, P).replace(/\$\{pane\}/g, pane).replace(/\$\{hh\}/g, hh));
+  while ((m = re.exec(src))) { const s = m.index + m[0].length; out.push(expand(src.slice(s, src.indexOf('`', s))).replace(/\$\{[^}]*\}/g, 'X')); } return out.join('\n'); };
+// HTML 글 · JS 가 직접 넣는 색 (style="color:#…" · .style.x = "#…") — 이것도 변수로
+const inlineColors = f => fs.readFileSync(f, 'utf8').split('\n').map((l, i) => [i + 1, l])
+  .filter(([, l]) => /style="[^"]*(#[0-9a-f]{3,6}\b|rgba?\()|\.style\.(color|background\w*|border\w*|boxShadow)\s*=[^;]*["'](#[0-9a-f]{3,6}|rgba?\()/i.test(l));
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   const flat = txt => p.evaluate(txt => {
@@ -30,11 +37,12 @@ const blocks = f => { const src = fs.readFileSync(f, 'utf8'), out = [], re = /co
   const fresh = now.filter(isNew);
   console.log(`규칙 ${now.length}개${base ? ` · 기준판에 없던 것 ${fresh.length}개` : ''}`);
   const px = v => (v.match(/(-?[\d.]+)px/g) || []).map(x => parseFloat(x));
-  // 늘면 안 되는 수 (2026-12-17 v1.139.3 정리 뒤). 남은 것은 단추가 아니라 다른 부품이다:
-  //   단추 7 — 목차 접기 손잡이(.tsw) · 빠른 찾기 결과 묶음 머리줄(.qf-bh) · 장면 고르기 안내 띠(#r20-scb) · 일괄 편집기 체크 칸(.r20be-cb · cb2 한 규칙)
+  // 늘면 안 되는 수 (2026-12-18 v1.139.4 정리 뒤). 남은 것은 단추가 아니라 다른 부품이다:
+  //   단추 6 — 목차 접기 손잡이(.tsw) · 장면 고르기 안내 띠(#r20-scb) · 일괄 편집기 체크 칸(.r20be-cb · cb2 한 규칙)
   //            · 카드 그림 칸(.r20be-thumb) · 파트 목록(넓을 때 목록 줄 · 좁을 때 칩 — 규칙 2개)
+  //   입력칸 — 토큰 설정 창(.r20ts)은 Roll20 이 만든 입력칸이라 뺀다 (숫자만 맞춤)
   //   높이 밖 25 — 글 줄 · 머리줄 · 썸네일 · 글칸(textarea) · 이모지 칸 · 구분선처럼 내용 높이를 따르는 것 (단추 · 입력칸은 0)
-  const LIMIT = { fs: 0, hoff: 25, hraw: 0, radius: 0, color: 0, ring: 0, btn: 7 };
+  const LIMIT = { fs: 0, hoff: 25, hraw: 0, radius: 0, color: 0, ring: 0, btn: 6, inline: 0, nostyle: 0, input: 0 };
   const bad = [];
   const show = (key, title, list, f) => {
     if (CHECK) { if (list.length > LIMIT[key]) bad.push(`✗ ${title}: ${list.length} > ${LIMIT[key]}\n` + list.map(r => '    ' + (r.ctx || '') + r.sel + '  →  ' + f(r)).join('\n')); else console.log(`${title}: ${list.length}`); return; }
@@ -52,6 +60,11 @@ const blocks = f => { const src = fs.readFileSync(f, 'utf8'), out = [], re = /co
   show('radius', '모서리 숫자 (→ --aio-r-sm · --aio-r · --aio-r-lg · --aio-r-pill)', fresh.filter(r => { const v = get(r, 'border-radius'); return v && !v.includes('var(') && !/^(0|50%|0px)$/.test(v); }), r => get(r, 'border-radius'));
   show('color', '직접 쓴 색 (변수 아님 · 변수 정의 :root 빼고)', fresh.filter(r => r.sel !== ':root' && r.props.some(([k, v]) => /#[0-9a-f]{3,8}\b|rgba?\(/i.test(v.replace(/var\([^)]*\)/g, '')))), r => r.props.filter(([k, v]) => /#[0-9a-f]{3,8}\b|rgba?\(/i.test(v.replace(/var\([^)]*\)/g, ''))).map(([k, v]) => `${k}:${v}`).join(' '));
   show('ring', '고리 · 띠를 직접 (→ --aio-ring-in · --aio-mark · --aio-drop-*)', fresh.filter(r => /inset 0 0 0 2px|inset 3px 0 0|inset 0 -2px 0/.test(get(r, 'box-shadow'))), r => get(r, 'box-shadow'));
+  // 화면 글(HTML · el · aioMk)에서 <button> 에 붙은 이름들 — 이름에 button 이 없어도 단추 규칙을 찾으려고
+  const SRC = fs.readFileSync(cur, 'utf8');
+  const BTN_NAMES = new Set([...SRC.matchAll(/<button type=\\?"(?:button|submit)\\?"[^>]*?class=\\?"([^"\\$]+)/g), ...SRC.matchAll(/el\("button", \{[^}]*?class: "([^"$]+)"/g), ...SRC.matchAll(/aioMk\("button", "([^"]+)"/g)]
+    .filter(m => !/aio-/.test(m[1])).flatMap(m => m[1].trim().split(/\s+/)).filter(Boolean));      // 공용 부품을 이미 단 단추의 이름은 빼고
+  const lastHasBtnName = r => r.sel.split(/,\s*/).some(q => (q.trim().split(/[ >+~]+/).pop().match(/\.[\w-]+/g) || []).some(c => BTN_NAMES.has(c.slice(1))));
   // 2) 공용 부품을 두고 단추 모양을 새로 (높이 · 안쪽 여백 · 테두리 · 모서리 · 바탕 · 손가락 중 4개 이상)
   //    테두리나 바탕이 있는 것만 (목록 줄처럼 글만 있는 줄은 뺀다). 0 · 없음 · 투명 · 물려받기처럼 '모양을 지우는' 값은 세지 않는다. 공용 부품(.aio-*) 규칙 · Roll20 단추 덮어쓰기(body.r20xx-on …)는 뺀다
   const BTN = ['height', 'padding-top', 'border-top-width', 'border-top-left-radius', 'background-color', 'cursor', 'font-size'];
@@ -60,7 +73,26 @@ const blocks = f => { const src = fs.readFileSync(f, 'utf8'), out = [], re = /co
   const SH = { 'padding-top': 'padding', 'border-top-width': 'border', 'border-top-left-radius': 'border-radius', 'background-color': 'background', 'font-size': 'font' };
   const has = (r, k) => real(get(r, k)) || (!get(r, k) && SH[k] && (r.decl.match(new RegExp('(?:^|; )' + SH[k] + ': ([^;]+)')) || [])[1]?.split(' ').some(real));
   const btnN = r => BTN.filter(k => has(r, k)).length;
-  show('btn', '단추 모양을 따로 만든 규칙 (→ .aio-btn · .aio-ib · .aio-chip · .aio-seg 부터)', fresh.filter(r => (/button|btn/.test(r.sel) || get(r, 'cursor') === 'pointer' || /--aio-r-pill/.test(r.decl)) && !/\.aio-|^(html )?body\./.test(r.sel) && (has(r, 'border-top-width') || has(r, 'background-color')) && btnN(r) >= 4), r => btnN(r) + '개 속성');
+  show('btn', '단추 모양을 따로 만든 규칙 (→ .aio-btn · .aio-ib · .aio-chip · .aio-seg 부터)', fresh.filter(r => (/button|btn/.test(r.sel) || get(r, 'cursor') === 'pointer' || /--aio-r-pill/.test(r.decl) || lastHasBtnName(r)) && !/\.aio-|^(html )?body\./.test(r.sel) && (has(r, 'border-top-width') || has(r, 'background-color')) && btnN(r) >= 4), r => btnN(r) + '개 속성');
+  // 2-1) 입력칸을 따로 만든 규칙 (→ .aio-in): input · textarea · select 이거나, 화면 글에서 입력칸에 붙은 이름
+  const IN_NAMES = new Set([...SRC.matchAll(/<(?:input|textarea|select)\b[^>]*?class=\\?"([^"\\$]+)/g), ...SRC.matchAll(/el\("(?:input|textarea|select)", \{[^}]*?class: "([^"$]+)"/g)]
+    .filter(m => !/aio-/.test(m[1])).flatMap(m => m[1].trim().split(/\s+/)).filter(Boolean));
+  const isInputRule = r => r.sel.split(/,\s*/).some(q => { const last = q.trim().split(/[ >+~]+/).pop();
+    return !/type=["']?(checkbox|radio|range|color|file|number)/.test(last) && (/^(input|textarea|select)\b/.test(last) || (last.match(/\.[\w-]+/g) || []).some(c => IN_NAMES.has(c.slice(1)))); });
+  show('input', '입력칸 모양을 따로 만든 규칙 (→ .aio-in)', fresh.filter(r => !/\.aio-|^(html )?body\.|textchat-input|\.ui-dialog|\.el-|^\.r20ts\b/.test(r.sel) && isInputRule(r) && has(r, 'border-top-width') && (has(r, 'height') || has(r, 'padding-top'))), r => btnN(r) + '개 속성');
+  // 단추인데 공용 부품(aio-*) 이름도 없고, 그 이름을 쓰는 CSS 규칙도 없는 것 — 공용으로 바꾸다 빠뜨리면 모양이 없어진다
+  const src = fs.readFileSync(cur, 'utf8');
+  const btnCls = [...src.matchAll(/<button type=\\?"(?:button|submit)\\?"[^>]*?class=\\?"([^"\\$]+)/g), ...src.matchAll(/el\("button", \{[^}]*?class: "([^"$]+)"/g)]
+    // 바로 앞(400자)에 공용 틀(.aio-tabs · .aio-nav · .aio-seg · .aio-pm · .aio-menu)이 열려 있으면 그 틀의 단추
+    .filter(m => !/class: "[^"]*aio-(tabs|nav|seg|pm|menu)\b[^"]*"[^]*$/.test(src.slice(Math.max(0, m.index - 400), m.index)))
+    .map(m => [src.slice(0, m.index).split('\n').length, m[1].trim()]).filter(([, c]) => c && !/aio-/.test(c));
+  // '자기 모양 규칙' = 그 이름이 맨 끝 요소에 있고(:hover 같은 상태 없이) 테두리 · 바탕 · 여백 · 높이 중 하나를 정하는 규칙
+  const own = x => now.some(r => r.sel.split(/,\s*/).some(q => new RegExp('\\.' + x.replace(/-/g, '\\-') + '(?=$|\\)|,)').test(q.trim()))
+    && /(^|; )(border|background|padding|height|width)[\w-]*:/.test(r.decl));
+  const noStyle = btnCls.filter(([, c]) => !c.split(/\s+/).some(own));
+  show('nostyle', '모양이 하나도 없는 단추 (공용 부품 이름 · 자기 CSS 규칙 모두 없음)', noStyle.map(([n, c]) => ({ sel: 'L' + n, ctx: '', decl: c, props: [] })), r => r.decl);
+  const inl = inlineColors(cur);
+  show('inline', 'HTML · JS 가 직접 넣는 색 (→ style="color:var(--aio-…)")', inl.map(([n, l]) => ({ sel: 'L' + n, ctx: '', decl: l.trim().slice(0, 140), props: [] })), r => r.decl);
   if (CHECK) { console.log(bad.length ? bad.join('\n') : 'errors: []'); await b.close(); return; }
   // 3) 같은 선언을 다른 선택자로 여러 번 (합칠 수 있는 것)
   const by = new Map(); now.forEach(r => { const k = r.ctx + r.decl; if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
