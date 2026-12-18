@@ -36,14 +36,17 @@ const SHOT = process.env.SHOT;
   const names = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.map(r => r.querySelector('.r20be-nm span').textContent));
   const row = name => `#r20be .r20be-tree .r20be-row:has(.r20be-nm span:text-is("${name}"))`;
   const crumb = () => p.$eval('#r20be .r20be-crumb', e => e.textContent);
+  // v1.140: 왼쪽 폴더 나무가 없어져 주소 줄 맨 앞(갈래 이름) → 폴더를 차례로 두 번 눌러 들어간다
+  const goPath = async (...path) => { if (await p.$('#r20be .r20be-crumb > button:first-child')) { await p.click('#r20be .r20be-crumb > button:first-child'); await W(); } for (const f of path) { await p.dblclick(row(f)); await W(); } };
   const sel = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.filter(r => r.classList.contains('sel') || r.classList.contains('chk')).map(r => r.querySelector('.r20be-nm span').textContent));
   const pane = () => p.$eval('#r20be .r20be-pane', e => e.querySelector('.r20be-pvi') ? 'preview' : e.querySelector('textarea.r20be-ta, .r20be-rte') ? 'editor' : e.querySelector('.r20be-bulk, [class*=bulk]') ? 'bulk' : e.querySelector('.r20be-ph strong')?.textContent || e.textContent.slice(0, 20));
 
   // ── 틀 ──
-  ok('head has no tab bar', await p.$$eval('#r20be .r20be-head .r20be-seg', x => x.length), 0);
-  ok('nav buttons', await p.$$eval('#r20be .r20be-nav .r20be-seg button', bs => bs.map(b => b.textContent.trim())), ['저널', '배경음악', '매크로', '덱', '굴림표', '페이지', '방 이미지', '맵', '링크 점검', '⚙ 설정']);
-  ok('journal on', await p.$eval('#r20be .r20be-seg button.on', b => b.textContent), '저널');
-  ok('nav folder tree', await p.$$eval('#r20be .r20be-ntree .r20be-nrow', rs => rs.map(r => r.textContent)), ['1장', '지도', '2장']);
+  ok('tab bar under head', await p.$eval('#r20be .r20be-head', h => h.nextElementSibling.matches('.r20be-tabs.aio-tabs.page')), true);
+  ok('tab buttons', await p.$$eval('#r20be .r20be-tabs button', bs => bs.map(b => b.textContent.trim())), ['저널', '배경음악', '매크로', '덱', '굴림표', '페이지', '방 이미지', '맵', '링크 점검', '⚙ 설정']);
+  ok('journal on', await p.$eval('#r20be .r20be-tabs button.on', b => [b.textContent, b.getAttribute('aria-current')]), ['저널', 'page']);
+  ok('no left column', await p.$$eval('#r20be :is(.r20be-nav, .r20be-ntree, .r20be-fav)', x => x.length), 0);
+  ok('no star at root', await p.$eval('#r20be .r20be-favb', b => b.hidden), true);
   ok('root list: folders first', await names(), ['1장', '2장', '밖 핸드아웃']);
   ok('crumb root', await crumb(), '저널');
   ok('back/up disabled', await p.evaluate(() => ['뒤로', '앞으로', '위 폴더'].map(l => document.querySelector(`#r20be .r20be-addr [aria-label="${l}"]`).disabled)), [true, true, true]);
@@ -58,7 +61,7 @@ const SHOT = process.env.SHOT;
   await p.dblclick(row('1장')); await W();
   ok('enter folder list', await names(), ['지도', '편지', '미오', '고서', 'Azoibi']);
   ok('crumb in folder', await crumb(), '저널›1장');
-  ok('nav highlights cwd', await p.$eval('#r20be .r20be-nrow.on', r => r.textContent), '1장');
+  ok('star for this folder', await p.$eval('#r20be .r20be-favb', b => [b.hidden, b.textContent, b.getAttribute('aria-label')]), [false, '☆', '이 폴더를 즐겨찾기에']);
   ok('pane = current folder', await pane(), '폴더');
   await p.dblclick(row('지도')); await W();
   ok('nested list (Roll20 order)', await names(), ['Map 10', 'Map 2']);
@@ -72,11 +75,11 @@ const SHOT = process.env.SHOT;
   ok('forward', await crumb(), '저널›1장');
   await p.click('#r20be .r20be-addr [aria-label="위 폴더"]'); await W();
   ok('up to root', [await crumb(), await sel()], ['저널', ['1장']]);
-  await p.click('#r20be .r20be-ntree .r20be-nrow:has-text("지도") .r20be-nn'); await W();
-  ok('nav tree click', await crumb(), '저널›1장›지도');
+  await goPath('1장', '지도');
+  ok('path walk', await crumb(), '저널›1장›지도');
 
   // ── 한 번 = 미리보기 · 두 번 / Enter / [편집] = 편집 칸 ──
-  await p.click('#r20be .r20be-ntree .r20be-nrow:has-text("1장") .r20be-nn'); await W();
+  await goPath('1장');
   await p.click(row('편지')); await W(200);
   ok('single click = preview', await pane(), 'preview');
   ok('preview sandboxed + html', await p.$eval('#r20be .r20be-pvf', f => [f.getAttribute('sandbox'), f.srcdoc.includes('<b>편지</b>')]), ['', true]);
@@ -111,7 +114,7 @@ const SHOT = process.env.SHOT;
   ok('ctrl+a', (await sel()).length, 5);
   await p.keyboard.press('Escape'); await W();
   ok('esc clears checks', (await sel()).length, 1);
-  await p.mouse.click(400 + 20, 600); await W();      // 목록 아래 빈 곳
+  { const r = await p.$eval('#r20be .r20be-tree', e => { const b = e.getBoundingClientRect(); return { x: b.left + 40, y: b.bottom - 20 }; }); await p.mouse.click(r.x, r.y); } await W();      // 목록 아래 빈 곳
   ok('empty click clears', await sel(), []);
 
   // ── 키보드 ──
@@ -157,38 +160,36 @@ const SHOT = process.env.SHOT;
   ok('dblclick search hit = editor', await pane(), 'editor');
   await p.fill('#r20be .r20be-search', ''); await W(300);
 
-  // ── 새로 만들기 = 지금 폴더 · 끌어서 왼쪽 폴더로 ──
-  await p.click('#r20be .r20be-ntree .r20be-nrow:has-text("2장") .r20be-nn'); await W();
+  // ── 새로 만들기 = 지금 폴더 · 끌어서 목록의 폴더로 ──
+  await goPath('2장');
   ok('empty folder', await p.$eval('#r20be .r20be-tree .r20be-empty', e => e.textContent), '빈 폴더예요');
   await p.click('#r20be .r20be-tools button[aria-haspopup="true"]'); await p.click('#r20be .r20be-menu button:text-is("핸드아웃")'); await W(150);
   await p.keyboard.press('Enter'); await W();
   ok('new item in cwd', await names(), ['새 핸드아웃']);
   ok('new item opens editor', await pane(), 'editor');
-  await p.click('#r20be .r20be-ntree .r20be-nrow:has-text("1장") .r20be-nn'); await W();
-  await p.dragAndDrop(row('편지'), '#r20be .r20be-ntree .r20be-nrow:has-text("2장")'); await W();
-  ok('drag to nav folder', await names(), ['지도', '미오', '옛 고서', 'Azoibi']);
+  await goPath('1장');
+  await p.dragAndDrop(row('편지'), row('지도')); await W();
+  ok('drag onto a folder row', await names(), ['지도', '미오', '옛 고서', 'Azoibi']);
 
   // ── 저장 뒤에도 지금 폴더 ──
   await p.keyboard.press('Control+s'); await W(1500);
   const jf = JSON.parse(await p.evaluate(() => window.__jf || '[]'));
-  ok('saved structure', jf.map(x => typeof x === 'string' ? x : x.n + ':' + x.i.map(y => typeof y === 'string' ? y : y.n).join(',')), ['1장:지도,c1,h4,c2', '2장:new5,h1', 'h5']);
+  ok('saved structure', jf.map(x => typeof x === 'string' ? x : x.n + ':' + x.i.map(y => typeof y === 'string' ? y : y.n).join(',')), ['1장:지도,c1,h4,c2', '2장:new5', 'h5']);
   ok('cwd kept after save', await crumb(), '저널›1장');
 
-  // ── 다른 갈래 · 체크 칸 설정 · 탐색 칸 접기 ──
-  await p.click('#r20be .r20be-seg button:text-is("매크로")'); await W();
+  // ── 다른 갈래 · 체크 칸 설정 ──
+  await p.click('#r20be .r20be-tabs button:text-is("매크로")'); await W();
   ok('other tab: crumb label, no arrows', [await crumb(), await p.$eval('#r20be .r20be-addr [aria-label="뒤로"]', b => b.hidden)], ['매크로', true]);
-  ok('nav tree hidden off journal', await p.$eval('#r20be .r20be-ntree', e => e.hidden), true);
-  await p.click('#r20be .r20be-seg button:text-is("저널")'); await W();
+  ok('star hidden off journal', await p.$eval('#r20be .r20be-favb', e => e.hidden), true);
+  await p.click('#r20be .r20be-tabs button:text-is("저널")'); await W();
   await p.click('#r20be .r20be-segS'); await W(200);
   await p.click('#custom-settings-popup [aria-label="일괄 편집기 체크 칸"] button:text-is("보이기")'); await W();
-  await p.click('#r20be .r20be-seg button:text-is("저널")'); await W();
+  ok('settings tab on', await p.$eval('#r20be .r20be-tabs button.on', b => b.textContent), '⚙ 설정');
+  await p.click('#r20be .r20be-tabs button:text-is("저널")'); await W();
   ok('checkbox setting shows boxes', await p.$eval(row('미오') + ' .r20be-cb', e => getComputedStyle(e).display !== 'none'), true);
   ok('setting saved', await p.evaluate(() => Object.keys(localStorage).filter(k => k.includes('be_checks')).map(k => localStorage.getItem(k))), ['1']);
-  await p.click('#r20be .r20be-addr [aria-label="탐색 칸 접기 · 펴기"]'); await W();
-  ok('nav collapses', await p.$eval('#r20be .r20be-nav', e => getComputedStyle(e).display), 'none');
-  await p.click('#r20be .r20be-addr [aria-label="탐색 칸 접기 · 펴기"]'); await W();
   await p.evaluate(() => { document.getElementById('r20be').style.width = '480px'; }); await W();
-  ok('narrow: nav auto hidden', await p.$eval('#r20be .r20be-nav', e => getComputedStyle(e).display), 'none');
+  ok('narrow: tabs fit (shrink, no h-scroll)', await p.$eval('#r20be .r20be-tabs', e => e.scrollWidth <= e.clientWidth + 1), true);
   ok('narrow: no h-scroll', await p.$eval('#r20be', e => e.scrollWidth <= e.clientWidth + 1), true);
   if (SHOT) await p.screenshot({ path: SHOT + '-narrow.png', clip: { x: 20, y: 20, width: 480, height: 640 } });
 

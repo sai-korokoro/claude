@@ -32,7 +32,7 @@ const SVG = c => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://ww
   }, [SVG('#4f6b4a'), SVG('#ba965a'), SVG('#f1e7d0'), SVG('#ccc'), SVG('#900')]);
   await p.addScriptTag({ content: us }); await p.waitForTimeout(400);
   await p.evaluate(() => { if (!document.getElementById('sidebarcontrol')) document.body.insertAdjacentHTML('beforeend', '<div id="sidebarcontrol" style="position:fixed;right:0;top:0;width:28px;height:28px"></div>'); }); await p.waitForSelector('#r20-bebtn'); await p.$eval('#r20-bebtn', b => b.click()); await p.waitForSelector('#r20be.r20be-show');
-  await p.click('#r20be .r20be-seg button:has-text("맵")'); await p.waitForTimeout(300);
+  await p.click('#r20be .r20be-tabs button:has-text("맵")'); await p.waitForTimeout(300);
   const rows = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.map(r => r.querySelector('.r20be-nm span').textContent + [...r.querySelectorAll('.r20be-gfl')].map(x => '[' + x.textContent + ']').join('')).join(' | '));
   console.log('rows:', await rows());
   console.log('chips:', (await p.$$eval('#r20be .r20be-chips button', bs => bs.map(x => x.textContent))).join(' / '));

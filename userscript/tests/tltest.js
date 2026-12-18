@@ -29,7 +29,7 @@ const SHOT = process.env.SHOT;
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(500);
   await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
-  await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-seg button')].find(b => b.textContent.trim() === '굴림표')?.click()); await p.waitForTimeout(200);
+  await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-tabs button')].find(b => b.textContent.trim() === '굴림표')?.click()); await p.waitForTimeout(200);
   await p.click('#r20be .r20be-row[data-id="t1"] [data-act="pick"]').catch(() => p.click('#r20be .r20be-row[data-id="t1"]')); await p.waitForTimeout(200);
   const tlBtn = '#r20be .r20be-ph button:has-text("토큰에 연결")';
   await p.click(tlBtn); await p.waitForTimeout(150);
@@ -60,7 +60,7 @@ const SHOT = process.env.SHOT;
   console.log('보물 상자 경고:', await p.$eval('#r20be .r20be-tlink p.warn', e => e.textContent).catch(() => '(없음)'));
   // 매크로: 매크로 탭 → 🎯 → 부르기(#)로 서랍 토큰(굴림표에 연결돼 있던 것)을 바꿔 연결 → 복사로 바꾸면 '내용이 달라요' → [연결]로 맞춤
   await p.click('#r20be .r20be-tl-x, #r20be .r20be-tlink .x').catch(() => {});
-  await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-seg button')].find(b => b.textContent.trim() === '매크로')?.click()); await p.waitForTimeout(200);
+  await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-tabs button')].find(b => b.textContent.trim() === '매크로')?.click()); await p.waitForTimeout(200);
   await p.click('#r20be .r20be-row[data-id="m1"] [data-act="pick"]').catch(() => p.click('#r20be .r20be-row[data-id="m1"]')); await p.waitForTimeout(200);
   await p.click(tlBtn); await p.waitForTimeout(150);
   console.log('매크로 칸:', await p.$eval('#r20be .r20be-tlink .mode', e => [...e.querySelectorAll('label')].map(l => (l.querySelector('input').checked ? '◉' : '○') + l.querySelector('b').textContent).join(' ')));
@@ -80,7 +80,7 @@ const SHOT = process.env.SHOT;
   console.log('복사 연결 →', await mst(), '| 알림:', await p.$eval('#aio-toasts .aio-t:last-child .m', e => e.textContent));
   // 이름 바꾸고 저장 → 연결이 따라감: 매크로 '장면1' → '장면A' (캐릭터 · 능력 이름) · 굴림표 '단서표' → '단서표2' (토큰 막대 3)
   await p.fill('#r20be .r20be-pane input.r20be-in >> nth=0', '장면A'); await p.dispatchEvent('#r20be .r20be-pane input.r20be-in >> nth=0', 'input');
-  await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-seg button')].find(b => b.textContent.trim() === '굴림표')?.click()); await p.waitForTimeout(200);
+  await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-tabs button')].find(b => b.textContent.trim() === '굴림표')?.click()); await p.waitForTimeout(200);
   await p.click('#r20be .r20be-row[data-id="t1"] [data-act="pick"]').catch(() => p.click('#r20be .r20be-row[data-id="t1"]')); await p.waitForTimeout(200);
   await p.fill('#r20be .r20be-pane input.r20be-in >> nth=0', '단서표2'); await p.dispatchEvent('#r20be .r20be-pane input.r20be-in >> nth=0', 'input');
   await p.click('#r20be button:has-text("저장")'); await p.waitForTimeout(1500);

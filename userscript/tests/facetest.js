@@ -30,7 +30,7 @@ const SHOT = process.env.SHOT;
   console.log('장면 없을 때 꺼낸 단추:', await p.$('#r20-mscnbtn') ? await p.$eval('#r20-mscnbtn', e => e.hidden ? '숨김' : '보임') : '없음');
   // 일괄 편집기 → 맵 탭 → 배경 토큰
   await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
-  await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-seg button')].find(b => b.textContent.trim() === '맵')?.click()); await p.waitForTimeout(250);
+  await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-tabs button')].find(b => b.textContent.trim() === '맵')?.click()); await p.waitForTimeout(250);
   await p.click('#r20be .r20be-row[data-id="bg"] [data-act="pick"]'); await p.waitForTimeout(200);
   const fb = '#r20be .r20be-pane button:has-text("면을 장면 바로가기로")';
   console.log('맵 탭 단추:', await p.$(fb) ? '있음' : '없음');

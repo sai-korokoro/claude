@@ -42,7 +42,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await p.waitForTimeout(150);
   const zoomed = await p.evaluate(() => getComputedStyle(document.getElementById('r20be')).zoom);
   await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);
-  for (const tab of ['배경음악', '매크로', '저널']) { await p.click(`#r20be .r20be-seg button:text-is("${tab}")`); await p.waitForTimeout(120); }
+  for (const tab of ['배경음악', '매크로', '저널']) { await p.click(`#r20be .r20be-tabs button:text-is("${tab}")`); await p.waitForTimeout(120); }
   ok('글자 크기 키운 채 탭 바꿔도 최대화 유지', [zoomed !== '1', await p.$eval('#r20be', r => r.classList.contains('r20be-maxed'))], [true, true]);
   await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);
   ok('단추 다시 ⛶', (await btn())[0], '⛶');

@@ -41,13 +41,11 @@ const SHOT = process.env.SHOT;
   const pick = async label => { await p.click(`#r20be .r20be-ctx:popover-open .r20be-mi > button:has(span:text-is("${label}"))`); await W(); };
 
   // ── 배경음악: 나란히 켜기 ──
-  await p.click('#r20be .r20be-seg button:text-is("배경음악")'); await W(200);
-  ok('nav lists playlists, separators as labels', await p.$eval('#r20be .r20be-ntree', n => [...n.children].map(x => x.matches('.r20be-nlab') ? '[' + x.textContent + ']' : x.querySelector('.r20be-nn span').textContent)), ['[━ 분위기 ━]', '우울, 몽환', '로맨틱, 판타지', '잔잔한 일상', '[━ 전투 ━]', '전투']);
+  await p.click('#r20be .r20be-tabs button:text-is("배경음악")'); await W(200);
   await p.click('#r20be .r20be-addr button:text-is("⇆ 나란히")'); await W(200);
   ok('two columns, first playlists', await cols(), ['우울, 몽환:빗소리 피아노,잊혀진 정원,별빛 왈츠', '로맨틱, 판타지:달빛 무도회,요정의 숲']);
   ok('tree and pane hidden', await p.$eval('#r20be .r20be-col.tree', e => getComputedStyle(e).display), 'none');
   ok('buttons: first ›, last ‹', await p.$$eval('#r20be .r20be-dcol', cs => cs.map(c => [...c.querySelector('.r20be-drow').querySelectorAll('.r20be-go')].map(g => g.textContent).join(''))), ['›', '‹']);
-  ok('nav column badges', await p.$$eval('#r20be .r20be-ntree .r20be-nno', x => x.map(e => e.closest('.r20be-nn').querySelector('span').textContent + e.textContent)), ['우울, 몽환1', '로맨틱, 판타지2']);
   ok('crumb', await p.$eval('#r20be .r20be-crumb', e => e.textContent), '배경음악›나란히 보기');
   await p.click('#r20be .r20be-dseg button:text-is("3")'); await W();
   ok('three columns', (await cols()).length, 3);
@@ -69,8 +67,6 @@ const SHOT = process.env.SHOT;
   ok('drag to non-adjacent column', (await cols())[2], '잔잔한 일상:아침 카페,빗소리 피아노');
   await p.keyboard.down('Control'); await p.dragAndDrop(row(1, '요정의 숲'), '#r20be .r20be-dcol[data-c="0"] .r20be-dlist'); await p.keyboard.up('Control'); await W();
   ok('ctrl+drag copies', (await cols()).slice(0, 2), ['우울, 몽환:잊혀진 정원,요정의 숲', '로맨틱, 판타지:달빛 무도회,요정의 숲,별빛 왈츠']);
-  await p.dragAndDrop(row(1, '달빛 무도회'), '#r20be .r20be-ntree .r20be-nrow:has-text("전투") .r20be-nn'); await W();
-  ok('drag to nav playlist', (await cols())[1], '로맨틱, 판타지:요정의 숲,별빛 왈츠');
 
   // ── 오른쪽 클릭 · 폴더 고르기 ──
   await p.click(row(1, '별빛 왈츠'), { button: 'right' }); await W();
@@ -82,9 +78,9 @@ const SHOT = process.env.SHOT;
   ok('picker: separators are titles', await p.$$eval('#r20be .r20be-ctx:popover-open > *', xs => xs.map(x => x.matches('.aio-cap') ? '[' + x.textContent + ']' : x.matches('.sep') ? '-' : x.querySelector('span')?.textContent)),
     ['[3번 칸에 펼칠 폴더]', '재생목록 밖', '-', '[━ 분위기 ━]', '♪ 우울, 몽환  (1번 칸과 바꾸기)', '♪ 로맨틱, 판타지  (2번 칸과 바꾸기)', '♪ 잔잔한 일상', '[━ 전투 ━]', '♪ 전투']);
   await pick('♪ 전투');
-  ok('column 3 now 전투', (await cols())[2], '전투:칼날의 춤,달빛 무도회');
-  await p.click('#r20be .r20be-ntree .r20be-nrow:has-text("잔잔한 일상") .r20be-nn'); await W();
-  ok('nav click sets active column', (await cols())[2], '잔잔한 일상:아침 카페,빗소리 피아노,별빛 왈츠');
+  ok('column 3 now 전투', (await cols())[2], '전투:칼날의 춤');
+  await p.click('#r20be .r20be-dcol[data-c="2"] [data-pick]'); await W(); await pick('♪ 잔잔한 일상');      // v1.140: 왼쪽 나무 대신 칸의 폴더 고르기
+  ok('picker sets the column back', (await cols())[2], '잔잔한 일상:아침 카페,빗소리 피아노,별빛 왈츠');
 
   // ── 키보드 · 미리듣기 ──
   await p.click(row(0, '잊혀진 정원')); await p.keyboard.press('Space'); await W();
@@ -94,7 +90,7 @@ const SHOT = process.env.SHOT;
   await p.keyboard.press('Space'); await W();
   ok('space stops', await p.$eval('#r20be .r20be-now', e => e.textContent), '');
   await p.keyboard.press('Control+ArrowRight'); await W();
-  ok('ctrl+→ moves focused', (await cols())[1], '로맨틱, 판타지:요정의 숲,요정의 숲');
+  ok('ctrl+→ moves focused', (await cols())[1], '로맨틱, 판타지:달빛 무도회,요정의 숲,요정의 숲');
   await p.keyboard.press('Tab'); await W();
   ok('tab next column', await p.evaluate(() => document.activeElement.dataset.c), '1');
 
@@ -107,11 +103,11 @@ const SHOT = process.env.SHOT;
   await p.keyboard.press('Control+s'); await W(1500);
   const jb = JSON.parse(await p.evaluate(() => window.__jbSaved || '[]'));
   ok('saved jukebox', jb.map(x => typeof x === 'string' ? x : x.n + '[' + x.i.join(',') + ']'),
-    ['━ 분위기 ━[]', '우울, 몽환[t2]', '로맨틱, 판타지[t5,new8]', '잔잔한 일상[t6,t1,t3]', '━ 전투 ━[]', '전투[t7,t4]', 't8']);
+    ['━ 분위기 ━[]', '우울, 몽환[t2]', '로맨틱, 판타지[t4,t5,new8]', '잔잔한 일상[t6,t1,t3]', '━ 전투 ━[]', '전투[t7]', 't8']);
   ok('copies made as tracks', await p.evaluate(() => Jukebox.playlist.models.slice(8).map(m => m.get('title') + '/' + m.get('track_id'))), ['요정의 숲/t5']);
 
   // ── 저널도 같은 틀 ──
-  await p.click('#r20be .r20be-seg button:text-is("저널")'); await W(200);
+  await p.click('#r20be .r20be-tabs button:text-is("저널")'); await W(200);
   await p.click('#r20be .r20be-tree .r20be-row:has-text("1장")', { button: 'right' }); await W();
   await pick('⇆ 나란히 보기');
   ok('journal columns', await cols(), ['저널 맨 위:1장,2장', '1장:편지,고서']);
@@ -128,7 +124,7 @@ const SHOT = process.env.SHOT;
   ok('open item leaves side-by-side', [await p.$eval('#r20be', r => r.classList.contains('r20be-duomode')), await p.$eval('#r20be .r20be-crumb', e => e.textContent)], [false, '저널›1장']);
 
   // 다시 열어도 기억 (배경음악: 꺼 둔 채)
-  await p.click('#r20be .r20be-seg button:text-is("배경음악")'); await W(200);
+  await p.click('#r20be .r20be-tabs button:text-is("배경음악")'); await W(200);
   ok('bgm stays off', await p.$eval('#r20be', r => r.classList.contains('r20be-duomode')), false);
   await p.evaluate(() => { const r = document.getElementById('r20be'); r.style.width = '520px'; }); await W();
   await p.click('#r20be .r20be-addr button:text-is("⇆ 나란히")'); await W();

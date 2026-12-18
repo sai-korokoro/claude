@@ -42,7 +42,7 @@ const SHOT = process.env.SHOT;
   await p.keyboard.press('Control+KeyF'); await type('링크');
   console.log('링크 →', await names());
   await p.keyboard.press('Enter'); await p.waitForTimeout(300);
-  console.log('Enter → 일괄 편집기 탭:', await p.$eval('#r20be .r20be-seg button.on', b => b.textContent).catch(() => '(안 열림)'));
+  console.log('Enter → 일괄 편집기 탭:', await p.$eval('#r20be .r20be-tabs button.on', b => b.textContent).catch(() => '(안 열림)'));
   await p.evaluate(() => document.querySelector('#r20be [aria-label="닫기"]')?.click());
   await p.keyboard.press('Control+KeyF'); await type('>');
   console.log('> 명령만:', (await names()).split(' | ').length, '개 · 처음', (await names()).split(' | ').slice(0, 5).join(' | '));

@@ -39,7 +39,7 @@ const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" heig
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(500);
   await p.waitForSelector('#r20-bebtn'); await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
-  await p.click('#r20be .r20be-seg button:has-text("링크 점검")'); await p.waitForTimeout(200);
+  await p.click('#r20be .r20be-tabs button:has-text("링크 점검")'); await p.waitForTimeout(200);
   console.log('처음:', await p.$eval('#r20be .r20be-lk', e => e.innerText.replace(/\s+/g, ' ').slice(0, 120)));
   await p.click('#r20be .r20be-lk-top button'); await p.waitForFunction(() => /그림 주소 \d+개 ·/.test(document.querySelector('#r20be .r20be-lk-top')?.innerText || ''), null, { timeout: 30000 });
   const tree = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.map(r => (r.classList.contains('sel') ? '*' : '') + r.innerText.replace(/\s+/g, ' ').trim()).join(' | '));

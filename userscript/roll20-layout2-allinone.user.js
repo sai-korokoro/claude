@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.139.6
+// @version      1.140.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.139.6";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.140.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1538,6 +1538,12 @@ const AIO_PARTS_CSS = `
             & .aio-tabs > button { height:var(--aio-h-sm); margin:0; padding:0 9px; border:0; border-radius:var(--aio-r-sm); background:transparent; box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-md); line-height:1; white-space:nowrap; cursor:pointer; }
             & .aio-tabs > button:hover { color:var(--aio-ink); }
             & .aio-tabs > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { background:var(--aio-bg); color:var(--aio-ink); font-weight:700; box-shadow:var(--aio-shadow-sm); }
+            /* .page: 창 맨 위 브라우저 탭 모양 (고른 탭이 아래 내용과 이어짐 · 위 강조 띠) · 묶음 사이 .sep */
+            & .aio-tabs.page { display:flex; align-items:flex-end; gap:2px; padding:4px 8px 0; border-bottom:1px solid var(--aio-line); border-radius:0; background:var(--aio-bg-3); }
+            & .aio-tabs.page > button { position:relative; top:1px; flex:0 1 auto; min-width:0; height:var(--aio-h-lg); overflow:hidden; padding:0 14px; text-overflow:ellipsis; border:1px solid transparent; border-bottom:0; border-radius:var(--aio-r) var(--aio-r) 0 0; }
+            & .aio-tabs.page > button:hover { background:var(--aio-bg-4); }
+            & .aio-tabs.page > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { border-color:var(--aio-line); background:var(--aio-bg); box-shadow:inset 0 2px 0 var(--aio-accent); }
+            & .aio-tabs.page > .sep { flex:none; width:1px; height:16px; margin:0 6px 7px; background:var(--aio-line); }
             & .aio-th { flex:none; width:32px; height:32px; border-radius:var(--aio-r-sm); background:var(--aio-bg-3); object-fit:contain; }
             & .aio-th.sm { width:24px; height:24px; }
             & .aio-th.lg { width:44px; height:44px; }
@@ -1585,7 +1591,7 @@ const AIO_PARTS_CSS = `
         }
 `;
 // 색 · 모서리 · 크기 이름표 — 강조색은 Roll20 핫핑크(Roll20 자체 팔레트 값). 바꿀 땐 여기만. 편집기(CORE_CSS)와 채팅 아카이브 페이지(로그 백업)가 같이 쓴다
-const AIO_TOKENS = `:root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-scrim-soft:rgba(0,0,0,0.35); --aio-scroll:rgba(128,128,128,0.45); --aio-scroll-hover:rgba(128,128,128,0.75); --aio-hl:#ffe14d; --aio-ic-folder:#b7791f; --aio-ic-group:#7c3aed; --aio-ic-doc:#4b5563; --aio-ic-char:#1867c7; --aio-ic-media:#0f766e; --aio-ic-table:#8a6d2b; --aio-ic-macro:#be185d; --aio-ic-deck:#7c3a7c; --aio-ic-layer:#64748b; --aio-ic-page:#0e7490; --aio-hit:#fff3a8; --aio-hit-cur:#ffb347; --aio-code-bg:#1e1e22; --aio-code-ink:#ddd; --aio-code-k:#ff9ad5; --aio-code-a:#7ee2a8; --aio-code-w-bg:#5a3a10; --aio-code-w:#ffd28a; --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-mark-b:inset 0 -2px 0 var(--aio-accent); --aio-mark-soft:inset 3px 0 0 var(--aio-accent-mid); --aio-edge:inset 0 0 0 1px rgba(0,0,0,0.06); --aio-shadow-side:-6px 0 18px rgba(0,0,0,0.22); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }`;
+const AIO_TOKENS = `:root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-scrim-soft:rgba(0,0,0,0.35); --aio-scroll:rgba(128,128,128,0.45); --aio-scroll-hover:rgba(128,128,128,0.75); --aio-hl:#ffe14d; --aio-ic-folder:#b7791f; --aio-ic-group:#7c3aed; --aio-ic-doc:#4b5563; --aio-ic-char:#1867c7; --aio-ic-media:#0f766e; --aio-ic-table:#8a6d2b; --aio-ic-macro:#be185d; --aio-ic-deck:#7c3a7c; --aio-ic-layer:#64748b; --aio-ic-page:#0e7490; --aio-hit:#fff3a8; --aio-hit-cur:#ffb347; --aio-code-bg:#1e1e22; --aio-code-ink:#ddd; --aio-code-k:#ff9ad5; --aio-code-a:#7ee2a8; --aio-code-w-bg:#5a3a10; --aio-code-w:#ffd28a; --aio-code-tag:#0b5cad; --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-mark-b:inset 0 -2px 0 var(--aio-accent); --aio-mark-soft:inset 3px 0 0 var(--aio-accent-mid); --aio-edge:inset 0 0 0 1px rgba(0,0,0,0.06); --aio-shadow-side:-6px 0 18px rgba(0,0,0,0.22); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }`;
 const CORE_CSS = `
         ${AIO_TOKENS}
         /* 누구나 읽고 쓸 수 있게 (UX 원칙 5): 키보드로 옮길 때 어디인지 늘 보이게 · '움직임 줄이기'면 미끄러짐 끔 */
@@ -10875,6 +10881,7 @@ const quickFind = (() => {
     // 📌 로 열어 둔 동안엔 닫지 않고 입력칸으로 (이미 입력칸이면 닫기)
     document.addEventListener("keydown", e => {
         if (!btnVisible.qfind || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.code !== "KeyF") return;
+        if (e.target.closest?.(".r20be-hx")) return;          // 일괄 편집기 HTML 편집기 안에서는 그 편집기의 찾기
         e.preventDefault(); e.stopPropagation();
         if (!isOpen()) return open();
         if (keepOpen() && document.activeElement !== inp) { box.classList.remove("aio-min"); inp.focus(); inp.select(); }
@@ -12475,11 +12482,9 @@ const bulkEditor = (() => {
     const RICH_RE = /<(?!\/?(?:p|br|div|span)\b)[a-z]/i;
     // 서식 편집: Roll20 핸드아웃 편집기와 같은 Summernote (Roll20 이 이미 불러 둔 jQuery 플러그인을 빌려 쓴다)
     const hasNote = () => typeof window.jQuery?.fn?.summernote === "function";
-    // 편집 방식 rich(서식) · text(글자) · html — 마지막에 고른 방식으로 연다. rich · html 은 n.cur 에 HTML 을 둔다
-    const docMode = () => { const m = aioPref.get("r20be_doc_mode") || "rich"; return m === "rich" && !hasNote() ? "text" : m; };
-    // 표가 있는 내용은 '파트'(표 칸의 글자만 고치기)로 연다
-    const TABLE_RE = /<table[\s>]/i;
-    const initMode = (n, k) => { n.mode[k] = TABLE_RE.test(n.raw[k] || "") ? "part" : docMode(); n.htmlMode[k] = n.mode[k] !== "text"; };
+    // 편집 방식 rich(서식) · html 둘 — 마지막에 고른 방식으로 연다 (v1.140: 파트 · 글자 방식 걷음 — 예전에 고른 것은 서식으로). n.cur 에는 늘 HTML
+    const docMode = () => aioPref.get("r20be_doc_mode") === "html" || !hasNote() ? "html" : "rich";
+    const initMode = (n, k) => { n.mode[k] = docMode(); n.htmlMode[k] = true; };
     // ㊙ 비밀 표시: 이름 뒤 ' ㊙️' (공개 · 비밀 짝이 이름순으로 붙어 있게). 손으로 넣던 (㊙️비밀) · ㊙ · [비밀] 도 알아보고 같은 모양으로
     const SECRET_RE = /\s*(?:\(\s*㊙\uFE0F?\s*비밀\s*\)|\[\s*비밀\s*\]|㊙\uFE0F?)\s*/g;
     const isSecret = s => new RegExp(SECRET_RE.source).test(s || "");
@@ -13025,7 +13030,7 @@ const bulkEditor = (() => {
         } else ui.tree.innerHTML = lh + rows.map(rowHtml).join("");
         if (hadFocus) (t.sel && rowEl(t.sel)?.querySelector('[data-act="pick"]') || ui.tree).focus({ preventScroll: true });
         updateBar();
-        renderNav();
+        renderFav();
     };
     const refreshRow = n => {
         const r = rowEl(n.id), t = cur(), flat = isFlat(t) || (isEx(t) && !!t.q.trim());
@@ -13322,7 +13327,7 @@ const bulkEditor = (() => {
     const setShareSel = (v, list) => { const t = cur(); list = (list || selNodes(t)).filter(n => !n.kids); act("보이는 사람", () => list.forEach(n => setField(n, "share", v)), `${list.length}개: ${shareText(v)}`); };
     const setSecretSel = (on, list) => { const t = cur(); list = (list || selNodes(t)).filter(n => !n.kids); act(on ? "㊙ 비밀 넣기" : "㊙ 비밀 빼기", () => list.forEach(n => setField(n, "name", secretName(n.cur.name, on))), `${list.length}개 ${on ? "㊙ 넣음" : "㊙ 뺌"}`); };
 
-    // ── 즐겨찾기: 저널 폴더 (방마다 기억) — 왼쪽 탐색 칸 맨 위 ──
+    // ── 즐겨찾기: 저널 폴더 (방마다 기억) — 주소 줄 ☆(지금 폴더 넣고 빼기) · ▾(목록) ──
     const favKey = () => "r20be_fav_" + (window.campaign_id || "");
     const favs = () => { try { const v = JSON.parse(aioPref.get(favKey()) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
     const isFav = id => favs().includes(id);
@@ -13330,7 +13335,7 @@ const bulkEditor = (() => {
         const l = favs().filter(x => x !== id);
         if (on) l.push(id);
         aioPref.set(favKey(), JSON.stringify(l));
-        renderNav();
+        renderFav();
         setStatus(on ? "즐겨찾기에 넣었어요" : "즐겨찾기에서 뺐어요", "ok");
     };
     // 저널을 아직 안 읽었어도 이름을 보이게 Roll20 폴더 구조에서 찾는다
@@ -13420,7 +13425,7 @@ const bulkEditor = (() => {
         }).join("");
         if (had) (ui.duo.querySelector(`.r20be-dcol[data-c="${d.act}"] .r20be-drow.foc`)?.closest(".r20be-dlist") || ui.duo.querySelector(`.r20be-dlist[data-c="${d.act}"]`))?.focus({ preventScroll: true });
         ui.duo.querySelector(".r20be-drow.foc")?.scrollIntoView({ block: "nearest" });
-        updateBar(); renderNav();
+        updateBar(); renderFav();
     };
     const duoList = (t, c) => { const f = colNode(t, c); return f ? f.kids : t.roots; };
     // 줄의 단추 · 메뉴: 고른 줄이면 그 칸에서 고른 것 모두, 아니면 그 줄만
@@ -13498,7 +13503,7 @@ const bulkEditor = (() => {
             { l: "삭제", k: "Del", f: () => delSel(list), bad: true, dis: !mv }]);
     };
 
-    // ── 오른쪽 클릭 메뉴 (저널) — 빈 곳 · 폴더 · 항목 · 여러 개 · 왼쪽 폴더 나무 · 즐겨찾기 ──
+    // ── 오른쪽 클릭 메뉴 (저널) — 빈 곳 · 폴더 · 항목 · 여러 개 ──
     // 항목: { l: 글, f: 할 일, k: 단축키 글, sub: [하위], dis, bad } · "-" 줄 · { t: 제목 }
     // popover(auto): 바깥 누르기 · Esc 로 닫힘 · 맨 위 층. ↑↓ Enter → ← 로도
     const ctxShow = (x, y, items) => {
@@ -13632,15 +13637,14 @@ const bulkEditor = (() => {
     };
     // 줄을 오른쪽 클릭: 안 고른 줄이면 그것만 고르고, 고른 줄이면 고른 것 그대로 (탐색기처럼)
     // nav: 왼쪽 나무 · 즐겨찾기의 폴더 — 고른 것은 그대로 두고 그 폴더만
-    const ctxOpen = (x, y, n, nav) => {
+    const ctxOpen = (x, y, n) => {
         const t = cur();
         if (!isEx(t) && !isFlatEx(t)) return;
-        if (nav) return ctxShow(x, y, ctxItems(t, n, [n]));
         if (n && !selIds(t).includes(n.id)) { t.checked.clear(); t.lastCheck = n.id; select(n.id); renderTree(); }
         if (!n && (t.sel || t.checked.size)) { t.sel = null; t.checked.clear(); t.edit = null; renderTree(); renderPane(); }
         ctxShow(x, y, ctxItems(t, n, n ? selNodes(t) : []));
     };
-    // F2 · 메뉴의 이름 바꾸기: 목록에 줄이 있으면 그 자리에서, 없으면(왼쪽 나무의 폴더 등) 오른쪽 이름 칸으로
+    // F2 · 메뉴의 이름 바꾸기: 목록에 줄이 있으면 그 자리에서, 없으면 오른쪽 이름 칸으로
     const renameNode = n => {
         const row = rowEl(n.id);
         if (row && !n.deleted) return startRename(row, n);
@@ -13706,16 +13710,8 @@ const bulkEditor = (() => {
             n.deleted ? "삭제 취소" : n.kids ? `${KIND_NAME[n.kind]} 삭제` : "삭제"));
 
     const setMode = async (n, k, m) => {
-        const on = m !== "text", edited = n.changed.has(k);
-        if (!on && n.htmlMode[k] && edited && RICH_RE.test(n.cur[k])
-            && !(await aioAsk({ title: "글자로 바꾸기", msg: "글자로 바꾸면 고친 내용의 서식(굵게 · 표 · 그림 등)이 사라집니다. 계속할까요?", ok: "글자로 바꾸기", danger: true }))) return false;
-        if (on !== !!n.htmlMode[k]) {
-            const v = on ? (edited ? textToHtml(n.cur[k]) : n.raw[k]) : (edited ? htmlToText(n.cur[k]) : n.origText[k]);
-            n.htmlMode[k] = on;
-            setField(n, k, v);
-        }
         n.mode[k] = m;
-        if (m !== "part") aioPref.set("r20be_doc_mode", m);     // 파트는 표가 있을 때만 저절로
+        aioPref.set("r20be_doc_mode", m);
         return true;
     };
     // 지금 떠 있는 서식 편집기. 오른쪽 칸을 다시 그리기 전에 내용을 받아 두고 치운다
@@ -13751,59 +13747,6 @@ const bulkEditor = (() => {
             try { jq(b).tooltip("destroy"); } catch (e) { /* 말풍선이 없는 판 */ }
             b.title = b.dataset.originalTitle;
         });
-    };
-    // ── 파트 편집: 맨 안쪽 표 칸(td · th)마다 글자만 고친다. 표 모양 · 그림 · 칸의 서식은 그대로 ──
-    // 칸에만 contenteditable 을 켜고, 고칠 때마다 표시용 속성을 뺀 HTML 로 저장값을 바꾼다
-    const PART_NAME = { title: "제목", subtitle: "부제", body: "본문", header: "머리", footer: "꼬리" };
-    const partPane = (n, k) => {
-        const stage = el("div", { class: "r20be-stage" });
-        stage.innerHTML = n.cur[k] ?? "";
-        const cells = [...stage.querySelectorAll("td, th")].filter(c => !c.querySelector("td, th") && c.textContent.trim());
-        if (!cells.length) return el("p", { class: "r20be-empty aio-empty" }, "글자가 든 표 칸이 없어요 — 위의 [서식] 으로 편집하세요");
-        const names = cells.map(c => PART_NAME[c.closest("[data-handout-part]")?.getAttribute("data-handout-part")] || "");
-        const seen = {};
-        // 목록 미리보기: 줄바꿈은 띄어쓰기로
-        const textOf = c => { const x = c.cloneNode(true); x.querySelectorAll("br").forEach(b => b.replaceWith(" ")); return x.textContent.replace(/\s+/g, " ").trim(); };
-        const items = cells.map((c, i) => {
-            const base = names[i], dup = base && names.filter(x => x === base).length > 1;
-            const lb = !base ? `칸 ${i + 1}` : dup ? `${base} ${(seen[base] = (seen[base] || 0) + 1)}` : base;
-            c.setAttribute("contenteditable", "true");
-            c.setAttribute("data-r20be-part", String(i));
-            c.setAttribute("data-r20be-lb", lb);
-            const prev = el("span", {}, textOf(c));
-            const row = el("button", { type: "button", class: "aio-row", role: "listitem", onclick: () => { c.focus(); c.scrollIntoView({ block: "nearest" }); } }, el("b", {}, lb), prev);
-            return { c, prev, row };
-        });
-        const serialize = () => {
-            const copy = stage.cloneNode(true);
-            copy.querySelectorAll("[data-r20be-part]").forEach(x => ["contenteditable", "data-r20be-part", "data-r20be-lb"].forEach(a => x.removeAttribute(a)));
-            return copy.innerHTML;
-        };
-        const partOf = e => e.target.closest?.("[data-r20be-part]") || e.target.parentElement?.closest("[data-r20be-part]");
-        stage.addEventListener("input", e => {
-            setField(n, k, serialize()); refreshRow(n);
-            const it = items[partOf(e)?.getAttribute("data-r20be-part")];
-            if (it) it.prev.textContent = textOf(it.c);
-        });
-        // 붙여넣기는 글자만 (줄은 줄바꿈으로), Enter 도 줄바꿈 — 칸 안에 새 단락 · 표가 생기지 않게
-        stage.addEventListener("paste", e => {
-            if (!partOf(e)) return;
-            e.preventDefault();
-            (e.clipboardData?.getData("text/plain") || "").split(/\r?\n/).forEach((line, i) => {
-                if (i) document.execCommand("insertLineBreak");
-                if (line) document.execCommand("insertText", false, line);
-            });
-        });
-        stage.addEventListener("keydown", e => { if (e.key === "Enter" && partOf(e)) { e.preventDefault(); document.execCommand("insertLineBreak"); } });
-        stage.addEventListener("drop", e => e.preventDefault());
-        stage.addEventListener("focusin", e => { const p = partOf(e); items.forEach(it => it.row.classList.toggle("on", it.c === p)); });
-        // 넓으면 오른쪽에 파트 목록, 좁으면 위에 작은 단추줄로 (칸 폭 기준 — 컨테이너 쿼리)
-        return el("div", { class: "r20be-part" }, el("div", { class: "r20be-pin" },
-            el("div", { class: "r20be-pside" },
-                el("div", { class: "r20be-phd" }, "이 내용의 파트 · Tab: 다음 칸"),
-                el("div", { class: "r20be-plist", role: "list" }, items.map(it => it.row)),
-                el("p", { class: "r20be-note" }, "점선 칸의 글자만 바뀌고 표 · 그림 · 서식은 그대로 · 붙여넣기는 글자만 · Enter: 줄바꿈")),
-            stage));
     };
     // ◀ 이전 · 다음 ▶ : 목록에 보이는 순서대로 핸드아웃 · 캐릭터만 (Alt+↑/↓)
     const stepDoc = d => {
@@ -13867,36 +13810,235 @@ const bulkEditor = (() => {
                         onclick: () => { t.ctab = key; renderPane(); } }, label))),
             body);
     };
+    // ── HTML 편집기 (v1.140): 글칸(textarea) 위에 색 입힌 층(pre)을 겹친다 — 입력 · 한글 조합 · Ctrl+Z 는 브라우저 글칸 그대로 ──
+    // 색 · 줄 번호 · 지금 줄 · 줄 바꿈 · [줄 정리] · Ctrl+F 찾기 · Tab 들여쓰기 · 미리보기 나란히 (줄 바꿈 · 미리보기 켜고 끄기는 기억)
+    const HX_VOID = new Set("area base br col embed hr img input link meta param source track wbr".split(" "));
+    const HX_BLOCK = new Set(("address article aside blockquote caption center colgroup dd details dialog div dl dt fieldset figcaption figure footer form "
+        + "h1 h2 h3 h4 h5 h6 header hgroup hr li main nav ol p pre section summary table tbody td tfoot th thead tr ul").split(" "));
+    // 태그는 따옴표 안의 > 를 건너뛴다. 치는 중이라 덜 닫힌 태그도 색은 입힌다
+    const HX_RE = /<!--[\s\S]*?(?:-->|$)|<(\/?)([A-Za-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)(>?)|&#?\w+;/g;
+    // [글, 종류] 조각: t 태그 이름 · a 속성 · v 값 · p 꺾쇠 · = · c 주석 · e &이름;
+    const hxTokens = src => {
+        const out = [];
+        let i = 0;
+        for (const m of src.matchAll(HX_RE)) {
+            if (m.index > i) out.push([src.slice(i, m.index), ""]);
+            i = m.index + m[0].length;
+            if (m[0].startsWith("<!--")) { out.push([m[0], "c"]); continue; }
+            if (m[0][0] === "&") { out.push([m[0], "e"]); continue; }
+            out.push(["<" + m[1], "p"], [m[2], "t"]);
+            let eq = false;
+            for (const a of m[3].matchAll(/\s+|"[^"]*"|'[^']*'|=|\/|[^\s"'=\/]+/g)) {
+                const s = a[0], k = /^\s/.test(s) ? "" : s === "=" || s === "/" ? "p" : /^["']/.test(s) || eq ? "v" : "a";
+                out.push([s, k]);
+                if (k) eq = s === "=";
+            }
+            if (m[4]) out.push([m[4], "p"]);
+        }
+        if (i < src.length) out.push([src.slice(i), ""]);
+        return out;
+    };
+    // 줄마다 HTML (찾은 곳은 <mark>, 지금 찾은 곳은 .on)
+    const hxLines = (src, marks, on) => {
+        const lines = [""];
+        let pos = 0, mi = 0;
+        const emit = (s, k, mk) => s.split("\n").forEach((piece, j) => {
+            if (j) lines.push("");
+            if (!piece) return;
+            let h = esc(piece);
+            if (k) h = `<span class="${k}">${h}</span>`;
+            if (mk) h = `<mark${mk === 2 ? ' class="on"' : ""}>${h}</mark>`;
+            lines[lines.length - 1] += h;
+        });
+        for (const [s, k] of hxTokens(src)) {
+            let a = 0;
+            while (a < s.length) {
+                const at = pos + a;
+                while (mi < marks.length && marks[mi][1] <= at) mi++;
+                const m = marks[mi], inM = m && m[0] <= at;
+                const b = Math.min(s.length, (inM ? m[1] : m ? m[0] : Infinity) - pos);
+                emit(s.slice(a, b), k, inM ? (mi === on ? 2 : 1) : 0);
+                a = b;
+            }
+            pos += s.length;
+        }
+        return lines;
+    };
+    // [줄 정리]: 블록 태그마다 한 줄 + 들여쓰기, 블록 안이 글뿐이면 한 줄로 · <br> 뒤 줄바꿈.
+    // 화면에 안 보이는 공백(블록 앞뒤 · 줄 맨 앞)만 바꾼다. <pre> · white-space:pre 인 칸은 손대지 않는다
+    const hxFormat = src => {
+        const root = { kids: [] }, stack = [root];
+        let i = 0;
+        for (const m of src.matchAll(/<!--[\s\S]*?-->|<(\/?)([A-Za-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g)) {
+            const top = stack[stack.length - 1];
+            if (m.index > i) top.kids.push(src.slice(i, m.index));
+            i = m.index + m[0].length;
+            const name = (m[2] || "").toLowerCase();
+            if (!name) { top.kids.push(m[0]); continue; }
+            if (m[1]) {
+                const at = stack.map(x => x.name).lastIndexOf(name);
+                if (at > 0) { stack[at].close = m[0]; stack[at].end = i; stack.length = at; }
+                else top.kids.push(m[0]);          // 짝 없는 닫는 태그는 글처럼 그대로
+                continue;
+            }
+            const node = { name, open: m[0], close: "", kids: [], start: m.index, raw: name === "pre" || /white-space\s*:\s*pre/i.test(m[3]) };
+            top.kids.push(node);
+            if (!HX_VOID.has(name) && !/\/\s*$/.test(m[3])) stack.push(node);
+        }
+        if (i < src.length) stack[stack.length - 1].kids.push(src.slice(i));
+        const isBlock = x => typeof x === "object" && HX_BLOCK.has(x.name);
+        const inl = x => typeof x === "string" ? x : x.raw && x.end ? src.slice(x.start, x.end) : x.open + x.kids.map(inl).join("") + x.close;
+        const brk = (s, pad) => s.replace(/(<br\s*\/?>)\s*(?=\S)/gi, "$1\n" + pad);
+        const lines = [];
+        const run = (parts, pad) => { const s = parts.map(inl).join("").trim(); if (s) lines.push(pad + brk(s, pad)); };
+        const kidsOut = (kids, pad) => {
+            let buf = [];
+            kids.forEach(k => { if (!isBlock(k)) return buf.push(k); run(buf, pad); buf = []; block(k, pad); });
+            run(buf, pad);
+        };
+        const block = (n, pad) => {
+            if (n.raw && n.end) return lines.push(pad + src.slice(n.start, n.end));
+            if (!n.kids.some(isBlock)) return lines.push(pad + n.open + brk(n.kids.map(inl).join("").trim(), pad + "  ") + n.close);
+            lines.push(pad + n.open);
+            kidsOut(n.kids, pad + "  ");
+            if (n.close) lines.push(pad + n.close);
+        };
+        kidsOut(root.kids, "");
+        return lines.join("\n");
+    };
+    const hxEdit = (value, onChange, label) => {
+        const wrapOn = () => aioPref.on("r20be_hx_wrap"), pvOn = () => aioPref.on("r20be_hx_pv");
+        const ta = el("textarea", { class: "r20be-ta r20be-hxta", spellcheck: "false", autocomplete: "off", "aria-label": label + " (HTML)" });
+        ta.value = value;
+        const hl = el("pre", { class: "r20be-hxhl", "aria-hidden": "true" });
+        const code = el("div", { class: "r20be-hxcode" }, el("div", { class: "r20be-hxin" }, hl, ta));
+        const pv = el("iframe", { class: "r20be-pvf r20be-hxpv", title: "미리보기" });
+        pv.setAttribute("sandbox", "");
+        const pos = el("span", { class: "r20be-hxpos", "aria-live": "off" });
+        const fq = el("input", { class: "aio-in sm", type: "search", placeholder: "찾기", "aria-label": "HTML 안에서 찾기" });
+        const fn = el("span", { class: "r20be-note" });
+        const find = el("div", { class: "r20be-hxfind", hidden: true }, fq, fn,
+            el("button", { type: "button", class: "aio-ib", "aria-label": "이전 (Shift+Enter)", title: "이전 (Shift+Enter)", onclick: () => step(-1) }, "↑"),
+            el("button", { type: "button", class: "aio-ib", "aria-label": "다음 (Enter)", title: "다음 (Enter)", onclick: () => step(1) }, "↓"),
+            el("button", { type: "button", class: "aio-ib", "aria-label": "찾기 닫기 (Esc)", title: "닫기 (Esc)", onclick: () => findOff() }, "✕"));
+        const root = el("div", { class: "r20be-hx" + (wrapOn() ? " wrap" : "") + (pvOn() ? " pv" : "") }, find, el("div", { class: "r20be-hxsplit" }, code, pv));
+        // 단추줄은 내용 · GM 노트 탭 줄 오른쪽에 (부른 쪽이 붙인다)
+        const tog = (key, cls, b) => { const on = !aioPref.on(key); aioPref.set(key, String(on)); root.classList.toggle(cls, on); b.setAttribute("aria-pressed", String(on)); if (cls === "pv" && on) preview(true); };
+        const bWrap = el("button", { type: "button", class: "aio-chip", "aria-pressed": String(wrapOn()), title: "긴 줄을 칸 폭에서 접어 보이기", onclick: () => tog("r20be_hx_wrap", "wrap", bWrap) }, "↵ 줄 바꿈");
+        const bPv = el("button", { type: "button", class: "aio-chip", "aria-pressed": String(pvOn()), title: "옆에 미리보기 (고치면 0.3초 뒤에 바뀜)", onclick: () => tog("r20be_hx_pv", "pv", bPv) }, "◫ 미리보기");
+        const bar = el("span", { class: "r20be-hxbar", role: "toolbar", "aria-label": "HTML 편집" }, pos,
+            el("button", { type: "button", class: "aio-chip", title: "블록 태그마다 한 줄 · 들여쓰기 (화면 모양은 그대로 · Ctrl+Z 로 되돌림)", onclick: () => tidy() }, "⇤ 줄 정리"),
+            bWrap, el("button", { type: "button", class: "aio-chip", title: "찾기 (Ctrl+F)", onclick: () => findOn() }, "🔍 찾기"), bPv);
+        let marks = [], on = -1, line = -1, raf = 0, pvT = 0;
+        const paint = () => {
+            raf = 0;
+            const ls = hxLines(ta.value, marks, on);
+            code.firstChild.style.setProperty("--g", String(String(ls.length).length));       // 줄 번호 자리 (글자 수)
+            hl.innerHTML = ls.map(l => `<div class="l">${l || "<br>"}</div>`).join("");
+            line = -1; cursor();
+        };
+        const repaint = () => { if (!raf) raf = requestAnimationFrame(paint); };
+        // 지금 줄 · 줄 · 칸 표시
+        const cursor = () => {
+            const before = ta.value.slice(0, ta.selectionStart), n = before.split("\n").length - 1;
+            pos.textContent = `줄 ${n + 1} · 칸 ${before.length - before.lastIndexOf("\n")}`;
+            if (n === line) return;
+            hl.children[line]?.classList.remove("cur");
+            hl.children[n]?.classList.add("cur");
+            line = n;
+        };
+        const preview = now => { clearTimeout(pvT); if (!root.classList.contains("pv")) return; pvT = setTimeout(() => { pv.srcdoc = pvDoc(ta.value); }, now ? 0 : 300); };
+        // 바꾼 글은 브라우저 되돌리기 목록에 남게 insertText 로 넣는다
+        const put = (s, a, b, selA, selB) => {
+            ta.focus(); ta.setSelectionRange(a, b);
+            if (!document.execCommand("insertText", false, s)) ta.setRangeText(s, a, b, "end");
+            if (selA != null) ta.setSelectionRange(selA, selB);
+            changed();
+        };
+        const changed = () => { onChange(ta.value); if (marks.length || !find.hidden) search(false); repaint(); preview(); };
+        const tidy = () => {
+            const out = hxFormat(ta.value);
+            if (out === ta.value) return aioToast("이미 정리돼 있어요", { kind: "info" });
+            put(out, 0, ta.value.length, 0, 0);
+            code.scrollTop = 0;
+            aioToast("줄을 정리했어요 — Ctrl+Z 로 되돌려요", { kind: "ok" });
+        };
+        // 찾기: 대소문자 가리지 않음 · Enter 다음 · Shift+Enter 이전 · Esc 닫고 글칸의 그 자리로
+        const search = keep => {
+            const q = fq.value.toLowerCase(), s = ta.value.toLowerCase();
+            marks = [];
+            if (q) for (let k = s.indexOf(q); k >= 0 && marks.length < 2000; k = s.indexOf(q, k + q.length)) marks.push([k, k + q.length]);
+            if (!keep || on >= marks.length) on = marks.length ? Math.max(0, marks.findIndex(m => m[0] >= ta.selectionStart)) : -1;
+            fn.textContent = q ? (marks.length ? `${on + 1} / ${marks.length}` : "없음") : "";
+        };
+        const show = () => {
+            paint();
+            const m = hl.querySelector("mark.on");
+            if (m) code.scrollTop = Math.max(0, m.offsetTop - code.clientHeight / 2);
+        };
+        const step = d => { if (!marks.length) return; on = (on + d + marks.length) % marks.length; fn.textContent = `${on + 1} / ${marks.length}`; show(); };
+        const findOn = () => {
+            find.hidden = false;
+            const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+            if (sel && !sel.includes("\n")) fq.value = sel;
+            fq.focus(); fq.select();
+            search(false); show();
+        };
+        const findOff = () => {
+            const m = marks[on];
+            find.hidden = true; marks = []; on = -1; fn.textContent = "";
+            paint(); ta.focus();
+            if (m) ta.setSelectionRange(m[0], m[1]);
+        };
+        fq.addEventListener("input", () => { search(false); show(); });
+        fq.addEventListener("keydown", e => {
+            e.stopPropagation();
+            if (e.key === "Enter") { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+            else if (e.key === "Escape") { e.preventDefault(); findOff(); }
+        });
+        // Tab 들여쓰기 (여러 줄을 골랐으면 그 줄들 · Shift+Tab 내어쓰기). Esc 를 누른 바로 뒤 Tab 은 다음 칸으로 (키보드로 빠져나가기)
+        let tabOut = false;
+        ta.addEventListener("keydown", e => {
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === "KeyF") { e.preventDefault(); e.stopPropagation(); return findOn(); }
+            if (e.key === "Escape") { tabOut = true; return; }
+            if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey || tabOut) { tabOut = false; return; }       // audit-ok: Tab 가두기 아님 — 들여쓰기 (Esc 뒤 Tab 은 빠져나감)
+            e.preventDefault();
+            const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+            if (a === b && !e.shiftKey) return put("  ", a, b, a + 2, a + 2);
+            const ls = v.lastIndexOf("\n", a - 1) + 1, le = b > a && v[b - 1] === "\n" ? b - 1 : (v.indexOf("\n", b) + 1 || v.length + 1) - 1;
+            const blk = v.slice(ls, le).split("\n").map(l => e.shiftKey ? l.replace(/^ {1,2}/, "") : "  " + l).join("\n");
+            put(blk, ls, le, ls, ls + blk.length);
+        });
+        ta.addEventListener("input", changed);
+        ["keyup", "click", "focus"].forEach(t => ta.addEventListener(t, cursor));
+        paint(); preview(true);
+        return { root, bar };
+    };
     const docPane = n => {
         const t = cur(), k = t.ctab, ready = n.loaded && !n.dupOf && !n.loadError;
-        const mode = ready ? n.mode[k] || (n.htmlMode[k] ? "html" : "text") : null;
-        const hasTable = ready && TABLE_RE.test((n.htmlMode[k] ? n.cur[k] : n.raw[k]) || "");
-        const modes = [["part", "파트"], ["rich", "서식"], ["text", "글자"], ["html", "HTML"]].filter(([m]) => m === "part" ? hasTable : m !== "rich" || hasNote());
-        const ed = el("div", { class: "r20be-ed" + (mode === "rich" ? " rich" : mode === "part" ? " part" : "") },
+        const mode = ready ? (n.mode[k] === "rich" && hasNote() ? "rich" : "html") : null;
+        const modes = [["rich", "서식"], ["html", "HTML"]].filter(([m]) => m !== "rich" || hasNote());
+        const hx = mode === "html" ? hxEdit(n.cur[k] ?? "", v => { setField(n, k, v); refreshRow(n); }, k === "gm" ? "GM 노트" : n.kind === "char" ? "소개" : "내용") : null;
+        const ed = el("div", { class: "r20be-ed" + (mode === "rich" ? " rich" : mode === "html" ? " html" : "") }, el("div", { class: "r20be-edh" },
             el("div", { class: "r20be-ctabs aio-tabs", role: "tablist" },
                 [["notes", n.kind === "char" ? "소개" : "내용"], ["gm", "GM 노트"]].map(([key, label]) =>
                     el("button", { type: "button", role: "tab", "aria-selected": String(k === key), class: "r20be-ctab" + (k === key ? " on" : ""),
                         onclick: () => { t.ctab = key; renderPane(); } }, label)),
                 ready ? el("span", { class: "r20be-mode aio-seg", role: "radiogroup", "aria-label": "편집 방식" }, modes.map(([m, label]) =>
                     el("button", { type: "button", role: "radio", "aria-checked": String(m === mode),
-                        onclick: async () => { if (m === mode) return; noteFlush(); if (await setMode(n, k, m)) renderPane(); } }, label))) : null));
+                        onclick: async () => { if (m === mode) return; noteFlush(); if (await setMode(n, k, m)) renderPane(); } }, label))) : null),
+            hx ? hx.bar : null));
         if (n.dupOf) ed.append(el("p", { class: "r20be-empty aio-empty" }, "저장하면 원본 내용이 그대로 복사됩니다"));
         else if (n.loadError) ed.append(el("p", { class: "r20be-empty aio-empty" }, "내용을 불러오지 못했습니다 ",
             el("button", { type: "button", class: "aio-btn r20be-sec", onclick: () => { n.loadError = false; renderPane(); } }, "다시 시도")));
         else if (!n.loaded) { ed.append(el("p", { class: "r20be-empty aio-empty" }, "불러오는 중…")); if (!n.loading) loadContent(n); }
-        else if (mode === "part") ed.append(partPane(n, k));
         else if (mode === "rich") {
             const host = el("div", { class: "r20be-rte" });
             host.innerHTML = n.cur[k] ?? "";        // Summernote 가 이 안의 HTML 로 시작한다 (renderPane 이 붙인 뒤 noteOn)
             host._doc = { n, k };
             ed.append(host);
         }
-        else {
-            if (n.rich[k] && mode === "text") ed.append(el("div", { class: "r20be-warn" }, "서식(굵게·이미지 등)이 있는 내용입니다. 글자로 고치면 서식이 사라집니다. 위의 [서식] · [HTML] 로 편집하세요."));
-            ed.append(el("textarea", { class: "r20be-ta" + (n.htmlMode[k] ? " mono" : ""), value: n.cur[k] ?? "", spellcheck: "false",
-                "aria-label": k === "gm" ? "GM 노트" : n.kind === "char" ? "소개" : "내용",
-                oninput: e => { setField(n, k, e.target.value); refreshRow(n); } }));
-        }
+        else ed.append(hx.root);
         // 머리줄: ◀ 이전 · 다음 ▶ · 크게 · 아틀리에
         const head = paneHead(n), wide = ui.root.classList.contains("r20be-wide"), secret = isSecret(n.cur.name);
         head.querySelector(".r20be-flex").after(
@@ -16662,41 +16804,22 @@ const bulkEditor = (() => {
         reload();
         setStatus("변경을 모두 되돌렸습니다", "ok");
     };
-    // ☰ 탐색 칸: 넓은 창에서는 접기 · 펴기를 기억, 좁은 창(640px 아래)은 기본 접힘이라 그때만 잠깐 편다
-    const toggleNav = () => {
-        const shown = getComputedStyle(ui.nav).display !== "none", c = ui.root.classList;
-        if (ui.root.offsetWidth >= 640) { c.toggle("r20be-navoff", shown); c.remove("r20be-navon"); aioPref.set("r20be_nav", shown ? "0" : "1"); }
-        else { c.toggle("r20be-navon", !shown); if (!shown) c.remove("r20be-navoff"); }
+    // 주소 줄 즐겨찾기: ☆ = 지금 폴더 넣고 빼기 (저널 폴더 안에서만) · ▾ = 목록 (없어진 폴더는 안 보임)
+    const favList = () => favs().map(id => [id, jFolderName(id)]).filter(([, nm]) => nm != null);
+    const renderFav = () => {
+        if (!ui?.favBtn) return;
+        const t = cur(), here = S.tab === "journal" && !setOn && isEx(t) && !duoOn(t) ? t.cwd : null, on = !!here && isFav(here);
+        ui.favBtn.hidden = !here;
+        ui.favBtn.textContent = on ? "★" : "☆";
+        ui.favBtn.classList.toggle("on", on);
+        ui.favBtn.setAttribute("aria-pressed", String(on));
+        ui.favBtn.title = on ? "즐겨찾기에서 빼기" : "이 폴더를 즐겨찾기에";
+        ui.favBtn.setAttribute("aria-label", ui.favBtn.title);
+        ui.favMenu.hidden = !favList().length;
     };
-    // 왼쪽 저널 폴더 나무 (폴더만) — 누르면 그 폴더로, 끌어 놓으면 그 폴더 안으로
-    const renderNav = () => {
-        if (!ui?.ntree) return;
-        // 즐겨찾기 (없어진 폴더는 안 보임)
-        const fl = favs().map(id => [id, jFolderName(id)]).filter(([, nm]) => nm != null), here = S.tab === "journal" && !setOn ? S.journal?.cwd : undefined;
-        ui.fav.hidden = !fl.length;
-        ui.fav.innerHTML = fl.length ? `<div class="r20be-nh aio-cap">즐겨찾기</div>` + fl.map(([id, nm]) => `<button type="button" class="${here === id ? "on" : ""}" data-fav="${esc(id)}" title="${esc(nm)}">${ICON.folder}<span>${esc(nm || "(이름 없음)")}</span></button>`).join("") : "";
-        // 저널: 폴더 나무 · 배경음악: 재생목록 (빈 재생목록 = 구분선 제목) — 나란히 보기면 칸 번호
-        const t = ((S.tab === "journal" || S.tab === "bgm") || (S.tab === "pages" && isEx(S.pages))) && !setOn ? S[S.tab] : null;
-        ui.ntree.hidden = !t;
-        if (!t) { ui.ntree.textContent = ""; return; }
-        ui.ntree.setAttribute("aria-label", { bgm: "재생목록", pages: "페이지 폴더" }[t.which] || "저널 폴더");
-        const host = ({ bgm: ui.segB, pages: ui.segPg }[t.which] || ui.segJ).parentElement;      // 나무는 지금 갈래 단추 바로 밑에
-        if (host.nextElementSibling !== ui.ntree) host.after(ui.ntree);
-        const duo = duoOn(t) && duoOf(t), shown = duo ? duo.cols.slice(0, duo.n) : [];
-        const onId = duo ? shown[duo.act] : isEx(t) ? t.cwd : undefined;
-        const rows = [];
-        const walk = (list, d) => list.forEach(n => {
-            if (!n.kids) return;
-            if (t.which === "bgm" && !n.kids.length) return rows.push(`<div class="r20be-nlab aio-cap">${esc(n.cur.name)}</div>`);
-            const sub = t.which !== "bgm" && n.kids.some(k => k.kids), shut = t.collapsed.has(n.id), on = n.id === onId, at = shown.indexOf(n.id);
-            rows.push(`<div class="r20be-nrow aio-nb${on ? " on" : ""}" data-id="${esc(n.id)}" role="treeitem" aria-level="${d + 1}" aria-selected="${on}"${sub ? ` aria-expanded="${!shut}"` : ""} style="padding-left:${d * 12}px">`
-                + (sub ? `<button type="button" class="r20be-ib aio-ib" data-act="ntoggle" aria-label="펼치기/접기">${shut ? ICON.right : ICON.down}</button>` : `<span class="r20be-sp"></span>`)
-                + `<button type="button" class="r20be-nn" data-act="go" title="${esc(folderPath(n) === "폴더 밖" ? n.cur.name : folderPath(n) + " › " + n.cur.name)}">${ICON[n.kind]}<span>${esc(n.cur.name || "(이름 없음)")}</span>`
-                + (at >= 0 ? `<b class="r20be-nno aio-tag pri" title="${at + 1}번 칸">${at + 1}</b>` : t.which === "bgm" ? `<small>${n.kids.length}</small>` : "") + `</button></div>`);
-            if (sub && !shut) walk(n.kids, d + 1);
-        });
-        walk(t.roots, 0);
-        ui.ntree.innerHTML = rows.join("");
+    const favMenuOpen = () => {
+        const r = ui.favMenu.getBoundingClientRect();
+        ctxShow(r.left, r.bottom + 2, [{ t: "즐겨찾기" }, ...favList().map(([id, nm]) => ({ l: nm || "(이름 없음)", f: () => goFav(id) }))]);
     };
     // 주소 줄: 저널은 ← → ↑ · 경로(누르면 그 폴더로), 다른 갈래는 이름만
     const renderAddr = () => {
@@ -16724,7 +16847,7 @@ const bulkEditor = (() => {
         ui.segP.classList.toggle("on", S.tab === "map");
         ui.segL.classList.toggle("on", S.tab === "links");
         ui.segPg.classList.toggle("on", S.tab === "pages");
-        ui.nav.querySelectorAll(".r20be-seg button").forEach(b => b.setAttribute("aria-current", b.classList.contains("on") ? "page" : "false"));
+        ui.tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.classList.contains("on") ? "page" : "false"));
         ui.selTools.hidden = t.which !== "pages";
         if (t.which === "map") t.flags = mapFlags(t);
         ui.search.value = t.q;
@@ -16765,7 +16888,7 @@ const bulkEditor = (() => {
         } else ui.chips.hidden = false;
         setStatus();      // 도움말을 지금 탭에 맞춘다
         renderAddr();
-        renderTree(); renderPane(); renderNav();
+        renderTree(); renderPane(); renderFav();
     };
     // [⚙ 설정]: 채팅 입력칸에서 만든 설정 줄(#custom-settings-popup)을 이 창 안으로 옮겨 보여 준다 (자료 탭이 아니라 덮어 보이는 화면)
     let setOn = false;
@@ -16776,7 +16899,7 @@ const bulkEditor = (() => {
         ui.root.classList.toggle("r20be-setmode", on);
         ui.setWrap.hidden = !on;
         ui.segS.classList.toggle("on", on);
-        renderNav();
+        renderFav();
         if (!on) return;
         ui.menu.hidden = ui.bk.hidden = ui.tl.hidden = ui.aw.hidden = true;
         [ui.segJ, ui.segB, ui.segT, ui.segM, ui.segD, ui.segI, ui.segP, ui.segPg, ui.segL].forEach(b => b.classList.remove("on"));
@@ -16946,58 +17069,6 @@ const bulkEditor = (() => {
             else return;
             e.preventDefault(); e.stopPropagation();
         });
-        // 왼쪽 저널 폴더 나무: 누르면 그 폴더로 · ▸ 펼치기 · 항목을 끌어 놓으면 그 폴더 안으로
-        const nt = ui.ntree;
-        nt.addEventListener("click", e => {
-            const row = e.target.closest(".r20be-nrow"), t = cur();
-            if (!row || !["journal", "bgm", "pages"].includes(t.which)) return;
-            const id = row.dataset.id;
-            if (e.target.closest('[data-act="ntoggle"]')) {
-                if (t.collapsed.has(id)) t.collapsed.delete(id); else t.collapsed.add(id);
-                return renderNav();
-            }
-            if (duoOn(t)) return duoSetCol(duoOf(t).act, id);
-            if (!isEx(t)) { t.collapsed.delete(id); t.checked.clear(); t.sel = id; renderTree(); renderPane(); rowEl(id)?.scrollIntoView({ block: "start" }); return; }      // 배경음악 전체 펼쳐 보기
-            goTo(id);
-        });
-        const navDrop = e => {
-            const row = e.target.closest?.(".r20be-nrow"), t = cur(), d = dragId && find(t, dragId), f = row && find(t, row.dataset.id);
-            return d && f && f !== d && !isAncestor(d, f) && !(t.which === "bgm" && d.kids) ? { row, f, d } : null;
-        };
-        nt.addEventListener("contextmenu", e => {
-            const row = e.target.closest(".r20be-nrow"), f = row && S.journal && find(S.journal, row.dataset.id);
-            if (!f || S.tab !== "journal") return;
-            e.preventDefault();
-            ctxOpen(e.clientX, e.clientY, f, true);
-        });
-        nt.addEventListener("dragover", e => {
-            nt.querySelectorAll(".drop-in").forEach(r => r.classList.remove("drop-in"));
-            const tg = navDrop(e);
-            if (!tg) return;
-            e.preventDefault();
-            e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? "copy" : "move";
-            tg.row.classList.add("drop-in");
-        });
-        nt.addEventListener("dragleave", e => { if (!nt.contains(e.relatedTarget)) nt.querySelectorAll(".drop-in").forEach(r => r.classList.remove("drop-in")); });
-        nt.addEventListener("drop", e => {
-            const tg = navDrop(e);
-            nt.querySelectorAll(".drop-in").forEach(r => r.classList.remove("drop-in"));
-            if (!tg) return;
-            e.preventDefault();
-            const ids = dragIds || [dragId];
-            dragId = null; dragIds = null;
-            dropAct(cur(), ids, tg.f, null, e.ctrlKey || e.metaKey);
-        });
-        // 즐겨찾기: 누르면 그 폴더로 · 오른쪽 클릭 = 그 폴더 메뉴 (빼기 포함)
-        ui.fav.addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (b) goFav(b.dataset.fav); });
-        ui.fav.addEventListener("contextmenu", e => {
-            const b = e.target.closest("[data-fav]");
-            if (!b) return;
-            e.preventDefault();
-            const f = S.journal && find(S.journal, b.dataset.fav);
-            if (f && S.tab === "journal" && !setOn) ctxOpen(e.clientX, e.clientY, f, true);
-            else ctxShow(e.clientX, e.clientY, [{ t: b.textContent }, { l: "열기", f: () => goFav(b.dataset.fav) }, { l: "☆ 즐겨찾기에서 빼기", f: () => setFav(b.dataset.fav, false) }]);
-        });
         // 끌어서 옮기기
         const clearDrop = () => tr.querySelectorAll(".drop-in,.drop-before").forEach(r => r.classList.remove("drop-in", "drop-before"));
         tr.addEventListener("dragstart", e => {
@@ -17070,7 +17141,7 @@ const bulkEditor = (() => {
             e.preventDefault();
             duoMenu(c, n, e.clientX, e.clientY);
         });
-        // 끌기: 다른 칸 · 칸 안의 폴더 줄 · 왼쪽 탐색 칸 폴더로 (Ctrl = 복사)
+        // 끌기: 다른 칸 · 칸 안의 폴더 줄로 (Ctrl = 복사)
         let from = -1;
         const clear = () => du.querySelectorAll(".drop, .drop-in").forEach(x => x.classList.remove("drop", "drop-in"));
         const target = e => {
@@ -17287,7 +17358,7 @@ const bulkEditor = (() => {
             el("button", { type: "button", class: "aio-btn sm", title: "고르기 모두 풀기", onclick: () => selOp("none") }, "해제"),
             el("button", { type: "button", class: "aio-btn sm", title: "보이는 페이지의 고르기 뒤집기", onclick: () => selOp("inv") }, "반전"),
             el("button", { type: "button", class: "aio-btn sm danger", title: "고른 페이지 지우기 (저장할 때 확인)", onclick: () => selOp("del") }, "삭제"));
-        ui.segS = el("button", { type: "button", class: "r20be-segS aio-nb", title: "올인원 설정 — 기능 켜고 끄기 · 글자 크기 · 채팅 단추 · 점검", onclick: () => showSettings(true) }, "⚙ 설정");
+        ui.segS = el("button", { type: "button", class: "r20be-segS", title: "올인원 설정 — 기능 켜고 끄기 · 글자 크기 · 채팅 단추 · 점검", onclick: () => showSettings(true) }, "⚙ 설정");
         ui.setNav = el("nav", { class: "r20be-setnav aio-nav", "aria-label": "설정 갈래" });
         ui.setHost = el("div", { class: "r20be-sethost" });
         ui.setWrap = el("div", { class: "r20be-set", hidden: true }, ui.setNav, ui.setHost);
@@ -17362,18 +17433,13 @@ const bulkEditor = (() => {
         ui.hint = el("span", { class: "r20be-hint" }, HINT);
         ui.now = el("span", { class: "r20be-now", "aria-live": "polite" });
         ui.foot = el("div", { class: "r20be-foot" }, ui.count, ui.now, ui.hint, el("span", { class: "r20be-flex" }), ui.badge, ui.revert, ui.save);
-        // 왼쪽 탐색 칸: 갈래 단추(예전 머리줄 탭을 옮겨 담음) · 저널 폴더 나무 · 도구 · ⚙ 설정
-        ui.ntree = el("div", { class: "r20be-ntree", role: "tree", "aria-label": "저널 폴더", hidden: true });
-        ui.fav = el("div", { class: "r20be-fav aio-nav", role: "group", "aria-label": "즐겨찾기", hidden: true });
-        ui.nav = el("nav", { class: "r20be-nav", "aria-label": "갈래" }, ui.fav,
-            el("div", { class: "r20be-seg aio-nav" }, ui.segJ), ui.ntree, el("div", { class: "r20be-seg aio-nav" }, ui.segB),
-            el("div", { class: "r20be-seg aio-nav" }, ui.segM, ui.segD, ui.segT), el("div", { class: "r20be-seg aio-nav" }, ui.segPg),
-            el("div", { class: "r20be-nh aio-cap" }, "도구"),
-            el("div", { class: "r20be-seg aio-nav" }, ui.segI, ui.segP, ui.segL),
-            el("span", { class: "r20be-flex" }),
-            el("div", { class: "r20be-seg aio-nav" }, ui.segS));
-        // 주소 줄: ☰ (탐색 칸 접기) · ← → ↑ · 경로 · 찾기
-        ui.navBtn = el("button", { type: "button", class: "r20be-ib aio-ib", "aria-label": "탐색 칸 접기 · 펴기", title: "탐색 칸 접기 · 펴기", onclick: toggleNav }, "☰");
+        // 위 탭 줄 (브라우저 탭 모양): 자료 갈래 · | · 도구 · ⚙ 설정(오른쪽 끝)
+        ui.tabs = el("nav", { class: "r20be-tabs aio-tabs page", "aria-label": "갈래" },
+            ui.segJ, ui.segB, ui.segM, ui.segD, ui.segT, ui.segPg, el("i", { class: "sep", "aria-hidden": "true" }), ui.segI, ui.segP, ui.segL,
+            el("span", { class: "r20be-flex" }), ui.segS);
+        // 주소 줄: ← → ↑ · 경로 · ☆ ▾ 즐겨찾기 · 찾기
+        ui.favBtn = el("button", { type: "button", class: "r20be-ib aio-ib r20be-favb", hidden: true, onclick: () => { const id = cur().cwd; if (id) setFav(id, !isFav(id)); } }, "☆");
+        ui.favMenu = el("button", { type: "button", class: "r20be-ib aio-ib", hidden: true, "aria-label": "즐겨찾기 목록", title: "즐겨찾기 목록", "aria-haspopup": "menu", onclick: favMenuOpen }, "▾");
         ui.back = el("button", { type: "button", class: "r20be-ib aio-ib", "aria-label": "뒤로", title: "뒤로 (Backspace · Alt+←)", onclick: () => goHist(-1) }, "←");
         ui.fwd = el("button", { type: "button", class: "r20be-ib aio-ib", "aria-label": "앞으로", title: "앞으로 (Alt+→)", onclick: () => goHist(1) }, "→");
         ui.up = el("button", { type: "button", class: "r20be-ib aio-ib", "aria-label": "위 폴더", title: "위 폴더 (Alt+↑)", onclick: goUp }, "↑");
@@ -17384,10 +17450,10 @@ const bulkEditor = (() => {
         ui.duoSeg = el("span", { class: "aio-seg r20be-dseg", role: "radiogroup", "aria-label": "칸 수", hidden: true },
             ...[2, 3, 4].map(n => el("button", { type: "button", role: "radio", "data-n": String(n), "aria-checked": "false", title: `칸 ${n}개`, onclick: () => duoSetN(n) }, String(n))));
         ui.duo = el("div", { class: "r20be-duo" });
-        ui.root = el("section", { id: "r20be", "aria-label": "일괄 편집기" }, head,
-            el("div", { class: "r20be-main" }, ui.nav,
+        ui.root = el("section", { id: "r20be", "aria-label": "일괄 편집기" }, head, ui.tabs,
+            el("div", { class: "r20be-main" },
                 el("div", { class: "r20be-work" },
-                    el("div", { class: "r20be-addr" }, ui.navBtn, ui.back, ui.fwd, ui.up, ui.crumb, ui.duoSeg, ui.duoBtn, ui.search),
+                    el("div", { class: "r20be-addr" }, ui.back, ui.fwd, ui.up, ui.crumb, ui.favBtn, ui.favMenu, ui.duoSeg, ui.duoBtn, ui.search),
                     el("div", { class: "r20be-tools" }, ui.bgmView, ui.chips, ui.view, ui.zoom, ui.fold, ui.selTools, el("span", { class: "r20be-flex" }), ui.pagesBtn, ui.bkBtn, ui.newBtn, ui.menu, ui.bk, ui.tl, ui.aw),
                     el("div", { class: "r20be-body" }, el("div", { class: "r20be-col tree" }, ui.tree), el("div", { class: "r20be-col pane" }, ui.pane), ui.duo),     // 스크롤 막대는 브라우저 것 (모양 AIO_SCROLL_CSS · 휠은 위 window 처리기)
                     ui.setWrap)),
@@ -17401,7 +17467,6 @@ const bulkEditor = (() => {
         });
         ui.root.append(ui.ctx);
         ui.root.classList.toggle("r20be-cbon", aioPref.get("r20be_checks") === "1");
-        ui.root.classList.toggle("r20be-navoff", aioPref.get("r20be_nav") === "0");
         bindTree();
         bindDuo();
         bindPanel(head);
@@ -17471,7 +17536,6 @@ addCss(`
         /* Roll20(Bootstrap)의 .show { display:block !important } 와 겹치지 않게 전용 클래스를 쓴다 */
         #r20be.r20be-show { display:flex !important; }
         #r20be { container:r20be / inline-size; }
-        @container r20be (max-width: 640px) { #r20be:not(.r20be-navon) .r20be-nav { display:none; } }
         #r20be .r20be-col.tree { container:betree / inline-size; }
         @container betree (max-width: 280px) { #r20be .r20be-ex :is(.r20be-kd, .r20be-meta) { display:none; } }
         @container r20be (max-width: 640px) { #r20be.r20be-duomode .r20be-duo { grid-template-columns:minmax(0, 1fr); grid-auto-rows:minmax(220px, 1fr); overflow-y:auto; } #r20be.r20be-duomode .r20be-dcol { border-left:0; border-top:1px solid var(--aio-line-3); } }
@@ -17499,18 +17563,8 @@ addCss(`
             & .r20be-sethost { flex:1; min-width:0; overflow-y:auto; }
             & .r20be-tools { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid var(--aio-line-3); flex-shrink:0; }
             & .r20be-main { flex:1 1 0; min-height:0; display:flex; }
+            & .r20be-tabs { flex-shrink:0; }
             & .r20be-work { flex:1; min-width:0; display:flex; flex-direction:column; }
-            & .r20be-nav { flex:none; display:flex; flex-direction:column; gap:1px; width:150px; padding:6px; border-right:1px solid var(--aio-line-3); background:var(--aio-bg-3); overflow-y:auto; }
-            &.r20be-navoff .r20be-nav, &.r20be-wide .r20be-nav { display:none; }
-            & .r20be-nav .r20be-seg { display:flex; flex-direction:column; gap:1px; }
-            & .r20be-nh { padding:10px 8px 2px; }
-            & .r20be-ntree { display:flex; flex-direction:column; margin:0 0 4px 6px; }
-            & .r20be-nrow.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
-            & .r20be-ntree .r20be-nrow { gap:0; padding-right:4px; }
-            & .r20be-nrow .r20be-sp { width:22px; }
-            & .r20be-nn { flex:1; min-width:0; display:flex; align-items:center; gap:4px; align-self:stretch; padding:0; border:0; background:none; color:inherit; font:inherit; font-size:var(--aio-fs-sm); text-align:left; cursor:pointer; }
-            & .r20be-nn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-            & .r20be-nn svg { flex-shrink:0; }
             & .r20be-addr { display:flex; align-items:center; gap:4px; padding:6px 8px 0; flex-shrink:0; }
             & .r20be-addr .aio-ib { font-size:var(--aio-fs-lg); }
             & .r20be-crumb { flex:1 1 120px; min-width:0; display:flex; align-items:center; gap:3px; height:var(--aio-h); padding:0 8px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r-sm); overflow:hidden; white-space:nowrap; font-size:var(--aio-fs-md); }
@@ -17542,9 +17596,6 @@ addCss(`
             & .r20be-row.sep .r20be-nm svg { display:none; }
             & .r20be-dplph { flex:none; width:var(--aio-h-sm); }
             & .r20be-bgmv { flex:none; }
-            & .r20be-nlab { padding:6px 8px 2px 22px; }
-            & .r20be-nn small { margin-left:auto; padding-left:4px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); font-weight:400; }
-            & .r20be-nno { flex:none; margin-left:auto; }
             & .r20be-now { flex:none; max-width:40%; overflow:hidden; color:var(--aio-accent); font-weight:700; white-space:nowrap; text-overflow:ellipsis; }
             & .r20be-now:empty { display:none; }
             & .r20be-duo { display:none; flex:1; min-width:0; min-height:0; grid-template-columns:repeat(var(--n, 2), minmax(0, 1fr)); }
@@ -17572,8 +17623,6 @@ addCss(`
             & .r20be-dnm { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
             & .r20be-dnm b { overflow:hidden; color:var(--aio-ink); font-size:var(--aio-fs-md); font-weight:400; white-space:nowrap; text-overflow:ellipsis; }
             & .r20be-dnm small { overflow:hidden; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
-            & .r20be-fav { display:flex; flex-direction:column; margin-bottom:4px; }
-            & .r20be-fav .r20be-nh { padding-top:2px; }
             & .r20be-ctx { max-width:320px; }
             & .r20be-ctx[popover] { position:fixed; inset:auto; margin:0; overflow:visible; }
             & .r20be-mi { position:relative; }
@@ -17636,6 +17685,43 @@ addCss(`
             & .r20be-ctabs { align-self:flex-start; margin:6px 8px; }
             & .r20be-ta { flex:1 0 auto; width:100%; height:auto; field-sizing:content; min-height:200px; overflow:hidden; margin:0; padding:10px 12px; border:0; border-radius:0; box-shadow:none; resize:none; outline:none; font-family:inherit; font-size:var(--aio-fs-lg); line-height:1.7; }
             & .r20be-ta.mono { font-family:Consolas, monospace; font-size:var(--aio-fs-md); }
+            /* 내용 · GM 노트 탭 줄 (+ HTML 편집기 단추줄) */
+            & .r20be-edh { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; padding-right:8px; }
+            & .r20be-edh .r20be-ctabs { margin-right:auto; }
+            /* HTML 편집기: 글칸(글자는 투명 · 커서만)과 색 층(pre)을 같은 칸에 겹친다 — 둘의 글꼴 · 여백 · 줄 높이 · 줄 바꿈이 같아야 한다 */
+            & .r20be-ed.html { flex:1 1 0; min-height:380px; }
+            & .r20be-hxbar { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+            & .r20be-hxpos { margin-right:4px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); white-space:nowrap; }
+            & .r20be-hx { container:hx / inline-size; flex:1; min-height:0; display:flex; flex-direction:column; border-top:1px solid var(--aio-line-3); }
+            & .r20be-hxfind { display:flex; align-items:center; gap:4px; padding:4px 8px; border-bottom:1px solid var(--aio-line-3); background:var(--aio-bg-3); }
+            & .r20be-hxfind .aio-in { width:220px; }
+            & .r20be-hxsplit { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr); }
+            & .r20be-hx.pv .r20be-hxsplit { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
+            & .r20be-hxpv { display:none; height:100%; min-height:0; border:0; border-left:1px solid var(--aio-line-3); border-radius:0; }
+            & .r20be-hx.pv .r20be-hxpv { display:block; }
+            & .r20be-hxcode { min-height:0; overflow:auto; }
+            & .r20be-hxin { display:grid; width:max-content; min-width:100%; min-height:100%; }
+            & .r20be-hx.wrap .r20be-hxin { width:100%; }
+            & :is(.r20be-hxhl, .r20be-hxta) { grid-area:1 / 1; box-sizing:border-box; width:100%; margin:0; padding:8px 10px 8px calc(var(--g, 2) * 1ch + 22px); border:0; border-radius:0;
+                font:var(--aio-fs-md)/20px Consolas, "D2Coding", monospace; letter-spacing:0; tab-size:2; white-space:pre; overflow-wrap:normal; word-break:normal; }
+            & .r20be-hx.wrap :is(.r20be-hxhl, .r20be-hxta) { white-space:pre-wrap; overflow-wrap:anywhere; }
+            & .r20be-hxta { position:relative; z-index:1; height:auto; min-height:0; overflow:hidden; background:transparent; box-shadow:none; color:transparent; caret-color:var(--aio-ink); resize:none; outline:none; }
+            & .r20be-hx:not(:focus-within) .r20be-hxhl .l.cur { background:none; }      /* 지금 줄은 글칸에 있을 때만 */
+            & .r20be-hxta::selection { background:color-mix(in srgb, var(--aio-accent) 25%, transparent); color:transparent; }
+            & .r20be-hxhl { pointer-events:none; overflow:visible; counter-reset:ln; color:var(--aio-ink);
+                background:linear-gradient(to right, var(--aio-bg-3) calc(var(--g, 2) * 1ch + 12px), var(--aio-line-3) 0 calc(var(--g, 2) * 1ch + 13px), transparent 0); }
+            & .r20be-hxhl {
+                & .l { position:relative; counter-increment:ln; }
+                & .l::before { content:counter(ln); position:absolute; left:calc(-1 * (var(--g, 2) * 1ch + 22px)); width:calc(var(--g, 2) * 1ch + 6px); color:var(--aio-ink-5); text-align:right; }
+                & .l.cur { background:color-mix(in srgb, var(--aio-hl) 25%, transparent); }
+                & :is(.t, .p) { color:var(--aio-code-tag); }
+                & .a { color:var(--aio-alt); }
+                & .v { color:var(--aio-ok); }
+                & .e { color:var(--aio-warn); }
+                & .c { color:var(--aio-ink-5); font-style:italic; }
+                & mark { border-radius:2px; background:var(--aio-hit); color:inherit; }
+                & mark.on { background:var(--aio-hit-cur); }
+            }
             /* 매크로 선택지 편집 (?{…} 표) */
             & .qe-mode { display:flex; align-items:center; gap:10px; } & .qe-mode .r20be-lb { margin:0; }
             /* 굴림 매크로 만들기 › 채팅 카드: 틀 고르기(+ 직접 입력 칸) · 제목 칸 · 결과 칸 */
@@ -17748,36 +17834,9 @@ addCss(`
             & .r20be-pgth { display:block; max-width:min(100%, 420px); max-height:240px; margin-top:8px; border-radius:var(--aio-r-sm); object-fit:contain; background:var(--aio-bg-3); }
             & .r20be-fold .danger { color:var(--aio-bad); }
             & .r20be-sec.r20be-secret.on { background:var(--aio-bad); color:var(--aio-ink-inv); }
-            /* 파트 편집 */
-            & .r20be-part { container-type:inline-size; padding:10px 12px 12px; }
-            & .r20be-pin { display:flex; flex-direction:column; gap:10px; }
-            & .r20be-stage { min-width:0; overflow-x:auto; padding:12px 4px; }
-            & .r20be-stage {
-                & [data-r20be-part] { position:relative; outline:1.5px dashed var(--aio-accent-soft); outline-offset:-2px; cursor:text; }
-                & [data-r20be-part]:hover, & [data-r20be-part]:focus { outline-color:var(--aio-accent); box-shadow:inset 0 0 0 999px color-mix(in srgb, var(--aio-accent) 5%, transparent); }
-                & [data-r20be-part]::before { content:attr(data-r20be-lb); position:absolute; left:2px; top:2px; z-index:1; padding:0 5px; border-radius:var(--aio-r-sm); background:var(--aio-accent); color:var(--aio-ink-inv); font:700 var(--aio-fs-xs)/14px sans-serif; letter-spacing:0; text-indent:0; text-transform:none; pointer-events:none; opacity:0.85; }
-            }
-            & .r20be-pside { display:flex; flex-direction:column; gap:6px; }
-            & .r20be-phd { font-size:var(--aio-fs-sm); font-weight:700; color:var(--aio-ink-4); }
-            & .r20be-plist { display:flex; flex-direction:column; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); overflow:hidden; }
-            & .r20be-plist {
-                & button { display:flex; align-items:baseline; gap:8px; margin:0; padding:6px 9px; border:0; border-bottom:1px solid var(--aio-line-4); border-radius:0; background:none; text-align:left; font-size:var(--aio-fs-md); }
-                & button:last-child { border-bottom:0; }
-                & b { flex:none; min-width:36px; color:var(--aio-accent); }
-                & span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--aio-ink-3); }
-            }
         }
-        /* 좁을 때: 파트 목록은 위에 작은 단추줄 */
-        @container (max-width:639px) {
-            #r20be .r20be-plist { max-height:calc(var(--aio-h-lg) * 4); overflow-y:auto; }
-            #r20be .r20be-pside .r20be-note { display:none; }
-        }
-        /* 넓을 때: 왼쪽 핸드아웃 · 오른쪽 파트 목록 (내려도 따라옴) */
-        @container (min-width:640px) {
-            #r20be .r20be-pin { flex-direction:row-reverse; align-items:flex-start; gap:14px; }
-            #r20be .r20be-pside { flex:0 0 220px; position:sticky; top:0; }
-            #r20be .r20be-stage { flex:1 1 0; }
-        }
+        /* 좁은 HTML 편집기: 미리보기는 아래로 */
+        @container hx (max-width:560px) { #r20be .r20be-hx.pv .r20be-hxsplit { grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(140px, 1fr) minmax(0, 35%); } #r20be .r20be-hxpv { border-left:0; border-top:1px solid var(--aio-line-3); } }
         #r20be .r20be-ed.rich .note-editor { flex:1 0 auto; margin:0; border:0; border-radius:0; box-shadow:none; }
         #r20be .r20be-ed.rich :is(.note-toolbar-wrapper, .note-editor > .note-toolbar) { position:sticky; top:-14px; z-index:3; }     /* 긴 글을 내려도 단추줄은 위에 */
         body > .note-popover { z-index:var(--aio-z-pop) !important; }     /* 서식 편집기의 링크 · 그림 말풍선은 body 에 붙으므로 이 창보다 위로 */

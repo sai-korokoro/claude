@@ -39,7 +39,7 @@ const SHOT = process.env.SHOT;
   const cells = name => p.$eval(row(name), r => [r.querySelector('.r20be-kd')?.textContent, r.querySelector('.r20be-meta')?.textContent]);
 
   // ── 배경음악 폴더 보기 ──
-  await p.click('#r20be .r20be-seg button:text-is("배경음악")'); await W(200);
+  await p.click('#r20be .r20be-tabs button:text-is("배경음악")'); await W(200);
   ok('root: playlists, separators as headings, loose track last', await names(), ['[━ 분위기 ━]', '잔잔', '[━ 전투 ━]', '전투', '떠도는 곡']);
   ok('header', await p.$$eval('#r20be .r20be-lh button', bs => bs.map(x => x.textContent)), ['이름', '태그', '볼륨']);
   ok('view toggle', await p.$$eval('#r20be .r20be-bgmv button', bs => bs.map(x => x.textContent + ':' + x.getAttribute('aria-checked'))), ['폴더로:true', '펼쳐 보기:false']);
@@ -60,7 +60,7 @@ const SHOT = process.env.SHOT;
   await p.click(row('정원'), { button: 'right' }); await W();
   ok('track menu', (await menu()).join(' / '), '[정원] / ▶ 미리듣기 (나만) / - / 이름 바꾸기 / 잘라내기 / 복사 / 복제 / - / 다른 재생목록으로 / - / 삭제');
   await pick('잘라내기');
-  await p.click('#r20be .r20be-ntree .r20be-nrow:has-text("전투") .r20be-nn'); await W();
+  await p.click('#r20be .r20be-addr [aria-label="위 폴더"]'); await W(); await p.dblclick(row('전투')); await W();      // v1.140: 왼쪽 나무 대신 목록으로
   await p.focus('#r20be .r20be-tree'); await p.keyboard.press('Control+v'); await W();
   ok('cut → paste into other playlist', await names(), ['칼날', '정원']);
   await p.keyboard.press('Control+z'); await W();
@@ -91,7 +91,7 @@ const SHOT = process.env.SHOT;
   ok('saved jukebox', JSON.parse(await p.evaluate(() => window.__jb)).map(x => typeof x === 'string' ? x : x.n + '[' + x.i.join(',') + ']'), ['━ 분위기 ━[]', '잔잔[t1,t2,t3]', '━ 전투 ━[]', '전투[t4,t5]']);
 
   // ── 매크로 ──
-  await p.click('#r20be .r20be-seg button:text-is("매크로")'); await W(200);
+  await p.click('#r20be .r20be-tabs button:text-is("매크로")'); await W(200);
   ok('macro header', await p.$$eval('#r20be .r20be-lh button', bs => bs.map(x => x.textContent)), ['이름', '보이는 사람', '토큰 · 🎯']);
   ok('macro cells', [await cells('장면'), await cells('공격')], [['나만', ''], ['모두', '토큰']]);
   await p.click(row('장면'), { button: 'right' }); await W();
@@ -106,7 +106,7 @@ const SHOT = process.env.SHOT;
   ok('macro sort', await names(), ['공격', '장면', '장면 사본']);
 
   // ── 굴림표 ──
-  await p.click('#r20be .r20be-seg button:text-is("굴림표")'); await W(200);
+  await p.click('#r20be .r20be-tabs button:text-is("굴림표")'); await W(200);
   ok('table header + cells', [await p.$$eval('#r20be .r20be-lh button', bs => bs.map(x => x.textContent)), await cells('보물')], [['이름', '항목', '보이기 · 🎯'], ['12개', '보임']]);
   await p.click('#r20be .r20be-lh button[data-sort="kind"]'); await W();
   ok('sort by item count (numeric)', await names(), ['단서표', '보물']);
@@ -123,7 +123,7 @@ const SHOT = process.env.SHOT;
   ok('undo show', (await cells('단서표'))[1], '');
 
   // ── 덱 ──
-  await p.click('#r20be .r20be-seg button:text-is("덱")'); await W(200);
+  await p.click('#r20be .r20be-tabs button:text-is("덱")'); await W(200);
   ok('deck header + cells', [await p.$$eval('#r20be .r20be-lh button', bs => bs.map(x => x.textContent)), await cells('타로')], [['이름', '카드'], ['22장', '']]);
   await p.click(row('트럼프'), { button: 'right' }); await W();
   ok('deck menu', (await menu()).join(' / '), '[트럼프] / 열기 / 이름 바꾸기 / 복제 / 복제 후 원본 삭제 (순서 정리) / - / 삭제');

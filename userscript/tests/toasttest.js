@@ -20,7 +20,7 @@ const SHOT = process.env.SHOT;
   await p.waitForSelector('#r20-bebtn'); await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
   // 일괄 편집기에서 굴림표 탭(없으면 안내 알림) → info 알림
   await p.evaluate(() => { Campaign.rollabletables = null; });
-  await p.click('#r20be .r20be-seg button:has-text("굴림표")'); await p.waitForTimeout(100);
+  await p.click('#r20be .r20be-tabs button:has-text("굴림표")'); await p.waitForTimeout(100);
   console.log('일괄 편집기 안내 →', await list(), '| 창 아래 줄:', await p.$eval('#r20be .r20be-foot', e => e.textContent.slice(0, 20) + '…'));
   const box = await p.$eval('#aio-toasts', e => { const r = e.getBoundingClientRect(), t = e.firstElementChild.getBoundingClientRect(); return { right: Math.round(innerWidth - r.right), center: Math.round((t.left + t.right) / 2), role: e.firstElementChild.getAttribute('role') }; });
   console.log('자리: 채팅 판 왼쪽까지', box.right, 'px 비움 · 가운데', box.center, '(맵 가운데', (1366 - 300) / 2, ') · role', box.role);

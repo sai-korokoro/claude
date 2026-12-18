@@ -41,7 +41,7 @@ const snap = async file => {
   await p.$eval('#r20-bebtn', x => x.click()); await p.waitForTimeout(300);
   out.push(...await take('저널', '#r20be'));
   for (const [tab, pick] of [['매크로', 'm1'], ['굴림표', 't1'], ['링크 점검', null]]) {
-    await p.evaluate(t => [...document.querySelectorAll('#r20be .r20be-seg button')].find(b => b.textContent.trim() === t)?.click(), tab); await p.waitForTimeout(200);
+    await p.evaluate(t => [...document.querySelectorAll('#r20be .r20be-tabs button')].find(b => b.textContent.trim() === t)?.click(), tab); await p.waitForTimeout(200);
     if (pick) { await p.click(`#r20be .r20be-row[data-id="${pick}"] [data-act="pick"]`).catch(() => {}); await p.waitForTimeout(200); }
     out.push(...await take(tab, '#r20be'));
   }

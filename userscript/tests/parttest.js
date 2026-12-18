@@ -1,4 +1,4 @@
-// 파트 편집 + ㊙ 비밀 표시
+// 표 핸드아웃(쥬나 아틀리에) 열기 + ㊙ 비밀 표시 — v1.140: 파트 편집은 없앰 → 서식으로 열리고, HTML [줄 정리] 해도 화면 글이 같음
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 const SVG = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='20'%3E%3Cline x1='0' y1='10' x2='200' y2='10' stroke='%2377717f' stroke-width='2'/%3E%3C/svg%3E";
@@ -36,41 +36,35 @@ const PLAIN = `<table border="1"><tr><th>이름</th><th>역할</th></tr><tr><td>
   const st = () => p.evaluate(() => ({ badge: document.querySelector('#r20be .r20be-badge').hidden ? 0 : document.querySelector('#r20be .r20be-badge').textContent,
     mode: [...document.querySelectorAll('#r20be .r20be-mode button')].map(x => (x.getAttribute('aria-checked') === 'true' ? '[' : '') + x.textContent).join(' ') }));
   await p.dblclick('#r20be .r20be-row:has-text("PC 핸드아웃") .r20be-nm'); await p.waitForTimeout(150);      // v1.135: 폴더에 들어가서 · 두 번 눌러 편집
-  await p.dblclick('#r20be .r20be-row:has-text("에브리흐") .r20be-nm'); await p.waitForSelector('#r20be .r20be-stage');
-  console.log('h1 open:', await st(), '| parts:', (await p.$$eval('#r20be .r20be-plist button', bs => bs.map(x => x.textContent))).join(' / '));
-  // 제목 바꾸기 (칸 안 전체 선택 → 입력)
-  await p.click('#r20be .r20be-stage [data-r20be-lb="제목"]'); await p.keyboard.press('Control+a'); await p.keyboard.type('에브리흐 이스키');
-  // 부제 1 끝에 Enter + 글자
-  await p.click('#r20be .r20be-stage [data-r20be-lb="부제 1"]'); await p.keyboard.press('End'); await p.keyboard.press('Enter'); await p.keyboard.type('둘째 줄');
-  // 본문: 여러 줄 글자 붙여넣기
-  await p.evaluate(() => navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob(['<h1 style="color:red">큰 제목</h1>'], { type: 'text/html' }), 'text/plain': new Blob(['줄 하나\n줄 둘'], { type: 'text/plain' }) })]));
-  await p.click('#r20be .r20be-stage [data-r20be-lb="본문"]'); await p.keyboard.press('Control+a'); await p.keyboard.press('Control+v');
-  await p.waitForTimeout(100);
-  console.log('after edits:', await st(), '| list:', (await p.$$eval('#r20be .r20be-plist button', bs => bs.map(x => x.textContent))).join(' / '));
+  await p.dblclick('#r20be .r20be-row:has-text("에브리흐") .r20be-nm'); await p.waitForSelector('#r20be .note-editable');
+  let pass = 0, fail = 0;
+  const ok = (name, got, want) => { const g = JSON.stringify(got), w = JSON.stringify(want); if (g === w) pass++; else { fail++; console.log('✗', name, '\n   got ', g, '\n   want', w); } };
+  ok('table handout opens in rich editor', (await st()).mode, '[서식 HTML');
+  ok('no part editor', await p.$$eval('#r20be :is(.r20be-stage, .r20be-plist)', x => x.length), 0);
+  await p.click('#r20be .r20be-mode button:has-text("HTML")'); await p.waitForTimeout(200);
+  const before = await p.$eval('#r20be .r20be-hxta', t => t.value);
+  ok('html mode keeps parts', before.includes('data-handout-part="title"'), true);
+  await p.click('#r20be .r20be-hxbar button:has-text("줄 정리")'); await p.waitForTimeout(200);
+  const after = await p.$eval('#r20be .r20be-hxta', t => t.value);
+  ok('tidy: table rows on their own lines', after.split('\n').filter(l => /^\s*<tr/.test(l)).length, 6);
+  ok('tidy: same text on screen', await p.evaluate(([a, c]) => { const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-9999px;width:500px'; document.body.append(box);
+    const txt = h => { box.innerHTML = h; return box.innerText; }; const r = txt(a) === txt(c); box.remove(); return r; }, [before, after]), true);
   await p.screenshot({ path: __dirname + '/part-h1.png' });
-  await p.click('#r20be button:has-text("⤢ 크게")'); await p.waitForTimeout(200);
-  await p.screenshot({ path: __dirname + '/part-wide.png' });
-  await p.click('#r20be button:has-text("⤡ 작게")'); await p.waitForTimeout(200);
-  // ㊙ 비밀 켜기
+  // ㊙ 비밀 켜기 · 저장
   await p.click('#r20be .r20be-secret'); await p.waitForTimeout(150);
-  console.log('secret on: name =', await p.$eval('#r20be .r20be-row.sel .r20be-nm span', e => e.textContent), '| btn pressed', await p.$eval('#r20be .r20be-secret', e => e.getAttribute('aria-pressed')));
+  ok('secret on', [await p.$eval('#r20be .r20be-row.sel .r20be-nm span', e => e.textContent), await p.$eval('#r20be .r20be-secret', e => e.getAttribute('aria-pressed'))], ['HO1 · 에브리흐 ㊙️', 'true']);
   await p.keyboard.press('Control+s'); await p.waitForTimeout(1000);
   const html = await p.evaluate(() => unescape(window.__blobs.h1?.notes || ''));
-  const chk = await p.evaluate(h => { const d = document.createElement('div'); d.innerHTML = h; const td = n => d.querySelector(`td[data-handout-part="${n}"]`);
-    return { tds: d.querySelectorAll('td').length, title: td('title').textContent, titleStyle: td('title').getAttribute('style'), sub: td('subtitle').innerHTML, body: td('body').innerHTML,
-      leftovers: /contenteditable|data-r20be/.test(h), imgOk: [...d.querySelectorAll('img')].every(i => i.getAttribute('src').includes("stroke='%2377717f'")), credit: h.includes('쥬나 아틀리에'), h1: !!d.querySelector('h1') }; }, html);
-  console.log('saved:', JSON.stringify(chk));
-  // 표만 있는 일반 핸드아웃: 칸 이름 · 안쪽 표 칸 · 그림 칸 제외 · 비밀 이름 알아봄
-  await p.dblclick('#r20be .r20be-row:has-text("HO2") .r20be-nm'); await p.waitForSelector('#r20be .r20be-stage');
-  console.log('h2:', await st(), '| parts:', (await p.$$eval('#r20be .r20be-plist button', bs => bs.map(x => x.textContent))).join(' / '), '| secret btn', await p.$eval('#r20be .r20be-secret', e => e.getAttribute('aria-pressed')));
+  ok('saved: tidied html, parts and credit kept', [html === after, html.includes('data-handout-part="body"'), html.includes('쥬나 아틀리에')], [true, true, true]);
+  // 표만 있는 핸드아웃도 그냥 열림 · 비밀 이름 알아봄
+  await p.dblclick('#r20be .r20be-row:has-text("HO2") .r20be-nm'); await p.waitForTimeout(300);
+  ok('h2 secret recognized', await p.$eval('#r20be .r20be-secret', e => e.getAttribute('aria-pressed')), 'true');
   await p.click('#r20be .r20be-secret'); await p.waitForTimeout(150);
-  console.log('h2 secret off:', await p.$eval('#r20be .r20be-row.sel .r20be-nm span', e => e.textContent));
-  // 표 없는 핸드아웃: 파트 없음
-  await p.dblclick('#r20be .r20be-row:has-text("HO3") .r20be-nm'); await p.waitForTimeout(300);
-  console.log('h3:', await st());
+  ok('h2 secret off', await p.$eval('#r20be .r20be-row.sel .r20be-nm span', e => e.textContent), 'HO2 · 표');
   // 여러 개 → 비밀 넣기
   for (const x of ['HO1', 'HO2', 'HO3']) await p.click(`#r20be .r20be-row:has-text("${x}") .r20be-cb`);
   await p.click('#r20be .r20be-pane button:has-text("고른 것에 넣기")'); await p.waitForTimeout(150);
   console.log('bulk on:', (await p.$$eval('#r20be .r20be-row .r20be-nm span', xs => xs.map(x => x.textContent))).join(' | '));
+  console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();
 })();

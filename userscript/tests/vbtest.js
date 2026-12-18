@@ -105,7 +105,7 @@ const SHOT = process.env.SHOT;
   await p.$eval('#custom-settings-popup input[aria-label="캐릭터 값 판"]', i => i.click()); await p.waitForTimeout(200);
   console.log('켬:', await board());
   if (SHOT) await p.screenshot({ path: SHOT + '/set.png' });
-  await p.click('#r20be .r20be-seg button:has-text("저널")'); await p.waitForTimeout(100);
+  await p.click('#r20be .r20be-tabs button:has-text("저널")'); await p.waitForTimeout(100);
   console.log('저널 탭으로:', await p.$eval('#r20be', e => !e.classList.contains('r20be-setmode')), '| 목록 보임:', await p.$eval('#r20be .r20be-body', e => e.getBoundingClientRect().height > 50));
   await p.$eval('#r20be .r20be-segS', x => x.click()); await p.waitForTimeout(150);
   console.log('[⚙ 설정] 누름 → 설정:', await p.$eval('#r20be', e => e.classList.contains('r20be-show') && e.classList.contains('r20be-setmode')));

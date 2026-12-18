@@ -55,9 +55,9 @@ const ATELIER_HTML = `<table data-handout-part="frame" style="width:100%;max-wid
   console.log('saved has table:', /<table/.test(shown), '| data-handout-part:', /data-handout-part/.test(shown), '| gradient:', /linear-gradient/.test(shown), '| len', saved.length);
   console.log('after save:', await st());
   await p.screenshot({ path: OUT + 'pasted.png' });
-  // 글자로 바꾸기 (손대지 않은 상태 → 확인 없이)
-  await p.click('#r20be .r20be-mode button:has-text("글자")'); await p.waitForTimeout(200);
-  console.log('text mode:', await st(), '| textarea:', (await p.$eval('#r20be .r20be-ta', e => e.value)).slice(0, 40).replace(/\n/g, '⏎'));
+  // HTML 로 바꾸기 (v1.140: 글자 · 파트 방식은 없음 — 서식 · HTML 둘)
+  await p.click('#r20be .r20be-mode button:has-text("HTML")'); await p.waitForTimeout(200);
+  console.log('html mode:', await st(), '| modes:', (await p.$$eval('#r20be .r20be-mode button', bs => bs.map(x => x.textContent))).join(' '), '| textarea:', (await p.$eval('#r20be .r20be-hxta', e => e.value)).slice(0, 40).replace(/\n/g, '⏎'));
   await p.click('#r20be .r20be-mode button:has-text("서식")'); await p.waitForTimeout(300);
   // 다음 ▶ (Alt+↓) · 크게
   await p.click('#r20be .note-editable'); await p.keyboard.press('Alt+ArrowDown'); await p.waitForTimeout(300);

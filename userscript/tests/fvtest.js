@@ -35,13 +35,14 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await p.click('#r20be .r20be-fv .r20be-tile:has-text("미오") .r20be-tl'); await p.waitForTimeout(300);
   console.log('picked:', await p.$eval('#r20be .r20be-ph strong', e => e.textContent), await p.$eval('#r20be .r20be-tree .r20be-row.sel', e => e.textContent.trim()));
   // 하위 폴더 만들기
-  await p.click('#r20be .r20be-ntree .r20be-nrow:has-text("1장 · 성문") .r20be-nn'); await p.waitForTimeout(200);      // v1.135: 왼쪽 폴더 나무로 → 지금 폴더 칸
+  if (await p.$('#r20be .r20be-crumb > button:first-child')) await p.click('#r20be .r20be-crumb > button:first-child');      // v1.140: 왼쪽 나무 대신 주소 줄 맨 앞 → 폴더 줄
+  await p.click('#r20be .r20be-tree .r20be-row:has-text("1장 · 성문") .r20be-nm'); await p.waitForTimeout(200);
   await p.click('#r20be .r20be-ph button:has-text("하위 폴더")'); await p.waitForTimeout(300);
   await p.keyboard.type('회상 장면'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
   await p.keyboard.press('Control+s'); await p.waitForTimeout(1200);
   console.log('saved jf:', await p.evaluate(() => window.__jf));
   // 주크박스
-  await p.click('#r20be .r20be-seg button:has-text("배경음악")'); await p.waitForTimeout(400);
+  await p.click('#r20be .r20be-tabs button:has-text("배경음악")'); await p.waitForTimeout(400);
   await p.click('#r20be .r20be-tree .r20be-row:has-text("이별") .r20be-nm'); await p.waitForTimeout(300);
   const rows = () => p.$$eval('#r20be .r20be-tkrow[data-id] .r20be-tkn', xs => xs.map(x => x.textContent).join(' | '));
   console.log('tracks:', await rows(), '| play btns:', await p.$$eval('#r20be .r20be-tplay', bs => bs.length));

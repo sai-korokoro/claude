@@ -36,7 +36,7 @@ const SHOT = process.env.SHOT;
   await p.evaluate(() => new MutationObserver(() => { const d = document.querySelector('dialog#aio-ask[open]'); if (d && !d.__seen) { d.__seen = 1; window.__ask = (window.__ask || '') + d.querySelector('.bd').textContent.replace(/\s+/g, ' ') + ' / '; d.querySelector('.ft button:last-child').click(); } }).observe(document.body, { childList: true }));
   console.log('폴더 이름 기억:', await p.evaluate(() => localStorage.getItem('r20_pg_folders_99')));
   await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
-  await p.click('#r20be .r20be-seg button:has-text("페이지")'); await p.waitForTimeout(200);
+  await p.click('#r20be .r20be-tabs button:has-text("페이지")'); await p.waitForTimeout(200);
   // 목록 보기로 (기본은 썸네일)
   await p.click('#r20be [aria-label="목록으로 보기"]'); await p.click('#r20be .r20be-fold button:has-text("전체 열기")').catch(() => {}); await p.waitForTimeout(150);
   const tree = () => p.$$eval('#r20be .r20be-row', rs => rs.map(r => '·'.repeat(Math.round((parseInt(r.style.paddingLeft) - 4) / 16)) + (r.classList.contains('chk') ? '☑' : '') + (r.classList.contains('del') ? '⊗' : '') + r.querySelector('.r20be-nm span').textContent + (r.querySelector('.r20be-meta').textContent ? `(${r.querySelector('.r20be-meta').textContent})` : '')).join(' | '));
