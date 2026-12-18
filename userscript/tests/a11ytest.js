@@ -24,7 +24,7 @@ const ratio = c => (1.05 / (lum(c) + 0.05)).toFixed(2);
       await p.focus('#r20be .r20be-search'); await p.keyboard.press('Tab');
       console.log('Tab 포커스:', await p.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); return a.tagName + '.' + a.className.split(' ')[0] + ' outline ' + s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineColor; }));
     }
-    console.log(`움직임 ${motion}:`, await p.$eval('#r20be .r20be-tools button', e => 'transition ' + getComputedStyle(e).transitionDuration + ' · 알림 animation ' + (() => { const d = document.createElement('div'); d.className = 'aio-t'; document.body.appendChild(d); const v = getComputedStyle(d).animationName; d.remove(); return v; })()));
+    console.log(`움직임 ${motion}:`, await p.$eval('#r20be .r20be-addr .aio-btn', e => 'transition ' + getComputedStyle(e).transitionDuration + ' · 알림 animation ' + (() => { const d = document.createElement('div'); d.className = 'aio-t'; document.body.appendChild(d); const v = getComputedStyle(d).animationName; d.remove(); return v; })()));
     console.log('errors:', errs); await ctx.close();
   }
   await b.close();

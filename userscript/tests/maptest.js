@@ -35,7 +35,9 @@ const SVG = c => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://ww
   await p.click('#r20be .r20be-tabs button:has-text("맵")'); await p.waitForTimeout(300);
   const rows = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.map(r => r.querySelector('.r20be-nm span').textContent + [...r.querySelectorAll('.r20be-gfl')].map(x => '[' + x.textContent + ']').join('')).join(' | '));
   console.log('rows:', await rows());
-  console.log('chips:', (await p.$$eval('#r20be .r20be-chips button', bs => bs.map(x => x.textContent))).join(' / '));
+  // v1.141: 거르기는 보기 ▾ › 표시 ▸
+  const show = async label => { await p.click('#r20be .r20be-addr button:has-text("보기")'); await p.hover('#r20be .r20be-ctx:popover-open .r20be-mi.sub:has(span:text-is("표시")) > button'); if (label) await p.click(`#r20be .r20be-ctx:popover-open .r20be-subm button:has(span:has-text("${label}"))`); };
+  await show(); console.log('chips:', (await p.$$eval('#r20be .r20be-ctx:popover-open .r20be-subm button span', bs => bs.map(x => x.textContent))).join(' / ')); await p.keyboard.press('Escape');
   await p.screenshot({ path: __dirname + '/map-open.png' });
   // 안 보이는 것만 → 모두 고르기
   await p.click('#r20be .r20be-pane button:has-text("모두 고르기")'); await p.waitForTimeout(200);
@@ -43,7 +45,7 @@ const SVG = c => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://ww
   await p.screenshot({ path: __dirname + '/map-hidden.png' });
   // 편지 하나만: 맨 앞 · 한가운데
   await p.click('#r20be .r20be-pane button:has-text("선택 해제")');
-  await p.click('#r20be .r20be-chips button:has-text("전체")');
+  await show('전체');
   await p.click('#r20be .r20be-tree .r20be-row:has-text("편지") .r20be-nm'); await p.waitForTimeout(150);
   await p.click('#r20be .r20be-pane button:has-text("맨 앞으로")'); await p.waitForTimeout(150);
   await p.click('#r20be .r20be-pane button:has-text("한가운데")'); await p.waitForTimeout(150);

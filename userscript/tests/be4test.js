@@ -42,8 +42,10 @@ const SHOT = process.env.SHOT;
   await p.click('#r20be .r20be-tabs button:text-is("배경음악")'); await W(200);
   ok('root: playlists, separators as headings, loose track last', await names(), ['[━ 분위기 ━]', '잔잔', '[━ 전투 ━]', '전투', '떠도는 곡']);
   ok('header', await p.$$eval('#r20be .r20be-lh button', bs => bs.map(x => x.textContent)), ['이름', '태그', '볼륨']);
-  ok('view toggle', await p.$$eval('#r20be .r20be-bgmv button', bs => bs.map(x => x.textContent + ':' + x.getAttribute('aria-checked'))), ['폴더로:true', '펼쳐 보기:false']);
-  ok('no fold/chips in folder view', await p.evaluate(() => [document.querySelector('#r20be .r20be-fold').hidden, document.querySelector('#r20be .r20be-chips').children.length]), [true, 0]);
+  // v1.141: 폴더로 / 펼쳐 보기 · 칩 줄 · 전체 열기 · 닫기 없음 — 왼쪽 트리에 재생목록 (구분선 = 제목)
+  ok('no view toggle / tools row', await p.$$eval('#r20be :is(.r20be-bgmv, .r20be-tools, .r20be-chips, .r20be-fold)', x => x.length), 0);
+  ok('tree: playlists, separators as captions', await p.$$eval('#r20be .r20be-ntree > *', xs => xs.map(x => x.matches('.aio-cap') ? '[' + x.textContent + ']' : x.textContent.trim())), ['배경음악1', '[━ 분위기 ━]', '잔잔3', '[━ 전투 ━]', '전투1']);
+  ok('no fold for one level', await p.$eval('#r20be .r20be-nh .aio-link', b => b.hidden), true);
   await p.dblclick(row('잔잔')); await W();
   ok('enter playlist', [await names(), await crumb()], [['빗소리', '정원', '왈츠'], '배경음악›잔잔']);
   ok('track cells', await cells('왈츠'), ['#왈츠 #로맨틱', '20% · 반복']);
@@ -79,12 +81,11 @@ const SHOT = process.env.SHOT;
   await p.click('#r20be .r20be-ctx:popover-open .r20be-subm .r20be-mi > button:has(span:text-is("♪ 전투"))'); await W();
   ok('moved via submenu', await names(), ['[━ 분위기 ━]', '잔잔', '[━ 전투 ━]', '전투']);
 
-  // 펼쳐 보기 (예전 나무) ↔ 폴더로
-  await p.click('#r20be .r20be-bgmv button:text-is("펼쳐 보기")'); await W();
-  ok('tree view: chips back, all tracks', [await p.$$eval('#r20be .r20be-chips button', x => x.length), (await names()).length], [3, 9]);
-  ok('view remembered', await p.evaluate(() => localStorage.getItem('r20be_bgm_view')), 'tree');
-  await p.click('#r20be .r20be-bgmv button:text-is("폴더로")'); await W();
-  ok('back to folder view', (await names()).length, 4);
+  // 트리의 재생목록을 누르면 그 곡들 · 맨 위 줄 = 재생목록 밖
+  await p.click('#r20be .r20be-ntree .r20be-nrow:has(span:text-is("잔잔")) .r20be-nn'); await W();
+  ok('tree click opens playlist', [await names(), await crumb()], [['빗소리', '정원', '왈츠'], '배경음악›잔잔']);
+  await p.click('#r20be .r20be-ntree .r20be-nrow:has(span:text-is("배경음악")) .r20be-nn'); await W();
+  ok('tree root', (await names()).length, 4);
 
   // 저장
   await p.keyboard.press('Control+s'); await W(1200);

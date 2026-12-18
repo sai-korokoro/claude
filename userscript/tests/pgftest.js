@@ -10,7 +10,7 @@ const SHOT = process.env.SHOT;
   let confirmMsg = ''; p.on('dialog', d => { confirmMsg += d.message().replace(/\s+/g, ' ') + ' / '; d.accept(); });
   await p.goto('http://127.0.0.1:8766/blank.html');
   await p.evaluate(() => {
-    localStorage.clear(); localStorage.setItem('r20be_pages_view', 'tree');      // v1.139: 나무 모양(펼쳐 보기)으로
+    localStorage.clear(); localStorage.setItem('r20be_look_pages', 'detail');      // v1.141: 자세히 보기 · 구조는 왼쪽 폴더 트리로
     document.body.innerHTML = '<div id="rightsidebar" style="position:fixed;right:0;top:0;bottom:0;width:300px"></div><div id="journal"><div class="content"></div></div><div id="jukebox"><div class="content"></div></div><div id="sidebarcontrol" style="position:fixed;right:300px;top:0;width:28px;height:28px"></div>';
     window.__w = []; window.__fb = [];
     const F1 = '-Mfolder000000000inse', F2 = '-Mfolder000000000cocx', F3 = '-Mfolder000000000subb', F4 = '-Mfolder000000000empt';
@@ -46,9 +46,10 @@ const SHOT = process.env.SHOT;
   await p.evaluate(() => new MutationObserver(() => { const d = document.querySelector('dialog#aio-ask[open]'); if (d && !d.__seen) { d.__seen = 1; window.__ask = (window.__ask || '') + d.querySelector('.bd').textContent.replace(/\s+/g, ' ') + ' / '; d.querySelector('.ft button:last-child').click(); } }).observe(document.body, { childList: true }));
   await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
   await p.click('#r20be .r20be-tabs button:has-text("페이지")'); await p.waitForTimeout(300);
-  await p.click('#r20be [aria-label="목록으로 보기"]'); await p.click('#r20be .r20be-fold button:has-text("전체 열기")'); await p.waitForTimeout(150);
-  const tree = () => p.$$eval('#r20be .r20be-row', rs => rs.map(r => '·'.repeat(Math.round((parseInt(r.style.paddingLeft) - 4) / 16)) + (r.classList.contains('del') ? '⊗' : '') + r.querySelector('.r20be-nm span').textContent).join(' | '));
-  console.log('저장소에서 읽은 나무:', await tree(), '| 새 폴더 단추:', await p.$eval('#r20be .r20be-tools button:has-text("새 폴더")', e => !e.hidden).catch(() => '없음'));
+  const nav = async id => { await p.click(`#r20be .r20be-ntree .r20be-nrow[data-id="${id}"] .r20be-nn`); await p.waitForTimeout(120); };
+  const tree = async () => (await p.$$eval('#r20be .r20be-ntree .r20be-nrow', rs => rs.map(r => '·'.repeat(+r.getAttribute('aria-level') - 1) + r.textContent.trim()).join(' / ')))
+    + ' ‖ 맨 위: ' + (await p.$$eval('#r20be .r20be-row', rs => rs.map(r => (r.classList.contains('del') ? '⊗' : '') + r.querySelector('.r20be-nm span').textContent).join(' | ')));
+  console.log('저장소에서 읽은 나무:', await tree(), '| 새 폴더 단추:', await p.$eval('#r20be .r20be-addr button:has-text("새 폴더")', e => !e.hidden).catch(() => '없음'));
   const row = id => `#r20be .r20be-row[data-id="${id}"]`;
   const F = await p.evaluate(() => window.__F);
   // 이름 바꾸기 (폴더 칸)
@@ -56,22 +57,20 @@ const SHOT = process.env.SHOT;
   console.log('폴더 칸:', await p.$eval('#r20be .r20be-pane', e => e.innerText.replace(/\s+/g, ' ').slice(0, 110)));
   await p.fill('#r20be .r20be-pane input.r20be-in', '인세인 (정리)'); await p.waitForTimeout(80);
   // 새 폴더 (페이지 하나를 골라 둔 채 → 그 페이지가 든 곳 = 맨 위)
-  await p.click(row('pB') + ' [data-act="pick"]'); await p.click('#r20be .r20be-tools button:has-text("새 폴더")'); await p.waitForTimeout(100);
+  await p.click(row('pB') + ' [data-act="pick"]'); await p.click('#r20be .r20be-addr button:has-text("새 폴더")'); await p.waitForTimeout(100);
   await p.keyboard.type('세션 0'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
   const nid = await p.evaluate(() => [...document.querySelectorAll('#r20be .r20be-row')].find(r => r.textContent.includes('세션 0'))?.dataset.id);
   // 끌기: 타로카드 → 새 폴더 안 · 부록 폴더 → 인세인 안
   await p.dragAndDrop(row('pB'), row(nid)); await p.waitForTimeout(80);
-  await p.dragAndDrop(row(F.F3), row(F.F1)); await p.waitForTimeout(80);
+  await nav(F.F2); await p.dragAndDrop(row(F.F3), `#r20be .r20be-ntree .r20be-nrow[data-id="${F.F1}"]`); await p.waitForTimeout(80); await nav('');
   // 빈 폴더 지우기 · COC 폴더 지우기(안의 [coc] 1인 은 맨 위로)
   await p.click(row(F.F4) + ' [data-act="pick"]'); await p.click('#r20be .r20be-pane button:has-text("폴더 지우기")'); await p.waitForTimeout(80);
   await p.click(row(F.F2) + ' [data-act="pick"]'); await p.click('#r20be .r20be-pane button:has-text("폴더 지우기")'); await p.waitForTimeout(80);
-  await p.click('#r20be .r20be-fold button:has-text("전체 열기")'); await p.waitForTimeout(80);
   console.log('고친 뒤:', await tree(), '| 확인 창:', confirmMsg + await p.evaluate(() => window.__ask || ''));
   if (SHOT) await p.screenshot({ path: SHOT + '/pgfold.png', clip: await p.$eval('#r20be', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }) });
   await p.click('#r20be .r20be-pri'); await p.waitForTimeout(600);
   console.log('저장소 쓰기:\n  ' + (await p.evaluate(() => __fb.join('\n  '))));
   console.log('페이지 저장:', await p.evaluate(() => __w.join(' ‖ ')));
-  await p.click('#r20be .r20be-fold button:has-text("전체 열기")'); await p.waitForTimeout(100);
   console.log('저장 뒤 다시 읽은 나무:', await tree());
   console.log('errors:', errs); await b.close();
 })();

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.140.3
+// @version      1.141.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.140.3";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.141.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1549,7 +1549,6 @@ const AIO_PARTS_CSS = `
             & .aio-tabs.page > button { position:relative; top:1px; flex:0 1 auto; min-width:0; height:var(--aio-h); overflow:hidden; padding:0 min(12px, 1.2cqi); text-overflow:ellipsis; border:1px solid transparent; border-bottom:0; border-radius:var(--aio-r) var(--aio-r) 0 0; }
             & .aio-tabs.page > button:hover { background:var(--aio-bg-4); }
             & .aio-tabs.page > button:is(.on, [aria-pressed="true"], [aria-selected="true"]) { border-color:var(--aio-line); background:var(--aio-bg); box-shadow:inset 0 2px 0 var(--aio-accent); }
-            & .aio-tabs.ico > button { display:inline-flex; align-items:center; justify-content:center; width:var(--aio-h); padding:0; }      /* 아이콘만 있는 탭 */
             & .aio-tabs.page > .sep { flex:none; width:1px; height:16px; margin:0 6px 7px; background:var(--aio-line); }
             & .aio-th { flex:none; width:32px; height:32px; border-radius:var(--aio-r-sm); background:var(--aio-bg-3); object-fit:contain; }
             & .aio-th.sm { width:24px; height:24px; }
@@ -12472,7 +12471,6 @@ const bulkEditor = (() => {
         gfx:     SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-8 8"/>', ' style="color:var(--aio-ic-media)"'),
         mlayer:  SVG('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>', ' style="color:var(--aio-ic-layer)"'),
         page:    SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 4"/>', ' style="color:var(--aio-ic-page)"'),
-        grid:    SVG('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')
     };
     const KIND_NAME = { page: "페이지", folder: "폴더", group: "플레이리스트", handout: "핸드아웃", char: "캐릭터", track: "트랙", rtable: "굴림표", macro: "매크로", deck: "덱" };
     const CONTENT = ["notes", "gm"];
@@ -12496,7 +12494,7 @@ const bulkEditor = (() => {
     const HINT_IMG = "그림을 눌러 고르기 (Shift: 범위) · 고른 그림을 덱 카드 · 굴림표 항목으로 넣거나 주소를 따서 매크로에 쓰기 · 같은 그림은 한 번만";
     const HINT_MAP = "지금 페이지의 그림 · Ctrl · Shift+클릭으로 여러 개 골라 오른쪽에서 한꺼번에 · 덮임 = 위의 그림 하나가 통째로 덮음(덮은 그림에 투명한 곳이 있으면 보일 수도) · Ctrl+S: 저장";
     const HINT_DUO = "‹ › 옆 칸으로 · Ctrl+← → · 끌기(Ctrl: 복사) · Space: 미리듣기 · Tab: 다음 칸 · ▾ 칸에 펼칠 폴더 · Ctrl+Z: 되돌리기 · Ctrl+S: 저장";
-    const HINT_ICON = "아이콘을 누르면 오른쪽에 미리보기 · 더블클릭: 편집 · Ctrl · Shift+클릭으로 여러 개 골라 폴더 이동·삭제 · −/+ 아이콘 크기 · Ctrl+S: 저장";
+    const HINT_ICON = "아이콘을 누르면 오른쪽에 미리보기 · 더블클릭: 편집 · Ctrl · Shift+클릭으로 여러 개 골라 폴더 이동·삭제 · 보기 ▾: 아이콘 크기 · Ctrl+S: 저장";
 
     const esc = escAttr;
     const uid = () => typeof window.generateUUID === "function" ? window.generateUUID()
@@ -12542,12 +12540,16 @@ const bulkEditor = (() => {
     const TABS = ["journal", "bgm", "macros", "decks", "tables", "images", "map", "pages", "links"];
     const S = { tab: "journal", journal: null, bgm: null, macros: null, decks: null, tables: null, images: null, pages: null, links: null };
     // 핸드아웃·캐릭터만 볼 때 아이콘(포트레이트) 보기 · 아이콘 크기 — 이 브라우저에 기억
+    // 보기 (☰ 보기 ▾): 갈래마다 보기 방식 · 폴더 트리 · 미리 보기 창 켜고 끄기
+    const LOOKS = { big: ["큰 아이콘", 112], mid: ["보통 아이콘", 84], small: ["작은 아이콘", 56], tile: ["타일", 56], detail: ["자세히", 0] };
+    const LOOK_TABS = { journal: ["big", "mid", "small", "tile", "detail"], pages: ["big", "mid", "small", "tile", "detail"], images: ["big", "mid", "small"] };
     const VIEW = {
-        icons: aioPref.get("r20be_icons") !== "0",
-        size: Math.max(56, Math.min(140, parseInt(aioPref.get("r20be_icon_size"), 10) || 84)),
-        bgmTree: aioPref.get("r20be_bgm_view") === "tree",       // 배경음악: 폴더로 들어가기(기본) · 전체 펼쳐 보기
-        pagesTree: aioPref.get("r20be_pages_view") === "tree"    // 페이지도 같은 두 가지
+        look: Object.fromEntries(Object.keys(LOOK_TABS).map(k => [k, (v => LOOK_TABS[k].includes(v) ? v : k === "journal" ? "detail" : "mid")(aioPref.get("r20be_look_" + k))])),
+        nav: aioPref.on("r20be_navtree"),
+        pv: aioPref.on("r20be_pvpane")
     };
+    ["r20be_icons", "r20be_icon_size", "r20be_bgm_view", "r20be_pages_view", "r20be_nav"].forEach(k => aioPref.del(k));      // 1.141 에서 걷은 보기 값
+    const iconPx = t => LOOKS[VIEW.look[t?.which]]?.[1] || 84;
     let ui = null, dragId = null, dragIds = null, saving = false;
     const cur = () => S[S.tab];
 
@@ -12691,7 +12693,6 @@ const bulkEditor = (() => {
     };
     const pageOk = (t, n) => t.filter === "all" || (t.filter === "archived") === !!n.cur.archived;
     const pageHit = (t, n) => { const q = t.q.trim().toLowerCase(); return !q || n.cur.name.toLowerCase().includes(q) || (n.parent?.cur.name || "").toLowerCase().includes(q); };
-    const pageLeaves = t => allNodes(t).filter(n => n.kind === "page" && pageOk(t, n) && pageHit(t, n));
     const isPlayerPage = id => window.Campaign?.get?.("playerpageid") === id;
 
     // 방 이미지: '이 방의 이미지'와 같은 모음 (편집 대상이 아니라 덱·굴림표 탭으로 보내는 곳)
@@ -12887,8 +12888,7 @@ const bulkEditor = (() => {
         const hit = n => !q || n.cur.name.toLowerCase().includes(q) || (n.kind === "macro" && n.cur.action.toLowerCase().includes(q))
             || (n.kind === "track" && (n.cur.tags || "").toLowerCase().includes(q.replace(/^#/, "")));
         // 핸드아웃·캐릭터만 볼 때는 폴더 없이 한 줄로 모은다 (어느 폴더인지는 오른쪽에 표시)
-        if (t.which === "pages" && isFlat(t)) return pageLeaves(t).map(n => ({ n, depth: 0, flat: true }));
-        if (isFlat(t)) { const l = allNodes(t).filter(n => !n.kids && n.kind === t.filter && hit(n)); return (isEx(t) ? exSort(t, l) : l).map(n => ({ n, depth: 0, flat: true })); }
+        if (isFlat(t)) return exSort(t, allNodes(t).filter(n => !n.kids && n.kind === t.filter && hit(n))).map(n => ({ n, depth: 0, flat: true }));
         if (isEx(t) && t.which === "pages") {
             const c = cwdOf(t), ok = n => n.kids ? !q || n.cur.name.toLowerCase().includes(q) : pageOk(t, n) && pageHit(t, n);
             return exSort(t, (q ? allNodes(t) : c ? c.kids : t.roots).filter(n => q ? ok(n) : n.kids || pageOk(t, n))).map(n => ({ n, depth: 0, flat: !!q }));
@@ -12905,13 +12905,13 @@ const bulkEditor = (() => {
         });
         return walk(t.roots, 0);
     };
-    const isFlat = t => t.which === "pages" ? VIEW.icons : t.which === "journal" && t.filter !== "all";
+    const isFlat = t => t.which === "journal" && t.filter !== "all";
     // ── 탐색기 보기 (1단계: 저널) — 가운데 목록은 지금 폴더(t.cwd) 안만, 찾기 · 거르기는 모든 폴더에서 ──
-    const isEx = t => t?.which === "journal" || (t?.which === "bgm" && !VIEW.bgmTree) || (t?.which === "pages" && !VIEW.icons && !VIEW.pagesTree);      // 페이지 썸네일 보기는 예전처럼
+    const isEx = t => t?.which === "journal" || t?.which === "bgm" || t?.which === "pages";
     const FLATX = ["macros", "tables", "decks"];      // 폴더 없는 목록: 자세히 보기 칸 · 메뉴 · 되돌리기만
     const isFlatEx = t => FLATX.includes(t?.which);
     const cwdOf = t => (t.cwd && find(t, t.cwd)) || null;
-    const exList = t => (isEx(t) && !isFlat(t) && !iconMode(t)) || isFlatEx(t);         // 자세히 보기(머리 줄 · 칸)
+    const exList = t => (isEx(t) && !iconMode(t)) || isFlatEx(t);         // 자세히 보기(머리 줄 · 칸)
     // 보기 정렬은 목록만 (Roll20 순서는 그대로) · 폴더는 늘 먼저
     // 갈래마다 칸: [머리 글, 값] — a = 가운데 칸, b = 오른쪽 칸 (정렬도 이 값으로)
     const shareShort = v => v === "all" ? "모두" : v ? `${v.split(",").filter(Boolean).length}명` : "GM";
@@ -12937,7 +12937,7 @@ const bulkEditor = (() => {
     const rowHtml = ({ n, depth, flat }) => {
         const t = cur(), sel = t.sel === n.id, chk = t.checked.has(n.id), shut = t.collapsed.has(n.id), ex = isEx(t), cols = exList(t) && exCols(t);
         const cls = ["aio-row r20be-row", sel && "sel", chk && "chk", n.deleted && "del", clip?.cut && clip.t === t && clip.ids.includes(n.id) && "cut", ex && isSepRow(t, n) && "sep"].filter(Boolean).join(" ");
-        const pid = ex && t.which === "bgm" && n.kind === "track" && pvId(n), on = !!pid && FEAT.bgmPreview?.current() === pid;
+        const pid = t.which === "bgm" && n.kind === "track" && pvId(n), on = !!pid && FEAT.bgmPreview?.current() === pid;
         // 탐색기 보기: 폴더는 펼치지 않고 두 번 눌러 들어간다 · 종류 칸 · 폴더의 개수는 종류 칸에
         return `<div class="${cls}" data-id="${esc(n.id)}" role="treeitem" aria-level="${depth + 1}" aria-selected="${sel || chk}"`
             + `${n.kids && !ex ? ` aria-expanded="${!shut}"` : ""} draggable="true" style="padding-left:${4 + depth * 16}px">`
@@ -12951,7 +12951,7 @@ const bulkEditor = (() => {
             + `<span class="r20be-meta">${esc((flat && n.parent ? n.parent.cur.name + " · " : "") + (cols ? cols.b[1](n) : meta(n)))}</span></div>`;
     };
     // ── 아이콘 보기: 포트레이트 + 이름, 폴더별로 묶는다 (이름 바꾸기는 오른쪽 편집칸에서) ──
-    const iconMode = t => !!t && isFlat(t) && VIEW.icons;
+    const iconMode = t => !!t && (t.which === "journal" || t.which === "pages") && VIEW.look[t.which] !== "detail";
     // 저널 목록에 Roll20 이 그려 둔 썸네일을 먼저 쓴다 (빠른 저널과 같은 방식 — 모델의 avatar 주소는 안 열리는 것이 있다)
     const journalThumb = id => {
         const img = document.querySelector(`li.journalitem[data-itemid="${CSS.escape(id)}"] img`);
@@ -12991,15 +12991,16 @@ const bulkEditor = (() => {
         for (let p = n.parent; p; p = p.parent) names.unshift(p.cur.name);
         return names.length ? names.join(" › ") : "폴더 밖";
     };
-    const tileHtml = n => {
+    // 아이콘 · 타일 칸 하나 (폴더는 폴더 그림 · 타일은 이름 밑에 종류 · 보이는 사람)
+    const tileHtml = (n, tile) => {
         const t = cur(), sel = t.sel === n.id, chk = t.checked.has(n.id);
         const cls = ["aio-row r20be-row r20be-tile", sel && "sel", chk && "chk", n.deleted && "del"].filter(Boolean).join(" ");
-        const name = n.cur.name || "(이름 없음)", src = avatarOf(n);
+        const name = n.cur.name || "(이름 없음)", src = !n.kids && avatarOf(n);
         return `<div class="${cls}" data-id="${esc(n.id)}" role="treeitem" aria-selected="${sel}">`
             + `<button type="button" class="r20be-tl" data-act="pick" title="${esc(name + " · " + folderPath(n))}">`
-            + (src ? previewHtml(src, "r20be-pic")
+            + (n.kids ? `<span class="r20be-pic">${ICON.folder}</span>` : src ? previewHtml(src, "r20be-pic")
                    : `<span class="r20be-pic">${esc(name.trim().charAt(0) || "?")}</span>`)
-            + `<span class="r20be-tn">${esc(name)}</span></button>`
+            + `<span class="r20be-tn">${esc(name)}${tile ? `<small>${esc([KIND_NAME[n.kind], meta(n)].filter(Boolean).join(" · "))}</small>` : ""}</span></button>`
             + `<button type="button" class="r20be-cb aio-cb lg${chk ? " on" : ""}" data-act="check" aria-label="${esc(name)} 선택" aria-pressed="${chk}">${ICON.check}</button>`
             + (isDirty(n) ? `<span class="r20be-dot" title="저장 안 한 변경"></span>` : "") + `</div>`;
     };
@@ -13009,32 +13010,34 @@ const bulkEditor = (() => {
         if (cur().which === "images") return renderImgTree();
         if (cur().which === "links") return renderLinkTree();
         if (cur().which === "map") cur().flags = mapFlags(cur());
-        const t = cur(), rows = visibleRows(t), icons = iconMode(t), ex = exList(t);
+        const t = cur(), rows = visibleRows(t), icons = iconMode(t), ex = exList(t), tiles = icons && VIEW.look[t.which] === "tile";
         const hadFocus = ui.tree.contains(document.activeElement) && !document.activeElement.matches("input");     // 다시 그려도 키보드 초점은 목록에
         t.visible = rows.map(r => r.n.id);
         ui.tree.classList.toggle("r20be-icons", icons);
+        ui.tree.classList.toggle("r20be-tiles", tiles);
         ui.tree.classList.toggle("r20be-ex", ex);
-        ui.tree.style.setProperty("--be-icon", VIEW.size + "px");
+        ui.tree.style.setProperty("--be-icon", iconPx(t) + "px");
         // 자세히 보기 머리 줄: 누르면 오름 → 내림 → 원래 순서
         const sortBtn = (k, label, cls) => { const on = t.sort?.k === k; return `<button type="button" class="${cls}" data-sort="${k}" aria-label="${label} 기준 정렬"${on ? ` aria-sort="${t.sort.d > 0 ? "ascending" : "descending"}"` : ""}>${label}${on ? (t.sort.d > 0 ? " ▲" : " ▼") : ""}</button>`; };
         const xc = ex && exCols(t);
-        const lh = ex ? `<div class="r20be-lh"><span class="r20be-sp"></span><span class="r20be-cbph"></span>${t.which === "bgm" && isEx(t) ? `<span class="r20be-dplph"></span>` : ""}${sortBtn("name", "이름", "r20be-lhn")}${sortBtn("kind", xc.a[0], "r20be-kd")}${xc.b[0] ? sortBtn("share", xc.b[0], "r20be-meta") : `<span class="r20be-meta"></span>`}</div>` : "";
+        const lh = ex ? `<div class="r20be-lh"><span class="r20be-sp"></span><span class="r20be-cbph"></span>${t.which === "bgm" ? `<span class="r20be-dplph"></span>` : ""}${sortBtn("name", "이름", "r20be-lhn")}${sortBtn("kind", xc.a[0], "r20be-kd")}${xc.b[0] ? sortBtn("share", xc.b[0], "r20be-meta") : `<span class="r20be-meta"></span>`}</div>` : "";
         if (!rows.length) ui.tree.innerHTML = lh + `<p class="r20be-empty aio-empty">${t.q || t.filter !== "all" ? "검색 결과가 없습니다" : isEx(t) && t.cwd ? "빈 폴더예요" : "항목이 없습니다"}</p>`;
         else if (icons) {
             const groups = new Map();       // 부모 폴더 → 항목 (저널 순서 그대로)
             rows.forEach(({ n }) => { const k = n.parent ? n.parent.id : ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(n); });
             t.visible = [...groups.values()].flat().map(n => n.id);       // Shift 범위 선택도 보이는 순서대로
+            const one = isEx(t) && !t.q.trim() && !isFlat(t);       // 폴더 안: 어느 폴더인지는 주소 줄에
             ui.tree.innerHTML = [...groups.values()].map(list =>
-                `<div class="aio-gh r20be-igh">${ICON.folder}<span>${esc(folderPath(list[0]))}</span><small>${list.length}</small></div>`
-                + `<div class="r20be-igrid" role="group">${list.map(tileHtml).join("")}</div>`).join("");
+                (one ? "" : `<div class="aio-gh r20be-igh">${ICON.folder}<span>${esc(folderPath(list[0]))}</span><small>${list.length}</small></div>`)
+                + `<div class="r20be-igrid" role="group">${list.map(n => tileHtml(n, tiles)).join("")}</div>`).join("");
         } else ui.tree.innerHTML = lh + rows.map(rowHtml).join("");
         if (hadFocus) (t.sel && rowEl(t.sel)?.querySelector('[data-act="pick"]') || ui.tree).focus({ preventScroll: true });
         updateBar();
-        renderFav();
+        renderNav();
     };
     const refreshRow = n => {
         const r = rowEl(n.id), t = cur(), flat = isFlat(t) || (isEx(t) && !!t.q.trim());
-        if (r) r.outerHTML = iconMode(t) ? tileHtml(n) : rowHtml({ n, depth: flat || isEx(t) ? 0 : depthOf(n), flat });
+        if (r) r.outerHTML = iconMode(t) ? tileHtml(n, VIEW.look[t.which] === "tile") : rowHtml({ n, depth: flat || isEx(t) ? 0 : depthOf(n), flat });
         updateBar();
     };
     const updateBar = () => {
@@ -13155,6 +13158,7 @@ const bulkEditor = (() => {
             if (t.collapsed.has(n.id)) t.collapsed.delete(n.id); else t.collapsed.add(n.id);
             return renderTree();
         }
+        if (isEx(t) && !VIEW.pv) viewPref("pv", true);      // 미리 보기 창을 꺼 두었어도 열면 다시 보인다
         if (BLOBS[n.kind]) { t.edit = n.id; t.checked.clear(); select(n.id); renderTree(); }
         else if (t.sel !== n.id) select(n.id);
         setTimeout(() => ui.pane.querySelector("textarea.r20be-ta, .note-editable, .r20be-pane-in input.r20be-in, .r20be-pane-in textarea")?.focus(), 0);
@@ -13198,7 +13202,7 @@ const bulkEditor = (() => {
         };
     };
     const pushUndo = (t, label) => {
-        if (!isEx(t) && t?.which !== "bgm" && !isFlatEx(t)) return null;
+        if (!isEx(t) && !isFlatEx(t)) return null;
         const u = { t, label, back: snapTree(t) };
         (t.undo ||= []).push(u);
         if (t.undo.length > 30) t.undo.shift();
@@ -13327,7 +13331,7 @@ const bulkEditor = (() => {
     const setShareSel = (v, list) => { const t = cur(); list = (list || selNodes(t)).filter(n => !n.kids); act("보이는 사람", () => list.forEach(n => setField(n, "share", v)), `${list.length}개: ${shareText(v)}`); };
     const setSecretSel = (on, list) => { const t = cur(); list = (list || selNodes(t)).filter(n => !n.kids); act(on ? "㊙ 비밀 넣기" : "㊙ 비밀 빼기", () => list.forEach(n => setField(n, "name", secretName(n.cur.name, on))), `${list.length}개 ${on ? "㊙ 넣음" : "㊙ 뺌"}`); };
 
-    // ── 즐겨찾기: 저널 폴더 (방마다 기억) — 주소 줄 ☆(지금 폴더 넣고 빼기) · ▾(목록) ──
+    // ── 즐겨찾기: 저널 폴더 (방마다 기억) — 주소 줄 ☆(지금 폴더 넣고 빼기) · 왼쪽 트리 위 목록 ──
     const favKey = () => "r20be_fav_" + (window.campaign_id || "");
     const favs = () => { try { const v = JSON.parse(aioPref.get(favKey()) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
     const isFav = id => favs().includes(id);
@@ -13335,7 +13339,7 @@ const bulkEditor = (() => {
         const l = favs().filter(x => x !== id);
         if (on) l.push(id);
         aioPref.set(favKey(), JSON.stringify(l));
-        renderFav();
+        renderNav();
         setStatus(on ? "즐겨찾기에 넣었어요" : "즐겨찾기에서 뺐어요", "ok");
     };
     // 저널을 아직 안 읽었어도 이름을 보이게 Roll20 폴더 구조에서 찾는다
@@ -13425,7 +13429,7 @@ const bulkEditor = (() => {
         }).join("");
         if (had) (ui.duo.querySelector(`.r20be-dcol[data-c="${d.act}"] .r20be-drow.foc`)?.closest(".r20be-dlist") || ui.duo.querySelector(`.r20be-dlist[data-c="${d.act}"]`))?.focus({ preventScroll: true });
         ui.duo.querySelector(".r20be-drow.foc")?.scrollIntoView({ block: "nearest" });
-        updateBar(); renderFav();
+        updateBar(); renderNav();
     };
     const duoList = (t, c) => { const f = colNode(t, c); return f ? f.kids : t.roots; };
     // 줄의 단추 · 메뉴: 고른 줄이면 그 칸에서 고른 것 모두, 아니면 그 줄만
@@ -13504,7 +13508,7 @@ const bulkEditor = (() => {
     };
 
     // ── 오른쪽 클릭 메뉴 (저널) — 빈 곳 · 폴더 · 항목 · 여러 개 ──
-    // 항목: { l: 글, f: 할 일, k: 단축키 글, sub: [하위], dis, bad } · "-" 줄 · { t: 제목 }
+    // 항목: { l: 글, f: 할 일, k: 단축키 글, sub: [하위], dis, bad, on(켜고 끄기 · 고르기 — ✓) } · "-" 줄 · { t: 제목 }
     // popover(auto): 바깥 누르기 · Esc 로 닫힘 · 맨 위 층. ↑↓ Enter → ← 로도
     const ctxShow = (x, y, items) => {
         const m = ui.ctx;
@@ -13512,8 +13516,9 @@ const bulkEditor = (() => {
         const build = (list, box) => list.forEach(it => {
             if (it === "-") return box.append(el("div", { class: "sep", role: "separator" }));
             if (it.t != null) return box.append(el("div", { class: "aio-cap" }, it.t));
-            const b = el("button", { type: "button", role: "menuitem", class: "aio-mi" + (it.bad ? " bad" : ""), disabled: !!it.dis, "aria-haspopup": it.sub ? "menu" : null },
-                el("span", {}, it.l), it.sub ? el("i", { "aria-hidden": "true" }, "▸") : it.k ? el("kbd", {}, it.k) : null);
+            const b = el("button", { type: "button", role: it.on != null ? "menuitemcheckbox" : "menuitem", "aria-checked": it.on != null ? String(!!it.on) : null,
+                class: "aio-mi" + (it.bad ? " bad" : ""), disabled: !!it.dis, "aria-haspopup": it.sub ? "menu" : null },
+                el("span", {}, (it.on ? "✓ " : "") + it.l), it.sub ? el("i", { "aria-hidden": "true" }, "▸") : it.k ? el("kbd", {}, it.k) : null);
             const w = el("div", { class: "r20be-mi" + (it.sub ? " sub" : "") }, b);
             if (it.sub) { const sm = el("div", { class: "r20be-ctx r20be-subm aio-menu", role: "menu" }); build(it.sub, sm); w.append(sm); b.addEventListener("click", () => w.classList.toggle("open")); }
             else b.addEventListener("click", () => { m.hidePopover(); it.f?.(); });
@@ -13636,10 +13641,11 @@ const bulkEditor = (() => {
             { l: "삭제", k: "Del", f: () => delSel(list), bad: true }];
     };
     // 줄을 오른쪽 클릭: 안 고른 줄이면 그것만 고르고, 고른 줄이면 고른 것 그대로 (탐색기처럼)
-    // nav: 왼쪽 나무 · 즐겨찾기의 폴더 — 고른 것은 그대로 두고 그 폴더만
-    const ctxOpen = (x, y, n) => {
+    // nav: 왼쪽 폴더 트리 · 즐겨찾기의 폴더 — 고른 것은 그대로 두고 그 폴더만
+    const ctxOpen = (x, y, n, nav) => {
         const t = cur();
         if (!isEx(t) && !isFlatEx(t)) return;
+        if (nav) return ctxShow(x, y, ctxItems(t, n, n ? [n] : []));
         if (n && !selIds(t).includes(n.id)) { t.checked.clear(); t.lastCheck = n.id; select(n.id); renderTree(); }
         if (!n && (t.sel || t.checked.size)) { t.sel = null; t.checked.clear(); t.edit = null; renderTree(); renderPane(); }
         ctxShow(x, y, ctxItems(t, n, n ? selNodes(t) : []));
@@ -13799,7 +13805,7 @@ const bulkEditor = (() => {
         }
         return el("div", { class: "r20be-pane-in" }, head,
             el("div", { class: "r20be-pvi" },
-                src ? el("span", { class: "r20be-pvt", html: previewHtml(src, "aio-th lg") }) : null,
+                src ? el("span", { class: "r20be-pvt", html: previewHtml(src, "aio-th fill") }) : null,
                 el("dl", {},
                     el("dt", {}, "이름"), el("dd", {}, n.cur.name || "(이름 없음)"),
                     el("dt", {}, "보이는 사람"), el("dd", {}, (n.cur.archived ? "보관 · " : "") + shareText(n.cur.share)),
@@ -14137,7 +14143,7 @@ const bulkEditor = (() => {
     // 카드를 누르면 그 항목 편집, 다른 묶음으로 끌어 놓으면 그 폴더로 (왼쪽 목록과도 서로 끌어 옮길 수 있다)
     const folderView = g => {
         const t = cur(), box = el("div", { class: "r20be-fv" });
-        box.style.setProperty("--be-icon", VIEW.size + "px");
+        box.style.setProperty("--be-icon", iconPx(t) + "px");
         const sec = (f, depth) => {
             const items = f.kids.filter(k => !k.kids), shut = f !== g && t.collapsed.has(f.id);
             const s = el("section", { class: "r20be-fsec", "data-fid": f.id, style: depth ? `margin-left:${Math.min(depth, 4) * 16}px` : null },
@@ -14149,7 +14155,7 @@ const bulkEditor = (() => {
                     f !== g ? el("button", { type: "button", class: "aio-btn sm r20be-xs", onclick: () => { t.collapsed.delete(f.id); select(f.id); rowEl(f.id)?.scrollIntoView({ block: "nearest" }); } }, "열기") : null,
                     f !== g ? el("button", { type: "button", class: "aio-btn sm r20be-xs", "aria-expanded": String(!shut),
                         onclick: () => { if (shut) t.collapsed.delete(f.id); else t.collapsed.add(f.id); renderTree(); renderPane(); } }, shut ? "펼치기" : "접기") : null));
-            if (!shut) s.append(items.length ? el("div", { class: "r20be-igrid", role: "group", html: items.map(tileHtml).join("") })
+            if (!shut) s.append(items.length ? el("div", { class: "r20be-igrid", role: "group", html: items.map(n => tileHtml(n)).join("") })
                 : el("p", { class: "r20be-fempty aio-empty" }, "비어 있음 · 카드를 여기로 끌어 놓으면 이 폴더로"));
             return [s, ...(shut ? [] : f.kids.filter(k => k.kids).flatMap(k => sec(k, depth + 1)))];
         };
@@ -15725,7 +15731,7 @@ const bulkEditor = (() => {
         const picked = () => list.filter(it => t.checked.has(it.k));
         const bar = el("div", { class: "r20be-tbar" });
         const grid = el("div", { class: "r20be-tgrid r20be-imgs", role: "group", "aria-label": "그림" });
-        grid.style.setProperty("--be-icon", VIEW.size + "px");
+        grid.style.setProperty("--be-icon", iconPx(t) + "px");
         grid.innerHTML = list.length ? list.map((it, i) => {
             const nm = it.name || "(이름 없음)";
             return `<div class="r20be-card" data-i="${i}" title="${esc(nm + "\n" + it.uses.map(u => u.label).join("\n"))}">`
@@ -16804,23 +16810,44 @@ const bulkEditor = (() => {
         reload();
         setStatus("변경을 모두 되돌렸습니다", "ok");
     };
-    // 주소 줄 즐겨찾기: ☆ = 지금 폴더 넣고 빼기 (저널 폴더 안에서만) · ▾ = 목록 (없어진 폴더는 안 보임)
+    // 왼쪽 폴더 트리 (저널 · 배경음악 · 페이지): 맨 위 줄 · 폴더 (배경음악은 재생목록, 빈 재생목록 = 구분선 제목) · 나란히 보기면 지금 칸 · 칸 번호
+    // 저널은 위에 즐겨찾기, 주소 줄 ☆ = 지금 폴더 넣고 빼기 (없어진 폴더는 안 보임)
     const favList = () => favs().map(id => [id, jFolderName(id)]).filter(([, nm]) => nm != null);
-    const renderFav = () => {
-        if (!ui?.favBtn) return;
-        const t = cur(), here = S.tab === "journal" && !setOn && isEx(t) && !duoOn(t) ? t.cwd : null, on = !!here && isFav(here);
+    const renderNav = () => {
+        if (!ui?.ntree) return;
+        const t = cur(), j = t?.which === "journal" && !setOn, here = j && !duoOn(t) ? t.cwd : null, star = !!here && isFav(here);
         ui.favBtn.hidden = !here;
-        ui.favBtn.textContent = on ? "★" : "☆";
-        ui.favBtn.classList.toggle("on", on);
-        ui.favBtn.setAttribute("aria-pressed", String(on));
-        ui.favBtn.title = on ? "즐겨찾기에서 빼기" : "이 폴더를 즐겨찾기에";
+        ui.favBtn.textContent = star ? "★" : "☆";
+        ui.favBtn.classList.toggle("on", star);
+        ui.favBtn.setAttribute("aria-pressed", String(star));
+        ui.favBtn.title = star ? "즐겨찾기에서 빼기" : "이 폴더를 즐겨찾기에";
         ui.favBtn.setAttribute("aria-label", ui.favBtn.title);
-        ui.favMenu.hidden = !favList().length;
+        if (!isEx(t) || setOn) return;
+        const fl = j ? favList() : [];
+        ui.fav.hidden = !fl.length;
+        ui.fav.innerHTML = fl.length ? `<div class="aio-gh r20be-nh">즐겨찾기</div>` + fl.map(([id, nm]) => `<button type="button" class="${here === id ? "on" : ""}" data-fav="${esc(id)}" title="${esc(nm)}">${ICON.folder}<span>${esc(nm || "(이름 없음)")}</span></button>`).join("") : "";
+        ui.nhead.firstChild.textContent = t.which === "bgm" ? "재생목록" : "폴더";
+        ui.foldBtn.hidden = !allNodes(t).some(n => n.kids && n.parent);      // 하위 폴더가 있을 때만
+        ui.ntree.setAttribute("aria-label", { bgm: "재생목록", pages: "페이지 폴더" }[t.which] || "저널 폴더");
+        const duo = duoOn(t) && duoOf(t), shown = duo ? duo.cols.slice(0, duo.n) : [], onId = duo ? shown[duo.act] : t.cwd || null;
+        const tail = (id, n) => { const at = shown.indexOf(id); return at >= 0 ? `<b class="r20be-nno aio-tag pri" title="${at + 1}번 칸">${at + 1}</b>` : n ? `<small>${n}</small>` : ""; };
+        const row = (id, d, sub, shut, icon, name, title, n) => `<div class="r20be-nrow aio-nb${id === onId ? " on" : ""}" data-id="${esc(id || "")}" role="treeitem" aria-level="${d + 1}" aria-selected="${id === onId}"${sub ? ` aria-expanded="${!shut}"` : ""} style="padding-left:${d * 12}px">`
+            + (sub ? `<button type="button" class="r20be-ib aio-ib" data-act="ntoggle" aria-label="펼치기/접기">${shut ? ICON.right : ICON.down}</button>` : `<span class="r20be-sp"></span>`)
+            + `<button type="button" class="r20be-nn" title="${esc(title)}">${icon}<span>${esc(name)}</span>${tail(id, n)}</button></div>`;
+        const top = { journal: "저널", bgm: "배경음악", pages: "페이지" }[t.which];
+        const rows = [row(null, 0, false, false, ICON.folder, top, `${top} 맨 위`, t.which === "bgm" ? t.roots.filter(n => !n.kids).length : 0)];
+        const walk = (list, d) => list.forEach(n => {
+            if (!n.kids) return;
+            if (isSepRow(t, n)) return rows.push(`<div class="r20be-nlab aio-cap">${esc(n.cur.name)}</div>`);
+            const sub = n.kids.some(k => k.kids), shut = t.collapsed.has(n.id), path = folderPath(n);
+            rows.push(row(n.id, d, sub, shut, ICON[n.kind], n.cur.name || "(이름 없음)", path === "폴더 밖" ? n.cur.name : path + " › " + n.cur.name, t.which === "bgm" ? n.kids.length : 0));
+            if (sub && !shut) walk(n.kids, d + 1);
+        });
+        walk(t.roots, 1);
+        ui.ntree.innerHTML = rows.join("");
     };
-    const favMenuOpen = () => {
-        const r = ui.favMenu.getBoundingClientRect();
-        ctxShow(r.left, r.bottom + 2, [{ t: "즐겨찾기" }, ...favList().map(([id, nm]) => ({ l: nm || "(이름 없음)", f: () => goFav(id) }))]);
-    };
+    // 폴더 전부 접기 (왼쪽 트리 · 맵 목록)
+    const foldAll = () => { const t = cur(); t.collapsed = new Set(allNodes(t).filter(n => n.kids).map(n => n.id)); renderTree(); };
     // 주소 줄: 저널은 ← → ↑ · 경로(누르면 그 폴더로), 다른 갈래는 이름만
     const renderAddr = () => {
         const t = cur(), ex = isEx(t) && !duoOn(t);
@@ -16848,34 +16875,26 @@ const bulkEditor = (() => {
         ui.segL.classList.toggle("on", S.tab === "links");
         ui.segPg.classList.toggle("on", S.tab === "pages");
         ui.tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.classList.contains("on") ? "page" : "false"));
-        ui.selTools.hidden = t.which !== "pages";
+        ui.selBtn.hidden = t.which !== "pages";
         if (t.which === "map") t.flags = mapFlags(t);
         ui.search.value = t.q;
         ui.search.placeholder = { journal: "저널 전체에서 이름 검색", tables: "굴림표 이름 검색", macros: "매크로 이름·내용 검색", decks: "덱 이름 검색", images: "이름·사용처 검색", map: "그림 이름 검색", pages: "페이지 · 폴더 이름 검색", links: "이름 · 주소 · 쓰는 곳 검색" }[t.which] || "이름 검색";
-        ui.newBtn.hidden = t.which === "images" || t.which === "map" || t.which === "links" || (t.which === "pages" && (!FB.ok || isFlat(t)));
+        ui.newBtn.hidden = t.which === "images" || t.which === "map" || t.which === "links" || (t.which === "pages" && !FB.ok);
         drawPagesBtn();
-        ui.newLabel.textContent = isFlat(t) ? `새 ${KIND_NAME[t.filter]}` : { tables: "새 굴림표", macros: "새 매크로", decks: "새 덱", pages: "새 폴더" }[t.which] || "새로 만들기";
-        const defs = t.which === "pages" ? (() => { const ps = allNodes(t).filter(n => n.kind === "page"); return [["all", `전체 ${ps.length}`], ["archived", `보관 ${ps.filter(n => n.cur.archived).length}`]]; })()
-            : t.which === "journal" ? [["all", "전체"], ["handout", "핸드아웃만"], ["char", "캐릭터만"]]
-            : t.which === "bgm" && !isEx(t) ? [["all", "전체"], ["track", "트랙"], ["group", "플레이리스트"]]
-            : t.which === "images" ? [["all", "전체"], ["page", "페이지"], ["char", "캐릭터"], ["handout", "핸드아웃"], ["table", "굴림표"], ["deck", "덱"]]
-            : t.which === "map" ? [["all", `전체 ${t.roots.reduce((c, g) => c + g.kids.length, 0)}`], ["hidden", `안 보이는 것만 ${t.flags.size}`],
-                ...Object.entries(MAP_FLAG).map(([k, l]) => [k, `${l} ${[...t.flags.values()].filter(f => f.has(k)).length}`])] : [];
-        ui.chips.textContent = "";
-        defs.forEach(([k, label]) => ui.chips.append(el("button", { type: "button", class: "aio-chip r20be-chip" + (t.filter === k ? " on" : ""),
-            "aria-pressed": String(t.filter === k), onclick: () => { t.filter = k; render(); } }, label)));
-        ui.view.hidden = !isFlat(t) && t.which !== "pages";
-        ui.zoom.hidden = !iconMode(t) && t.which !== "images";
-        ui.fold.hidden = !(t.which === "bgm" || t.which === "map" || t.which === "pages") || isFlat(t) || isEx(t);      // 폴더 보기는 폴더에 들어가서 본다
+        ui.newLabel.textContent = isFlat(t) ? `새 ${KIND_NAME[t.filter]}` : { tables: "새 굴림표", macros: "새 매크로", decks: "새 덱", pages: "새 폴더", bgm: "새 플레이리스트" }[t.which] || "새로 만들기";
+        ui.newBtn.setAttribute("aria-haspopup", String(t.which === "journal" && !isFlat(t)));
+        const fl = filterDefs(t).find(([k]) => k === t.filter && k !== "all");      // 거르는 중이면 보기 단추에 (놓치지 않게)
+        ui.viewLabel.textContent = fl ? `보기 · ${fl[1]}` : "보기";
+        ui.viewBtn.classList.toggle("on", !!fl);
+        ui.viewBtn.hidden = t.which === "links";
+        ui.navCol.hidden = !isEx(t) || !VIEW.nav;
+        ui.root.classList.toggle("r20be-nopv", isEx(t) && !VIEW.pv && !duoOn(t));
         ui.bkBtn.hidden = t.which !== "bgm" || !FEAT.jbBackup || !btnVisible.jbrow;
         if (t.which !== "bgm") ui.bk.hidden = true;
         if (t.which !== "tables" && t.which !== "macros") ui.tl.hidden = true;
         if (t.which !== "journal") ui.aw.hidden = true;
-        [[ui.vList, !VIEW.icons], [ui.vGrid, VIEW.icons]].forEach(([b, on]) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
         // 나란히 보기: 목록 · 편집 칸 대신 칸들 · 거르기 · 새로 만들기 등은 숨김
         const duo = duoOn(t);
-        ui.bgmView.hidden = t.which !== "bgm" && !(t.which === "pages" && !VIEW.icons);
-        ui.bgmView.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String((b.dataset.v === "tree") === (t.which === "pages" ? VIEW.pagesTree : VIEW.bgmTree))));
         ui.root.classList.toggle("r20be-duomode", duo);
         ui.duoBtn.hidden = t.which !== "journal" && t.which !== "bgm";
         ui.duoBtn.setAttribute("aria-pressed", String(duo));
@@ -16883,12 +16902,12 @@ const bulkEditor = (() => {
         ui.duoBtn.textContent = duo ? "⇆ 나란히 보기 ✕" : "⇆ 나란히";
         ui.duoSeg.hidden = !duo;
         if (duo) {
-            [ui.chips, ui.view, ui.zoom, ui.fold, ui.selTools, ui.newBtn].forEach(x => { x.hidden = true; });
+            ui.newBtn.hidden = true;
             ui.duoSeg.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.n === duoOf(t).n)));
-        } else ui.chips.hidden = false;
+        }
         setStatus();      // 도움말을 지금 탭에 맞춘다
         renderAddr();
-        renderTree(); renderPane(); renderFav();
+        renderTree(); renderPane(); renderNav();
     };
     // [⚙ 설정]: 채팅 입력칸에서 만든 설정 줄(#custom-settings-popup)을 이 창 안으로 옮겨 보여 준다 (자료 탭이 아니라 덮어 보이는 화면)
     let setOn = false;
@@ -16899,9 +16918,9 @@ const bulkEditor = (() => {
         ui.root.classList.toggle("r20be-setmode", on);
         ui.setWrap.hidden = !on;
         ui.segS.classList.toggle("on", on);
-        renderFav();
+        renderNav();
         if (!on) return;
-        ui.menu.hidden = ui.bk.hidden = ui.tl.hidden = ui.aw.hidden = true;
+        ui.bk.hidden = ui.tl.hidden = ui.aw.hidden = true;
         [ui.segJ, ui.segB, ui.segT, ui.segM, ui.segD, ui.segI, ui.segP, ui.segPg, ui.segL].forEach(b => b.classList.remove("on"));
         ui.setHost.append(pop);
         pop.classList.add("show");
@@ -16933,7 +16952,6 @@ const bulkEditor = (() => {
         if (tab === "map" && S.map && S.map.page !== pageNow() && !allNodes(S.map).some(nodeDirty)) S.map = null;
         S.tab = tab;
         if (!S[tab]) S[tab] = buildTab(tab);
-        ui.menu.hidden = true;
         render();
     };
     // 주크박스 백업: 시점마다 폴더 수 · 폴더 안 곡 수. 저장 안 한 변경이 있으면 되돌리지 않는다(편집 중인 나무가 덮어쓸 수 있다)
@@ -16956,22 +16974,36 @@ const bulkEditor = (() => {
             } }, "되돌리기"))));
         ui.bk.hidden = false;
     };
-    const toggleMenu = () => {
-        if (!ui.menu.hidden) { ui.menu.hidden = true; return; }
-        const t = cur(), hasGroup = allNodes(t).some(n => n.kids);
-        // 핸드아웃·캐릭터 모아보기 중이거나 굴림표 탭이면 메뉴 없이 바로 만든다
+    // 거르기 (보기 ▸ 표시): [값, 글]
+    const filterDefs = t => t.which === "pages" ? (() => { const ps = allNodes(t).filter(n => n.kind === "page"); return [["all", `전체 ${ps.length}`], ["archived", `보관 ${ps.filter(n => n.cur.archived).length}`]]; })()
+        : t.which === "journal" ? [["all", "전체"], ["handout", "핸드아웃만"], ["char", "캐릭터만"]]
+        : t.which === "images" ? [["all", "전체"], ["page", "페이지"], ["char", "캐릭터"], ["handout", "핸드아웃"], ["table", "굴림표"], ["deck", "덱"]]
+        : t.which === "map" ? [["all", `전체 ${t.roots.reduce((c, g) => c + g.kids.length, 0)}`], ["hidden", `안 보이는 것만 ${t.flags.size}`],
+            ...Object.entries(MAP_FLAG).map(([k, l]) => [k, `${l} ${[...t.flags.values()].filter(f => f.has(k)).length}`])] : [];
+    const viewPref = (k, v) => { VIEW[k] = v; aioPref.set(k === "nav" ? "r20be_navtree" : "r20be_pvpane", String(v)); render(); };
+    // ☰ 보기 ▾: 보기 방식 · 폴더 트리 · 미리 보기 창 · 표시 ▸ · 정렬 ▸ (맵: 전체 닫기) — 고른 것은 갈래마다 기억
+    const viewMenu = () => {
+        const t = cur(), duo = duoOn(t), looks = !duo && LOOK_TABS[t.which], defs = duo ? [] : filterDefs(t), r = ui.viewBtn.getBoundingClientRect();
+        const groups = [
+            looks ? looks.map(k => ({ l: LOOKS[k][0], on: VIEW.look[t.which] === k, f: () => { VIEW.look[t.which] = k; aioPref.set("r20be_look_" + t.which, k); render(); } })) : [],
+            isEx(t) ? [{ l: "폴더 트리", on: VIEW.nav, f: () => viewPref("nav", !VIEW.nav) }, ...(duo ? [] : [{ l: "미리 보기 창", on: VIEW.pv, f: () => viewPref("pv", !VIEW.pv) }])] : [],
+            [...(defs.length ? [{ l: "표시", sub: defs.map(([k, l]) => ({ l, on: t.filter === k, f: () => { t.filter = k; render(); } })) }] : []),
+                ...(!duo && (isEx(t) || isFlatEx(t)) ? [{ l: "정렬", sub: sortSub(t) }] : []),
+                ...(t.which === "map" ? [{ l: "전체 닫기", f: foldAll }] : [])]
+        ].filter(g => g.length);
+        ctxShow(r.left, r.bottom + 2, groups.flatMap((g, i) => i ? ["-", ...g] : g));
+    };
+    // ＋ 새로 만들기: 저널만 고르는 메뉴, 그 밖에는 바로 만든다 (핸드아웃 · 캐릭터만 보는 중이면 그것)
+    const newMenu = () => {
+        const t = cur();
         if (isFlat(t)) return createNode(t.filter);
         if (t.which === "tables") return openTableTemplate();
         if (t.which === "macros") return createNode("macro");
         if (t.which === "pages") { if (!FB.nest) t.sel = null; return createNode("folder"); }        // 하위 폴더 적는 법을 모르면 맨 위에만
         if (t.which === "decks") return createNode("deck");
-        const items = t.which === "journal" ? [["handout", "핸드아웃"], ["char", "캐릭터"], ["folder", "폴더"], ["stamp", "📄 템플릿으로 여러 장…"]] : [["group", "플레이리스트"]];
-        ui.menu.textContent = "";
-        items.forEach(([kind, label]) => ui.menu.append(el("button", { type: "button", class: "aio-mi", disabled: kind === "group" && !hasGroup,
-            title: kind === "group" && !hasGroup ? "Roll20에서 첫 플레이리스트를 만든 뒤 쓸 수 있습니다" : null,
-            onclick: () => { ui.menu.hidden = true; if (kind === "stamp") openStamp(); else createNode(kind); } }, label)));
-        ui.menu.style.left = ui.newBtn.offsetLeft + "px";
-        ui.menu.hidden = false;
+        if (t.which === "bgm") return t.roots.some(n => n.kids) ? createNode("group") : setStatus("Roll20에서 첫 플레이리스트를 만든 뒤 쓸 수 있어요", "info");
+        const r = ui.newBtn.getBoundingClientRect();
+        ctxShow(r.left, r.bottom + 2, newSub());
     };
 
     const dropTarget = e => {
@@ -17056,7 +17088,7 @@ const bulkEditor = (() => {
             else if (isEx(t) && e.altKey && k === "ArrowRight") goHist(1);
             else if (isEx(t) && e.altKey && k === "ArrowUp") goUp();
             else if (k === "Escape" && t.checked.size) { t.checked.clear(); renderTree(); renderPane(); }
-            else if ((t.which === "bgm" || isFlatEx(t)) && !isEx(t) && mod && !e.altKey && ["d", "z"].includes(k.toLowerCase())) { if (k.toLowerCase() === "z") undoLast(); else if (isFlatEx(t)) dupSel(); else return; }
+            else if (isFlatEx(t) && mod && !e.altKey && ["d", "z"].includes(k.toLowerCase())) { if (k.toLowerCase() === "z") undoLast(); else dupSel(); }
             else if (t.which === "bgm" && k === " " && n?.kind === "track") duoPlay(n.id);      // 미리듣기 (나만)
             else if (isEx(t) && mod && !e.altKey && ["x", "c", "v", "d", "z"].includes(k.toLowerCase())) {
                 const c = k.toLowerCase();
@@ -17100,21 +17132,63 @@ const bulkEditor = (() => {
         });
         // 오른쪽 클릭 메뉴 (저널) · Shift+F10 · 메뉴 키
         tr.addEventListener("contextmenu", e => {
-            const tb = cur();
-            if (tb.which === "bgm" && !isEx(tb) && !e.target.closest("input")) {
-                const row = e.target.closest(".r20be-row"), g = row && find(tb, row.dataset.id);
-                if (!g?.kids) return;
-                e.preventDefault();
-                const gs = [...tb.checked].map(id => find(tb, id)).filter(x => x?.kids?.length);
-                const ids = gs.length > 1 && gs.includes(g) ? gs.slice(0, 4).map(x => x.id) : [g.id];
-                return ctxShow(e.clientX, e.clientY, [{ t: g.cur.name }, { l: ids.length > 1 ? `⇆ 이 재생목록 ${ids.length}개 나란히 보기` : "⇆ 나란히 보기", f: () => openDuo(ids) }]);
-            }
             if ((!isEx(cur()) && !isFlatEx(cur())) || e.target.closest("input")) return;
             e.preventDefault();
             const row = e.target.closest(".r20be-row");
             ctxOpen(e.clientX, e.clientY, row && find(cur(), row.dataset.id));
         });
         tr.addEventListener("dragend", () => { dragId = null; dragIds = null; clearDrop(); });
+        // 왼쪽 폴더 트리: 누르면 그 폴더 안을 목록에 (나란히 보기면 지금 칸에) · ▸ 펼치기 · 오른쪽 클릭 = 그 폴더 메뉴 · 끌어 놓으면 그 폴더 안으로
+        const nt = ui.ntree, nrow = e => { const row = e.target.closest?.(".r20be-nrow"), t = cur(), id = row?.dataset.id || null; return row && { row, t, id, f: id && find(t, id) }; };
+        nt.addEventListener("click", e => {
+            const r = nrow(e);
+            if (!r || !isEx(r.t)) return;
+            if (e.target.closest('[data-act="ntoggle"]')) {
+                if (r.t.collapsed.has(r.id)) r.t.collapsed.delete(r.id); else r.t.collapsed.add(r.id);
+                return renderNav();
+            }
+            if (duoOn(r.t)) return duoSetCol(duoOf(r.t).act, r.id);
+            goTo(r.id);
+        });
+        nt.addEventListener("contextmenu", e => {
+            const r = nrow(e);
+            if (!r || !isEx(r.t) || duoOn(r.t)) return;
+            e.preventDefault();
+            ctxOpen(e.clientX, e.clientY, r.f || null, true);
+        });
+        const navDrop = e => {
+            const r = nrow(e), d = r && dragId && find(r.t, dragId);
+            if (!d || (r.id && !r.f) || r.f === d || (r.f && isAncestor(d, r.f)) || (r.t.which === "bgm" && d.kids) || (r.t.which === "pages" && d.kids && !FB.nest && r.f)) return null;
+            return r;
+        };
+        nt.addEventListener("dragover", e => {
+            nt.querySelectorAll(".drop-in").forEach(x => x.classList.remove("drop-in"));
+            const r = navDrop(e);
+            if (!r) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? "copy" : "move";
+            r.row.classList.add("drop-in");
+        });
+        nt.addEventListener("dragleave", e => { if (!nt.contains(e.relatedTarget)) nt.querySelectorAll(".drop-in").forEach(x => x.classList.remove("drop-in")); });
+        nt.addEventListener("drop", e => {
+            const r = navDrop(e);
+            nt.querySelectorAll(".drop-in").forEach(x => x.classList.remove("drop-in"));
+            if (!r) return;
+            e.preventDefault();
+            const ids = dragIds || [dragId];
+            dragId = null; dragIds = null;
+            dropAct(r.t, ids, r.f || null, null, e.ctrlKey || e.metaKey);
+            if (duoOn(r.t)) renderDuo();
+        });
+        // 즐겨찾기: 누르면 그 폴더로 · 오른쪽 클릭 = 그 폴더 메뉴 (빼기 포함)
+        ui.fav.addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (b) goFav(b.dataset.fav); });
+        ui.fav.addEventListener("contextmenu", e => {
+            const b = e.target.closest("[data-fav]"), f = b && S.journal && find(S.journal, b.dataset.fav);
+            if (!b) return;
+            e.preventDefault();
+            if (f && S.tab === "journal" && !duoOn(S.journal)) ctxOpen(e.clientX, e.clientY, f, true);
+            else ctxShow(e.clientX, e.clientY, [{ t: b.textContent }, { l: "열기", f: () => goFav(b.dataset.fav) }, { l: "☆ 즐겨찾기에서 빼기", f: () => setFav(b.dataset.fav, false) }]);
+        });
     };
     // 나란히 보기 칸: 누르기 · 두 번 · 오른쪽 클릭 · 끌기 · 키보드
     const bindDuo = () => {
@@ -17297,17 +17371,13 @@ const bulkEditor = (() => {
             e.preventDefault();
             save();
         }, true);
-        document.addEventListener("click", e => {
-            if (!ui.menu.hidden && !ui.menu.contains(e.target) && !ui.newBtn.contains(e.target)) ui.menu.hidden = true;
-        });
     };
-    // 왼쪽 목록 폭: 경계를 끌어서(←/→ 키로도) 바꾸고 기억한다
-    const bindSplit = col => {
-        const KEY = "r20be_tree_w";
-        const set = w => { w = Math.round(Math.max(200, w)); col.style.flexBasis = w + "px"; return w; };
+    // 칸 폭 (폴더 트리 · 목록): 경계를 끌어서(←/→ 키로도) 바꾸고 기억한다
+    const bindSplit = (col, KEY, min, label) => {
+        const set = w => { w = Math.round(Math.max(min, w)); col.style.flexBasis = w + "px"; return w; };
         const saved = parseInt(aioPref.get(KEY), 10);
         if (saved) set(saved);
-        const bar = el("div", { class: "r20be-split", role: "separator", "aria-orientation": "vertical", "aria-label": "목록 폭 조절", tabindex: "0", title: "끌어서 목록 폭 조절" });
+        const bar = el("div", { class: "r20be-split", role: "separator", "aria-orientation": "vertical", "aria-label": label, tabindex: "0", title: "끌어서 " + label });
         bar.addEventListener("pointerdown", e => {
             e.preventDefault();
             bar.setPointerCapture(e.pointerId);
@@ -17346,18 +17416,16 @@ const bulkEditor = (() => {
         ui.segPg = el("button", { type: "button", title: "페이지 메뉴 정리 — 폴더 옮기기 · 이름 · 보관 · 삭제 · 크기", onclick: () => switchTab("pages") }, "페이지");
         // 페이지 탭: 보이는 페이지(찾기 · 보관 거르기 반영)를 한꺼번에 고르기 — 기본방을 복사한 방에서 안 쓰는 페이지를 지울 때
         const selOp = op => {
-            const t = cur(), ids = (isEx(t) ? t.visible.map(id => find(t, id)).filter(n => n?.kind === "page") : pageLeaves(t)).map(n => n.id);
+            const t = cur(), ids = t.visible.filter(id => find(t, id)?.kind === "page");
             if (op === "all") ids.forEach(id => t.checked.add(id));
             else if (op === "none") t.checked.clear();
             else if (op === "inv") ids.forEach(id => { if (t.checked.has(id)) t.checked.delete(id); else t.checked.add(id); });
             else if (op === "del") { const list = [...t.checked].map(id => find(t, id)).filter(n => n?.kind === "page"); if (!list.length) return setStatus("고른 페이지가 없어요", "info"); bulkDelete(list); setStatus(`${list.length}개를 지울 예정입니다 — [저장]을 눌러야 지워져요`, "ok"); return; }
             renderTree(); renderPane();
         };
-        ui.selTools = el("span", { class: "r20be-zm r20be-fold", hidden: true, role: "group", "aria-label": "고르기" },
-            el("button", { type: "button", class: "aio-btn sm", title: "보이는 페이지 모두 고르기", onclick: () => selOp("all") }, "전체"),
-            el("button", { type: "button", class: "aio-btn sm", title: "고르기 모두 풀기", onclick: () => selOp("none") }, "해제"),
-            el("button", { type: "button", class: "aio-btn sm", title: "보이는 페이지의 고르기 뒤집기", onclick: () => selOp("inv") }, "반전"),
-            el("button", { type: "button", class: "aio-btn sm danger", title: "고른 페이지 지우기 (저장할 때 확인)", onclick: () => selOp("del") }, "삭제"));
+        ui.selBtn = el("button", { type: "button", class: "aio-btn r20be-sec", hidden: true, "aria-haspopup": "menu", title: "보이는 페이지 고르기 · 고른 페이지 지우기",
+            onclick: () => { const r = ui.selBtn.getBoundingClientRect(); ctxShow(r.left, r.bottom + 2, [{ l: "보이는 페이지 모두 고르기", f: () => selOp("all") }, { l: "고르기 모두 풀기", f: () => selOp("none") },
+                { l: "고르기 뒤집기", f: () => selOp("inv") }, "-", { l: "고른 페이지 지우기 (저장할 때 확인)", bad: true, f: () => selOp("del") }]); } }, "고르기 ▾");
         ui.segS = el("button", { type: "button", class: "r20be-segS", title: "올인원 설정 — 기능 켜고 끄기 · 글자 크기 · 채팅 단추 · 점검", onclick: () => showSettings(true) }, "⚙ 설정");
         ui.setNav = el("nav", { class: "r20be-setnav aio-nav", "aria-label": "설정 갈래" });
         ui.setHost = el("div", { class: "r20be-sethost" });
@@ -17383,39 +17451,11 @@ const bulkEditor = (() => {
         // 머리줄을 끌면 창이 옮겨지고 자리를 기억 (다음에 열 때 그 자리)
         ui.search = el("input", { class: "aio-in r20be-in r20be-search", type: "search", placeholder: "이름 검색", "aria-label": "이름 검색",
             oninput: debounce(() => { cur().q = ui.search.value; renderTree(); renderAddr(); if (cur().which === "images" || cur().which === "links") renderPane(); }, 150) });
-        ui.chips = el("div", { class: "r20be-chips" });
         ui.newLabel = el("span", {}, "새로 만들기");
-        ui.newBtn = el("button", { type: "button", class: "aio-btn r20be-sec", "aria-haspopup": "true", onclick: toggleMenu }, ico("plus"), ui.newLabel);
-        ui.menu = el("div", { class: "r20be-menu aio-menu", hidden: true });
+        ui.newBtn = el("button", { type: "button", class: "aio-btn r20be-sec", onclick: newMenu }, ico("plus"), ui.newLabel);
+        ui.viewLabel = el("span", {}, "보기");
+        ui.viewBtn = el("button", { type: "button", class: "aio-btn r20be-sec", "aria-haspopup": "menu", title: "보기 방식 · 폴더 트리 · 미리 보기 창 · 표시 · 정렬", onclick: viewMenu }, ico("list"), ui.viewLabel, " ▾");
         ui.badge = el("span", { class: "r20be-badge aio-tag warn", hidden: true });
-        const setView = icons => { VIEW.icons = icons; aioPref.set("r20be_icons", icons ? "1" : "0"); render(); };
-        const zoom = d => {
-            VIEW.size = Math.max(56, Math.min(140, VIEW.size + d * 14));
-            aioPref.set("r20be_icon_size", VIEW.size);
-            ui.tree.style.setProperty("--be-icon", VIEW.size + "px");
-            ui.pane.querySelector(".r20be-imgs")?.style.setProperty("--be-icon", VIEW.size + "px");
-        };
-        ui.vList = el("button", { type: "button", "aria-label": "목록으로 보기", title: "목록", html: ICON.list, onclick: () => setView(false) });
-        ui.vGrid = el("button", { type: "button", "aria-label": "아이콘으로 보기", title: "아이콘", html: ICON.grid, onclick: () => setView(true) });
-        ui.view = el("span", { class: "r20be-vw aio-tabs ico", role: "group", "aria-label": "보기 방식", hidden: true }, ui.vList, ui.vGrid);
-        // 배경음악 · 페이지 보기: 폴더로 들어가기(탐색기) · 전체 펼쳐 보기(한 나무로 · 예전 모양)
-        const setBgmView = tree => {
-            const pg = S.tab === "pages", t = cur();
-            if (pg) { VIEW.pagesTree = tree; aioPref.set("r20be_pages_view", tree ? "tree" : "folder"); }
-            else { VIEW.bgmTree = tree; aioPref.set("r20be_bgm_view", tree ? "tree" : "folder"); if (t) t.filter = "all"; }
-            t?.checked.clear(); render();
-        };
-        ui.bgmView = el("span", { class: "aio-seg r20be-bgmv", role: "radiogroup", "aria-label": "목록 보기", hidden: true },
-            el("button", { type: "button", role: "radio", "aria-checked": "false", "data-v": "folder", title: "폴더(재생목록)를 두 번 눌러 들어가기", onclick: () => setBgmView(false) }, "폴더로"),
-            el("button", { type: "button", role: "radio", "aria-checked": "false", "data-v": "tree", title: "폴더와 안의 것을 한꺼번에 펼쳐 보기 (예전 모양)", onclick: () => setBgmView(true) }, "펼쳐 보기"));
-        ui.zoom = el("span", { class: "r20be-izm aio-pm sm", hidden: true },
-            el("button", { type: "button", "aria-label": "아이콘 작게", onclick: () => zoom(-1) }, "−"),
-            el("button", { type: "button", "aria-label": "아이콘 크게", onclick: () => zoom(1) }, "+"));
-        // 폴더 · 플레이리스트 한꺼번에 펼치기 · 접기 (저널 · BGM 의 폴더 보기에서만)
-        const foldAll = shut => { const t = cur(); t.collapsed = new Set(shut ? allNodes(t).filter(n => n.kids).map(n => n.id) : []); renderTree(); };
-        ui.fold = el("span", { class: "r20be-zm r20be-fold", hidden: true },
-            el("button", { type: "button", class: "aio-btn sm", title: "폴더 전부 펼치기", onclick: () => foldAll(false) }, "전체 열기"),
-            el("button", { type: "button", class: "aio-btn sm", title: "폴더 전부 접기", onclick: () => foldAll(true) }, "전체 닫기"));
         // 주크박스 백업 목록 (BGM 탭 · 자동 백업 묶음이 켜져 있을 때)
         ui.bk = el("div", { class: "r20be-bk", hidden: true, role: "dialog", "aria-label": "주크박스 백업" });
         ui.tl = el("div", { class: "r20be-tlink", hidden: true, role: "dialog", "aria-label": "굴림표를 토큰에 연결" });
@@ -17437,9 +17477,8 @@ const bulkEditor = (() => {
         ui.hint = el("span", { class: "r20be-hint" }, HINT);
         ui.now = el("span", { class: "r20be-now", "aria-live": "polite" });
         ui.foot = el("div", { class: "r20be-foot" }, ui.count, ui.now, ui.hint, el("span", { class: "r20be-flex" }), ui.badge, ui.revert, ui.save);
-        // 주소 줄: ← → ↑ · 경로 · ☆ ▾ 즐겨찾기 · 찾기
+        // 주소 줄 (한 줄): ← → ↑ · 경로 · ☆ 즐겨찾기 · 나란히 · 보기 · 갈래별 단추 · 새로 만들기 · 찾기
         ui.favBtn = el("button", { type: "button", class: "r20be-ib aio-ib r20be-favb g-lg", hidden: true, onclick: () => { const id = cur().cwd; if (id) setFav(id, !isFav(id)); } }, "☆");
-        ui.favMenu = el("button", { type: "button", class: "r20be-ib aio-ib g-lg", hidden: true, "aria-label": "즐겨찾기 목록", title: "즐겨찾기 목록", "aria-haspopup": "menu", onclick: favMenuOpen }, "▾");
         ui.back = el("button", { type: "button", class: "r20be-ib aio-ib g-lg", "aria-label": "뒤로", title: "뒤로 (Backspace · Alt+←)", onclick: () => goHist(-1) }, "←");
         ui.fwd = el("button", { type: "button", class: "r20be-ib aio-ib g-lg", "aria-label": "앞으로", title: "앞으로 (Alt+→)", onclick: () => goHist(1) }, "→");
         ui.up = el("button", { type: "button", class: "r20be-ib aio-ib g-lg", "aria-label": "위 폴더", title: "위 폴더 (Alt+↑)", onclick: goUp }, "↑");
@@ -17450,12 +17489,17 @@ const bulkEditor = (() => {
         ui.duoSeg = el("span", { class: "aio-seg r20be-dseg", role: "radiogroup", "aria-label": "칸 수", hidden: true },
             ...[2, 3, 4].map(n => el("button", { type: "button", role: "radio", "data-n": String(n), "aria-checked": "false", title: `칸 ${n}개`, onclick: () => duoSetN(n) }, String(n))));
         ui.duo = el("div", { class: "r20be-duo" });
+        // 왼쪽 폴더 트리 칸 (저널 · 배경음악 · 페이지 — 폭은 경계를 끌어서)
+        ui.fav = el("div", { class: "r20be-fav aio-nav", role: "group", "aria-label": "즐겨찾기", hidden: true });
+        ui.foldBtn = el("button", { type: "button", class: "aio-link", title: "트리의 폴더를 모두 접기", onclick: foldAll }, "전체 닫기");
+        ui.nhead = el("div", { class: "aio-gh r20be-nh" }, el("span", {}, "폴더"), ui.foldBtn);
+        ui.ntree = el("div", { class: "r20be-ntree", role: "tree", "aria-label": "저널 폴더" });
+        ui.navCol = el("div", { class: "r20be-col nav", hidden: true }, el("div", { class: "r20be-nav" }, ui.fav, ui.nhead, ui.ntree));
         ui.root = el("section", { id: "r20be", "aria-label": "일괄 편집기" }, head,
             el("div", { class: "r20be-main" },
                 el("div", { class: "r20be-work" },
-                    el("div", { class: "r20be-addr" }, ui.back, ui.fwd, ui.up, ui.crumb, ui.favBtn, ui.favMenu, ui.duoSeg, ui.duoBtn, ui.search),
-                    el("div", { class: "r20be-tools" }, ui.bgmView, ui.chips, ui.view, ui.zoom, ui.fold, ui.selTools, el("span", { class: "r20be-flex" }), ui.pagesBtn, ui.bkBtn, ui.newBtn, ui.menu, ui.bk, ui.tl, ui.aw),
-                    el("div", { class: "r20be-body" }, el("div", { class: "r20be-col tree" }, ui.tree), el("div", { class: "r20be-col pane" }, ui.pane), ui.duo),     // 스크롤 막대는 브라우저 것 (모양 AIO_SCROLL_CSS · 휠은 위 window 처리기)
+                    el("div", { class: "r20be-addr" }, ui.back, ui.fwd, ui.up, ui.crumb, ui.favBtn, ui.duoSeg, ui.duoBtn, ui.viewBtn, ui.selBtn, ui.pagesBtn, ui.bkBtn, ui.newBtn, ui.search, ui.bk, ui.tl, ui.aw),
+                    el("div", { class: "r20be-body" }, ui.navCol, el("div", { class: "r20be-col tree" }, ui.tree), el("div", { class: "r20be-col pane" }, ui.pane), ui.duo),     // 스크롤 막대는 브라우저 것 (모양 AIO_SCROLL_CSS · 휠은 위 window 처리기)
                     ui.setWrap)),
             ui.foot);
         // 오른쪽 클릭 메뉴 (popover: 바깥 누르기 · Esc 로 닫힘)
@@ -17470,7 +17514,8 @@ const bulkEditor = (() => {
         bindTree();
         bindDuo();
         bindPanel(head);
-        bindSplit(ui.root.querySelector(".r20be-col.tree"));
+        bindSplit(ui.navCol, "r20be_nav_w", 120, "폴더 트리 폭 조절");
+        bindSplit(ui.root.querySelector(".r20be-col.tree"), "r20be_tree_w", 200, "목록 폭 조절");
         document.body.appendChild(ui.root);
     };
 
@@ -17498,7 +17543,7 @@ const bulkEditor = (() => {
         select(id);
         rowEl(id)?.scrollIntoView({ block: "center" });
     };
-    function close() { ui.root.classList.remove("r20be-show"); ui.menu.hidden = true; }
+    function close() { ui.root.classList.remove("r20be-show"); }
 
     // 여는 단추는 햄버거 밑 단추줄(맵 단추 아래) 하나 (예전 저널 · 주크박스 탭 위 단추는 v1.58.1 에서 뺌)
     const inject = () => {
@@ -17538,11 +17583,11 @@ addCss(`
         #r20be { container:r20be / inline-size; }
         #r20be .r20be-col.tree { container:betree / inline-size; }
         @container betree (max-width: 280px) { #r20be .r20be-ex :is(.r20be-kd, .r20be-meta) { display:none; } }
-        @container r20be (max-width: 640px) { #r20be.r20be-duomode .r20be-duo { grid-template-columns:minmax(0, 1fr); grid-auto-rows:minmax(220px, 1fr); overflow-y:auto; } #r20be.r20be-duomode .r20be-dcol { border-left:0; border-top:1px solid var(--aio-line-3); } }
+        @container r20be (max-width: 640px) { #r20be .r20be-col.nav { display:none; } #r20be.r20be-duomode .r20be-duo { grid-template-columns:minmax(0, 1fr); grid-auto-rows:minmax(220px, 1fr); overflow-y:auto; } #r20be.r20be-duomode .r20be-dcol { border-left:0; border-top:1px solid var(--aio-line-3); } }
         /* ⛶ 최대화: 여백 없이 꽉 · Roll20 페이지 스크롤 막대(오른쪽 · 아래 틈)는 최대화 동안만 숨김 — Roll20 의 overflow 를 덮어써야 해서 !important */
         #r20be.r20be-maxed { max-width:none; max-height:none; border-radius:0; }
         html:has(#r20be.r20be-show.r20be-maxed), html:has(#r20be.r20be-show.r20be-maxed) body { overflow:hidden !important; }
-        html:has(#r20be.r20be-show.r20be-maxed) :is(.master-toolbar-outer, #floatingtoolbar) { visibility:hidden !important; }
+        html:has(#r20be.r20be-show.r20be-maxed) :is(.master-toolbar-outer, .master-toolbar-outer *, #floatingtoolbar) { visibility:hidden !important; }      /* 안쪽까지 — 도구 줄 접기 « 단추가 제 visibility 로 창 위에 보이던 것 */
         #r20be {
             & *, & *::before, & *::after { box-sizing:border-box; }
             & button:focus-visible, & input:focus-visible, & select:focus-visible, & textarea:focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
@@ -17557,19 +17602,18 @@ addCss(`
             & .r20be-ver { flex:none; margin-right:6px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
             & .r20be-flex { flex:1; }
             & .r20be-ico { display:inline-flex; flex-shrink:0; }
-            &.r20be-setmode .r20be-addr, &.r20be-setmode .r20be-tools, &.r20be-setmode .r20be-body, &.r20be-setmode .r20be-foot { display:none; }
+            &.r20be-setmode .r20be-addr, &.r20be-setmode .r20be-body, &.r20be-setmode .r20be-foot { display:none; }
             & .r20be-set { display:flex; flex:1; min-height:0; }
             & .r20be-setnav { display:flex; flex-direction:column; flex:none; gap:2px; width:170px; padding:8px; border-right:1px solid var(--aio-line-3); overflow-y:auto; }
             & .r20be-sethost { flex:1; min-width:0; overflow-y:auto; }
-            & .r20be-tools { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid var(--aio-line-3); flex-shrink:0; }
             & .r20be-main { flex:1 1 0; min-height:0; display:flex; }
             & .r20be-work { flex:1; min-width:0; display:flex; flex-direction:column; }
-            & .r20be-addr { display:flex; align-items:center; gap:4px; padding:6px 8px 0; flex-shrink:0; }
+            & .r20be-addr { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:6px 8px; border-bottom:1px solid var(--aio-line-3); flex-shrink:0; }      /* 좁은 창에서만 두 줄 */
             & .r20be-crumb { flex:1 1 120px; min-width:0; display:flex; align-items:center; gap:3px; height:var(--aio-h); padding:0 8px; border:1px solid var(--aio-line-3); border-radius:var(--aio-r-sm); overflow:hidden; white-space:nowrap; font-size:var(--aio-fs-md); }
             & .r20be-crumb button { flex:none; max-width:160px; overflow:hidden; text-overflow:ellipsis; }
             & .r20be-crumb b { min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--aio-ink); }
             & .r20be-crumb i { color:var(--aio-ink-5); font-style:normal; }
-            & .r20be-crumb .r20be-note { flex:none; }
+            & :is(.r20be-addr > .aio-btn, .r20be-crumb .r20be-note) { flex:none; }
             & .r20be-lh { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:3px; min-height:var(--aio-h); padding:0 6px 0 4px; border-bottom:1px solid var(--aio-line-3); background:var(--aio-bg); }
             & .r20be-lh button { height:var(--aio-h-sm); padding:0 4px; border:0; background:transparent; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); text-align:left; white-space:nowrap; cursor:pointer; }
             & .r20be-lh button:hover, & .r20be-lh button[aria-sort] { color:var(--aio-ink); }
@@ -17581,10 +17625,10 @@ addCss(`
             & .r20be-ex .r20be-kd { width:68px; flex-shrink:0; overflow:hidden; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
             & .r20be-ex .r20be-meta { width:84px; overflow:hidden; text-align:right; text-overflow:ellipsis; }
             & .r20be-pvi { display:flex; gap:10px; align-items:flex-start; }
-            & .r20be-pvi dl { flex:1; min-width:0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:0; font-size:var(--aio-fs-md); }
+            & .r20be-pvi dl { flex:1; min-width:0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:0; font-size:var(--aio-fs-md); line-height:18px; }
             & .r20be-pvi dt { color:var(--aio-ink-3); }
             & .r20be-pvi dd { margin:0; min-width:0; overflow-wrap:anywhere; color:var(--aio-ink); }
-            & .r20be-pvt { display:flex; flex:none; }
+            & .r20be-pvt { display:flex; flex:none; width:calc(3 * 18px + 2 * 3px); }      /* 그림 = 이름 · 보이는 사람 · 위치 세 줄 높이 */
             & :is(.r20be-pvf, .r20be-st-pv) { width:100%; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-ink-inv); }
             & .r20be-pvf { flex:1 1 auto; min-height:240px; }
             & .r20be-row.cut, & .r20be-drow.cut { opacity:.6; }
@@ -17592,11 +17636,10 @@ addCss(`
             & .r20be-row.sep .r20be-nm { height:var(--aio-h-sm); color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
             & .r20be-row.sep .r20be-nm svg { display:none; }
             & .r20be-dplph { flex:none; width:var(--aio-h-sm); }
-            & .r20be-bgmv { flex:none; }
             & .r20be-now { flex:none; max-width:40%; overflow:hidden; color:var(--aio-accent); font-weight:700; white-space:nowrap; text-overflow:ellipsis; }
             & .r20be-now:empty { display:none; }
             & .r20be-duo { display:none; flex:1; min-width:0; min-height:0; grid-template-columns:repeat(var(--n, 2), minmax(0, 1fr)); }
-            &.r20be-duomode .r20be-body > .r20be-col, &.r20be-duomode .r20be-tools { display:none; }
+            &.r20be-duomode .r20be-body > .r20be-col:not(.nav) { display:none; }
             &.r20be-duomode .r20be-duo { display:grid; }
             & .r20be-dcol { display:flex; flex-direction:column; min-width:0; min-height:0; border-left:1px solid var(--aio-line-3); }
             & .r20be-dcol:first-child { border-left:0; }
@@ -17606,7 +17649,6 @@ addCss(`
             & .r20be-dh small { flex:none; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
             & .r20be-dpick { flex:1; min-width:0; max-width:none; padding:0 8px; font-weight:700; text-align:left; }
             & .r20be-dpick span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-            & .r20be-dpick svg { flex-shrink:0; }
             & .r20be-dpick i { margin-left:auto; color:var(--aio-ink-5); font-style:normal; }
             & .r20be-dlist { flex:1; min-height:0; overflow-y:auto; outline:none; }
             & .r20be-dlist:focus-visible { box-shadow:var(--aio-ring-in); }
@@ -17632,10 +17674,22 @@ addCss(`
             & .r20be-chips { display:flex; flex-wrap:wrap; gap:4px; }
             & .r20be-in { width:100%; }
             & .r20be-search { flex:1 1 160px; max-width:240px; width:auto; }
-            & .r20be-menu { position:absolute; top:34px; z-index:2; }
             & .r20be-body { flex:1 1 0; min-height:0; display:flex; overflow:hidden; }
             & .r20be-col { position:relative; min-height:0; display:flex; }
             & .r20be-col.tree { flex:0 0 300px; min-width:200px; max-width:calc(100% - 280px); border-right:1px solid var(--aio-line-3); }
+            &.r20be-nopv .r20be-col.tree { flex-grow:1; max-width:none; }
+            &.r20be-nopv :is(.r20be-col.pane, .r20be-col.tree > .r20be-split) { display:none; }
+            /* 왼쪽 폴더 트리 */
+            & .r20be-col.nav { flex:0 0 200px; min-width:120px; max-width:40%; border-right:1px solid var(--aio-line-3); background:var(--aio-bg-3); }
+            & .r20be-nav { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; padding:4px 6px 6px; overflow-y:auto; }
+            & .r20be-nh { padding:6px 4px 2px; }
+            & .r20be-fav, & .r20be-ntree { display:flex; flex-direction:column; }
+            & .r20be-nrow.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
+            & .r20be-nn { flex:1; min-width:0; display:flex; align-items:center; gap:4px; align-self:stretch; padding:0; border:0; background:none; color:inherit; font:inherit; font-size:var(--aio-fs-sm); text-align:left; cursor:pointer; }
+            & .r20be-nn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+            & .r20be-nn small { margin-left:auto; padding-left:4px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); font-weight:400; }
+            & .r20be-nno { flex:none; margin-left:auto; }
+            & .r20be-nlab { padding:6px 8px 2px 34px; }
             & .r20be-split { position:absolute; top:0; bottom:0; right:-4px; z-index:5; width:8px; cursor:col-resize; touch-action:none; }
             & .r20be-split:hover, & .r20be-split:focus-visible, & .r20be-split.on { background:color-mix(in srgb, var(--aio-accent) 22%, transparent); outline:none; }
             & .r20be-col.pane, & .r20be-isend .r20be-chk > .r20be-in:not([type=number]) { flex:1; min-width:0; }
@@ -17650,10 +17704,9 @@ addCss(`
             & .r20be-btns { display:flex; flex-wrap:wrap; gap:6px; }
             & .r20be-nm { flex:1; min-width:0; display:flex; align-items:center; gap:5px; height:var(--aio-h); padding:0 4px; border:0; background:transparent; color:var(--aio-ink); font-size:var(--aio-fs-md); text-align:left; cursor:pointer; }
             & .r20be-nm span, & .r20be-prev span, & .r20be-tprev > div > span:first-child { overflow:hidden; text-overflow:clip; white-space:nowrap; }
-            & .r20be-nm svg { flex-shrink:0; }
+            & :is(.r20be-nm, .r20be-nn, .r20be-dpick) svg { flex-shrink:0; }
             & .r20be-dot { width:7px; height:7px; border-radius:50%; background:var(--aio-warn); flex-shrink:0; }
             & .r20be-meta { color:var(--aio-ink-3); font-size:var(--aio-fs-xs); white-space:nowrap; flex-shrink:0; }
-            & .r20be-zm { display:flex; gap:2px; }
             & .r20be-tree.r20be-icons { padding:2px 10px 12px; }
             & .r20be-igh { padding:10px 4px 4px; }
             & .r20be-igh span { min-width:0; overflow:hidden; text-overflow:clip; white-space:nowrap; }
@@ -17666,6 +17719,13 @@ addCss(`
             & :is(.r20be-tile .r20be-cb, .r20be-cb2) { position:absolute; left:9px; top:9px; }
             & .r20be-tile .r20be-dot { position:absolute; right:9px; top:9px; box-shadow:0 0 0 2px var(--aio-bg); }
             & .r20be-tile.del .r20be-pic { opacity:0.4; }
+            & .r20be-pic svg { width:40%; height:40%; }
+            /* 타일: 작은 그림 옆에 이름 · 종류 */
+            & .r20be-tiles .r20be-igrid { grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); }
+            & .r20be-tiles .r20be-tl { flex-direction:row; padding:4px 6px; }
+            & .r20be-tiles .r20be-pic { flex:none; width:var(--be-icon); }
+            & .r20be-tiles .r20be-tn { text-align:left; }
+            & .r20be-tn small { display:block; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); }
             & .r20be-inl { flex:1; min-width:0; }
             & .r20be-pane-in { display:flex; flex-direction:column; gap:12px; min-height:100%; }
             & .r20be-ph { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -17826,7 +17886,7 @@ addCss(`
         body > .note-popover { z-index:var(--aio-z-pop) !important; }     /* 서식 편집기의 링크 · 그림 말풍선은 body 에 붙으므로 이 창보다 위로 */
         #r20be {
             & .r20be-docnav { display:flex; gap:4px; }
-            &.r20be-wide .r20be-col.tree { display:none; }
+            &.r20be-wide .r20be-col:is(.tree, .nav) { display:none; }
             & .r20be-warn { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:6px 10px; border-bottom:1px solid color-mix(in srgb, var(--aio-warn) 25%, transparent); background:var(--aio-warn-bg); color:var(--aio-warn-ink); font-size:var(--aio-fs-sm); }
             & .r20be-note { margin:0; color:var(--aio-ink-3); font-size:var(--aio-fs-md); }
             & .r20be-chk { display:flex; align-items:center; gap:6px; margin:0; font-size:var(--aio-fs-md); font-weight:normal; }

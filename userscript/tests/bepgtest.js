@@ -50,7 +50,10 @@ const SHOT = process.env.SHOT;
   await p.evaluate(() => { const r = document.getElementById('r20be'); Object.assign(r.style, { left: '10px', top: '10px', width: '1000px', height: '600px' }); });
   const W = ms => p.waitForTimeout(ms || 150);
   await p.click('#r20be .r20be-tabs button:text-is("페이지")'); await W(400);
-  await p.click('#r20be [aria-label="목록으로 보기"]'); await W();
+  // v1.141: 페이지는 아이콘이 기본 → 보기 ▾ › 자세히
+  ok('pages default: icons', await p.$$eval('#r20be .r20be-tree .r20be-tile', x => x.length > 0), true);
+  await p.click('#r20be .r20be-addr button:has-text("보기")'); await p.click('#r20be .r20be-ctx:popover-open button:has(span:text-is("자세히"))'); await W();
+  ok('look remembered', await p.evaluate(() => localStorage.getItem('r20be_look_pages')), 'detail');
   const names = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.map(r => r.querySelector('.r20be-nm span').textContent));
   const row = name => `#r20be .r20be-tree .r20be-row:has(.r20be-nm span:text-is("${name}"))`;
   const crumb = () => p.$eval('#r20be .r20be-crumb', e => e.textContent);
@@ -61,7 +64,7 @@ const SHOT = process.env.SHOT;
   ok('header', await p.$$eval('#r20be .r20be-lh button', bs => bs.map(x => x.textContent)), ['이름', '크기', '표시']);
   ok('cells', await p.$eval(row('화면조정'), r => [r.querySelector('.r20be-kd').textContent, r.querySelector('.r20be-meta').textContent]), ['25×25', '▶ 플레이어']);
   ok('folder count', await p.$eval(row('COC, 영미룰') + ' .r20be-kd', e => e.textContent), '폴더 2');
-  ok('view toggle shown', await p.$$eval('#r20be .r20be-bgmv button', bs => bs.map(x => x.textContent + ':' + x.getAttribute('aria-checked'))), ['폴더로:true', '펼쳐 보기:false']);
+  ok('tree: nested page folders', await p.$$eval('#r20be .r20be-ntree .r20be-nrow', rs => rs.map(r => r.textContent.trim())), ['페이지', '인세인', 'COC, 영미룰', '부록', '빈 폴더']);
   await p.dblclick(row('COC, 영미룰')); await W();
   ok('enter folder', [await names(), await crumb()], [['부록', '[coc] 1인'], '페이지›COC, 영미룰']);
   await p.dblclick(row('부록')); await W();
@@ -101,12 +104,9 @@ const SHOT = process.env.SHOT;
   await p.focus('#r20be .r20be-tree'); await p.keyboard.press('Control+z'); await W();
   ok('undo folder delete', await names(), ['인세인', 'COC, 영미룰', '빈 폴더', '타로카드']);
 
-  // 정렬 · 펼쳐 보기
+  // 정렬
   await p.click('#r20be .r20be-lh button[data-sort="name"]'); await W();
   ok('sort (folders first · ko: 한글 먼저)', await names(), ['빈 폴더', '인세인', 'COC, 영미룰', '타로카드']);
-  await p.click('#r20be .r20be-bgmv button:text-is("펼쳐 보기")'); await W();
-  ok('tree view remembered', [await p.evaluate(() => localStorage.getItem('r20be_pages_view')), (await names()).length > 5], ['tree', true]);
-  await p.click('#r20be .r20be-bgmv button:text-is("폴더로")'); await W();
 
   // 저장: 옮긴 페이지 path · 지우지 않은 폴더 기록
   await p.evaluate(() => { __w.length = 0; __fb.length = 0; });

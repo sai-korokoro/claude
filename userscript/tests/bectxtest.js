@@ -57,14 +57,13 @@ const SHOT = process.env.SHOT;
   ok('folder menu', (await menu()).join(' / '), '[1장] / 열기 / 새로 만들기 / (붙여넣기 (이 폴더 안에)) / - / 이름 바꾸기 / 잘라내기 / 폴더째 복사 / 폴더로 옮기기 / ⇆ 나란히 보기 / - / 안을 이름순 정렬 / ★ 즐겨찾기에 / - / 폴더 지우기 (안은 위로)');
   await pick('★ 즐겨찾기에');
   ok('favorite saved per room', await p.evaluate(() => localStorage.getItem('r20be_fav_77')), '["f1"]');
-  ok('favorites ▾ shows', await p.$eval('#r20be .r20be-addr [aria-label="즐겨찾기 목록"]', b => b.hidden), false);
-  await p.click('#r20be .r20be-addr [aria-label="즐겨찾기 목록"]'); await W();
-  ok('favorites menu', await menu(), ['[즐겨찾기]', '1장']);
-  await pick('1장');
+  // v1.141: 즐겨찾기는 왼쪽 트리 위 목록
+  ok('favorites on top of the tree', await p.$$eval('#r20be .r20be-fav > *', xs => xs.map(x => x.textContent)), ['즐겨찾기', '1장']);
+  await p.click('#r20be .r20be-fav [data-fav="f1"]'); await W();
   ok('favorite goes to folder', await crumb(), '저널›1장');
   ok('star filled here', await p.$eval('#r20be .r20be-favb', b => [b.textContent, b.getAttribute('aria-pressed')]), ['★', 'true']);
   await p.click('#r20be .r20be-favb'); await W();
-  ok('star removes', [await p.evaluate(() => localStorage.getItem('r20be_fav_77')), await p.$eval('#r20be .r20be-addr [aria-label="즐겨찾기 목록"]', b => b.hidden)], ['[]', true]);
+  ok('star removes', [await p.evaluate(() => localStorage.getItem('r20be_fav_77')), await p.$eval('#r20be .r20be-fav', b => b.hidden)], ['[]', true]);
   await p.click('#r20be .r20be-favb'); await W();
   ok('star adds', await p.evaluate(() => localStorage.getItem('r20be_fav_77')), '["f1"]');
 

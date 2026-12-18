@@ -46,7 +46,7 @@ const SHOT = process.env.SHOT;
   ok('active tab joins the content (sits on the head bottom)', await p.$eval('#r20be .r20be-tabs button.on', b => { const h = b.closest('.r20be-head').getBoundingClientRect(), r = b.getBoundingClientRect(); return Math.round(r.bottom - h.bottom); }), 0);
   ok('tab buttons', await p.$$eval('#r20be .r20be-tabs button', bs => bs.map(b => b.textContent.trim())), ['저널', '배경음악', '매크로', '덱', '굴림표', '페이지', '방 이미지', '맵', '링크 점검', '⚙ 설정']);
   ok('journal on', await p.$eval('#r20be .r20be-tabs button.on', b => [b.textContent, b.getAttribute('aria-current')]), ['저널', 'page']);
-  ok('no left column', await p.$$eval('#r20be :is(.r20be-nav, .r20be-ntree, .r20be-fav)', x => x.length), 0);
+  ok('left folder tree (v1.141)', await p.$$eval('#r20be .r20be-ntree .r20be-nrow', rs => rs.map(r => r.textContent.trim())), ['저널', '1장', '지도', '2장']);
   ok('no star at root', await p.$eval('#r20be .r20be-favb', b => b.hidden), true);
   ok('root list: folders first', await names(), ['1장', '2장', '밖 핸드아웃']);
   ok('crumb root', await crumb(), '저널');
@@ -164,7 +164,7 @@ const SHOT = process.env.SHOT;
   // ── 새로 만들기 = 지금 폴더 · 끌어서 목록의 폴더로 ──
   await goPath('2장');
   ok('empty folder', await p.$eval('#r20be .r20be-tree .r20be-empty', e => e.textContent), '빈 폴더예요');
-  await p.click('#r20be .r20be-tools button[aria-haspopup="true"]'); await p.click('#r20be .r20be-menu button:text-is("핸드아웃")'); await W(150);
+  await p.click('#r20be .r20be-addr button[aria-haspopup="true"]'); await p.click('#r20be .r20be-ctx button:has-text("핸드아웃")'); await W(150);
   await p.keyboard.press('Enter'); await W();
   ok('new item in cwd', await names(), ['새 핸드아웃']);
   ok('new item opens editor', await pane(), 'editor');

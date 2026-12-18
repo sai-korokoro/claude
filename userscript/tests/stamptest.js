@@ -37,8 +37,8 @@ const SHOT = process.env.SHOT;
   await p.evaluate(() => { if (!document.getElementById('sidebarcontrol')) document.body.insertAdjacentHTML('beforeend', '<div id="sidebarcontrol" style="position:fixed;right:0;top:0;width:28px;height:28px"></div>'); });
   await p.waitForSelector('#r20-bebtn'); await p.$eval('#r20-bebtn', x => x.click()); await p.waitForSelector('#r20be');
   const open = async () => {
-    await p.click('#r20be .r20be-tools button[aria-haspopup="true"]');
-    await p.click('#r20be .r20be-menu button:has-text("템플릿으로 여러 장")');
+    await p.click('#r20be .r20be-addr button[aria-haspopup="true"]');      // v1.141: 새로 만들기 ▾ 는 공용 메뉴
+    await p.click('#r20be .r20be-ctx:popover-open button:has-text("템플릿으로 여러 장")');
     await p.waitForSelector('#r20be .r20be-dlg .r20be-st-row');
   };
   await open();
