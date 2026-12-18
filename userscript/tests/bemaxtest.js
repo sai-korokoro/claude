@@ -37,7 +37,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   // v1.139.1 글자 크기 150% 에서 최대화한 채 탭을 바꿔도 최대화 그대로 (너비 글자 반올림을 손으로 바꾼 것으로 보던 버그)
   await p.evaluate(() => { localStorage.setItem('r20_aio_zoom', '1.5'); });
   await p.click('#r20be .aio-zv').catch(() => {});
-  await p.evaluate(() => document.querySelector('#r20be .r20be-aa').classList.contains('open') || document.querySelector('#r20be .r20be-aab').click());
+  await p.evaluate(() => document.querySelector('#r20be-zm').matches(':popover-open') || document.querySelector('#r20be .r20be-aab').click());
   for (let i = 0; i < 5; i++) await p.click('#r20be .aio-zm [data-d="1"]').catch(() => {});
   await p.waitForTimeout(150);
   const zoomed = await p.evaluate(() => getComputedStyle(document.getElementById('r20be')).zoom);

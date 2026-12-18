@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.139.4
+// @version      1.139.5
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.139.4";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.139.5";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1508,7 +1508,7 @@ const AIO_PARTS_CSS = `
         /* 고른 그림 칸(그림이 칸을 꽉 채워 안쪽 고리가 가려짐 → 바깥 고리): 일괄 편집기 아이콘 · 이미지 창 */
         :is(#r20be .r20be-tile.sel, li.r20ri-tile.on) { box-shadow:var(--aio-ring); background:var(--aio-accent-bg); }
         /* 공용 부품: 머리줄 아이콘 단추 .aio-ib (📌 · ✕ — 22px · 테두리 없음) · 스위치 .aio-sw (button role=switch + <i>) · 고르기 막대 .aio-seg (값 고르기 — role=radio) · 탭 막대 .aio-tabs (화면 바꾸기 — .on · aria-pressed · aria-selected) · 입력칸 .aio-in (26px · .sm 22px — input · select · textarea · 찾기칸 모두)
-           · 썸네일 .aio-th (32px · .sm 24 · .lg 44 · .face 얼굴은 원형 꽉 차게) · 빈 칸 안내 .aio-empty · 꼬리표 .aio-tag (16px · .ok .warn .bad .pri · 그림 위 개수 .ov)
+           · 썸네일 .aio-th (32px · .sm 24 · .lg 44 · .face 얼굴은 원형 꽉 차게 · .fill 칸 폭 정사각) · 체크 칸 단추 .aio-cb (15px · .on) · 빈 칸 안내 .aio-empty · 꼬리표 .aio-tag (16px · .ok .warn .bad .pri · 그림 위 개수 .ov)
            · 메뉴 .aio-menu + 줄 .aio-mi (26px) · .sep · 제목 .aio-cap · 왼쪽 목록 .aio-nav > button / .aio-nb (26px · .on)
            · 아이콘 단추 변형 .aio-ib .lg(26) .box(테두리) .on .inv(색 바탕 위) .ov(그림 위) · 글자 링크 단추 .aio-link
            · 떠 있는 단추 .aio-fb (26 · 화면 가장자리) · 색 견본 .aio-swatch (20) · 누르는 카드 .aio-card (.on .sel .now · 고르면 강조색 테두리 2px + 옅은 바탕)
@@ -1542,6 +1542,11 @@ const AIO_PARTS_CSS = `
             & .aio-th.sm { width:24px; height:24px; }
             & .aio-th.lg { width:44px; height:44px; }
             & .aio-th.face { border-radius:50%; object-fit:cover; }
+            & .aio-th.fill { width:100%; height:auto; aspect-ratio:1; border-radius:var(--aio-r); }
+            & .aio-cb { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:15px; height:15px; margin:0; padding:0; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); box-shadow:none; color:var(--aio-ink-inv); cursor:pointer; }
+            & .aio-cb svg { visibility:hidden; }
+            & .aio-cb.on { border-color:var(--aio-accent); background:var(--aio-accent); }
+            & .aio-cb.on svg { visibility:visible; }
             & .aio-tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; border-radius:var(--aio-r-lg); background:var(--aio-bg-4); color:var(--aio-ink-3); font-size:var(--aio-fs-xs); font-style:normal; font-weight:700; line-height:1; white-space:nowrap; }
             & .aio-tag.ok { background:var(--aio-ok-bg); color:var(--aio-ok); }
             & .aio-tag.warn { background:var(--aio-warn-bg); color:var(--aio-warn-ink); }
@@ -3073,7 +3078,7 @@ const domShot = (() => {
         "list-style-type", "list-style-position", "list-style-image", "quotes", "tab-size", "hyphens", "font-kerning", "font-feature-settings",
         "font-variation-settings", "-webkit-text-fill-color", "-webkit-text-stroke-color", "-webkit-text-stroke-width", "text-rendering",
         "border-collapse", "border-spacing", "caption-side", "empty-cells", "cursor"]);
-    const SKIP = /^(transition|animation|will-change|pointer-events|user-select|-webkit-user-select|cursor|zoom)/;     // zoom: 글자 크기 배율과 상관없이 100% 로 찍는다
+    const SKIP = /^(transition|animation|will-change|pointer-events|user-select|-webkit-user-select|cursor|zoom)/;     // zoom: 글자 크기 배율과 상관없이 100% 로 찍는다   // audit-ok: 다른 브라우저용 코드 아님 — 옮기지 않을 CSS 속성 이름 목록
     // 기본값 재기 · 크기 재기는 스타일시트가 하나도 없는 빈 문서에서 한다 — 이미지 안에도 Roll20 CSS 가 없으니
     // (Roll20 화면에서 재면 label · input 같은 태그 규칙이 기본값에 섞여, 그 값과 같은 속성이 이미지에서 빠진다)
     let blank = null, sandbox = null;
@@ -4628,7 +4633,7 @@ const mapShot = (() => {
         const b = document.createElement("div");
         b.id = "r20-mapshot";
         b.innerHTML = `<button type="button" class="main aio-fb" title="맵" aria-label="맵 도구" aria-expanded="false" aria-controls="r20-maptray">${svg("map")}</button>`
-            + '<div class="tray" id="r20-maptray" role="group" aria-label="맵 도구"><button type="button" class="shot aio-fb"></button>'
+            + '<div class="tray" id="r20-maptray" role="group" aria-label="맵 도구"><button type="button" class="shot aio-fb" aria-label="맵 촬영"></button>'
             + `<button type="button" class="imp aio-fb" title="코코포리아 맵 가져오기" aria-label="코코포리아 맵 가져오기">${svg("up")}</button>`
             + `<button type="button" class="fit aio-fb" title="맵 맞추기" aria-label="맵 맞추기">${svg("fit")}</button>`
             + `<button type="button" class="scn aio-fb" title="맵 장면 — 이 페이지의 맵 · 토큰을 저장한 배치로 통째로 바꾸기" aria-label="맵 장면">${svg("scn")}</button>`
@@ -6459,7 +6464,7 @@ const sideOrder = (() => {
                 <button type="button" class="aio-btn" data-m="first" title="맨 앞으로" aria-label="맨 앞으로">⇤</button><button type="button" class="aio-btn" data-m="prev" title="앞으로 (Shift + ←)" aria-label="앞으로">‹</button>
                 <button type="button" class="aio-btn" data-m="next" title="뒤로 (Shift + →)" aria-label="뒤로">›</button><button type="button" class="aio-btn" data-m="last" title="맨 뒤로" aria-label="맨 뒤로">⇥</button>
                 <button type="button" class="aio-btn" data-m="rev" title="순서 거꾸로">거꾸로</button></div>
-            <div class="r20so-f"><button type="button" class="aio-btn lg" data-m="cancel">취소</button><button type="button" class="aio-btn lg pri" data-m="save"></button></div></div>`;
+            <div class="r20so-f"><button type="button" class="aio-btn lg" data-m="cancel">취소</button><button type="button" class="aio-btn lg pri" data-m="save">저장</button></div></div>`;
         box.querySelector("#r20so-t").textContent = title;
         box.querySelector("#r20so-t").title = sub;
         box.querySelector('[data-m="save"]').textContent = pick || "저장";
@@ -8366,13 +8371,13 @@ const tokenSet = (() => {
         const stop = e => e.stopPropagation();                     // Roll20 단축키로 새지 않게
         // ── 칸 만들기 ──
         const text = (c, cls = "") => {
-            const i = mk("input", cls); i.type = "text"; i.addEventListener("keydown", stop);
+            const i = mk("input", ("aio-in " + cls).trim()); i.type = "text"; i.addEventListener("keydown", stop);
             i.addEventListener("input", () => { const o = Q(c); if (o) { o.value = i.value; fire(o, "input", "change"); later(); } });
             syncs.push(() => { const o = Q(c); if (o && document.activeElement !== i) i.value = o.value; });
             return i;
         };
         const select = c => {
-            const s = mk("select"); let sig = "";
+            const s = mk("select", "aio-in"); let sig = "";
             s.addEventListener("change", () => { const o = Q(c); if (o) { o.value = s.value; fire(o, "change"); later(); } });
             syncs.push(() => {
                 const o = Q(c); if (!o) return;
@@ -8406,7 +8411,7 @@ const tokenSet = (() => {
         const color = c => {
             const o = Q(c), rep = o && (o.nextElementSibling?.classList.contains("sp-replacer") ? o.nextElementSibling : o.parentElement?.querySelector(".sp-replacer"));
             if (rep) { moved.push([rep, rep.parentElement, rep.nextSibling]); return rep; }
-            const i = mk("input", "r20ts-color"); i.type = "color";
+            const i = mk("input", "r20ts-color aio-in"); i.type = "color";
             i.addEventListener("input", () => { const x = Q(c); if (!x) return; x.value = i.value; try { window.jQuery?.(x).spectrum?.("set", i.value); } catch (e) { /* 없음 */ } fire(x, "change"); sync(); });
             syncs.push(() => { const v = Q(c)?.value || ""; if (/^#[0-9a-f]{6}$/i.test(v)) i.value = v; });
             return i;
@@ -8533,9 +8538,9 @@ addCss(`
             & .r20ts-lb { flex:0 0 52px; margin:0; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); font-weight:700; }
             & .r20ts-grow { flex:1 1 auto; min-width:0; }
             & .r20ts-gap { width:10px; }
-            & input[type=text], & select { height:var(--aio-h) !important; margin:0 !important; border:1px solid var(--aio-line) !important; border-radius:var(--aio-r-sm) !important; background:var(--aio-bg); color:var(--aio-ink-2); font-size:var(--aio-fs-md) !important; box-shadow:none !important; box-sizing:border-box !important; }
-            & input[type=text] { padding:0 8px !important; }
-            & select { padding:0 4px !important; min-width:0; }
+            /* Roll20 대화창의 입력칸 규칙(Bootstrap 높이 · 아래 여백)에서 공용 입력칸을 지킨다 — 값은 .aio-in 과 같음 */
+            & .aio-in { height:var(--aio-h) !important; margin:0 !important; }
+            & select.aio-in { min-width:0; }
             & .r20ts-num { width:46px !important; text-align:center; padding:0 4px !important; }
             & .r20ts-none { display:inline-flex; align-items:center; gap:5px; padding:0 8px; }
             & .r20ts-none::before { content:""; width:12px; height:12px; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:conic-gradient(var(--aio-bg-5) 25%, var(--aio-bg) 0 50%, var(--aio-bg-5) 0 75%, var(--aio-bg) 0) 0 0/6px 6px; }
@@ -8550,7 +8555,7 @@ addCss(`
             & .r20ts-range { flex:1 1 auto; min-width:60px; margin:0; accent-color:var(--aio-accent); }
             & .r20ts-pct { width:38px; text-align:right; color:var(--aio-ink-3); }
             & .r20ts-unit { color:var(--aio-ink-4); }
-            & .r20ts-color { width:30px; height:var(--aio-h); padding:0; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); }
+            & .r20ts-color { width:30px; padding:0; }
             & .sp-replacer.r20ts-moved { margin:0; }
             & .r20ts-fold { display:flex; align-items:center; width:100%; height:var(--aio-h-sm); margin:0; padding:0; border:0; background:none; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); font-weight:700; text-align:left; cursor:pointer; }
             & .r20ts-aura { margin-top:4px; }
@@ -8953,7 +8958,7 @@ const roomImages = (() => {
             + `<div class="r20ri-bar"><label class="r20ri-q">${SEARCH_SVG}<input type="search" placeholder="이름·사용처 검색" aria-label="이미지 검색"></label>`
             + `<span class="r20ri-zoom aio-pm"><button type="button" data-d="-1" aria-label="작게">−</button><button type="button" data-d="1" aria-label="크게">+</button></span></div>`
             + `<div class="r20ri-chips">${KINDS.map(([k, l]) => `<button type="button" class="aio-chip" data-src="${k}" aria-pressed="${src === k}">${l}</button>`).join("")}</div>`
-            + `<div class="r20ri-note" hidden><span></span><button type="button" class="aio-chip" data-a="load"></button></div>`
+            + `<div class="r20ri-note" hidden><span></span><button type="button" class="aio-chip" data-a="load">모두 읽기</button></div>`
             + `<div class="r20ri-list"></div>`
             + `<div class="r20ri-foot"><span class="r20ri-sum" title="같은 그림은 하나로 셉니다 · 그림을 끌어서 맵에 놓기"></span>`
             + `<button type="button" class="aio-chip" data-only="room" data-a="openall">전부 펼치기</button><button type="button" class="aio-chip" data-only="room" data-a="closeall">전부 접기</button><button type="button" class="aio-chip" data-only="room" data-a="reload">다시 읽기</button></div></div>`;
@@ -10458,12 +10463,12 @@ const quickFind = (() => {
         if (pick) {
             msgEl(pick.a)?.classList.add("r20sc-a");
             const b = barEl(), edit = pick.edit && (scn || []).find(r => r.id === pick.edit);
-            b.className = "pick";
+            b.className = "aio-t pick";
             b.hidden = false;
             b.innerHTML = (pick.stage === "a" ? (edit ? `‘${escAttr(edit.n)}’ 시작 선언을 눌러 주세요` : "구간 정하기 — 시작 선언을 눌러 주세요")
                 : edit ? `‘${escAttr(edit.n)}’ 끝 선언을 눌러 주세요` : "끝 선언을 눌러 주세요")
                 + `<small>${pick.stage === "b" && !pick.edit ? "Esc = 끝은 나중에(진행 중)" : "Esc 그만"}</small><button type="button" class="aio-ib inv" aria-label="그만">✕</button>`;
-        } else if (bar && bar.className === "pick") bar.hidden = true;
+        } else if (bar?.classList.contains("pick")) bar.hidden = true;
         if (isOpen()) draw();
     };
     const pickStart = o => {
@@ -10774,7 +10779,7 @@ const quickFind = (() => {
             if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); box.classList.remove("aio-min"); move(e.key === "ArrowDown" ? 1 : -1); }
             else if (e.key === "Enter") { e.preventDefault(); if (qt) redo(); act(shown[sel], e.shiftKey); }
             else if (e.key === "Escape") { e.preventDefault(); close(); }
-            else if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); [...catBox.querySelectorAll("input")].find(x => x.offsetParent)?.focus(); }
+            else if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); [...catBox.querySelectorAll("input")].find(x => x.offsetParent)?.focus(); }   // audit-ok: Tab 가두기 아님 — 찾기 칸에서 묶음 체크로 바로 건너감
             // 입력칸에 고른 글자가 없으면 Ctrl+C = 고른 묶음 복사
             else if ((e.ctrlKey || e.metaKey) && e.code === "KeyC" && inp.selectionStart === inp.selectionEnd && shown[sel]?.t === "blk") { e.preventDefault(); copyBlk(shown[sel], sel); }
         });
@@ -11286,8 +11291,8 @@ addCss(`
         }
         #textchat .content > .message.r20sc-a { position:relative; box-shadow:var(--aio-mark); background-color:color-mix(in srgb, var(--aio-accent) 8%, transparent); }
         #textchat .content > .message.r20sc-a::before { content:"▶ 여기부터"; position:absolute; top:-2px; right:4px; z-index:1; padding:0 6px; border-radius:var(--aio-r-lg); background:var(--aio-accent); color:var(--aio-ink-inv); font:700 var(--aio-fs-xs)/15px sans-serif; pointer-events:none; }
-        #r20-scb { position:fixed; top:10px; left:50%; z-index:calc(var(--aio-z-pop) + 2); display:flex; align-items:center; gap:8px; max-width:calc(100vw - 32px); padding:6px 8px 6px 14px; border-radius:var(--aio-r-pill); background:var(--aio-accent); box-shadow:var(--aio-shadow-md); color:var(--aio-ink-inv); font:700 var(--aio-fs-md)/1.4 sans-serif; transform:translateX(-50%); }
-        #r20-scb small { font-weight:400; opacity:0.85; }
+        #r20-scb { position:fixed; top:10px; left:50%; z-index:calc(var(--aio-z-pop) + 2); min-width:0; max-width:calc(100vw - 32px); font-weight:700; translate:-50% 0; }     /* transform 이 아니라 translate — 공용 알림의 나타나기 움직임(transform)과 겹치지 않게 */
+        #r20-scb small { font-weight:400; opacity:.6; }
         #r20-scd { position:fixed; top:30%; left:50%; z-index:calc(var(--aio-z-pop) + 1); display:flex; flex-direction:column; gap:6px; width:340px; max-width:calc(100vw - 32px); padding:10px 12px; color:var(--aio-ink-2); font:var(--aio-fs-md)/1.4 sans-serif; transform:translateX(-50%); }
         #r20-scd {
             & .lb { color:var(--aio-ink-3); font-size:var(--aio-fs-sm); } & .lb small { color:var(--aio-ink-5); }
@@ -11570,7 +11575,7 @@ const scenNav = (() => {
         const i = d.indexOf(":");
         if (i < 1) return false;
         const k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).toLowerCase();
-        return !/^(position|z-index|behavior|-moz-binding|pointer-events)$/.test(k) && !/url\s*\(|expression|javascript:|@import/.test(v);
+        return !/^(position|z-index|behavior|-moz-binding|pointer-events)$/.test(k) && !/url\s*\(|expression|javascript:|@import/.test(v);   // audit-ok: 다른 브라우저용 코드 아님 — 위험한 CSS 속성 걸러내기
     }).join(";");
     const clean = html => {
         const doc = new DOMParser().parseFromString(String(html || ""), "text/html"), frag = document.createDocumentFragment();
@@ -11740,7 +11745,7 @@ const scenNav = (() => {
             + '<div class="sp"><div class="toc" role="tree" aria-label="목차"><div class="aio-gh br" data-b="scen" hidden role="button" aria-expanded="true"><i></i><span class="bn">📖 시나리오</span></div><div class="ls"></div>'
             + '<div class="aio-gh br sc" data-b="scn" hidden role="button" aria-expanded="false"><i></i><span class="bn">🎬 장면</span><span class="dot" hidden></span></div><div class="lc" hidden></div></div>'
             + '<div class="tgr" role="separator" aria-orientation="vertical" aria-label="목차 너비" title="끌어서 목차 너비 · 두 번 누르면 기본"></div>'
-            + '<button type="button" data-a="toc" class="tsw" title="목차 접기 · 펴기" aria-label="목차 접기 · 펴기"></button><div class="pane">'
+            + '<button type="button" data-a="toc" class="tsw aio-ib box" title="목차 접기 · 펴기" aria-label="목차 접기 · 펴기"></button><div class="pane">'
             + '<div class="tb"><input type="search" class="q aio-in sm" placeholder="이 시나리오에서 찾기" aria-label="이 시나리오에서 찾기" spellcheck="false" autocomplete="off"><span class="qn"></span>'
             + '<button type="button" data-a="lcopy" class="cp aio-chip" hidden title="이 장면 채팅 전체 복사">복사</button>'
             + '<span class="md aio-seg" role="radiogroup" aria-label="보기"><button type="button" data-m="sep" role="radio" title="핸드아웃을 한 장씩">따로</button><button type="button" data-m="cont" role="radio" title="핸드아웃을 모두 이어서">이어서</button></span>'
@@ -11802,7 +11807,7 @@ const scenNav = (() => {
                 aioPref.set(TOCK, on ? "on" : "off");
                 if (!docked()) win.style.width = Math.max(200, Math.min(win.offsetWidth + (on ? tocW() : -tocW()), innerWidth / z - 16)) + "px";
                 win.classList.toggle("notoc", !on);
-                win.querySelectorAll('[data-a="toc"]').forEach(x => x.setAttribute("aria-pressed", String(on)));
+                win.querySelectorAll('[data-a="toc"]').forEach(x => x.setAttribute(x.classList.contains("tsw") ? "aria-expanded" : "aria-pressed", String(on)));     // 옆 손잡이는 펼침 상태 (눌림 색을 안 받게)
                 return keep();
             }
             if (a === "pin") { const on = !pinned(); aioPref.set(PIN, String(on)); b.setAttribute("aria-pressed", String(on)); return on ? keep() : place(); }
@@ -12229,7 +12234,7 @@ const scenNav = (() => {
         win.classList.remove("aio-min");
         win.classList.toggle("notoc", !tocOn());
         applySz();
-        win.querySelectorAll('[data-a="toc"]').forEach(x => x.setAttribute("aria-pressed", String(tocOn())));
+        win.querySelectorAll('[data-a="toc"]').forEach(x => x.setAttribute(x.classList.contains("tsw") ? "aria-expanded" : "aria-pressed", String(tocOn())));
         $(".pin").setAttribute("aria-pressed", String(pinned()));
         $(".pin").hidden = docked();
         place();
@@ -12295,9 +12300,8 @@ addCss(`
             & .warn { color:var(--aio-warn); }
             & .sp { position:relative; display:flex; flex:1; min-height:0; }
             /* 목차 옆 접기 탭: 경계 가운데 ‹ (접으면 본문 왼쪽 끝에 ›) */
-            & .tsw { position:absolute; z-index:3; top:50%; left:calc(var(--sn-tw, 112px) - 1px); width:12px; height:36px; margin:-18px 0 0; padding:0; border:1px solid var(--aio-line-3); border-left:0; border-radius:0 var(--aio-r) var(--aio-r) 0; background:var(--aio-bg-2); box-shadow:none; color:var(--aio-ink-4); font:700 var(--aio-fs-md)/34px sans-serif; text-align:center; cursor:pointer; }
+            & .tsw { position:absolute; z-index:3; top:50%; left:calc(var(--sn-tw, 112px) - 1px); width:12px; height:36px; margin:-18px 0 0; border-left:0; border-radius:0 var(--aio-r) var(--aio-r) 0; font:700 var(--aio-fs-sm)/1 sans-serif; }
             & .tsw::before { content:"‹"; }
-            & .tsw:hover { background:var(--aio-accent-bg); color:var(--aio-accent); }
             &.notoc .tsw { left:0; }
             &.notoc .tsw::before { content:"›"; }
             & .toc { flex:0 0 var(--sn-tw, 112px); overflow-y:auto; overscroll-behavior:contain; padding:3px 2px; border-right:1px solid var(--aio-line-4); background:var(--aio-bg-2); }
@@ -12925,7 +12929,7 @@ const bulkEditor = (() => {
         return `<div class="${cls}" data-id="${esc(n.id)}" role="treeitem" aria-level="${depth + 1}" aria-selected="${sel || chk}"`
             + `${n.kids && !ex ? ` aria-expanded="${!shut}"` : ""} draggable="true" style="padding-left:${4 + depth * 16}px">`
             + (n.kids && !ex ? `<button type="button" class="r20be-ib aio-ib" data-act="toggle" aria-label="펼치기/접기">${shut ? ICON.right : ICON.down}</button>` : `<span class="r20be-sp"></span>`)
-            + `<button type="button" class="r20be-cb${chk ? " on" : ""}" data-act="check" aria-label="선택" aria-pressed="${chk}">${ICON.check}</button>`
+            + `<button type="button" class="r20be-cb aio-cb${chk ? " on" : ""}" data-act="check" aria-label="선택" aria-pressed="${chk}">${ICON.check}</button>`
             + (pid ? `<button type="button" class="aio-ib box${on ? " on" : ""}" data-play="${esc(pid)}" aria-label="미리듣기 (나만 · Space)" aria-pressed="${on}">${on ? "■" : "▶"}</button>` : "")
             + `<button type="button" class="r20be-nm" data-act="pick" title="${n.kids && ex ? "더블클릭 · Enter: 들어가기" : "더블클릭 · Enter: 열기"} · F2: 이름 바꾸기">${n.kind === "gfx" ? previewHtml(n.model.get("imgsrc"), "r20be-gth") : ICON[n.kind]}<span>${esc(n.cur.name || "(이름 없음)")}</span></button>`
             + (isDirty(n) ? `<span class="r20be-dot" title="저장 안 한 변경"></span>` : "")
@@ -12983,7 +12987,7 @@ const bulkEditor = (() => {
             + (src ? previewHtml(src, "r20be-pic")
                    : `<span class="r20be-pic">${esc(name.trim().charAt(0) || "?")}</span>`)
             + `<span class="r20be-tn">${esc(name)}</span></button>`
-            + `<button type="button" class="r20be-cb${chk ? " on" : ""}" data-act="check" aria-label="${esc(name)} 선택" aria-pressed="${chk}">${ICON.check}</button>`
+            + `<button type="button" class="r20be-cb aio-cb${chk ? " on" : ""}" data-act="check" aria-label="${esc(name)} 선택" aria-pressed="${chk}">${ICON.check}</button>`
             + (isDirty(n) ? `<span class="r20be-dot" title="저장 안 한 변경"></span>` : "") + `</div>`;
     };
     const rowEl = id => ui.tree.querySelector(`.r20be-row[data-id="${CSS.escape(id)}"]`);
@@ -13759,7 +13763,7 @@ const bulkEditor = (() => {
             c.setAttribute("data-r20be-part", String(i));
             c.setAttribute("data-r20be-lb", lb);
             const prev = el("span", {}, textOf(c));
-            const row = el("button", { type: "button", role: "listitem", onclick: () => { c.focus(); c.scrollIntoView({ block: "nearest" }); } }, el("b", {}, lb), prev);
+            const row = el("button", { type: "button", class: "aio-row", role: "listitem", onclick: () => { c.focus(); c.scrollIntoView({ block: "nearest" }); } }, el("b", {}, lb), prev);
             return { c, prev, row };
         });
         const serialize = () => {
@@ -14388,14 +14392,14 @@ const bulkEditor = (() => {
     const pickCard = (n, it, onPick, empty, ...extra) => {
         const on = n.checkedItems.has(it.id);
         const c = el("div", { class: "r20be-card" + (on ? " chk" : "") + (itemDirty(it) ? " dirty" : "") });
-        const cb = el("button", { type: "button", class: "r20be-cb2" + (on ? " on" : ""), "aria-label": "선택", html: ICON.check });
+        const cb = el("button", { type: "button", class: "r20be-cb2 aio-cb" + (on ? " on" : ""), "aria-label": "선택", html: ICON.check });
         const toggle = () => {
             if (n.checkedItems.has(it.id)) n.checkedItems.delete(it.id); else n.checkedItems.add(it.id);
             c.classList.toggle("chk"); cb.classList.toggle("on");
             onPick();
         };
         cb.onclick = toggle;
-        c.append(el("button", { type: "button", class: "r20be-thumb" + (it.cur.avatar ? "" : " none"), title: it.cur.name, onclick: toggle },
+        c.append(el("button", { type: "button", class: "r20be-thumb aio-th fill" + (it.cur.avatar ? "" : " none"), title: it.cur.name, onclick: toggle },
             it.cur.avatar ? imgEl(it.cur.avatar) : empty, ...extra), cb);
         return c;
     };
@@ -14483,7 +14487,7 @@ const bulkEditor = (() => {
         const headCard = (it, s) => {
             const on = n.checkedItems.has(it.id);
             const c = el("div", { class: "r20be-card r20be-hd" + (on ? " chk" : "") + (itemDirty(it) ? " dirty" : ""), "data-hid": it.id });
-            const cb = el("button", { type: "button", class: "r20be-cb2" + (on ? " on" : ""), "aria-label": "묶음 제목 선택", html: ICON.check });
+            const cb = el("button", { type: "button", class: "r20be-cb2 aio-cb" + (on ? " on" : ""), "aria-label": "묶음 제목 선택", html: ICON.check });
             cb.onclick = () => toggleIn(it, c, cb);
             c.append(cb,
                 el("span", { class: "r20be-hdl", "aria-hidden": "true" }),
@@ -15575,8 +15579,8 @@ const bulkEditor = (() => {
         grid.innerHTML = list.length ? list.map((it, i) => {
             const nm = it.name || "(이름 없음)";
             return `<div class="r20be-card" data-i="${i}" title="${esc(nm + "\n" + it.uses.map(u => u.label).join("\n"))}">`
-                + `<button type="button" class="r20be-thumb r20be-ithumb" aria-label="${esc(nm)} 선택">${previewHtml(it.url)}</button>`
-                + `<button type="button" class="r20be-cb2" aria-label="선택" aria-pressed="false">${ICON.check}</button>`
+                + `<button type="button" class="r20be-thumb aio-th fill r20be-ithumb" aria-label="${esc(nm)} 선택">${previewHtml(it.url)}</button>`
+                + `<button type="button" class="r20be-cb2 aio-cb" aria-label="선택" aria-pressed="false">${ICON.check}</button>`
                 + `<span class="r20be-inm">${esc(nm)}</span>${it.uses.length > 1 ? `<span class="r20be-icnt aio-tag ov">×${it.uses.length}</span>` : ""}</div>`;
         }).join("") : `<p class="r20be-empty aio-empty">그림이 없습니다</p>`;
         const sync = () => {
@@ -17280,11 +17284,11 @@ const bulkEditor = (() => {
         ui.setHost = el("div", { class: "r20be-sethost" });
         ui.setWrap = el("div", { class: "r20be-set", hidden: true }, ui.setNav, ui.setHost);
         // 공용 창 틀: ⠿ 끌기(머리줄 끌기는 bindPanel) · 제목 · 탭 · Aa(글자 크기) · ✕ — 떠 있는 창만 되므로 자리 고르기 · 📌 은 없음
-        const zmWrap = el("span", { class: "r20be-aa" });
-        const aaBtn = el("button", { type: "button", class: "r20be-ib aio-ib r20be-aab", title: "글자 크기", "aria-label": "글자 크기", "aria-expanded": "false",
-            onclick: () => { const on = !zmWrap.classList.contains("open"); zmWrap.classList.toggle("open", on); aaBtn.setAttribute("aria-expanded", String(on)); } }, "Aa");
-        zmWrap.append(aaBtn, aioZoom.control("aio-pm sm r20be-tz"));
-        document.addEventListener("mousedown", e => { if (zmWrap.classList.contains("open") && !zmWrap.contains(e.target)) { zmWrap.classList.remove("open"); aaBtn.setAttribute("aria-expanded", "false"); } }, true);
+        // Aa 글자 크기 펼침은 popover — 바깥 누르기 · Esc 닫기 · 펼침 상태 알림을 브라우저가 맡는다 (자리는 CSS anchor 로 Aa 아래)
+        const zmWrap = el("span", { class: "r20be-aa" }), zmPop = aioZoom.control("aio-pm sm r20be-tz");
+        zmPop.id = "r20be-zm"; zmPop.popover = "auto";
+        const aaBtn = el("button", { type: "button", class: "r20be-ib aio-ib r20be-aab", title: "글자 크기", "aria-label": "글자 크기", popovertarget: "r20be-zm" }, "Aa");
+        zmWrap.append(aaBtn, zmPop);
         const head = el("div", { class: "r20be-head" },
             el("span", { class: "aio-drag", "aria-hidden": "true", title: "끌어서 옮기기" }, "⠿"),
             el("strong", {}, "일괄 편집기"),
@@ -17474,9 +17478,10 @@ addCss(`
             & .r20be-head strong { font-size:var(--aio-fs-md); color:var(--aio-ink-3); }
             & .r20be-head .aio-drag { margin-right:-4px; }
             & .r20be-aa { position:relative; display:flex; }
-            & .r20be-aab { font-size:var(--aio-fs-md); font-weight:700; }
-            & .r20be-aa > .aio-zm { display:none; position:absolute; top:calc(100% + 4px); right:0; z-index:6; padding:4px; border:1px solid var(--aio-line); border-radius:var(--aio-r); background:var(--aio-bg); box-shadow:var(--aio-shadow-md); }
-            & .r20be-aa.open > .aio-zm { display:flex; }
+            & .r20be-aab { font-size:var(--aio-fs-md); font-weight:700; anchor-name:--r20be-aa; }
+            & .r20be-aa > .aio-zm { position:fixed; position-anchor:--r20be-aa; inset:auto; top:calc(anchor(bottom) + 4px); right:anchor(right); margin:0; padding:4px; overflow:visible; border:1px solid var(--aio-line); border-radius:var(--aio-r); background:var(--aio-bg); color:inherit; box-shadow:var(--aio-shadow-md); }
+            & .r20be-aa > .aio-zm:not(:popover-open) { display:none; }      /* 공용 .aio-pm 의 display 가 브라우저 popover 숨김을 이기므로 */
+            & .r20be-aa > .aio-zm:popover-open { display:flex; }
             & .r20be-ver { margin-right:6px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); }
             & .r20be-flex { flex:1; }
             & .r20be-ico { display:inline-flex; flex-shrink:0; }
@@ -17591,11 +17596,7 @@ addCss(`
             & .r20be-row.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
             & .r20be-row.drop-before { box-shadow:var(--aio-drop-top); }
             & .r20be-sp { width:22px; flex-shrink:0; }
-            & :is(.r20be-cb, .r20be-cb2) { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:15px; height:15px; padding:0; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); background:var(--aio-bg); color:var(--aio-ink-inv); cursor:pointer; }
-            & :is(.r20be-cb, .r20be-cb2) svg { visibility:hidden; }
             & .r20be-btns { display:flex; flex-wrap:wrap; gap:6px; }
-            & .r20be-cb.on, & .r20be-cb2.on { background:var(--aio-accent); border-color:var(--aio-accent); }
-            & :is(.r20be-cb, .r20be-cb2).on svg { visibility:visible; }
             & .r20be-nm { flex:1; min-width:0; display:flex; align-items:center; gap:5px; height:var(--aio-h); padding:0 4px; border:0; background:transparent; color:var(--aio-ink); font-size:var(--aio-fs-md); text-align:left; cursor:pointer; }
             & .r20be-nm span, & .r20be-prev span, & .r20be-tprev > div > span:first-child { overflow:hidden; text-overflow:clip; white-space:nowrap; }
             & .r20be-nm svg { flex-shrink:0; }
@@ -17752,21 +17753,15 @@ addCss(`
             & .r20be-phd { font-size:var(--aio-fs-sm); font-weight:700; color:var(--aio-ink-4); }
             & .r20be-plist { display:flex; flex-direction:column; border:1px solid var(--aio-line-3); border-radius:var(--aio-r); overflow:hidden; }
             & .r20be-plist {
-                & button { display:flex; align-items:baseline; gap:8px; margin:0; padding:6px 9px; border:0; border-bottom:1px solid var(--aio-line-4); border-radius:0; background:var(--aio-bg); text-align:left; font-size:var(--aio-fs-md); cursor:pointer; }
+                & button { display:flex; align-items:baseline; gap:8px; margin:0; padding:6px 9px; border:0; border-bottom:1px solid var(--aio-line-4); border-radius:0; background:none; text-align:left; font-size:var(--aio-fs-md); }
                 & button:last-child { border-bottom:0; }
-                & button:hover { background:var(--aio-bg-2); }
-                & button.on { background:var(--aio-accent-bg); }
                 & b { flex:none; min-width:36px; color:var(--aio-accent); }
                 & span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--aio-ink-3); }
             }
         }
         /* 좁을 때: 파트 목록은 위에 작은 단추줄 */
         @container (max-width:639px) {
-            #r20be .r20be-plist { flex-direction:row; flex-wrap:wrap; gap:4px; border:0; overflow:visible; }
-            #r20be .r20be-plist button { padding:2px 9px; border:1px solid var(--aio-line-2); border-radius:var(--aio-r-pill); font-size:var(--aio-fs-sm); }
-            #r20be .r20be-plist button:last-child { border-bottom:1px solid var(--aio-line-2); }
-            #r20be .r20be-plist b { min-width:0; }
-            #r20be .r20be-plist span { max-width:8em; }
+            #r20be .r20be-plist { max-height:calc(var(--aio-h-lg) * 4); overflow-y:auto; }
             #r20be .r20be-pside .r20be-note { display:none; }
         }
         /* 넓을 때: 왼쪽 핸드아웃 · 오른쪽 파트 목록 (내려도 따라옴) */
@@ -17817,7 +17812,7 @@ addCss(`
             & .r20be-card.chk { border-color:var(--aio-accent); background:var(--aio-accent-bg); box-shadow:inset 0 0 0 1px var(--aio-accent); }
             & .r20be-card.dirty { box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--aio-warn) 55%, transparent); }
             & .r20be-ctip { height:auto; min-height:38px; padding:3px 6px; font-size:var(--aio-fs-sm); line-height:1.35; resize:vertical; }
-            & .r20be-thumb { display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:1; padding:0; border:0; border-radius:var(--aio-r); background:var(--aio-bg-3); color:var(--aio-ink-4); font-size:var(--aio-fs-sm); overflow:hidden; cursor:pointer; }
+            & .r20be-thumb { display:flex; align-items:center; justify-content:center; padding:0; border:0; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); overflow:hidden; cursor:pointer; }
             & .r20be-thumb {
                 & img, & video { width:100%; height:100%; object-fit:cover; }
                 &.none { border:1px dashed var(--aio-line); background:var(--aio-bg-2); }
@@ -18726,7 +18721,7 @@ const autofill = (() => {
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             sel = (sel + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
             render();
-        } else if (e.key === "Tab") {
+        } else if (e.key === "Tab") {   // audit-ok: Tab 가두기 아님 — 자동 완성 고르기 (포커스는 그대로 옮겨 감)
             apply(items[sel]);   // 포커스 이동은 그대로 둔다
             return;
         } else if (e.key === "Enter") {
@@ -19141,7 +19136,7 @@ const abTok = (() => {
         pop.style.top = zpx(Math.max(4, Math.min(at.top - 20, innerHeight - h - 4)));
         pop.querySelector(".go, .mk[data-mk=copy]:not(:disabled)")?.focus();
     };
-    document.addEventListener("pointerdown", e => { if (pop && !pop.contains(e.target)) close(); }, true);
+    document.addEventListener("pointerdown", e => { if (pop && !pop.contains(e.target)) close(); }, true);   // audit-ok: popover 로 안 바꿈 — 열린 채 진행 · 되돌리기 알림을 띄우는데 맨 위 층이 알림을 가림
     document.addEventListener("keydown", e => { if (pop && e.key === "Escape") { e.stopPropagation(); close(); } }, true);
     return { over, setEnabled(on) { if (!on) { hide(); close(); } } };
 })();
@@ -19469,7 +19464,7 @@ const selfCheck = (() => {
     };
     // 진단 글: 버전 · 브라우저 · 화면 · 방 크기(개수만) · 켠 기능 · 점검 · 최근 오류
     const report = () => {
-        const C = window.Campaign, ua = navigator.userAgent, br = (ua.match(/(Edg|OPR|Firefox|Chrome|Safari)\/(\d+)/) || []).slice(1).join(" ") || "?";
+        const C = window.Campaign, ua = navigator.userAgent, br = (ua.match(/(Edg|OPR|Firefox|Chrome|Safari)\/(\d+)/) || []).slice(1).join(" ") || "?";   // audit-ok: 다른 브라우저용 코드 아님 — 진단 복사에 브라우저 판 적기
         const os = /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /Android/.test(ua) ? "Android" : /Linux/.test(ua) ? "Linux" : "?";
         const n = c => (c?.models || []).length.toLocaleString(), z = Math.round((aioZoom.get?.() || 1) * 100);
         const on = BUNDLES.filter(b => b.members.every(([k]) => btnVisible[k])).map(b => b.label.replace(/\s*\(.*$/, "").split(" · ")[0]), all = BUNDLES.length;

@@ -42,7 +42,7 @@ const inlineColors = f => fs.readFileSync(f, 'utf8').split('\n').map((l, i) => [
   //            · 카드 그림 칸(.r20be-thumb) · 파트 목록(넓을 때 목록 줄 · 좁을 때 칩 — 규칙 2개)
   //   입력칸 — 토큰 설정 창(.r20ts)은 Roll20 이 만든 입력칸이라 뺀다 (숫자만 맞춤)
   //   높이 밖 25 — 글 줄 · 머리줄 · 썸네일 · 글칸(textarea) · 이모지 칸 · 구분선처럼 내용 높이를 따르는 것 (단추 · 입력칸은 0)
-  const LIMIT = { fs: 0, hoff: 25, hraw: 0, radius: 0, color: 0, ring: 0, btn: 6, inline: 0, nostyle: 0, input: 0 };
+  const LIMIT = { fs: 0, hoff: 25, hraw: 0, radius: 0, color: 0, ring: 0, btn: 0, inline: 0, nostyle: 0, input: 0 };
   const bad = [];
   const show = (key, title, list, f) => {
     if (CHECK) { if (list.length > LIMIT[key]) bad.push(`✗ ${title}: ${list.length} > ${LIMIT[key]}\n` + list.map(r => '    ' + (r.ctx || '') + r.sel + '  →  ' + f(r)).join('\n')); else console.log(`${title}: ${list.length}`); return; }
