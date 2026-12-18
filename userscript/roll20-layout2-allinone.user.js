@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.141.0
+// @version      1.142.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.141.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.142.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -12460,6 +12460,7 @@ const bulkEditor = (() => {
         rtable:  SVG('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/>', ' style="color:var(--aio-ic-table)"'),
         down:    SVG('<path d="m6 9 6 6 6-6"/>'),
         right:   SVG('<path d="m9 6 6 6-6 6"/>'),
+        foldAll: SVG('<path d="m7 11 5-5 5 5M7 18l5-5 5 5"/>'),
         check:   SVG('<path d="m5 12 5 5 9-10"/>', ' style="stroke-width:3.2"'),
         plus:    SVG('<path d="M12 5v14M5 12h14"/>'),
         x:       SVG('<path d="M18 6 6 18M6 6l12 12"/>'),
@@ -13264,7 +13265,7 @@ const bulkEditor = (() => {
     };
     // 끌어 놓기 · 붙여넣기 · 폴더로 옮기기가 같이 쓴다: before 앞(없으면 끝)에 옮기거나 복사 — 같은 폴더에 복사하면 '사본'
     const dropNodes = (t, list, parent, before, copy) => {
-        list = topOnly(list.filter(n => n && !n.deleted && !(t.which === "bgm" && parent && n.kids) && !(t.which === "pages" && n.kids && (!FB.nest || n.ro))));
+        list = topOnly(list.filter(n => n && !n.deleted && !(t.which === "bgm" && parent && n.kids) && !(t.which === "pages" && n.kids && (n.ro || (!FB.nest && n.parent !== parent)))));      // 하위 폴더 적는 법을 모르면 같은 곳에서 차례만
         const to = listOf(t, parent);
         while (before && list.includes(before)) before = to[to.indexOf(before) + 1] || null;
         let done = 0;
@@ -16831,16 +16832,17 @@ const bulkEditor = (() => {
         ui.ntree.setAttribute("aria-label", { bgm: "재생목록", pages: "페이지 폴더" }[t.which] || "저널 폴더");
         const duo = duoOn(t) && duoOf(t), shown = duo ? duo.cols.slice(0, duo.n) : [], onId = duo ? shown[duo.act] : t.cwd || null;
         const tail = (id, n) => { const at = shown.indexOf(id); return at >= 0 ? `<b class="r20be-nno aio-tag pri" title="${at + 1}번 칸">${at + 1}</b>` : n ? `<small>${n}</small>` : ""; };
-        const row = (id, d, sub, shut, icon, name, title, n) => `<div class="r20be-nrow aio-nb${id === onId ? " on" : ""}" data-id="${esc(id || "")}" role="treeitem" aria-level="${d + 1}" aria-selected="${id === onId}"${sub ? ` aria-expanded="${!shut}"` : ""} style="padding-left:${d * 12}px">`
+        const drag = n => n && !(t.which === "pages" && n.ro) ? ` draggable="true"` : "";
+        const row = (id, d, sub, shut, icon, name, title, n, f) => `<div class="r20be-nrow aio-nb${id === onId ? " on" : ""}" data-id="${esc(id || "")}" role="treeitem" aria-level="${d + 1}" aria-selected="${id === onId}"${sub ? ` aria-expanded="${!shut}"` : ""}${drag(f)} style="padding-left:${d * 12}px">`
             + (sub ? `<button type="button" class="r20be-ib aio-ib" data-act="ntoggle" aria-label="펼치기/접기">${shut ? ICON.right : ICON.down}</button>` : `<span class="r20be-sp"></span>`)
             + `<button type="button" class="r20be-nn" title="${esc(title)}">${icon}<span>${esc(name)}</span>${tail(id, n)}</button></div>`;
         const top = { journal: "저널", bgm: "배경음악", pages: "페이지" }[t.which];
         const rows = [row(null, 0, false, false, ICON.folder, top, `${top} 맨 위`, t.which === "bgm" ? t.roots.filter(n => !n.kids).length : 0)];
         const walk = (list, d) => list.forEach(n => {
             if (!n.kids) return;
-            if (isSepRow(t, n)) return rows.push(`<div class="r20be-nlab aio-cap">${esc(n.cur.name)}</div>`);
+            if (isSepRow(t, n)) return rows.push(`<div class="r20be-nlab aio-cap" data-id="${esc(n.id)}"${drag(n)}>${esc(n.cur.name)}</div>`);
             const sub = n.kids.some(k => k.kids), shut = t.collapsed.has(n.id), path = folderPath(n);
-            rows.push(row(n.id, d, sub, shut, ICON[n.kind], n.cur.name || "(이름 없음)", path === "폴더 밖" ? n.cur.name : path + " › " + n.cur.name, t.which === "bgm" ? n.kids.length : 0));
+            rows.push(row(n.id, d, sub, shut, ICON[n.kind], n.cur.name || "(이름 없음)", path === "폴더 밖" ? n.cur.name : path + " › " + n.cur.name, t.which === "bgm" ? n.kids.length : 0, n));
             if (sub && !shut) walk(n.kids, d + 1);
         });
         walk(t.roots, 1);
@@ -16981,7 +16983,7 @@ const bulkEditor = (() => {
         : t.which === "map" ? [["all", `전체 ${t.roots.reduce((c, g) => c + g.kids.length, 0)}`], ["hidden", `안 보이는 것만 ${t.flags.size}`],
             ...Object.entries(MAP_FLAG).map(([k, l]) => [k, `${l} ${[...t.flags.values()].filter(f => f.has(k)).length}`])] : [];
     const viewPref = (k, v) => { VIEW[k] = v; aioPref.set(k === "nav" ? "r20be_navtree" : "r20be_pvpane", String(v)); render(); };
-    // ☰ 보기 ▾: 보기 방식 · 폴더 트리 · 미리 보기 창 · 표시 ▸ · 정렬 ▸ (맵: 전체 닫기) — 고른 것은 갈래마다 기억
+    // ☰ 보기 ▾: 보기 방식 · 폴더 트리 · 미리 보기 창 · 표시 ▸ · 정렬 ▸ (맵: 전체 접기) — 고른 것은 갈래마다 기억
     const viewMenu = () => {
         const t = cur(), duo = duoOn(t), looks = !duo && LOOK_TABS[t.which], defs = duo ? [] : filterDefs(t), r = ui.viewBtn.getBoundingClientRect();
         const groups = [
@@ -16989,7 +16991,7 @@ const bulkEditor = (() => {
             isEx(t) ? [{ l: "폴더 트리", on: VIEW.nav, f: () => viewPref("nav", !VIEW.nav) }, ...(duo ? [] : [{ l: "미리 보기 창", on: VIEW.pv, f: () => viewPref("pv", !VIEW.pv) }])] : [],
             [...(defs.length ? [{ l: "표시", sub: defs.map(([k, l]) => ({ l, on: t.filter === k, f: () => { t.filter = k; render(); } })) }] : []),
                 ...(!duo && (isEx(t) || isFlatEx(t)) ? [{ l: "정렬", sub: sortSub(t) }] : []),
-                ...(t.which === "map" ? [{ l: "전체 닫기", f: foldAll }] : [])]
+                ...(t.which === "map" ? [{ l: "전체 접기", f: foldAll }] : [])]
         ].filter(g => g.length);
         ctxShow(r.left, r.bottom + 2, groups.flatMap((g, i) => i ? ["-", ...g] : g));
     };
@@ -17138,7 +17140,7 @@ const bulkEditor = (() => {
             ctxOpen(e.clientX, e.clientY, row && find(cur(), row.dataset.id));
         });
         tr.addEventListener("dragend", () => { dragId = null; dragIds = null; clearDrop(); });
-        // 왼쪽 폴더 트리: 누르면 그 폴더 안을 목록에 (나란히 보기면 지금 칸에) · ▸ 펼치기 · 오른쪽 클릭 = 그 폴더 메뉴 · 끌어 놓으면 그 폴더 안으로
+        // 왼쪽 폴더 트리: 누르면 그 폴더 안을 목록에 (나란히 보기면 지금 칸에) · ▸ 펼치기 · 오른쪽 클릭 = 그 폴더 메뉴 · 끌어서 옮기기 (아래)
         const nt = ui.ntree, nrow = e => { const row = e.target.closest?.(".r20be-nrow"), t = cur(), id = row?.dataset.id || null; return row && { row, t, id, f: id && find(t, id) }; };
         nt.addEventListener("click", e => {
             const r = nrow(e);
@@ -17156,30 +17158,52 @@ const bulkEditor = (() => {
             e.preventDefault();
             ctxOpen(e.clientX, e.clientY, r.f || null, true);
         });
-        const navDrop = e => {
-            const r = nrow(e), d = r && dragId && find(r.t, dragId);
-            if (!d || (r.id && !r.f) || r.f === d || (r.f && isAncestor(d, r.f)) || (r.t.which === "bgm" && d.kids) || (r.t.which === "pages" && d.kids && !FB.nest && r.f)) return null;
-            return r;
+        // 끌어 놓기 (Roll20 에서 되는 것): 항목은 폴더 안으로 · 폴더(트리 · 목록에서 끈 것)는 줄의 위 · 가운데 · 아래 = 앞 · 안 · 뒤
+        // 배경음악 재생목록은 한 층(차례만 · 구분선 포함), 페이지 폴더는 하위 폴더를 적을 수 있을 때만 다른 폴더 안으로 (모르면 같은 곳에서 차례만)
+        const navTarget = e => {
+            const row = e.target.closest?.("[data-id]"), t = cur(), d = dragId && find(t, dragId);
+            if (!row || !d || !isEx(t)) return null;
+            const f = row.dataset.id ? find(t, row.dataset.id) : null;
+            if ((row.dataset.id && !f) || f === d || (f && isAncestor(d, f))) return null;
+            const canPut = parent => !d.kids || t.which === "journal" || (t.which === "bgm" ? !parent : FB.nest || d.parent === parent);
+            const into = (!f || (f.kids && !isSepRow(t, f))) && canPut(f), order = !!f && !!d.kids && canPut(f.parent);
+            if (!into && !order) return null;
+            const r = row.getBoundingClientRect(), y = (e.clientY - r.top) / r.height;
+            const at = order && (!into || y < .25 || y > .75) ? (y < .5 ? "before" : "after") : "in";
+            if (at === "in") return { t, row, at, parent: f, before: null };
+            if (at === "before") return { t, row, at, parent: f.parent, before: f };
+            if (!t.collapsed.has(f.id) && f.kids.some(k => k.kids) && canPut(f)) return { t, row, at, parent: f, before: f.kids[0] };      // 펼친 폴더 바로 밑 = 그 안 맨 앞
+            const l = listOf(t, f.parent);
+            return { t, row, at, parent: f.parent, before: l[l.indexOf(f) + 1] || null };
         };
-        nt.addEventListener("dragover", e => {
-            nt.querySelectorAll(".drop-in").forEach(x => x.classList.remove("drop-in"));
-            const r = navDrop(e);
-            if (!r) return;
-            e.preventDefault();
-            e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? "copy" : "move";
-            r.row.classList.add("drop-in");
+        const navClear = () => nt.querySelectorAll(".drop-in, .drop-before, .drop-after").forEach(x => x.classList.remove("drop-in", "drop-before", "drop-after"));
+        nt.addEventListener("dragstart", e => {
+            const row = e.target.closest?.("[data-id]"), t = cur(), f = row?.dataset.id && find(t, row.dataset.id);
+            if (!f || !isEx(t) || (t.which === "pages" && f.ro)) { e.preventDefault(); return; }
+            dragId = f.id; dragIds = [f.id];
+            e.dataTransfer.effectAllowed = "move";      // 트리에서 끈 폴더는 옮기기만 (목록에서 끈 것은 Ctrl = 복사)
+            e.dataTransfer.setData("text/plain", f.id);
         });
-        nt.addEventListener("dragleave", e => { if (!nt.contains(e.relatedTarget)) nt.querySelectorAll(".drop-in").forEach(x => x.classList.remove("drop-in")); });
+        nt.addEventListener("dragover", e => {
+            navClear();
+            const g = navTarget(e);
+            if (!g) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = e.dataTransfer.effectAllowed !== "move" && (e.ctrlKey || e.metaKey) ? "copy" : "move";
+            g.row.classList.add("drop-" + g.at);
+        });
+        nt.addEventListener("dragleave", e => { if (!nt.contains(e.relatedTarget)) navClear(); });
         nt.addEventListener("drop", e => {
-            const r = navDrop(e);
-            nt.querySelectorAll(".drop-in").forEach(x => x.classList.remove("drop-in"));
-            if (!r) return;
+            const g = navTarget(e);
+            navClear();
+            if (!g) return;
             e.preventDefault();
             const ids = dragIds || [dragId];
             dragId = null; dragIds = null;
-            dropAct(r.t, ids, r.f || null, null, e.ctrlKey || e.metaKey);
-            if (duoOn(r.t)) renderDuo();
+            dropAct(g.t, ids, g.parent, g.before, e.dataTransfer.effectAllowed !== "move" && (e.ctrlKey || e.metaKey));
+            if (duoOn(g.t)) renderDuo();
         });
+        nt.addEventListener("dragend", () => { dragId = null; dragIds = null; navClear(); });
         // 즐겨찾기: 누르면 그 폴더로 · 오른쪽 클릭 = 그 폴더 메뉴 (빼기 포함)
         ui.fav.addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (b) goFav(b.dataset.fav); });
         ui.fav.addEventListener("contextmenu", e => {
@@ -17491,7 +17515,7 @@ const bulkEditor = (() => {
         ui.duo = el("div", { class: "r20be-duo" });
         // 왼쪽 폴더 트리 칸 (저널 · 배경음악 · 페이지 — 폭은 경계를 끌어서)
         ui.fav = el("div", { class: "r20be-fav aio-nav", role: "group", "aria-label": "즐겨찾기", hidden: true });
-        ui.foldBtn = el("button", { type: "button", class: "aio-link", title: "트리의 폴더를 모두 접기", onclick: foldAll }, "전체 닫기");
+        ui.foldBtn = el("button", { type: "button", class: "r20be-ib aio-ib", "aria-label": "폴더 전체 접기", title: "폴더 전체 접기", html: ICON.foldAll, onclick: foldAll });
         ui.nhead = el("div", { class: "aio-gh r20be-nh" }, el("span", {}, "폴더"), ui.foldBtn);
         ui.ntree = el("div", { class: "r20be-ntree", role: "tree", "aria-label": "저널 폴더" });
         ui.navCol = el("div", { class: "r20be-col nav", hidden: true }, el("div", { class: "r20be-nav" }, ui.fav, ui.nhead, ui.ntree));
@@ -17654,7 +17678,6 @@ addCss(`
             & .r20be-dlist:focus-visible { box-shadow:var(--aio-ring-in); }
             & .r20be-drow { display:flex; align-items:center; gap:6px; min-height:40px; padding:3px 6px; border-bottom:1px solid var(--aio-line-4); }
             & .r20be-drow.foc { box-shadow:var(--aio-mark); }
-            & .r20be-drow.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
             & .r20be-drow.del .r20be-dnm b { color:var(--aio-ink-5); text-decoration:line-through; }
             & .r20be-gap { flex:none; width:26px; }
             & .r20be-dic { flex:none; display:inline-flex; width:22px; justify-content:center; }
@@ -17684,7 +17707,6 @@ addCss(`
             & .r20be-nav { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; padding:4px 6px 6px; overflow-y:auto; }
             & .r20be-nh { padding:6px 4px 2px; }
             & .r20be-fav, & .r20be-ntree { display:flex; flex-direction:column; }
-            & .r20be-nrow.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
             & .r20be-nn { flex:1; min-width:0; display:flex; align-items:center; gap:4px; align-self:stretch; padding:0; border:0; background:none; color:inherit; font:inherit; font-size:var(--aio-fs-sm); text-align:left; cursor:pointer; }
             & .r20be-nn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
             & .r20be-nn small { margin-left:auto; padding-left:4px; color:var(--aio-ink-5); font-size:var(--aio-fs-xs); font-weight:400; }
@@ -17698,8 +17720,9 @@ addCss(`
             & .r20be-pane { padding:14px 20px 14px 16px; }
             & .r20be-row { display:flex; align-items:center; gap:3px; min-height:28px; padding-right:6px; border-bottom:1px solid var(--aio-line-4); }
             & .r20be-row.del .r20be-nm span, & .r20be-tile.del .r20be-tn { color:var(--aio-ink-5); text-decoration:line-through; }
-            & .r20be-row.drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
-            & .r20be-row.drop-before { box-shadow:var(--aio-drop-top); }
+            & :is(.r20be-row, .r20be-drow, .r20be-nrow, .r20be-nlab).drop-in { outline:2px solid var(--aio-accent); outline-offset:-2px; }
+            & :is(.r20be-row, .r20be-nrow, .r20be-nlab).drop-before { box-shadow:var(--aio-drop-top); }
+            & :is(.r20be-nrow, .r20be-nlab).drop-after { box-shadow:var(--aio-drop-bottom); }
             & .r20be-sp { width:22px; flex-shrink:0; }
             & .r20be-btns { display:flex; flex-wrap:wrap; gap:6px; }
             & .r20be-nm { flex:1; min-width:0; display:flex; align-items:center; gap:5px; height:var(--aio-h); padding:0 4px; border:0; background:transparent; color:var(--aio-ink); font-size:var(--aio-fs-md); text-align:left; cursor:pointer; }

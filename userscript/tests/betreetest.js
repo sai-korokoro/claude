@@ -1,4 +1,4 @@
-// v1.141 일괄 편집기: 왼쪽 폴더 트리(고정 · 폭 조절 · 전체 닫기 · 끌어 놓기 · 나란히 보기에서도) · 보기 ▾(아이콘 크기 · 타일 · 자세히 · 트리 · 미리 보기 창 · 표시 · 정렬)
+// v1.141 일괄 편집기: 왼쪽 폴더 트리(고정 · 폭 조절 · 전체 접기 · 끌어 놓기 · 나란히 보기에서도) · v1.142 트리에서 폴더 차례 · 안으로 옮기기 · 보기 ▾(아이콘 크기 · 타일 · 자세히 · 트리 · 미리 보기 창 · 표시 · 정렬)
 // 주소 줄 한 줄 · 캐릭터 미리보기 그림 = 정보 세 줄 높이 · 최대화하면 Roll20 도구 줄 안쪽(« 단추)도 숨김
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
@@ -24,8 +24,8 @@ const SHOT = process.env.SHOT;
     const C = [['c1', '미오'], ['c2', '하루카']].map(([id, name]) => M(id, { name, inplayerjournals: '', archived: false, avatar: 'https://files.d20.io/images/' + id + '/thumb.png' }, { bio: '<p>소개</p>', gmnotes: '' }));
     const jf = JSON.stringify([{ n: '1장', i: ['h1', { n: '지도', i: ['h3', 'h2'], id: 'f2' }, 'c1'], id: 'f1' }, { n: 'NPC', i: ['c2'], id: 'f3' }, 'h5']);
     const T = [['t1', '빗소리'], ['t2', '칼날']].map(([id, title]) => M(id, { title, volume: 50, loop: false, tags: '', playing: false }));
-    const jb = JSON.stringify([{ n: '잔잔', i: ['t1'], id: 'g1' }, { n: '전투', i: ['t2'], id: 'g2' }]);
-    window.Campaign = { get: k => k === 'journalfolder' ? jf : k === 'jukeboxfolder' ? jb : null, save() {}, on() {},
+    const jb = JSON.stringify([{ n: '━ 분위기 ━', i: [], id: 'g0' }, { n: '잔잔', i: ['t1'], id: 'g1' }, { n: '전투', i: ['t2'], id: 'g2' }]);
+    window.Campaign = { get: k => k === 'journalfolder' ? jf : k === 'jukeboxfolder' ? jb : null, save(o) { if (o.jukeboxfolder) window.__jb = o.jukeboxfolder; }, on() {},
       handouts: coll(H), characters: coll(C), rollabletables: coll([]), decks: coll([]), pages: coll([]), players: coll([]) };
     window.Jukebox = { playlist: coll(T) }; window.currentPlayer = { id: 'me', macros: coll([]) }; window.is_gm = true; window.campaign_id = 77;
   });
@@ -48,17 +48,17 @@ const SHOT = process.env.SHOT;
   ok('address buttons', await p.$$eval('#r20be .r20be-addr > button:not([hidden])', bs => bs.map(b => b.textContent.trim())), ['←', '→', '↑', '⇆ 나란히', '보기 ▾', '새로 만들기']);
   ok('columns: tree · list · pane', await p.$$eval('#r20be .r20be-body > .r20be-col:not([hidden])', cs => cs.map(c => c.classList[1])), ['nav', 'tree', 'pane']);
   ok('tree rows', await ntree(), ['저널*', '·1장', '··지도', '·NPC']);
-  ok('fold button shown (nested)', await p.$eval('#r20be .r20be-nh .aio-link', b => [b.textContent, b.hidden]), ['전체 닫기', false]);
+  ok('fold icon button shown (nested)', await p.$eval('#r20be .r20be-nh button', b => [b.getAttribute('aria-label'), !!b.querySelector('svg'), b.hidden]), ['폴더 전체 접기', true, false]);
 
-  // 누르면 그 폴더 안 · ▸ 접기 · 전체 닫기 · 맨 위 줄
+  // 누르면 그 폴더 안 · ▸ 접기 · 전체 접기 · 맨 위 줄
   await p.click(nrow('지도') + ' .r20be-nn'); await W();
   ok('tree click → folder', [await crumb(), await names()], ['저널›1장›지도', ['지도 열', '지도 둘']]);
   ok('tree marks current', (await ntree()).filter(x => x.endsWith('*')), ['··지도*']);
   await p.click(nrow('1장') + ' [data-act="ntoggle"]'); await W();
   ok('toggle collapses', await ntree(), ['저널', '·1장', '·NPC']);
   await p.click(nrow('1장') + ' [data-act="ntoggle"]'); await W();
-  await p.click('#r20be .r20be-nh .aio-link'); await W();
-  ok('전체 닫기', await ntree(), ['저널', '·1장', '·NPC']);
+  await p.click('#r20be .r20be-nh button'); await W();
+  ok('전체 접기', await ntree(), ['저널', '·1장', '·NPC']);
   await p.click(nrow('저널') + ' .r20be-nn'); await W();
   ok('root row', [await crumb(), await names()], ['저널', ['1장', 'NPC', '밖 핸드아웃']]);
 
@@ -77,6 +77,30 @@ const SHOT = process.env.SHOT;
   await p.focus('#r20be .r20be-tree'); await p.keyboard.press('Control+z'); await W();
   ok('undo drag', await names(), ['하루카']);
   await p.click(nrow('저널') + ' .r20be-nn'); await W();
+
+  // v1.142 트리에서 폴더 끌기: 줄 위 1/4 = 앞 · 가운데 = 안 · 아래 1/4 = 뒤 (선 · 테두리로 표시)
+  const at = { top: { x: 40, y: 2 }, mid: { x: 40, y: 13 }, bot: { x: 40, y: 24 } };
+  const hover = async (src, dst, pos) => { await p.hover(src); await p.mouse.down(); await p.hover(dst, { position: pos }); await p.hover(dst, { position: pos }); };
+  await p.click(nrow('1장') + ' [data-act="ntoggle"]'); await W();      // 1장 펼침 (지도 보임)
+  ok('folder rows draggable · root not', await p.$$eval('#r20be .r20be-ntree .r20be-nrow', rs => rs.map(r => r.draggable)), [false, true, true, true]);
+  await hover(nrow('NPC'), nrow('1장'), at.top);
+  ok('top quarter shows a line above', await p.$eval(nrow('1장'), r => r.className.match(/drop-\w+/)?.[0]), 'drop-before');
+  if (SHOT) await p.screenshot({ path: SHOT + '-dragtree.png', clip: { x: 20, y: 20, width: 560, height: 260 } });
+  await p.mouse.up(); await W();
+  ok('NPC before 1장', await ntree(), ['저널*', '·NPC', '·1장', '··지도']);
+  await p.dragAndDrop(nrow('NPC'), nrow('1장'), { targetPosition: at.mid }); await W();
+  ok('NPC into 1장 (middle = at the end)', await ntree(), ['저널*', '·1장', '··지도', '··NPC']);
+  ok('list follows', await names(), ['1장', '밖 핸드아웃']);
+  await p.dragAndDrop(nrow('NPC'), nrow('지도'), { targetPosition: at.top }); await W();
+  ok('NPC before 지도 (inside 1장)', await ntree(), ['저널*', '·1장', '··NPC', '··지도']);
+  await p.dragAndDrop(nrow('NPC'), nrow('지도'), { targetPosition: at.bot }); await W();
+  ok('NPC after 지도 (bottom)', await ntree(), ['저널*', '·1장', '··지도', '··NPC']);
+  await p.dragAndDrop(nrow('NPC'), nrow('저널'), { targetPosition: at.mid }); await W();
+  ok('NPC back to the top level', await ntree(), ['저널*', '·1장', '··지도', '·NPC']);
+  await p.dragAndDrop(nrow('1장'), nrow('지도'), { targetPosition: at.mid }); await W();
+  ok('no drop into own subfolder', await ntree(), ['저널*', '·1장', '··지도', '·NPC']);
+  await p.focus('#r20be .r20be-tree'); for (let i = 0; i < 5; i++) await p.keyboard.press('Control+z'); await W();
+  ok('undo folder moves', await ntree(), ['저널*', '·1장', '··지도', '·NPC']);
 
   // ── 보기 ▾ ──
   await view();
@@ -137,10 +161,21 @@ const SHOT = process.env.SHOT;
   // ── 배경음악: 한 층 — 전체 닫기 없음 · 새 플레이리스트 · 보기에 보기 방식 없음 ──
   await p.click('#r20be .r20be-tabs button:text-is("배경음악")'); await W(200);
   ok('bgm tree', await ntree(), ['배경음악*', '·잔잔1', '·전투1']);
-  ok('bgm: no fold · new playlist', [await p.$eval('#r20be .r20be-nh', h => [h.firstChild.textContent, h.querySelector('.aio-link').hidden]), await p.$eval('#r20be .r20be-addr button:has-text("새 플레이리스트")', b => b.getAttribute('aria-haspopup'))], [['재생목록', true], 'false']);
+  ok('bgm: no fold · new playlist', [await p.$eval('#r20be .r20be-nh', h => [h.firstChild.textContent, h.querySelector('button').hidden]), await p.$eval('#r20be .r20be-addr button:has-text("새 플레이리스트")', b => b.getAttribute('aria-haspopup'))], [['재생목록', true], 'false']);
   await view();
   ok('bgm view menu', await menu(), ['✓ 폴더 트리', '✓ 미리 보기 창', '-', '정렬']);
   await p.keyboard.press('Escape'); await W();
+  // 재생목록 차례 (구분선도 끌기) · 다른 재생목록 안으로는 안 됨 (한 층)
+  const bgmTree = () => p.$$eval('#r20be .r20be-ntree > *', xs => xs.map(x => x.matches('.r20be-nlab') ? '[' + x.textContent + ']' : x.querySelector('.r20be-nn > span').textContent));
+  ok('separator draggable', await p.$eval('#r20be .r20be-nlab', x => x.draggable), true);
+  await p.dragAndDrop(nrow('전투'), nrow('잔잔'), { targetPosition: at.mid }); await W();
+  ok('playlist middle = before/after only (no nesting)', await bgmTree(), ['배경음악', '[━ 분위기 ━]', '잔잔', '전투']);
+  await p.dragAndDrop(nrow('전투'), nrow('잔잔'), { targetPosition: at.top }); await W();
+  ok('playlist reordered', await bgmTree(), ['배경음악', '[━ 분위기 ━]', '전투', '잔잔']);
+  await p.dragAndDrop('#r20be .r20be-nlab', nrow('전투'), { targetPosition: at.bot }); await W();
+  ok('separator moved', await bgmTree(), ['배경음악', '전투', '[━ 분위기 ━]', '잔잔']);
+  await p.focus('#r20be .r20be-tree'); await p.keyboard.press('Control+s'); await W(1200);
+  ok('saved playlist order', await p.evaluate(() => JSON.parse(window.__jb || '[]').map(x => x.n)), ['전투', '━ 분위기 ━', '잔잔']);
   if (SHOT) await p.screenshot({ path: SHOT + '-bgm.png', clip: { x: 20, y: 20, width: 1100, height: 640 } });
 
   // 매크로 탭: 트리 없음

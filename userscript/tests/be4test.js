@@ -45,7 +45,7 @@ const SHOT = process.env.SHOT;
   // v1.141: 폴더로 / 펼쳐 보기 · 칩 줄 · 전체 열기 · 닫기 없음 — 왼쪽 트리에 재생목록 (구분선 = 제목)
   ok('no view toggle / tools row', await p.$$eval('#r20be :is(.r20be-bgmv, .r20be-tools, .r20be-chips, .r20be-fold)', x => x.length), 0);
   ok('tree: playlists, separators as captions', await p.$$eval('#r20be .r20be-ntree > *', xs => xs.map(x => x.matches('.aio-cap') ? '[' + x.textContent + ']' : x.textContent.trim())), ['배경음악1', '[━ 분위기 ━]', '잔잔3', '[━ 전투 ━]', '전투1']);
-  ok('no fold for one level', await p.$eval('#r20be .r20be-nh .aio-link', b => b.hidden), true);
+  ok('no fold for one level', await p.$eval('#r20be .r20be-nh button', b => b.hidden), true);
   await p.dblclick(row('잔잔')); await W();
   ok('enter playlist', [await names(), await crumb()], [['빗소리', '정원', '왈츠'], '배경음악›잔잔']);
   ok('track cells', await cells('왈츠'), ['#왈츠 #로맨틱', '20% · 반복']);

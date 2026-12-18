@@ -108,6 +108,16 @@ const SHOT = process.env.SHOT;
   await p.click('#r20be .r20be-lh button[data-sort="name"]'); await W();
   ok('sort (folders first · ko: 한글 먼저)', await names(), ['빈 폴더', '인세인', 'COC, 영미룰', '타로카드']);
 
+  // v1.142 트리에서 폴더 끌기 (하위 폴더를 적을 수 있는 방): 가운데 = 안 · 위 = 앞
+  const ntree = () => p.$$eval('#r20be .r20be-ntree .r20be-nrow', rs => rs.map(r => '·'.repeat(+r.getAttribute('aria-level') - 1) + r.querySelector('.r20be-nn > span').textContent));
+  const nrow = name => `#r20be .r20be-ntree .r20be-nrow:has(.r20be-nn > span:text-is("${name}"))`;
+  await p.dragAndDrop(nrow('빈 폴더'), nrow('인세인'), { targetPosition: { x: 40, y: 13 } }); await W();
+  ok('page folder into folder', await ntree(), ['페이지', '·인세인', '··빈 폴더', '·COC, 영미룰', '··부록']);
+  await p.dragAndDrop(nrow('빈 폴더'), nrow('인세인'), { targetPosition: { x: 40, y: 2 } }); await W();
+  ok('page folder before folder', await ntree(), ['페이지', '·빈 폴더', '·인세인', '·COC, 영미룰', '··부록']);
+  await p.focus('#r20be .r20be-tree'); await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await W();
+  ok('undo', await ntree(), ['페이지', '·인세인', '·COC, 영미룰', '··부록', '·빈 폴더']);
+
   // 저장: 옮긴 페이지 path · 지우지 않은 폴더 기록
   await p.evaluate(() => { __w.length = 0; __fb.length = 0; });
   await p.keyboard.press('Control+s'); await W(900);
