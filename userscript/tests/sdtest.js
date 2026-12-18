@@ -1,5 +1,5 @@
 // v1.144.0 캐릭터 시트 ▮ 서랍: 제목줄 [◨ 붙임 | ▮ 서랍 | ❐ 떠 있기] (시트만) — 오른쪽 탭 위 끝 ~ 바닥, 오른쪽 탭 왼쪽 끝에 틈 없이 고정
-// 제목줄로 안 옮겨짐 · 왼쪽 끝 ↔ 로 폭(기억) · 단추줄은 시트 왼쪽 · 저널 서랍이 열리면 그 왼쪽 · 다시 열어도 서랍 · ❐ 로 풀기 · 핸드아웃은 그대로
+// 제목줄로 안 옮겨짐 · 폭은 열 때마다 Roll20 기본 폭, 연 동안만 왼쪽 끝 ↔ (v1.144.1) · 단추줄은 시트 왼쪽 · 저널 서랍이 열리면 그 왼쪽 · 다시 열어도 서랍 · ❐ 로 풀기 · 핸드아웃은 그대로
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 const SHOT = process.env.SHOT;
@@ -48,19 +48,19 @@ const SHOT = process.env.SHOT;
   if (SHOT) await p.screenshot({ path: SHOT + '-drawer.png' });
   await titleDrag('리버트');
   ok('title drag does not move it', await g('리버트'), [S - w0, 0, S, H]);
-  // 왼쪽 끝 ↔ 로 폭 (기억)
+  // 왼쪽 끝 ↔ 로 폭 (이번에 연 동안만)
   await p.hover(dlg('리버트') + ' .r20wm-grip'); await p.mouse.down(); await p.mouse.move(546, 300, { steps: 4 }); await p.mouse.up(); await W(200);
   ok('grip widens to the left', await g('리버트'), [546, 0, S, H]);
-  ok('width saved · buttons follow', [await p.evaluate(() => JSON.parse(localStorage.getItem('r20_win_open')).w.drawer), await qfRight()], [S - 546, 546]);
-  // 닫으면 단추줄 제자리 · 다시 열면 서랍으로
+  ok('buttons follow · width not stored', [await qfRight(), await p.evaluate(() => JSON.parse(localStorage.getItem('r20_win_open')).w.drawer ?? null)], [546, null]);
+  // 닫으면 단추줄 제자리 · 다시 열면 서랍으로 (기본 폭)
   await p.click(dlg('리버트') + ' .ui-dialog-titlebar-close'); await W(200);
   ok('closed → buttons back', await qfRight(), S);
   await p.evaluate(() => __open('char', 'c1', '리버트')); await W(500);
-  ok('reopen → drawer again', [await g('리버트'), await qfRight()], [[546, 0, S, H], 546]);
+  ok('reopen → drawer again at the default width', [await g('리버트'), await qfRight()], [[S - w0, 0, S, H], S - w0]);
   // 저널 서랍이 열리면 그 왼쪽에 붙음
   await p.click('#rightsidebar a[href="#journal"]'); await W(300);
   const jl = await p.evaluate(() => Math.round(document.getElementById('journal').getBoundingClientRect().left));
-  ok('journal drawer open → sheet left of it', (await g('리버트'))[2], jl);
+  ok('journal drawer open → sheet left of it (same width)', [(await g('리버트'))[2], (await g('리버트'))[2] - (await g('리버트'))[0]], [jl, w0]);
   await p.click('#rightsidebar a[href="#journal"]'); await W(300);
   ok('journal drawer closed → back to the right tab', (await g('리버트'))[2], S);
   // 핸드아웃은 ▮ 없음

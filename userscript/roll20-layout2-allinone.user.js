@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.144.0
+// @version      1.144.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.144.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.144.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -2497,7 +2497,8 @@ addCss(`
                 & li.dd-folder.r20jn-sep > .dd-content { min-height:18px !important; padding-left:0 !important; }
                 & li.dd-folder.r20jn-sep > .dd-list { display:none !important; }
                 & li.dd-folder.r20jn-sep > .dd-handle { height:18px !important; }
-                & li.dd-folder > .dd-content { display:flex !important; align-items:center !important; height:auto !important; min-height:var(--aio-h) !important; margin:0 !important; padding:0 4px 0 16px !important; }
+                /* 폭: Roll20 은 폴더 이름 칸을 '줄 폭 − 90px' 로 둔다 → 깊은 폴더일수록 이름 뒤가 가려졌다 (실제 방 진단 12-18) — 줄 끝까지 */
+                & li.dd-folder > .dd-content { display:flex !important; align-items:center !important; float:none !important; width:auto !important; height:auto !important; min-height:var(--aio-h) !important; margin:0 !important; padding:0 4px 0 16px !important; }
                 & li.dd-folder > .dd-content .folder-title { flex:1 1 auto; min-width:0; float:none !important; width:auto !important; margin:0 !important; padding:0 !important; overflow:hidden; white-space:nowrap !important; text-overflow:clip; font-size:var(--aio-fs-md) !important; font-weight:700 !important; line-height:26px !important; }
                 /* 폴더 끌기 손잡이(투명)가 줄 높이를 늘리지 않게 흐름에서 뺀다 */
                 & li.dd-folder > .dd-handle { position:absolute !important; left:0 !important; top:0 !important; float:none !important; height:var(--aio-h) !important; margin:0 !important; }
@@ -10745,7 +10746,7 @@ const winMemory = (() => {
     // 시트 · 핸드아웃은 단추줄 바로 밑(빠른 찾기를 붙이는 자리)에서 열린다 — 여는 자리만 그곳, 열린 뒤엔 자유롭게 옮김 · 📌 로 기억한 자리가 먼저
     // 제목줄 [◨ 붙임 | ❐ 떠 있기] 로 창마다 고른다(기억 방식을 따름 · 떠 있기만 적어 둔다) · 폭은 크기를 바꾸면 시트 · 핸드아웃 따로 기억
     const OPEN = "r20_win_open";
-    // f: 떠 있기로 고른 것 · d: ▮ 서랍으로 고른 것(캐릭터 시트만) · w: 여는 폭(종류별 · drawer = 서랍 폭) · b: Roll20 기본 크기
+    // f: 떠 있기로 고른 것 · d: ▮ 서랍으로 고른 것(캐릭터 시트만) · w: 여는 폭(종류별) · b: Roll20 기본 크기
     const op = (o => ({ f: o.f || {}, d: o.d || {}, w: o.w || {}, b: o.b || {}, v: o.v }))(aioPref.json(OPEN, {}));
     const keepOp = () => aioPref.set(OPEN, JSON.stringify(op));
     // v1.115.2 전에는 제목줄 단추(Edit · Show to Players)를 누른 뒤 넓어진 폭도 '핸드아웃 여는 폭'으로 적혔다 → 한 번 지워 Roll20 폭으로
@@ -10761,11 +10762,12 @@ const winMemory = (() => {
         const y = dockY ?? (b ? b.bottom + 4 : 60), edge = dockEdge ?? (side?.width ? side.left : innerWidth), w = Math.min(op.w[f.kind] || dlg.offsetWidth, edge - 8);
         return { l: edge - w, t: y, w, h: innerHeight - y - 8 };
     };
-    // ▮ 서랍: 오른쪽 탭 위 끝 ~ 바닥, 열린 저널 · 주크박스 서랍(없으면 오른쪽 탭) 왼쪽 끝에 틈 없이 · 폭은 왼쪽 끝 ↔ (서랍 시트 모두 같은 폭)
+    // ▮ 서랍: 오른쪽 탭 위 끝 ~ 바닥, 열린 저널 · 주크박스 서랍(없으면 오른쪽 탭) 왼쪽 끝에 틈 없이
+    // 폭은 열 때마다 Roll20 기본 시트 폭 — 연 동안만 왼쪽 끝 ↔ 로 바꾼다 (dlg.r20wmDW · 사용자 12-18: '새로 열 때마다 고정 폭')
     const drawerGeom = dlg => {
         const s = document.getElementById("rightsidebar")?.getBoundingClientRect(), on = s && s.width > 0 && s.left < innerWidth - 1;
         const right = FEAT.jbDrawer?.leftEdge?.() ?? FEAT.jnDrawer?.leftEdge?.() ?? (on ? s.left : innerWidth), top = on ? Math.max(0, s.top) : 0;
-        const w = Math.round(Math.max(320, Math.min(op.w.drawer || dlg.offsetWidth, right - 60)));
+        const w = Math.round(Math.max(320, Math.min(dlg.r20wmDW || op.b.char?.w || dlg.r20wmBase?.w || dlg.offsetWidth, right - 60)));
         return { l: right - w, t: top, w, h: innerHeight - top, full: true };
     };
     const shown = d => d.getClientRects().length > 0 && !!content(d)?.getClientRects().length;      // Roll20 이 접은 창(내용 숨김)은 건드리지 않는다
@@ -10781,9 +10783,9 @@ const winMemory = (() => {
         if (on) {
             const g = document.createElement("div");
             g.className = "r20wm-grip";
-            g.title = "끌어서 폭 조절 · 두 번 누르면 원래 폭";
-            aioGrip(g, ev => { op.w.drawer = Math.round(Math.max(320, dlg.offsetLeft + dlg.offsetWidth - ev.clientX)); put(dlg, drawerGeom(dlg)); },
-                () => { keepOp(); FEAT.screenUI?.place(); }, () => { delete op.w.drawer; keepOp(); FEAT.screenUI?.place(); });
+            g.title = "끌어서 폭 조절 (이번에 연 동안만) · 두 번 누르면 기본 폭";
+            aioGrip(g, ev => { dlg.r20wmDW = Math.round(Math.max(320, dlg.offsetLeft + dlg.offsetWidth - ev.clientX)); put(dlg, drawerGeom(dlg)); },
+                () => FEAT.screenUI?.place(), () => { delete dlg.r20wmDW; FEAT.screenUI?.place(); });
             dlg.append(g);
         }
         setTimeout(() => FEAT.screenUI?.place(), 0);        // 단추줄 · 말하는 사람 고르기를 시트 왼쪽으로 (또는 되돌림)
@@ -10823,7 +10825,7 @@ const winMemory = (() => {
     const resetSize = dlg => {
         const f = info(dlg);
         if (!f || !dockable(f)) return;
-        if (inDrawer(f)) { const w = op.w.drawer; delete op.w.drawer; keepOp(); FEAT.screenUI?.place(); return aioToast("서랍 폭을 원래대로 되돌렸어요", { kind: "ok", undo: () => { op.w.drawer = w; keepOp(); FEAT.screenUI?.place(); } }); }
+        if (inDrawer(f)) { delete dlg.r20wmDW; return FEAT.screenUI?.place(); }      // 서랍: 기본 폭으로
         const k = keyOf(f), before = { g: geom(dlg), w: op.w[f.kind], m: mem[k] };
         dlg.r20wmTouched = true;
         dlg.r20wmGuard?.disconnect();
@@ -10876,6 +10878,7 @@ const winMemory = (() => {
     const opened = dlg => {
         if (!btnVisible.winmem) return;
         dlg.r20wmTouched = false;
+        delete dlg.r20wmDW;         // 서랍 폭은 새로 열 때마다 기본으로
         apply(dlg);
         // Roll20 이 자리 · 크기를 늦게 다시 잡는다(시트를 다시 열면 불러온 뒤 높이를 원래대로) → 2.5초 동안은 그 바뀜을 그리기 전에 되돌린다
         // (MutationObserver 는 화면을 그리기 전에 불린다 → 깜빡임 없음 · 그사이 손대면 그만)
