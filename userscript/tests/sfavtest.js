@@ -37,11 +37,11 @@ const SHOT = process.env.SHOT;
   const chip = n => `#r20-sfav .aio-chip:has(span:text-is("${n}"))`;
   const S = await p.evaluate(() => Math.round(document.getElementById('rightsidebar').getBoundingClientRect().left)), H = await p.evaluate(() => innerHeight);
 
-  ok('no favorites → row hidden · first in the input box', [await rowShown(), await p.$eval('#textchat-input', b => b.firstElementChild.id)], [false, 'r20-sfav']);
+  ok('no favorites → no row', await p.$$eval('#r20-sfav', x => x.length), 0);
   await p.evaluate(() => __open('c1', '리버트')); await W(500);
   ok('char title bar ☆', await p.$eval(dlg('리버트') + ' .r20wm-fav', b => [b.textContent, b.getAttribute('aria-pressed')]), ['☆', 'false']);
   await p.click(dlg('리버트') + ' .r20wm-fav'); await W();
-  ok('☆ → ★ · shortcut (open = pressed · face)', [await p.$eval(dlg('리버트') + ' .r20wm-fav', b => b.textContent), await rowShown(), await chips()], ['★', true, ['리버트*🖼']]);
+  ok('☆ → ★ · shortcut first in the input box (open = pressed · face)', [await p.$eval(dlg('리버트') + ' .r20wm-fav', b => b.textContent), await rowShown(), await p.$eval('#textchat-input', b => b.firstElementChild.id), await chips()], ['★', true, 'r20-sfav', ['리버트*🖼']]);
   ok('saved per room', await p.evaluate(() => localStorage.getItem('r20_sheet_fav_77')), '["c1"]');
   const docked = await g('리버트');
   ok('opened from the journal → its own spot (◨ under the buttons, not the drawer)', docked[1] > 0 && docked[3] < H, true);

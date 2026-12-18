@@ -48,7 +48,13 @@ const SHOT = process.env.SHOT;
   if (SHOT) await p.screenshot({ path: SHOT + '-drawer.png' });
   await titleDrag('리버트');
   ok('title drag does not move it', await g('리버트'), [S - w0, 0, S, H]);
-  // 왼쪽 끝 ↔ 로 폭 (이번에 연 동안만)
+  // 렉 방지: Roll20 창이 목표 크기에 못 맞아도(여기선 max-height) 화면이 바뀔 때마다 창 크기를 다시 쓰지 않는다
+  await p.addStyleTag({ content: '.ui-dialog { max-height: 700px; }' });
+  await p.evaluate(() => { window.__opt = 0; const f = $.fn.dialog; $.fn.dialog = function (...a) { if (a[0] === 'option' && typeof a[1] === 'object') window.__opt++; return f.apply(this, a); }; });
+  for (let i = 0; i < 5; i++) { await p.evaluate(i => document.querySelector('#textchat .content').append(Object.assign(document.createElement('div'), { className: 'message', textContent: '말 ' + i })), i); await W(160); }
+  ok('DOM changes → no repeated resizing', await p.evaluate(() => __opt), 0);
+  await p.addStyleTag({ content: '.ui-dialog { max-height: none; }' });
+
   await p.hover(dlg('리버트') + ' .r20wm-grip'); await p.mouse.down(); await p.mouse.move(546, 300, { steps: 4 }); await p.mouse.up(); await W(200);
   ok('grip widens to the left', await g('리버트'), [546, 0, S, H]);
   ok('buttons follow · width not stored', [await qfRight(), await p.evaluate(() => JSON.parse(localStorage.getItem('r20_win_open')).w.drawer ?? null)], [546, null]);

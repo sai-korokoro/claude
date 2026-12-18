@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.145.1
+// @version      1.145.2
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.145.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.145.2";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -10771,13 +10771,19 @@ const winMemory = (() => {
         const w = Math.round(Math.max(320, Math.min(dlg.r20wmDW || op.b.char?.w || dlg.r20wmBase?.w || dlg.offsetWidth, right - 60)));
         return { l: right - w, t: top, w, h: innerHeight - top, full: true };
     };
-    const reflow = () => document.querySelectorAll(".ui-dialog.r20wm-drawer").forEach(d => { if (content(d)?.getClientRects().length) put(d, drawerGeom(d)); });      // Roll20 이 접은 창(내용 숨김)은 그대로
+    // 화면 배치가 DOM 이 바뀔 때마다 부른다 → 목표 자리가 바뀔 때만 맞춤 (Roll20 창이 몇 px 어긋나도 매번 다시 쓰며 다투지 않게 · 접은 창은 그대로)
+    const reflow = () => document.querySelectorAll(".ui-dialog.r20wm-drawer").forEach(d => {
+        if (!content(d)?.getClientRects().length) return;
+        const g = drawerGeom(d), k = [g.l, g.t, g.w, g.h].join();
+        if (d.r20wmAt !== k) { d.r20wmAt = k; put(d, g); }
+    });
     const sheetEdge = () => { const ls = [...document.querySelectorAll(".ui-dialog.r20wm-drawer")].filter(d => d.getClientRects().length).map(d => d.getBoundingClientRect().left); return ls.length ? Math.min(...ls) : null; };
     // 서랍에 붙인 동안은 제목줄 · 모서리로 옮기거나 키우지 않는다 (Roll20 jQuery UI 창 옵션) — 폭은 왼쪽 끝 손잡이로
     const jqOpt = (dlg, o) => { const $ = window.jQuery, c = content(dlg); try { if ($ && c && ($(c).data("ui-dialog") || $(c).data("uiDialog"))) { $(c).dialog("option", o); return true; } } catch (e) { /* jQuery UI 창이 아님 */ } return false; };
     const drawerLock = (dlg, on) => {
         if (dlg.classList.contains("r20wm-drawer") === on) return;
         dlg.classList.toggle("r20wm-drawer", on);
+        dlg.r20wmAt = "";
         jqOpt(dlg, { draggable: !on, resizable: !on });
         dlg.querySelector(":scope > .r20wm-grip")?.remove();
         if (on) aioGrip(dlg.appendChild(aioEl("div", { class: "r20wm-grip", title: "끌어서 폭 조절 (이번에 연 동안만) · 두 번 누르면 기본 폭" })),
@@ -10923,9 +10929,9 @@ const winMemory = (() => {
         favMenu.querySelector(".aio-mi")?.focus();
     };
     const favRow = () => {
-        const box = document.getElementById("textchat-input"), C = window.Campaign?.characters;
-        if (!box || !C) return;
+        const box = document.getElementById("textchat-input"), C = window.Campaign?.characters, F = favs();
         let row = document.getElementById("r20-sfav");
+        if (!box || !C || (!F.length && !row)) return;
         const at = e => e.target.closest("[data-fav]")?.dataset.fav;
         // 끌어서 차례: 놓은 칩 앞으로 (빈 곳이면 맨 뒤)
         if (!row) row = box.insertBefore(aioEl("div", { id: "r20-sfav", role: "toolbar", "aria-label": "즐겨찾는 시트", onclick: e => at(e) && favOpen(at(e)),
@@ -10933,12 +10939,12 @@ const winMemory = (() => {
             ondragstart: e => { dragFav = at(e); if (dragFav) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragFav); } },
             ondragover: e => { if (dragFav) e.preventDefault(); }, ondragend: () => { dragFav = null; },
             ondrop: e => { if (!dragFav) return; e.preventDefault(); const L = favs().filter(x => x !== dragFav), i = L.indexOf(at(e)); L.splice(i < 0 ? L.length : i, 0, dragFav); dragFav = null; saveFavs(L); } }), box.firstChild);
-        const L = favs().map(id => [id, C.get(id)]).filter(([, m]) => m);
+        const L = F.map(id => [id, C.get(id)]).filter(([, m]) => m);
         row.hidden = !L.length;
         const html = L.map(([id, m]) => { const nm = m.get("name") || "(이름 없음)", d = sheetDlg(id), on = !!d?.getClientRects().length;
             return `<button type="button" class="aio-chip" draggable="true" data-fav="${escAttr(id)}" aria-pressed="${on}" title="${escAttr(nm)} — 시트를 서랍 자리로 ${on ? "(열림 · 맨 앞이면 닫기)" : "열기"} · 오른쪽 클릭: 메뉴 · 끌어서 차례">${(src => src ? `<img class="aio-th xs face" src="${escAttr(src)}" alt="" draggable="false">` : "")(aioFaceSrc(id))}<span>${escAttr(nm)}</span></button>`; }).join("");
         if (row.r20h !== html) { row.innerHTML = html; row.r20h = html; }        // 창이 바뀔 때마다 불리므로 바뀐 때만 다시 그림
-        document.querySelectorAll(".ui-dialog .r20wm-fav").forEach(b => { const on = favs().includes(info(b.closest(".ui-dialog"))?.id);
+        document.querySelectorAll(".ui-dialog .r20wm-fav").forEach(b => { const on = F.includes(info(b.closest(".ui-dialog"))?.id);
             b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
     };
     const inject = () => {
@@ -10979,7 +10985,7 @@ const winMemory = (() => {
                 after ? after.after(b) : bar.prepend(b);
                 paint(b, dlg);
                 if (info(dlg).kind === "char") b.before(aioEl("button", { type: "button", class: "r20wm-fav aio-ib g-md", "aria-label": "즐겨찾기", title: "즐겨찾기 — 채팅 입력칸 위 바로가기 (누르면 서랍 자리로)",
-                    onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); const f = info(dlg); if (f) setFav(f.id, !favs().includes(f.id)); } }));      // mousedown: 창 끌기 시작 막기
+                    onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); const f = info(dlg); if (f) setFav(f.id, !favs().includes(f.id)); }, "aria-pressed": "false" }, "☆"));      // mousedown: 창 끌기 시작 막기 · ★ 는 favRow 가 칠함
                 if (dockable(info(dlg))) {
                     const f0 = info(dlg);
                     const sg = aioDockSeg([["dock", "붙임"], ...(f0.kind === "char" ? [["drawer", "서랍"]] : []), ["float", "떠 있기"]], drawerOn(dlg) ? "drawer" : sheetMode(f0), v => {
@@ -11051,10 +11057,8 @@ const winMemory = (() => {
             if (btnVisible.winmem && info(d)) { d.r20wmSeen = true; opened(d); } else d.r20wmSeen = false;
             setTimeout(inject, 0);          // 📌 · ◨ 단추
         });
-        // 서랍에 붙인 시트를 닫으면 단추줄을 제자리로 · 오른쪽 탭 폭이 바뀌면 서랍 시트도 따라감
+        // 서랍에 붙인 시트를 닫으면 단추줄을 제자리로 (오른쪽 탭 폭은 화면 배치가 지켜보며 reflow 를 부른다)
         $(document).on("dialogclose.r20wm", e => { if (e.target.closest?.(".ui-dialog")?.classList.contains("r20wm-drawer")) setTimeout(() => FEAT.screenUI?.place(), 0); setTimeout(favRow, 0); });
-        const side = document.getElementById("rightsidebar");
-        if (side && window.ResizeObserver) new ResizeObserver(() => { if (sheetEdge() != null) FEAT.screenUI?.place(); }).observe(side);
     };
     bindJq();
     // ── 제목줄을 두 번 누르면 접기(제목줄만 남김) · 다시 두 번 누르면 펴기 ──
