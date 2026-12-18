@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.139.5
+// @version      1.139.6
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.139.5";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.139.6";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1585,7 +1585,7 @@ const AIO_PARTS_CSS = `
         }
 `;
 // 색 · 모서리 · 크기 이름표 — 강조색은 Roll20 핫핑크(Roll20 자체 팔레트 값). 바꿀 땐 여기만. 편집기(CORE_CSS)와 채팅 아카이브 페이지(로그 백업)가 같이 쓴다
-const AIO_TOKENS = `:root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-scrim-soft:rgba(0,0,0,0.35); --aio-n1:rgba(128,128,128,0.12); --aio-n2:rgba(128,128,128,0.2); --aio-n3:rgba(128,128,128,0.28); --aio-scroll:rgba(128,128,128,0.45); --aio-scroll-hover:rgba(128,128,128,0.75); --aio-ink-n:#888; --aio-hl:#ffe14d; --aio-ic-folder:#b7791f; --aio-ic-group:#7c3aed; --aio-ic-doc:#4b5563; --aio-ic-char:#1867c7; --aio-ic-media:#0f766e; --aio-ic-table:#8a6d2b; --aio-ic-macro:#be185d; --aio-ic-deck:#7c3a7c; --aio-ic-layer:#64748b; --aio-ic-page:#0e7490; --aio-hit:#fff3a8; --aio-hit-cur:#ffb347; --aio-code-bg:#1e1e22; --aio-code-ink:#ddd; --aio-code-k:#ff9ad5; --aio-code-a:#7ee2a8; --aio-code-w-bg:#5a3a10; --aio-code-w:#ffd28a; --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-mark-b:inset 0 -2px 0 var(--aio-accent); --aio-mark-soft:inset 3px 0 0 var(--aio-accent-mid); --aio-edge:inset 0 0 0 1px rgba(0,0,0,0.06); --aio-shadow-side:-6px 0 18px rgba(0,0,0,0.22); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }`;
+const AIO_TOKENS = `:root { --aio-accent:#e10085; --aio-accent-dark:#b4006a; --aio-accent-bg:#fce6f3; --aio-accent-soft:#f9cce7; --aio-accent-mid:#f399ce; --aio-ink:#222; --aio-ink-2:#333; --aio-ink-3:#555; --aio-ink-4:#666; --aio-ink-5:#767676; --aio-line:#ccc; --aio-line-2:#ddd; --aio-line-3:#e6e6e6; --aio-line-4:#f0f0f0; --aio-bg:#fff; --aio-bg-2:#fafafa; --aio-bg-3:#f4f4f6; --aio-bg-4:#ebebeb; --aio-bg-5:#ccc; --aio-r-sm:4px; --aio-r:6px; --aio-r-lg:8px; --aio-r-pill:999px; --aio-ok:#15803d; --aio-ok-bg:#e7f6ec; --aio-warn:#b45309; --aio-warn-ink:#92400e; --aio-warn-bg:#fff4e5; --aio-bad:#c62828; --aio-bad-bg:#fdecec; --aio-float:rgba(245,245,247,0.94); --aio-tip:rgba(20,20,22,0.94); --aio-ink-inv:#fff; --aio-scrim:rgba(0,0,0,0.55); --aio-scrim-soft:rgba(0,0,0,0.35); --aio-scroll:rgba(128,128,128,0.45); --aio-scroll-hover:rgba(128,128,128,0.75); --aio-hl:#ffe14d; --aio-ic-folder:#b7791f; --aio-ic-group:#7c3aed; --aio-ic-doc:#4b5563; --aio-ic-char:#1867c7; --aio-ic-media:#0f766e; --aio-ic-table:#8a6d2b; --aio-ic-macro:#be185d; --aio-ic-deck:#7c3a7c; --aio-ic-layer:#64748b; --aio-ic-page:#0e7490; --aio-hit:#fff3a8; --aio-hit-cur:#ffb347; --aio-code-bg:#1e1e22; --aio-code-ink:#ddd; --aio-code-k:#ff9ad5; --aio-code-a:#7ee2a8; --aio-code-w-bg:#5a3a10; --aio-code-w:#ffd28a; --aio-tip-bad:rgba(92,20,20,0.96); --aio-alt:#8a3d9e; --aio-shadow-sm:0 1px 3px rgba(0,0,0,0.2); --aio-shadow-md:0 4px 12px rgba(0,0,0,0.2); --aio-shadow-lg:0 8px 24px rgba(0,0,0,0.25); --aio-mark:inset 3px 0 0 var(--aio-accent); --aio-mark-b:inset 0 -2px 0 var(--aio-accent); --aio-mark-soft:inset 3px 0 0 var(--aio-accent-mid); --aio-edge:inset 0 0 0 1px rgba(0,0,0,0.06); --aio-shadow-side:-6px 0 18px rgba(0,0,0,0.22); --aio-ring:0 0 0 2px var(--aio-accent); --aio-ring-in:inset 0 0 0 2px var(--aio-accent); --aio-drop-top:inset 0 2px 0 var(--aio-accent); --aio-drop-bottom:inset 0 -2px 0 var(--aio-accent); --aio-z-dock:2999; --aio-z-win:10003; --aio-z-pop:10010; --aio-z-tip:100000; --aio-z-toast:100050; --aio-h-sm:22px; --aio-h:26px; --aio-h-lg:30px; --aio-fs-xs:10px; --aio-fs-sm:11px; --aio-fs-md:12px; --aio-fs-lg:13px; --aio-fs-xl:15px; }`;
 const CORE_CSS = `
         ${AIO_TOKENS}
         /* 누구나 읽고 쓸 수 있게 (UX 원칙 5): 키보드로 옮길 때 어디인지 늘 보이게 · '움직임 줄이기'면 미끄러짐 끔 */
@@ -1713,7 +1713,7 @@ const CORE_CSS = `
             & .r20ci-as { float:none !important; width:100% !important; max-width:100% !important; box-sizing:border-box !important; margin:0 0 3px 0 !important; padding:0 !important; }
             & .r20ci-as > :not(#custom-speaker-wrap) { display:none !important; }
             & #custom-speaker-wrap { position:relative; display:flex; align-items:stretch; width:100%; height:var(--aio-h); margin-bottom:0; border:1px solid var(--aio-line); border-radius:var(--aio-r-sm); box-sizing:border-box; background:var(--aio-bg); }
-            & #custom-select-visual { position:relative; display:flex; justify-content:center; align-items:center; width:28px; min-width:28px; border-radius:3px 0 0 3px; background-color:var(--aio-n1); color:var(--aio-ink-n); }
+            & #custom-select-visual { position:relative; display:flex; justify-content:center; align-items:center; width:28px; min-width:28px; border-radius:3px 0 0 3px; background-color:var(--aio-bg-3); color:var(--aio-ink-4); }
             & #custom-select-visual > #speakingas { position:absolute !important; left:0 !important; top:0 !important; width:100% !important; height:100% !important; margin:0 !important; padding:0 !important; opacity:0 !important; cursor:pointer !important; }
             & #custom-icon-box { display:flex; justify-content:center; align-items:center; width:100%; height:100%; pointer-events:none; }
             & #custom-icon-box img { width:26px; height:26px; border-radius:50%; object-fit:cover; }
@@ -1721,7 +1721,7 @@ const CORE_CSS = `
             & #custom-icon-box .dd { font-size:var(--aio-fs-sm); }
             & #custom-speaker-name { flex-grow:1; min-width:0; height:100%; padding:0 10px; border:none; border-left:1px solid var(--aio-line); box-sizing:border-box; background:transparent; font-size:var(--aio-fs-lg); line-height:normal; outline:none; }
             & .r20ci-ib { display:flex; align-items:center; justify-content:center; gap:2px; flex-shrink:0; width:28px; min-width:28px; padding:0; border:none; border-left:1px solid var(--aio-line); cursor:pointer;
-                background-color:var(--aio-n1) !important; color:var(--aio-ink-n) !important; }
+                background-color:var(--aio-bg-3) !important; color:var(--aio-ink-4) !important; }
             & #custom-capture-copy { width:auto; padding:0 5px; }
             & #custom-capture-copy.on { background-color:var(--aio-accent) !important; color:var(--aio-ink-inv) !important; }
             & #custom-capture-toggle.on { background-color:color-mix(in srgb, var(--aio-accent) 12%, transparent) !important; color:var(--aio-accent) !important; }
@@ -2463,7 +2463,7 @@ addCss(`
                 & li.jukeboxitem > .dd-handle { position:absolute !important; left:0 !important; top:0 !important; bottom:0 !important; width:0 !important; opacity:0 !important; pointer-events:none !important; height:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:none !important; transform:none !important; overflow:hidden !important; text-indent:0 !important; font-size:0 !important; display:flex !important; align-items:center; justify-content:center; cursor:grab; }
                 & li.jukeboxitem > .dd-handle::before { content:"" !important; position:static !important; display:block !important; margin:0 !important; font-size:9px !important; line-height:1 !important; color:var(--aio-ink-5) !important; opacity:0; }
                 & li.jukeboxitem > .dd-handle::after { display:none !important; }
-                & li.jukeboxitem > .dd-content { user-select:none; display:flex !important; align-items:center !important; gap:0; float:none !important; position:relative !important; left:auto !important; width:auto !important; height:auto !important; min-height:var(--aio-h) !important; margin:0 !important; padding:0 !important; border:0 !important; border-bottom:1px solid var(--aio-n1) !important; background:none; }
+                & li.jukeboxitem > .dd-content { user-select:none; display:flex !important; align-items:center !important; gap:0; float:none !important; position:relative !important; left:auto !important; width:auto !important; height:auto !important; min-height:var(--aio-h) !important; margin:0 !important; padding:0 !important; border:0 !important; border-bottom:1px solid var(--aio-line-4) !important; background:none; }
                 & li.jukeboxitem.r20jb-lift > .dd-content { background:color-mix(in srgb, var(--aio-accent) 10%, transparent) !important; }
                 & li.jukeboxitem .playbackcontrol { display:contents !important; }
                 & li.jukeboxitem .playbackcontrol > * { float:none !important; position:static !important; margin:0 !important; flex-shrink:0; }
@@ -2527,7 +2527,7 @@ addCss(`
                 & li.dd-folder > .dd-handle { position:absolute !important; left:0 !important; top:0 !important; float:none !important; height:var(--aio-h) !important; margin:0 !important; }
                 & li.dd-folder::before, & li.dd-folder::after, & li.dd-folder > .dd-content::after { display:none !important; }
                 & li.journalitem { min-height:0 !important; height:auto !important; margin:0 !important; padding:0 !important; }
-                & li.journalitem > .dd-content { display:flex !important; align-items:center !important; gap:6px; float:none !important; position:relative !important; width:auto !important; height:auto !important; min-height:var(--aio-h) !important; margin:0 !important; padding:0 4px !important; border:0 !important; border-bottom:1px solid var(--aio-n1) !important; }
+                & li.journalitem > .dd-content { display:flex !important; align-items:center !important; gap:6px; float:none !important; position:relative !important; width:auto !important; height:auto !important; min-height:var(--aio-h) !important; margin:0 !important; padding:0 4px !important; border:0 !important; border-bottom:1px solid var(--aio-line-4) !important; }
                 & li.journalitem .token { float:none !important; position:static !important; flex:0 0 18px; width:18px !important; height:18px !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:50%; overflow:hidden; background:none !important; }
                 & li.journalitem .token img { width:18px !important; height:18px !important; max-width:none !important; margin:0 !important; border-radius:50%; object-fit:cover; }
                 & li.journalitem .name { flex:1 1 auto; min-width:0; display:flex !important; align-items:center; gap:4px; float:none !important; position:static !important; width:auto !important; height:auto !important; margin:0 !important; padding:0 !important; }
@@ -2545,7 +2545,7 @@ addCss(`
                 & .content > label { font-size:var(--aio-fs-sm) !important; font-weight:normal !important; }
                 & table.table { width:100% !important; margin:0 !important; border-collapse:collapse !important; }
                 & table.table thead { display:none !important; }
-                & table.table td { height:var(--aio-h); padding:0 4px !important; border:0 !important; border-bottom:1px solid var(--aio-n1) !important; background:none !important; font-size:var(--aio-fs-md) !important; line-height:26px !important; vertical-align:middle !important; white-space:nowrap; }
+                & table.table td { height:var(--aio-h); padding:0 4px !important; border:0 !important; border-bottom:1px solid var(--aio-line-4) !important; background:none !important; font-size:var(--aio-fs-md) !important; line-height:26px !important; vertical-align:middle !important; white-space:nowrap; }
                 & table.table tr:hover td { background:color-mix(in srgb, var(--aio-accent) 6%, transparent) !important; }
                 & table.table td.name { width:100%; max-width:0; overflow:hidden; text-overflow:clip; cursor:pointer; }
                 & td.name a.rollmacro { display:inline-block; width:16px; margin:0 2px 0 0 !important; color:var(--aio-ink-5) !important; font-size:var(--aio-fs-md) !important; text-align:center; text-decoration:none !important; }
@@ -3058,7 +3058,7 @@ addCss(`
             & .nm { flex:1; min-width:0; height:var(--aio-h-sm); margin:0; padding:0 2px; overflow:hidden; border:0; border-radius:var(--aio-r-sm); background:none; color:var(--aio-accent-dark); font-size:var(--aio-fs-sm); font-weight:700; text-align:left; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; }
             & .r + .r .nm { color:var(--aio-ink-2); font-weight:400; }
             & .ib { flex-shrink:0; width:var(--aio-h-sm); }
-            & .nm:hover { background:var(--aio-n1); }
+            & .nm:hover { background:var(--aio-accent-soft); }
             & .fd { padding:0 6px; }
             & .fd.on { animation:r20jb-fade 1s ease-in-out infinite alternate; }
             & input[type=range] { flex:0 0 56px; width:56px; height:14px; margin:0 0 0 2px; padding:0; accent-color:var(--aio-accent); cursor:pointer; }
@@ -4250,11 +4250,11 @@ const LB_CSS = `
         #r20-logbak[hidden] { display:none; }
         #r20-logbak .hd { display:flex; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid var(--aio-line-4); }
         #r20-logbak .hd b { font-size:var(--aio-fs-md); }
-        #r20-logbak .st { flex:1; color:var(--aio-ink-n); font-size:var(--aio-fs-sm); }
+        #r20-logbak .st { flex:1; color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
         #r20-logbak .rg .aio-btn[aria-pressed=true] { border-color:var(--aio-alt); background:var(--aio-alt); color:var(--aio-ink-inv); }
         #r20-logbak .bd { display:flex; flex-direction:column; gap:6px; padding:6px 8px 8px; overflow-y:auto; }
         #r20-logbak .rg { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
-        #r20-logbak .rg span, #r20-logbak .lbl { color:var(--aio-ink-n); font-size:var(--aio-fs-sm); }
+        #r20-logbak .rg span, #r20-logbak .lbl { color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
         #r20-logbak .hint { min-height:1lh; color:var(--aio-alt); font-size:var(--aio-fs-sm); }
         #r20-logbak .sw { align-self:flex-start; }
         #r20-logbak .lbl b { color:var(--aio-alt); }
@@ -4264,7 +4264,7 @@ const LB_CSS = `
         #r20-logbak .imgs b { flex:0 0 96px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:var(--aio-fs-sm); font-weight:700; }
         #r20-logbak .imgs input { flex:1; min-width:0; }
         #r20-logbak .imgs .ok input { border-color:var(--aio-ok); background:var(--aio-ok-bg); }
-        #r20-logbak .noimg { color:var(--aio-ink-n); font-size:var(--aio-fs-sm); }
+        #r20-logbak .noimg { color:var(--aio-ink-5); font-size:var(--aio-fs-sm); }
         #r20-logbak .go { display:flex; gap:5px; margin-top:2px; }
         /* 범위: 밖은 흐리게, 시작 · 끝에 표시 */
         .message.r20lb-out { opacity:.4; }
@@ -8198,17 +8198,25 @@ addCss(`
         .context-menu {
             & button.r20tm-hide, & button[data-r20tm-hide] { display:none !important; }
             &.r20tm-arranged > .context-menu-divider { display:none !important; }
+            /* 판 · 줄 · 구분선을 공용 메뉴(.aio-menu · .aio-mi · .sep)와 같은 값으로 — 왼클릭 메뉴(.r20ta-pop)와 같은 모양.
+               Roll20(Vue) 메뉴 CSS 를 덮어쓰므로 !important. 다크 모드는 쓰지 않는다 (2026-12-18 사용자) */
+            &, & .submenu { padding:4px 0 !important; border:1px solid var(--aio-line-3) !important; border-radius:var(--aio-r) !important; background:var(--aio-bg) !important; box-shadow:var(--aio-shadow-md) !important; color:var(--aio-ink-2) !important; }
+            & button:has(> .submenu-button-outer) { width:100% !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; color:inherit !important; font-size:var(--aio-fs-md) !important; text-align:left !important; }
+            & .submenu-button-outer { display:flex !important; align-items:center !important; gap:8px !important; height:var(--aio-h) !important; min-height:0 !important; margin:0 !important; padding:0 12px !important; }
+            & button:not(.disabled):is(:hover, :focus-visible) > .submenu-button-outer { background:var(--aio-accent-bg) !important; color:var(--aio-ink) !important; }
+            & button.disabled > .submenu-button-outer { opacity:.4; cursor:default; }
+            & .context-menu-divider { height:1px !important; margin:4px 0 !important; border:0 !important; background:var(--aio-line-3) !important; }
             /* 가는 구분선 · 묶음 안 아이콘 한 줄(3칸) · 말풍선 */
-            & > .r20tm-hr { flex:0 0 auto; height:1px; margin:3px 8px; background:var(--aio-n3); }
+            & > .r20tm-hr { flex:0 0 auto; height:1px; margin:4px 0; background:var(--aio-line-3); }
             & > .r20tm-hr[hidden] { display:none; }
             /* Roll20 하위 메뉴 판(세로 flex)이 줄을 내용 폭으로 줄이고 단추 · 아이콘 크기를 덮어써서 3칸이 몰렸다 → 판 폭으로 늘리고 크기는 !important */
             & .r20tm-irow { display:grid !important; grid-template-columns:repeat(3, 1fr) !important; align-self:stretch !important; width:auto !important; box-sizing:border-box; gap:0; padding:2px 4px; }
             & .r20tm-ib { position:relative !important; display:flex !important; align-items:center !important; justify-content:center !important; width:auto !important; height:var(--aio-h-lg) !important; min-width:0 !important; margin:0 !important; padding:0 !important; border:0; border-radius:var(--aio-r); background:transparent; color:inherit; cursor:pointer; }
             /* 칸 사이 짧은 세로 구분선 */
             & .r20tm-ib {
-                & + .r20tm-ib::before { content:""; position:absolute; left:0; top:8px; bottom:8px; width:1px; background:var(--aio-n3); pointer-events:none; }
-                &:hover { background:var(--aio-n2); }
-                &.is-on { background:var(--aio-n3); }
+                & + .r20tm-ib::before { content:""; position:absolute; left:0; top:8px; bottom:8px; width:1px; background:var(--aio-line-3); pointer-events:none; }
+                &:hover { background:var(--aio-accent-bg); }
+                &.is-on { background:var(--aio-accent-soft); }
                 &.disabled { opacity:.4; cursor:default; }
                 & svg { width:17px !important; height:17px !important; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
             }
@@ -8293,7 +8301,7 @@ addCss(`
             &:has(.r20ta-g3) { min-width:186px; }
             & .r20ta-g3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:0; }
             & .r20ta-g3 > * { position:relative; }
-            & .r20ta-g3 > * + *::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:1px; background:var(--aio-n3); pointer-events:none; }
+            & .r20ta-g3 > * + *::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:1px; background:var(--aio-line-3); pointer-events:none; }
             & .r20ta-ib { justify-content:center; padding:0; }
             & .r20ta-ib svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
             & .r20ta-face { display:flex; align-items:center; min-width:0; padding:0 3px; }
@@ -8307,7 +8315,7 @@ addCss(`
         }
         .context-menu .r20tm-nav { position:absolute; right:6px; top:50%; transform:translateY(-50%); display:inline-flex; gap:2px; }
         .context-menu .r20tm-nav > span { display:inline-flex; align-items:center; justify-content:center; width:var(--aio-h-sm); height:var(--aio-h-sm); border-radius:var(--aio-r-sm); font-size:var(--aio-fs-xl); line-height:1; cursor:pointer; }
-        .context-menu .r20tm-nav > span:hover { background:var(--aio-n2); }
+        .context-menu .r20tm-nav > span:hover { background:var(--aio-accent-soft); }
         .ui-dialog.r20cs {
             & .ui-dialog-content { height:min(60vh, 520px) !important; overflow-y:auto !important; padding:10px 12px !important; }
             & .sidechoices { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(var(--cs-size, 96px), 1fr)); gap:8px; counter-reset:side; }
