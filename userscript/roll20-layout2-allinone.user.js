@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.143.3
+// @version      1.143.4
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.143.3";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.143.4";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -12340,9 +12340,10 @@ const bulkEditor = (() => {
     // 폴더 만들기 · 이름 바꾸기 · 지우기는 아직 못 한다 (Roll20 페이지 메뉴에서) → 폴더 줄은 읽기만
     const pagesColl = () => window.Campaign?.pages || null;
     const pathIds = m => String(m.get("path") || "").split(",").filter(Boolean);
-    // 폴더 기록: Roll20 저장소(Firebase) 캠페인/pageFolders/<id> = { id, name, placement, (하위 폴더면 부모를 적는 칸) }
-    // 진단으로 확인 (11-14): 그 경로는 GM 이 읽을 수 있다. 하위 폴더를 적는 칸은 기록을 보고 고른다 — 모르면 폴더 끼워 넣기는 막는다
-    const FB = { data: null, ok: false, nest: "", loading: null, err: "" };
+    // 폴더 기록: Roll20 저장소(Firebase) 캠페인/pageFolders/<id> = { id, name, placement, (하위 폴더면) path: ",부모까지 폴더들," }
+    // 진단으로 확인 (11-14 · 12-18 실제 방에서 하위 폴더를 만들어 봄): GM 이 읽고 쓸 수 있다. 맨 위 폴더는 path 칸이 없다
+    // 페이지 path 는 ",폴더들," — 페이지는 끝 폴더에 든다 (앞쪽은 옛 자리가 남기도 해서 폴더 위치는 폴더 기록만 본다)
+    const FB = { data: null, ok: false, loading: null, err: "" };
     const fbRef = sub => window.firebase.database().ref(window.campaign_storage_path + "/" + sub);
     const fbTimed = (pr, ms = 10000) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error("시간 초과")), ms))]);
     const loadFolders = () => FB.loading || (FB.loading = (async () => {
@@ -12350,9 +12351,6 @@ const bulkEditor = (() => {
             if (!window.campaign_storage_path || typeof window.firebase?.database !== "function") throw new Error("Roll20 저장소를 못 찾음");
             const v = (await fbTimed(fbRef("pageFolders").once("value"))).val() || {};
             FB.data = v; FB.ok = true; FB.err = "";
-            // 하위 폴더 표시 칸: 폴더 기록 어딘가에 있는 칸 (path = ",부모," · parent* = 부모 아이디) — 하위 폴더가 없는 방은 몰라서 끼워 넣기를 막는다
-            const ks = [...new Set(Object.values(v).flatMap(r => Object.keys(r || {}).filter(k => !/^(id|name|placement)$/.test(k))))];
-            FB.nest = ks.includes("path") ? "path" : ks.find(k => /^parent/i.test(k)) || "";
         } catch (e) { FB.ok = false; FB.err = String(e?.message || e); aioErr("페이지 폴더 읽기", e, true); }
         finally { FB.loading = null; }
     })());
@@ -12367,16 +12365,15 @@ const bulkEditor = (() => {
             folders.set(id, f);
             return f;
         };
-        // 부모: 폴더 기록이 있으면 기록만 (부모 칸이 없으면 맨 위) · 기록이 없는 폴더만 페이지 path 에서 그 폴더 바로 앞 폴더
-        // 페이지 path 앞쪽에는 옛 자리가 남기도 한다 — 실제 방(12-18): 페이지 path ",드라코니언,이미지," 인데 Roll20 은 '이미지'를 맨 위에 두고
-        // 그 페이지를 '이미지' 안에 센다 → 페이지가 든 폴더는 path 의 끝
+        // 부모: 폴더 기록이 있으면 기록의 path 끝 (없으면 맨 위) · 기록이 없는 폴더만 페이지 path 에서 그 폴더 바로 앞 폴더
+        // (실제 방 12-18: 페이지 path ",드라코니언,이미지," 인데 Roll20 은 '이미지'를 맨 위에 두고 그 페이지를 '이미지' 안에 센다)
         const parentOf = new Map();
         (pagesColl()?.models || []).forEach(m => { const c = pathIds(m); c.forEach((id, k) => { if (!FB.ok || k === c.length - 1) mkFolder(id); if (k && !recs[id] && !parentOf.has(id)) parentOf.set(id, c[k - 1]); }); });
         Object.keys(recs).forEach(id => {
             mkFolder(id);
             const r = recs[id];
-            if (FB.nest === "path" && typeof r.path === "string") { const c = r.path.split(",").filter(Boolean); if (c.length) parentOf.set(id, c[c.length - 1]); }
-            else if (FB.nest && r[FB.nest]) parentOf.set(id, String(r[FB.nest]));
+            const c = String(r.path || "").split(",").filter(Boolean);
+            if (c.length) parentOf.set(id, c[c.length - 1]);
         });
         folders.forEach((f, id) => {
             let p = parentOf.has(id) ? mkFolder(parentOf.get(id)) : null;
@@ -12974,7 +12971,7 @@ const bulkEditor = (() => {
     };
     // 끌어 놓기 · 붙여넣기 · 폴더로 옮기기가 같이 쓴다: before 앞(없으면 끝)에 옮기거나 복사 — 같은 폴더에 복사하면 '사본'
     const dropNodes = (t, list, parent, before, copy) => {
-        list = topOnly(list.filter(n => n && !n.deleted && !(t.which === "bgm" && parent && n.kids) && !(t.which === "pages" && n.kids && (n.ro || (!FB.nest && n.parent !== parent)))));      // 하위 폴더 적는 법을 모르면 같은 곳에서 차례만
+        list = topOnly(list.filter(n => n && !n.deleted && !(t.which === "bgm" && parent && n.kids) && !(t.which === "pages" && n.kids && n.ro)));
         const to = listOf(t, parent);
         while (before && list.includes(before)) before = to[to.indexOf(before) + 1] || null;
         let done = 0;
@@ -13370,8 +13367,8 @@ const bulkEditor = (() => {
         if (many) return [{ t: `${list.length}개 고름` }, { l: "보관", f: () => arch(true), dis: !pages.some(x => !x.cur.archived) }, { l: "보관 해제", f: () => arch(false), dis: !pages.some(x => x.cur.archived) },
             { l: "폴더로 옮기기", sub: moveSub(t, list) }, MI.cut(list), "-", MI.del(list)];
         if (n.kids) return [{ t: n.cur.name }, { l: "열기", k: "Enter", f: () => goTo(n.id) },
-            { l: "새 하위 폴더", f: () => createNode("folder", n), dis: !FB.ok || !FB.nest || n.ro }, "-",
-            MI.ren(n, { dis: n.ro }), { l: "폴더로 옮기기", sub: moveSub(t, [n]), dis: !FB.nest || n.ro },
+            { l: "새 하위 폴더", f: () => createNode("folder", n), dis: n.ro }, "-",
+            MI.ren(n, { dis: n.ro }), { l: "폴더로 옮기기", sub: moveSub(t, [n]), dis: n.ro },
             { l: `안의 페이지 모두 고르기`, f: () => { goTo(n.id); t.checked = new Set(n.kids.filter(x => x.kind === "page").map(x => x.id)); renderTree(); renderPane(); }, dis: !n.kids.some(x => x.kind === "page") }, "-",
             { l: "폴더 지우기 (안은 위로)", k: "Del", f: () => delSel([n]), bad: true, dis: n.ro }];
         const pl = isPlayerPage(n.id);
@@ -15730,7 +15727,7 @@ const bulkEditor = (() => {
                 f.ro ? null : el("button", { type: "button", class: "aio-btn r20be-sec danger", title: "폴더만 지우고 안의 페이지 · 폴더는 한 단계 위로 (저장해야 반영)", onclick: () => toggleDelete(f) }, "폴더 지우기")),
             f.ro ? el("p", {}, el("b", {}, f.cur.name), ` · 페이지 ${pages.length}개`) : el("div", { class: "r20be-grid" }, field("폴더 이름", nameInput(f))),
             el("p", { class: "r20be-note" }, f.ro ? `폴더 기록을 못 읽었어요${FB.err ? ` (${FB.err})` : ""} — 폴더 만들기 · 이름 · 지우기는 Roll20 페이지 메뉴에서`
-                : `페이지 ${pages.length}개${subs ? ` · 하위 폴더 ${subs}개` : ""} · 끌어서 다른 폴더로${FB.nest ? "" : " (이 방은 하위 폴더 적는 법을 몰라 같은 곳 안에서 차례만)"}`));
+                : `페이지 ${pages.length}개${subs ? ` · 하위 폴더 ${subs}개` : ""} · 끌어서 다른 폴더로`));
     };
     const renderPane = () => {
         const t = cur();
@@ -15760,7 +15757,7 @@ const bulkEditor = (() => {
         pushUndo(t, "새로 만들기");
         const sel = t.sel && find(t, t.sel);
         // 저널: 지금 폴더 안 · 그 밖: 고른 게 폴더면 그 안, 항목이면 같은 폴더, 없으면 맨 위. 주크박스 플레이리스트는 겹치지 않음
-        const parent = ["group", "rtable", "macro", "deck"].includes(kind) || (t.which === "pages" && !FB.nest) ? null : into || (isEx(t) && !isFlat(t) ? cwdOf(t) : !sel ? null : sel.kids ? sel : sel.parent);
+        const parent = ["group", "rtable", "macro", "deck"].includes(kind) ? null : into || (isEx(t) && !isFlat(t) ? cwdOf(t) : !sel ? null : sel.kids ? sel : sel.parent);
         // 폴더는 구조에만 있으므로 바로 쓸 ID, 항목은 저장 때 Roll20 ID로 바뀌는 임시 ID
         const n = newNode(kind, { rtable: { name: "새굴림표", show: false }, deck: { name: "새 덱", back: "" }, macro: { name: "새매크로", action: "", share: "", token: false },
             folder: { name: `새 ${KIND_NAME[kind]}` }, group: { name: `새 ${KIND_NAME[kind]}` } }[kind] || { name: `새 ${KIND_NAME[kind]}`, share: "" }, parent);
@@ -16199,7 +16196,7 @@ const bulkEditor = (() => {
                 if (f.isNew || f.changed.has("name")) upd.name = f.cur.name || "새 폴더";
                 if (f.newPlace !== undefined && (f.isNew || Number(f.rec?.placement) !== f.newPlace)) upd.placement = f.newPlace;
                 // 맨 위 폴더는 Roll20 기록처럼 부모 칸 없이 (있던 것은 지운다 = null)
-                if (FB.nest && (f.isNew || f.moved)) upd[FB.nest] = f.parent ? (FB.nest === "path" ? pathTo(f.parent) : realId(f.parent)) : null;
+                if (f.isNew || f.moved) upd.path = f.parent ? pathTo(f.parent) : null;
                 if (f.isNew) await fbW(id, r => r.set(Object.fromEntries(Object.entries({ id, placement: 0, ...upd }).filter(([, v]) => v !== null))));
                 else if (Object.keys(upd).length) await fbW(id, r => r.update(upd));
             }
@@ -16669,7 +16666,7 @@ const bulkEditor = (() => {
         if (isFlat(t)) return createNode(t.filter);
         if (t.which === "tables") return openTableTemplate();
         if (t.which === "macros") return createNode("macro");
-        if (t.which === "pages") { if (!FB.nest) t.sel = null; return createNode("folder"); }        // 하위 폴더 적는 법을 모르면 맨 위에만
+        if (t.which === "pages") return createNode("folder");
         if (t.which === "decks") return createNode("deck");
         if (t.which === "bgm") return t.roots.some(n => n.kids) ? createNode("group") : setStatus("Roll20에서 첫 플레이리스트를 만든 뒤 쓸 수 있어요", "info");
         const r = ui.newBtn.getBoundingClientRect();
@@ -16680,11 +16677,10 @@ const bulkEditor = (() => {
         const t = cur(), d = find(t, dragId);
         if (!d) return null;
         const row = e.target.closest(".r20be-row");
-        if (!row) return t.which === "pages" && d.kids && (!FB.nest || d.ro) && isEx(t) && t.cwd ? null
+        if (!row) return t.which === "pages" && d.kids && d.ro && isEx(t) && t.cwd ? null
             : { parent: isEx(t) && !t.q.trim() && !isFlat(t) ? cwdOf(t) : null, before: null, row: null };     // 빈 곳: 맨 위 단계(폴더 보기는 지금 폴더) 끝
         const n = find(t, row.dataset.id);
         if (!n || n === d) return null;
-        if (t.which === "pages" && d.kids && !FB.nest) return n.parent === d.parent ? { parent: n.parent, before: n, row } : null;     // 하위 폴더 적는 법을 모름: 같은 곳에서 차례만
         if (t.which === "pages" && n.kids && !isAncestor(d, n)) return { parent: n, before: null, row, into: true };
         if (n.kids && (t.which === "journal" || !d.kids) && !isAncestor(d, n)) return { parent: n, before: null, row, into: true };
         if (t.which === "bgm" && d.kids) { let top = n; while (top.parent) top = top.parent; return { parent: null, before: top, row }; }
@@ -16805,13 +16801,13 @@ const bulkEditor = (() => {
             ctxOpen(e.clientX, e.clientY, r.f || null, true);
         });
         // 끌어 놓기 (Roll20 에서 되는 것): 항목은 폴더 안으로 · 폴더(트리 · 목록에서 끈 것)는 줄의 위 · 가운데 · 아래 = 앞 · 안 · 뒤
-        // 배경음악 재생목록은 한 층(차례만 · 구분선 포함), 페이지 폴더는 하위 폴더를 적을 수 있을 때만 다른 폴더 안으로 (모르면 같은 곳에서 차례만)
+        // 배경음악 재생목록은 한 층(차례만 · 구분선 포함)
         const navTarget = e => {
             const row = e.target.closest?.("[data-id]"), t = cur(), d = dragId && find(t, dragId);
             if (!row || !d || !isEx(t)) return null;
             const f = row.dataset.id ? find(t, row.dataset.id) : null;
             if ((row.dataset.id && !f) || f === d || (f && isAncestor(d, f))) return null;
-            const canPut = parent => !d.kids || t.which === "journal" || (t.which === "bgm" ? !parent : FB.nest || d.parent === parent);
+            const canPut = parent => !d.kids || t.which !== "bgm" || !parent;
             const into = (!f || (f.kids && !isSepRow(t, f))) && canPut(f), order = !!f && !!d.kids && canPut(f.parent);
             if (!into && !order) return null;
             const r = row.getBoundingClientRect(), y = (e.clientY - r.top) / r.height;
