@@ -145,6 +145,7 @@
     - 전체 접기 = 아이콘 단추(겹 ▲) · 놓을 자리 표시 규칙은 목록 · 나란히 보기 · 트리가 한 규칙
   - [x] (v1.143.0) 배경음악 나란히 보기에서 곡 태그 고치기 (2026-12-18 사용자): 곡 제목을 누르면(F2) 그 줄에서 바로 — 적는 대로 반영 · Enter · 바깥 = 끝 · Esc = 처음 값
     (#, 쉼표도 받아 띄어쓰기로 · ▶ 는 미리듣기 그대로 · Ctrl · Shift+누르기는 고르기만 · `beduotest`)
+    - (v1.143.1) 29줄 늘었다는 지적 → 그 자리 입력칸 4벌(장면 목차 이름 · 일괄 편집기 이름 · 곡 태그 · 값 알림 이름)을 `aioInline` 하나로: 1.142.0 보다 +5줄
     - 남긴 것: 상태 · 모드 · 내용 변형(.tr.ch · .dock · .maxed 등 — 설계된 덮어쓰기), Roll20 입력줄 · 대화창 안 규칙(Roll20 CSS 를 이기려는 것), 자리(margin · position · width)
   - [x] 남은 색 중 쓰임새가 분명한 것 (v1.89.4): 강조색 옅게 14곳 → `color-mix(in srgb, var(--aio-accent) n%, transparent)`, 검은 덮개 3곳 → `--aio-scrim`
   - 일부러 두는 색: 어두운 바탕 위 반투명 흰색(알림 · 배지), 여러 바탕 위에 얹는 스크롤 막대 회색, 한 번 쓰는 표시색(노랑 강조 · 보라 등)
@@ -174,7 +175,7 @@
 
 - 기능 하나 = FEAT 모듈 (`inject` · `setEnabled` · `watch`). 묶음은 `addBundle`.
 - 새 창은 `AIO_ZOOMED`에 넣는다 (글자 크기 확대가 먹게).
-- 공용 함수를 먼저 쓴다: `aioToast`(알림) · `aioTip`(말풍선) · `aioAsk`(확인 · 입력 창) · `aioModal`(모달 창 틀) · `aioTrayPop`(맵 서랍 옆 창) · `aioMk`(요소 하나) · `aioSleep`(기다리기) · `aioId`(짧은 id) · `el` · `escAttr` · `copyText` · `r20img` · `sizedUrl` · `grpDrop` · `tblHead` · `tblSections` · `aioErr` · `btnVisible`.
+- 공용 함수를 먼저 쓴다: `aioToast`(알림) · `aioTip`(말풍선) · `aioAsk`(확인 · 입력 창) · `aioModal`(모달 창 틀) · `aioTrayPop`(맵 서랍 옆 창) · `aioMk`(요소 하나) · `aioInline`(그 자리 입력칸 — Enter · 바깥 = 끝, Esc = 그만, 한글 조합 Enter 건너뜀) · `aioSleep`(기다리기) · `aioId`(짧은 id) · `el` · `escAttr` · `copyText` · `r20img` · `sizedUrl` · `grpDrop` · `tblHead` · `tblSections` · `aioErr` · `btnVisible`.
   - 캐릭터 시트 값: `aioAttrs.load(캐릭터)` (시트를 연 적 없는 캐릭터는 속성이 비어 있다 → 받아 온 뒤에 읽는다) · `aioAttrs.find(캐릭터, 이름)`.
   - 채팅에 대신 올리기: `chatPost(글)` (쓰던 글 · 한글 조합을 지킨다) · 값은 `chatPost.safe(값)` 으로 풀어서 넣는다.
 - 이름 앞머리: 기능별 `r20xx-`, 공용 부품은 `aio-`.

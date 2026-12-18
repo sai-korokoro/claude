@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.143.0
+// @version      1.143.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.143.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.143.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1099,6 +1099,14 @@ const aioMk = (tag, cls, txt) => Object.assign(document.createElement(tag), cls 
 // 잠깐 기다리기 (await aioSleep(80)) · 이 브라우저에서 겹치지 않는 짧은 id (앞머리 + 시각 + 무작위 n글자)
 const aioSleep = ms => new Promise(r => setTimeout(r, ms));
 const aioId = (pre = "", n = 4) => pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 2 + n);
+// 그 자리 입력칸 (이름 · 태그 고치기): Enter · 바깥 누르기 = end(true, 값), Esc = end(false) · 한글 조합 중 Enter 는 조합 끝내기 · 키는 밖(목록 단축키)으로 안 샘
+const aioInline = (inp, end) => {
+    let done = false;
+    const fin = (ok, key) => { if (!done) { done = true; end(ok, inp.value.trim(), key); } };
+    inp.addEventListener("keydown", e => { e.stopPropagation(); if (!e.isComposing && e.keyCode !== 229 && (e.key === "Enter" || e.key === "Escape")) { e.preventDefault(); fin(e.key === "Enter", true); } });
+    inp.addEventListener("blur", () => fin(true));
+    inp.focus(); inp.select();
+};
 // 한글 초성: aioCho("하루카") → "ㅎㄹㅋ" (한글 음절이 아닌 글자는 그대로)
 const AIO_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const aioCho = t => [...t].map(c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k <= 11171 ? AIO_CHO[Math.floor(k / 588)] : c; }).join("");
@@ -12196,25 +12204,9 @@ const scenNav = (() => {
         if (!r || !tn) return;
         const inp = Object.assign(document.createElement("input"), { type: "text", className: "aio-in sm", value: r.n, maxLength: 80, spellcheck: false });
         inp.setAttribute("aria-label", "구간 이름");
-        let done = false;
-        const end = ok => {
-            if (done) return;
-            done = true;
-            row.classList.remove("ed");
-            const v = inp.value.trim();
-            if (ok && v && v !== r.n) SA()?.rename(r.id, v);
-            renderScenes();
-        };
-        inp.addEventListener("keydown", e => {
-            e.stopPropagation();
-            if (e.isComposing || e.keyCode === 229) return;
-            if (e.key === "Enter") { e.preventDefault(); end(true); }
-            else if (e.key === "Escape") { e.preventDefault(); end(false); }
-        });
-        inp.addEventListener("blur", () => end(true));
         row.classList.add("ed");
         tn.replaceWith(inp);
-        inp.focus(); inp.select();
+        aioInline(inp, (ok, v) => { row.classList.remove("ed"); if (ok && v && v !== r.n) SA()?.rename(r.id, v); renderScenes(); });
     };
     // ⚙ 장면 매크로 연결 — 매크로 목록은 열 때마다 새로
     const showCfg = b => {
@@ -13497,21 +13489,12 @@ const bulkEditor = (() => {
         row.draggable = false;
         row.querySelector(".r20be-dnm small")?.remove();
         row.querySelector(".r20be-dnm").append(inp);
-        inp.focus(); inp.select();
-        let done = false;
-        const finish = keep => {
-            if (done) return;
-            done = true;
-            if (!keep) setField(n, "tags", was);
+        aioInline(inp, (ok, v, key) => {
+            if (!ok) setField(n, "tags", was);
             row.outerHTML = duoRowHtml(t, duoOf(t), c, n);      // 이 줄만 (다른 줄을 누른 것은 그대로 이어지게)
             updateBar();
-        };
-        inp.addEventListener("keydown", e => {
-            e.stopPropagation();        // 칸 단축키(↑↓ Space Del …)가 먹지 않게
-            if (e.key === "Enter") { finish(true); ui.duo.querySelector(`.r20be-dlist[data-c="${c}"]`)?.focus(); }
-            else if (e.key === "Escape") { e.preventDefault(); finish(false); ui.duo.querySelector(`.r20be-dlist[data-c="${c}"]`)?.focus(); }
+            if (key) ui.duo.querySelector(`.r20be-dlist[data-c="${c}"]`)?.focus();
         });
-        inp.addEventListener("blur", () => finish(true));
     };
     const duoPicker = (c, x, y) => {
         const t = cur(), d = duoOf(t), shown = d.cols.slice(0, d.n);
@@ -13692,17 +13675,11 @@ const bulkEditor = (() => {
         const inp = el("input", { class: "aio-in r20be-in r20be-inl", value: n.cur.name, "aria-label": "이름 바꾸기" });
         row.draggable = false;
         nm.replaceWith(inp);
-        inp.focus(); inp.select();
-        let done = false;
-        const finish = ok => {
-            if (done) return;
-            done = true;
-            const v = cleanName(n, inp.value.trim());
+        aioInline(inp, (ok, v) => {
+            v = cleanName(n, v);
             if (ok && v && v !== n.cur.name) { pushUndo(cur(), "이름 바꾸기"); setField(n, "name", v); }
             renderTree(); renderPane();
-        };
-        inp.addEventListener("keydown", e => { if (e.key === "Enter") finish(true); else if (e.key === "Escape") finish(false); });
-        inp.addEventListener("blur", () => finish(true));
+        });
     };
 
     // ── 오른쪽 편집칸 ──
@@ -17711,7 +17688,6 @@ addCss(`
             & .r20be-dic { flex:none; display:inline-flex; width:22px; justify-content:center; }
             & .r20be-dnm { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
             & .r20be-dnm b { align-self:flex-start; max-width:100%; overflow:hidden; color:var(--aio-ink); font-size:var(--aio-fs-md); font-weight:400; white-space:nowrap; text-overflow:ellipsis; }
-            & .r20be-dnm b[data-tag] { cursor:text; }      /* 곡 제목 = 누르면 태그 고치기 */
             & .r20be-dnm small { overflow:hidden; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
             & .r20be-ctx { max-width:320px; }
             & .r20be-ctx[popover] { position:fixed; inset:auto; margin:0; overflow:visible; }
@@ -18387,9 +18363,9 @@ const attrWatch = (() => {
                     if (bd) VB.save(c, board.map(b => lc(b[0]) === lc(n) ? [b[0], v || n] : b));
                 });
                 const nb = el("button", { type: "button", class: "aw-name", title: `${n} — 누르면 채팅 · 값 판에 보일 이름을 고쳐요`, onclick: () => {
-                    const inp = el("input", { type: "text", class: "aw-in aio-in sm", value: label, "aria-label": `${n} — 보일 이름`, spellcheck: "false",
-                        onkeydown: e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { inp.value = label; inp.blur(); } }, onblur: () => { if (inp.value.trim() !== label) rename(inp.value); else redraw(); } });
-                    nb.replaceWith(inp); inp.focus(); inp.select();
+                    const inp = el("input", { type: "text", class: "aw-in aio-in sm", value: label, "aria-label": `${n} — 보일 이름`, spellcheck: "false" });
+                    nb.replaceWith(inp);
+                    aioInline(inp, (ok, v) => { if (ok && v !== label) rename(v); else redraw(); });
                 } }, el("b", {}, label));
                 return el("div", { class: "aw-v", "data-a": n }, nb, el("span", { class: "cur" }, a ? cut(a.v === "" ? "–" : a.v) + (a.x !== "" ? ` / ${cut(a.x, 8)}` : "") : "–"),
                     tg(al || !!pat, "🔔", pat ? `'전부' 줄로 이미 알리는 값이에요` : `${label} — 바뀌면 채팅에 알림 (지켜보는 캐릭터 모두에게 같이 적용)`, () => set(() => { if (al) cfg.rows = cfg.rows.filter(r => lc(r.a) !== lc(n)); else cfg.rows.push({ a: n, l: label }); }), pat),
