@@ -94,6 +94,22 @@ const SHOT = process.env.SHOT;
   await p.keyboard.press('Tab'); await W();
   ok('tab next column', await p.evaluate(() => document.activeElement.dataset.c), '1');
 
+  // v1.143 곡 제목을 누르면 그 자리에서 태그 고치기 (Enter · 바깥 = 끝 · Esc = 처음 값 · F2)
+  const sub = (c, name) => p.$eval(row(c, name), r => r.querySelector('.r20be-dnm small')?.textContent || '');
+  await p.click(row(1, '달빛 무도회') + ' .r20be-dnm b'); await W();
+  ok('title click → tag input', await p.$eval(row(1, '달빛 무도회') + ' input', i => [i.value, document.activeElement === i]), ['왈츠', true]);
+  if (SHOT) await p.screenshot({ path: SHOT + '-tag.png', clip: { x: 10, y: 10, width: 1300, height: 360 } });
+  await p.keyboard.press('End'); await p.keyboard.type(' 무도회'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await W();
+  ok('enter keeps tags · arrows stay in the box', [await sub(1, '달빛 무도회'), await p.$eval(row(1, '달빛 무도회'), r => [r.classList.contains('sel'), !!r.querySelector('.r20be-dot')])], ['#왈츠 #무도회', [true, true]]);
+  ok('focus back on the column', await p.evaluate(() => document.activeElement.dataset.c), '1');
+  await p.keyboard.press('F2'); await W();
+  await p.keyboard.type('엉뚱'); await p.keyboard.press('Escape'); await W();
+  ok('F2 then Esc = as before', await sub(1, '달빛 무도회'), '#왈츠 #무도회');
+  await p.click(row(1, '요정의 숲') + ' .r20be-dnm b'); await p.keyboard.type('#숲, 요정'); await p.click(row(0, '잊혀진 정원') + ' .r20be-dnm small'); await W();
+  ok('click elsewhere keeps (#, comma ok) · that click still picks the row', [await sub(1, '요정의 숲'), await p.$eval(row(0, '잊혀진 정원'), r => r.classList.contains('sel'))], ['#숲 #요정', true]);
+  await p.click(row(0, '잊혀진 정원') + ' .r20be-dnm b', { modifiers: ['Control'] }); await W();
+  ok('ctrl+click on title = pick only', await p.$$eval('#r20be .r20be-duo input', x => x.length), 0);
+
   // ── 2칸으로 줄이기 · 끄기 · 기억 · 저장 ──
   await p.click('#r20be .r20be-dseg button:text-is("2")'); await W();
   ok('back to 2', (await cols()).length, 2);
@@ -105,6 +121,7 @@ const SHOT = process.env.SHOT;
   ok('saved jukebox', jb.map(x => typeof x === 'string' ? x : x.n + '[' + x.i.join(',') + ']'),
     ['━ 분위기 ━[]', '우울, 몽환[t2]', '로맨틱, 판타지[t4,t5,new8]', '잔잔한 일상[t6,t1,t3]', '━ 전투 ━[]', '전투[t7]', 't8']);
   ok('copies made as tracks', await p.evaluate(() => Jukebox.playlist.models.slice(8).map(m => m.get('title') + '/' + m.get('track_id'))), ['요정의 숲/t5']);
+  ok('tags saved', await p.evaluate(() => ['t4', 't5'].map(id => Jukebox.playlist.get(id).get('tags'))), ['왈츠 무도회', '숲 요정']);
 
   // ── 저널도 같은 틀 ──
   await p.click('#r20be .r20be-tabs button:text-is("저널")'); await W(200);

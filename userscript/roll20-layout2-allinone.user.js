@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.142.0
+// @version      1.143.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.142.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.143.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -12494,7 +12494,7 @@ const bulkEditor = (() => {
     const HINT = "더블클릭 · Enter: 열기 · 오른쪽 클릭: 메뉴 · F2: 이름 · Ctrl · Shift+클릭: 여러 개 · Ctrl+X C V: 잘라내기 · 복사 · 붙여넣기 · Ctrl+Z: 되돌리기 · 끌기(Ctrl: 복사) · Ctrl+S: 저장";
     const HINT_IMG = "그림을 눌러 고르기 (Shift: 범위) · 고른 그림을 덱 카드 · 굴림표 항목으로 넣거나 주소를 따서 매크로에 쓰기 · 같은 그림은 한 번만";
     const HINT_MAP = "지금 페이지의 그림 · Ctrl · Shift+클릭으로 여러 개 골라 오른쪽에서 한꺼번에 · 덮임 = 위의 그림 하나가 통째로 덮음(덮은 그림에 투명한 곳이 있으면 보일 수도) · Ctrl+S: 저장";
-    const HINT_DUO = "‹ › 옆 칸으로 · Ctrl+← → · 끌기(Ctrl: 복사) · Space: 미리듣기 · Tab: 다음 칸 · ▾ 칸에 펼칠 폴더 · Ctrl+Z: 되돌리기 · Ctrl+S: 저장";
+    const HINT_DUO = "‹ › 옆 칸으로 · Ctrl+← → · 끌기(Ctrl: 복사) · Space: 미리듣기 · 곡 제목 · F2: 태그 · Tab: 다음 칸 · ▾ 칸에 펼칠 폴더 · Ctrl+Z: 되돌리기 · Ctrl+S: 저장";
     const HINT_ICON = "아이콘을 누르면 오른쪽에 미리보기 · 더블클릭: 편집 · Ctrl · Shift+클릭으로 여러 개 골라 폴더 이동·삭제 · 보기 ▾: 아이콘 크기 · Ctrl+S: 저장";
 
     const esc = escAttr;
@@ -13409,7 +13409,7 @@ const bulkEditor = (() => {
         return `<div class="${cls}" data-id="${esc(n.id)}" role="option" aria-selected="${d.sel[c].has(n.id)}" draggable="${mv}">`
             + (first ? `<span class="r20be-gap"></span>` : go(-1, "‹"))
             + (track ? `<button type="button" class="aio-ib box${on ? " on" : ""}" data-play="${esc(pid || "")}" aria-label="미리듣기 (나만)" aria-pressed="${on}">${on ? "■" : "▶"}</button>` : `<span class="r20be-dic">${ICON[n.kind] || ""}</span>`)
-            + `<span class="r20be-dnm"><b>${esc(n.cur.name || "(이름 없음)")}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>`
+            + `<span class="r20be-dnm"><b${track ? ` data-tag title="눌러서 태그 고치기 (F2)"` : ""}>${esc(n.cur.name || "(이름 없음)")}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>`
             + (isDirty(n) ? `<span class="r20be-dot" title="저장 안 한 변경"></span>` : "")
             + (last ? `<span class="r20be-gap"></span>` : go(1, "›")) + `</div>`;
     };
@@ -13486,6 +13486,32 @@ const bulkEditor = (() => {
         d.on = false; duoSave(t);
         goTo(n.parent?.id || null);
         openNode(n);
+    };
+    // 곡 제목을 누르면(F2) 그 자리에서 태그 고치기 — 적는 대로 반영(저장 전) · Enter · 바깥 누르기 = 끝 · Esc = 처음 값으로
+    const duoTag = (c, n) => {
+        const t = cur(), row = ui.duo.querySelector(`.r20be-dcol[data-c="${c}"] .r20be-drow[data-id="${CSS.escape(n.id)}"]`);
+        if (!row || n.kind !== "track") return;
+        const was = n.cur.tags, orig = origOf(n, "tags") || "", norm = v => tagList(v).join(" ");
+        const inp = el("input", { class: "aio-in sm r20be-in", value: norm(was), placeholder: "태그 — 띄어 쓰면 여러 개 (GM 만 보임)", "aria-label": `${n.cur.name} 태그`,
+            oninput: () => setField(n, "tags", norm(inp.value) === norm(orig) ? orig : norm(inp.value)) });
+        row.draggable = false;
+        row.querySelector(".r20be-dnm small")?.remove();
+        row.querySelector(".r20be-dnm").append(inp);
+        inp.focus(); inp.select();
+        let done = false;
+        const finish = keep => {
+            if (done) return;
+            done = true;
+            if (!keep) setField(n, "tags", was);
+            row.outerHTML = duoRowHtml(t, duoOf(t), c, n);      // 이 줄만 (다른 줄을 누른 것은 그대로 이어지게)
+            updateBar();
+        };
+        inp.addEventListener("keydown", e => {
+            e.stopPropagation();        // 칸 단축키(↑↓ Space Del …)가 먹지 않게
+            if (e.key === "Enter") { finish(true); ui.duo.querySelector(`.r20be-dlist[data-c="${c}"]`)?.focus(); }
+            else if (e.key === "Escape") { e.preventDefault(); finish(false); ui.duo.querySelector(`.r20be-dlist[data-c="${c}"]`)?.focus(); }
+        });
+        inp.addEventListener("blur", () => finish(true));
     };
     const duoPicker = (c, x, y) => {
         const t = cur(), d = duoOf(t), shown = d.cols.slice(0, d.n);
@@ -17226,6 +17252,7 @@ const bulkEditor = (() => {
             if (e.target.closest("[data-up]")) return duoSetCol(c, colNode(t, c)?.parent?.id || null);
             if (n && e.target.closest("[data-go]")) return duoMove(c, duoIds(t, c, n.id), c + +e.target.closest("[data-go]").dataset.go, e.ctrlKey || e.metaKey);
             if (n && e.target.closest("[data-play]")) { if (!d.sel[c].has(n.id)) duoPick(c, n, {}); return duoPlay(n.id); }
+            if (n?.kind === "track" && e.target.closest("[data-tag]") && !e.ctrlKey && !e.metaKey && !e.shiftKey) { duoPick(c, n, {}); return duoTag(c, n); }
             if (n) return duoPick(c, n, e);
             if (d.act !== c || d.sel[c].size) { d.act = c; d.sel[c].clear(); duoPaint(); }
         });
@@ -17277,7 +17304,7 @@ const bulkEditor = (() => {
             renderDuo();
         });
         du.addEventListener("dragend", () => { dragId = null; dragIds = null; from = -1; clear(); });
-        // 키보드 (칸에 초점): ↑↓ Home End (Shift 범위) · Space 미리듣기 · Enter 열기 · Ctrl+← → 옆 칸으로 · Tab 다음 칸 · Ctrl+A · Del · Ctrl+Z · Esc
+        // 키보드 (칸에 초점): ↑↓ Home End (Shift 범위) · Space 미리듣기 · Enter 열기 · F2 곡 태그 · Ctrl+← → 옆 칸으로 · Tab 다음 칸 · Ctrl+A · Del · Ctrl+Z · Esc
         du.addEventListener("keydown", e => {
             const l = e.target.closest?.(".r20be-dlist");
             if (!l) return;
@@ -17292,6 +17319,7 @@ const bulkEditor = (() => {
             }
             else if (k === " " && n) { if (n.kind === "track") duoPlay(n.id); }
             else if (k === "Enter" && n) duoOpen(c, n);
+            else if (k === "F2" && n?.kind === "track") duoTag(c, n);
             else if (mod && (k === "ArrowRight" || k === "ArrowLeft") && n) duoMove(c, duoIds(t, c, n.id), c + (k === "ArrowRight" ? 1 : -1), false);
             else if (k === "Tab") { d.act = (c + (e.shiftKey ? d.n - 1 : 1)) % d.n; duoPaint(); ui.duo.querySelector(`.r20be-dlist[data-c="${d.act}"]`)?.focus(); }
             else if (mod && k.toLowerCase() === "a") { d.sel[c] = new Set(v.map(x => x.id)); duoPaint(); }
@@ -17682,7 +17710,8 @@ addCss(`
             & .r20be-gap { flex:none; width:26px; }
             & .r20be-dic { flex:none; display:inline-flex; width:22px; justify-content:center; }
             & .r20be-dnm { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
-            & .r20be-dnm b { overflow:hidden; color:var(--aio-ink); font-size:var(--aio-fs-md); font-weight:400; white-space:nowrap; text-overflow:ellipsis; }
+            & .r20be-dnm b { align-self:flex-start; max-width:100%; overflow:hidden; color:var(--aio-ink); font-size:var(--aio-fs-md); font-weight:400; white-space:nowrap; text-overflow:ellipsis; }
+            & .r20be-dnm b[data-tag] { cursor:text; }      /* 곡 제목 = 누르면 태그 고치기 */
             & .r20be-dnm small { overflow:hidden; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
             & .r20be-ctx { max-width:320px; }
             & .r20be-ctx[popover] { position:fixed; inset:auto; margin:0; overflow:visible; }
