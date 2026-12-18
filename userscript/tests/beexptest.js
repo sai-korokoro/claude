@@ -39,7 +39,7 @@ const SHOT = process.env.SHOT;
   // v1.140: 왼쪽 폴더 나무가 없어져 주소 줄 맨 앞(갈래 이름) → 폴더를 차례로 두 번 눌러 들어간다
   const goPath = async (...path) => { if (await p.$('#r20be .r20be-crumb > button:first-child')) { await p.click('#r20be .r20be-crumb > button:first-child'); await W(); } for (const f of path) { await p.dblclick(row(f)); await W(); } };
   const sel = () => p.$$eval('#r20be .r20be-tree .r20be-row', rs => rs.filter(r => r.classList.contains('sel') || r.classList.contains('chk')).map(r => r.querySelector('.r20be-nm span').textContent));
-  const pane = () => p.$eval('#r20be .r20be-pane', e => e.querySelector('.r20be-pvi') ? 'preview' : e.querySelector('textarea.r20be-ta, .r20be-rte') ? 'editor' : e.querySelector('.r20be-bulk, [class*=bulk]') ? 'bulk' : e.querySelector('.r20be-ph strong')?.textContent || e.textContent.slice(0, 20));
+  const pane = () => p.$eval('#r20be .r20be-pane', e => e.querySelector('.r20be-pvi') ? 'preview' : e.querySelector('textarea.r20be-ta, textarea.r20be-hxta, .r20be-rte') ? 'editor' : e.querySelector('.r20be-bulk, [class*=bulk]') ? 'bulk' : e.querySelector('.r20be-ph strong')?.textContent || e.textContent.slice(0, 20));
 
   // ── 틀 ──
   ok('tabs in the title row', await p.$eval('#r20be .r20be-head', h => [!!h.querySelector(':scope > .r20be-tabs.aio-tabs.page'), Math.round(h.getBoundingClientRect().height)]), [true, 32]);
