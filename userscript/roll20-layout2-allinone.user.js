@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.143.2
+// @version      1.143.3
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.143.2";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.143.3";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -12350,10 +12350,8 @@ const bulkEditor = (() => {
             if (!window.campaign_storage_path || typeof window.firebase?.database !== "function") throw new Error("Roll20 저장소를 못 찾음");
             const v = (await fbTimed(fbRef("pageFolders").once("value"))).val() || {};
             FB.data = v; FB.ok = true; FB.err = "";
-            // 하위 폴더 표시 칸: 페이지 path 에서 둘째 뒤로 나오는 폴더의 기록에 있는 칸 (path = ",부모," · parent* = 부모 아이디)
-            const nested = new Set((pagesColl()?.models || []).flatMap(m => pathIds(m).slice(1)));
-            const keysOf = r => Object.keys(r || {}).filter(k => !/^(id|name|placement)$/.test(k));
-            const sample = [...nested].map(id => v[id]).find(Boolean), ks = sample ? keysOf(sample) : [...new Set(Object.values(v).flatMap(keysOf))];
+            // 하위 폴더 표시 칸: 폴더 기록 어딘가에 있는 칸 (path = ",부모," · parent* = 부모 아이디) — 하위 폴더가 없는 방은 몰라서 끼워 넣기를 막는다
+            const ks = [...new Set(Object.values(v).flatMap(r => Object.keys(r || {}).filter(k => !/^(id|name|placement)$/.test(k))))];
             FB.nest = ks.includes("path") ? "path" : ks.find(k => /^parent/i.test(k)) || "";
         } catch (e) { FB.ok = false; FB.err = String(e?.message || e); aioErr("페이지 폴더 읽기", e, true); }
         finally { FB.loading = null; }
@@ -12369,13 +12367,15 @@ const bulkEditor = (() => {
             folders.set(id, f);
             return f;
         };
-        // 부모: 폴더 기록의 칸 → 없으면 페이지 path 에서 그 폴더 바로 앞 폴더
+        // 부모: 폴더 기록이 있으면 기록만 (부모 칸이 없으면 맨 위) · 기록이 없는 폴더만 페이지 path 에서 그 폴더 바로 앞 폴더
+        // 페이지 path 앞쪽에는 옛 자리가 남기도 한다 — 실제 방(12-18): 페이지 path ",드라코니언,이미지," 인데 Roll20 은 '이미지'를 맨 위에 두고
+        // 그 페이지를 '이미지' 안에 센다 → 페이지가 든 폴더는 path 의 끝
         const parentOf = new Map();
-        (pagesColl()?.models || []).forEach(m => { const c = pathIds(m); c.forEach((id, k) => { mkFolder(id); if (k && !parentOf.has(id)) parentOf.set(id, c[k - 1]); }); });
+        (pagesColl()?.models || []).forEach(m => { const c = pathIds(m); c.forEach((id, k) => { if (!FB.ok || k === c.length - 1) mkFolder(id); if (k && !recs[id] && !parentOf.has(id)) parentOf.set(id, c[k - 1]); }); });
         Object.keys(recs).forEach(id => {
             mkFolder(id);
             const r = recs[id];
-            if (FB.nest === "path" && typeof r.path === "string") { const c = r.path.split(",").filter(Boolean); if (c.length) parentOf.set(id, c[c.length - 1]); else parentOf.delete(id); }
+            if (FB.nest === "path" && typeof r.path === "string") { const c = r.path.split(",").filter(Boolean); if (c.length) parentOf.set(id, c[c.length - 1]); }
             else if (FB.nest && r[FB.nest]) parentOf.set(id, String(r[FB.nest]));
         });
         folders.forEach((f, id) => {
