@@ -20,4 +20,5 @@
 - Items: at most 6 rows (the add button hides at 6). New sheets start with one empty row in abilities, happiness and relations.
 - Title band is slimmer with a smaller BLOOD MOON. The skill list bar uses the same dark band, an English SKILLS title in the same font, and the same left edge. The heart before the sheet type menu is gone.
 - Checkboxes are red. Text inputs no longer pick up the base 10px bottom margin. Dice icons and the title sit on whole pixels.
+- Removed CSS that never takes effect (overridden declarations, textarea settings from before the auto-height wrapper, unused classes). No visual change.
 - Preview image re-taken.
