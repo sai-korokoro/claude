@@ -139,7 +139,7 @@ def anchors():
         out.append(
             f'<div class="ar"><input type="hidden" class="ak" name="attr_{a}_k" value="">'
             f'<div class="a1"><label class="cb"><input type="checkbox" name="attr_{a}_use" value="1" title="운명의 힘을 썼다"><span></span></label>'
-            f'<input type="text" class="an" name="attr_{a}_name" title="앵커 이름">'
+            f'<input type="text" name="attr_{a}_name" title="앵커 이름">'
             f'<input type="text" class="fate" name="attr_{a}_fate" title="운명 (아이템은 소지 개수)">'
             f'<input type="text" class="att" name="attr_{a}_att" title="속성"></div>'
             f'<div class="a2"><button type="action" class="bub r" name="act_anc{i}" title="관계를 채팅에"></button>'
@@ -197,7 +197,7 @@ def trait_row():
 
 def leader_row():
     """단장 (에너미): 번호(자동) · 이름 · 마력 · 봉인 / 빙의 대상."""
-    return ('<div class="ar ld"><div class="lr1"><span class="no"></span><textarea class="tx" name="attr_name" title="단장 이름"></textarea>'
+    return ('<div class="ar"><div class="lr1"><span class="no"></span><textarea class="tx" name="attr_name" title="단장 이름"></textarea>'
             '<input type="text" class="num" name="attr_mp" maxlength="3" inputmode="numeric" title="마력">'
             '<label class="cb sq"><input type="checkbox" name="attr_seal" value="1" title="봉인"><span></span></label></div>'
             '<div class="lr2"><small>빙의</small><textarea class="tx" name="attr_host" title="빙의 대상"></textarea></div></div>')
@@ -225,7 +225,7 @@ def row3():
     opt = ('<span class="opt"><label class="wlc" title="장비 마법을 충전 없이 켬"><input type="checkbox" name="attr_opt_easy" value="1"><span class="bx"></span>간이 장비 규칙</label>'
            '<label class="wlc en-only" title="에너미 — 충전 없이 마법을 씀"><input type="checkbox" name="attr_opt_inf" value="1"><span class="bx"></span>무한의 마소</label></span>')
     right = ('<div class="rc3">'
-             f'<div class="lib no-ap"><div class="bans">{banner("장서", cls="no-en")}{banner("마법", True, "en-only")}</div>'
+             f'<div class="lib no-ap"><div>{banner("장서", cls="no-en")}{banner("마법", True, "en-only")}</div>'
              + hdr('lh no-en', ['', '<마법 이름', '타입', '지정특기', '코스트', '목표', '<충전'])
              + hdr('lh en-only', ['', '<단장', '<마법 이름', '타입', '지정특기', '코스트', '목표', '<충전'])
              + f'<div class="fbody"><fieldset class="repeating_spells">{spell_row(True)}</fieldset>{opt}</div></div>'
@@ -336,7 +336,7 @@ def background():
               + plain('마법사가 된 나이', 'bg_age', '<label class="wlc born"><span>선천적</span><input type="checkbox" name="attr_bg_born" value="1"><span class="bx"></span></label>')
               + qfield('사건', 'event', '(마법사가 된 계기, 자신을 변화시킨 사건 등)', tall=True)
               + qfield('관계자/물건', 'rel', '(관계 깊은 인물, 〈금서〉, 아이템과 어떤 관계인가?)', tall=True) + '</div>')
-    return (f'<section class="bsec no-en">{fold_banner("배경", "ui_bgf")}<div class="sbody bgf">'
+    return (f'<section class="bsec no-en">{fold_banner("배경", "ui_bgf")}<div class="sbody">'
             f'<div class="bgA">{portrait()}{right}</div><div class="bot">{left2}{right2}</div></div></section>')
 
 
@@ -365,7 +365,7 @@ def ho_side(kind):
 
 def scenario():
     """에너미: 시나리오 (일러스트 | 시나리오 · 리미트 · 메모 둘) · NPC 관리 · 핸드아웃."""
-    scn = (f'<section class="ssec en-only">{fold_banner("시나리오", "ui_scn")}<div class="sbody scn"><div class="bgA">{portrait()}'
+    scn = (f'<section class="ssec en-only">{fold_banner("시나리오", "ui_scn")}<div class="sbody"><div class="bgA">{portrait()}'
            '<div class="bgR"><div class="pr2">' + plain('시나리오', 'scn_name') + plain('리미트', 'scn_limit') + '</div>'
            '<div class="q tl"><b><i class="fl">&#x269C;</i>도입 · 줄거리 메모</b><textarea class="tx tall" name="attr_scn_intro" title="도입 · 줄거리 메모"></textarea></div>'
            '<div class="q tl"><b><i class="fl">&#x269C;</i>마스터 장면 · 이벤트 · 클라이맥스 메모</b><textarea class="tx tall" name="attr_scn_master" title="마스터 장면 · 이벤트 · 클라이맥스 메모"></textarea></div>'
@@ -420,7 +420,7 @@ def true_form():
     boxes = ''.join(f'<label class="cb"><input type="checkbox" name="attr_true_{k}" value="1" title="{"해방" if k == 1 else f"{k}번째 해방"}"><span></span></label>'
                     for k in range(1, TRUE_SLOTS + 1))
     return (f'<div class="f no-ap"><b><i class="fl">&#x269C;</i>진정한 모습</b><textarea class="tx" name="attr_true_form" title="진정한 모습"></textarea>'
-            f'<span class="tfs">{boxes}</span><small>효과</small><textarea class="tx tef" name="attr_true_eff" title="진정한 모습 효과"></textarea>'
+            f'<span class="tfs">{boxes}</span><small>효과</small><textarea class="tx" name="attr_true_eff" title="진정한 모습 효과"></textarea>'
             '<button type="action" class="bub" name="act_true" title="진정한 모습을 채팅에"></button></div>')
 
 

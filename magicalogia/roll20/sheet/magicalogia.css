@@ -87,7 +87,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg small{font-size:11px;color:var(--sub);white-space:nowrap}
 /* a checkbox inside a label is drawn by the span after it */
 .mg label.cb,.mg label.cond,.mg label.wlc,.mg label.jkt{position:relative;display:inline-flex;align-items:center;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
-.mg label.cb input,.mg label.cond input,.mg label.wlc input,.mg label.jkt input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.mg label.cb input,.mg label.cond input,.mg label.wlc input,.mg label.jkt input{position:absolute;opacity:0;width:0;height:0}
 
 /* sheet types: pc, book (shokyou), apprentice (yogyouja), enemy */
 .t-type:not([value="pc"]) ~ .mg .pc-only,.t-type:not([value="book"]) ~ .mg .book-only,.t-type:not([value="apprentice"]) ~ .mg .ap-only,
@@ -115,7 +115,6 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .f{position:relative;display:flex;flex-wrap:wrap;align-content:flex-end;align-items:baseline;column-gap:6px;min-height:30px;padding:0 2px 3px}
 .mg .f > b{font:500 13.2px var(--sans);white-space:nowrap}
 .mg .f div.auto{flex:1 1 0;width:auto;min-width:24px}
-.mg .f textarea{line-height:1.5}
 /* wavy underline like the rulebook, drawn with two rows of half ellipses (no image) */
 .mg .fb .f::after,.mg .fb .dl2::before{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;pointer-events:none;
   background:radial-gradient(ellipse 1.5px 1px at 1.5px 2px,transparent 62%,var(--wave) 72% 128%,transparent 138%) 0 0/6px 2px repeat-x,
@@ -140,11 +139,11 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .fb .duty.dl2{grid-row:span 2;height:60px}
 .mg .fb .duty > b{line-height:31px}
 .mg .fb .duty .dots{display:flex;flex-direction:column;flex:none;padding-top:1px;line-height:30px;color:var(--sub)}
-.mg .fb .duty textarea{flex:1 1 0;min-width:0;height:100%;line-height:30px;padding:1px 0 0;overflow-y:auto;scrollbar-width:none}
+.mg .fb .duty textarea{flex:1 1 0;height:100%;line-height:30px;padding:1px 0 0;overflow-y:auto;scrollbar-width:none}
 .mg .fb .duty textarea::-webkit-scrollbar{display:none}
 /* stats: rank | attack, defense, source (pure + bonus = final, dice) | battle on */
 .mg .pr4{display:flex;justify-content:flex-start;align-items:flex-end;column-gap:22px;margin-top:4px}
-.mg .pr4 > .f{flex:none;flex-wrap:nowrap;column-gap:4px;padding-right:2px}
+.mg .pr4 > .f{flex:none;flex-wrap:nowrap;column-gap:4px}
 .mg .pr4 .f > b{font-size:14.3px}
 .mg .pr4 .f input.num{flex:0 0 14px;width:14px;text-align:center;font-size:15.4px}
 .mg .pr4 .rk input.num{flex-basis:20px;width:20px}
@@ -161,7 +160,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .wlr label.wlc .bx{width:13px;height:13px}
 .mg .conds{display:flex;gap:4px 6px;align-items:baseline;flex-wrap:wrap;flex:1}
 .mg .cond,.mg label.cond span{font-size:13.2px;padding:0 4px;border:1px solid transparent;border-radius:999px;white-space:nowrap}
-.mg label.cond{padding:0;border:0}
+.mg label.cond{border:0}
 .mg label.cond input:checked + span,.t-seal[value="1"] ~ .mg .c-seal,.t-mis[value="1"] ~ .mg .c-misfortune{border-color:var(--ink)}
 .mg .cond input.num{display:inline-block;width:18px;border-bottom:1px solid var(--ink);text-align:center;margin-left:2px;font:500 13.2px var(--sans)}
 .mg .rec{margin-left:auto;display:flex;gap:3px;align-items:center}
@@ -180,7 +179,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .tb .dice{width:11px;height:11px;border-width:1px}
 .mg .ndl{display:flex;gap:2px;min-width:0}
 .mg .nd .ndl select,.mg .rt .rsl select{flex:none;width:31px;height:22px;border:1px solid var(--ink);background-color:var(--paper);font:500 11px var(--sans);padding:0 1px}
-.mg .ndl button[type=action].tb{flex:1;gap:2px;min-width:0;font:500 11px/20px var(--sans)}
+.mg .ndl button[type=action].tb{flex:1;gap:2px;font:500 11px/20px var(--sans)}
 .mg .rt .rsl select{width:36px;padding:0 9px 0 3px;-webkit-appearance:none;-moz-appearance:none;appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
   background-position:calc(100% - 7px) 55%,calc(100% - 4px) 55%;background-size:3px 3px;background-repeat:no-repeat}
@@ -209,7 +208,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .tkf:not([value="1"]) + .tk{display:none}
 .mg .vnum{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;align-self:stretch;flex:none;font-size:10px;line-height:1.1;color:var(--sub)}
 .mg .vnum small{font-size:10px}
-.mg .vnum input.num{width:30px;border-bottom:1px solid var(--ink);text-align:center;font:700 15px/1.3 var(--sans);color:var(--ink)}
+.mg .vnum input.num{width:30px;border-bottom:1px solid var(--ink);text-align:center;font:700 15px/1.3 var(--sans)}
 .mg .vlo{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:3px;align-self:stretch}
 /* same number area height in both ribbons so the diamond columns line up */
 .mg .vr .vnum{height:66px}
@@ -221,8 +220,8 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .pmx{flex:none;height:46px;display:flex;flex-direction:column;justify-content:space-evenly;border:2px solid var(--ink);border-radius:3px;padding:2px 5px}
 .mg .pmx.pm2{height:79px}
 .mg label.pmb{display:flex;flex-direction:column;align-items:center;gap:1px;width:auto;margin:0;padding:0;font-weight:400}
-.mg label.pmb small{font:400 10px/1.1 var(--sans);color:var(--sub)}
-.mg label.pmb input{width:100%;border-bottom:1px solid var(--ink);text-align:center;font:700 15px/1.3 var(--sans);color:var(--ink)}
+.mg label.pmb small{font:400 10px/1.1 var(--sans)}
+.mg label.pmb input{border-bottom:1px solid var(--ink);text-align:center;font:700 15px/1.3 var(--sans)}
 .mg label.pmb input.pl{font:500 12px/1.6 var(--sans)}
 .mg .vdm .mf[value="1"] ~ button[type=action].dm:nth-of-type(-n+1){background:var(--ink)}
 .mg .vdm .mf[value="2"] ~ button[type=action].dm:nth-of-type(-n+2){background:var(--ink)}
@@ -248,9 +247,9 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .sk{display:flex;flex-direction:column;border:3px solid var(--ink)}
 .mg .skg{display:grid;grid-template-columns:24px repeat(6,7px minmax(0,1fr));grid-template-rows:33px repeat(11,28px)}
 .mg .skg .no{background:var(--ink);color:var(--paper);font:500 11px/28px var(--sans);text-align:center}
-.mg .fh,.mg button[type=action].fh{position:relative;display:block;width:100%;margin:0;background:var(--ink);color:var(--paper);font:700 18px/33px var(--serif);text-align:right;padding:0 10px 0 0;white-space:nowrap;cursor:pointer}
+.mg .fh,.mg button[type=action].fh{position:relative;display:block;width:100%;background:var(--ink);color:var(--paper);font:700 18px/33px var(--serif);text-align:right;padding:0 10px 0 0;white-space:nowrap}
 /* diamond die before the name: side 11px (diagonal = 90 percent of the name), dim until chosen. pips and fill come from build.py */
-.mg .fh .dd{display:inline-block;vertical-align:middle;width:11px;height:11px;margin:-3px 3px 0 0;transform:rotate(45deg);border:1.3px solid var(--paper);box-sizing:border-box;opacity:.45}
+.mg .fh .dd{display:inline-block;vertical-align:middle;width:11px;height:11px;margin:-3px 3px 0 0;transform:rotate(45deg);border:1.3px solid var(--paper);opacity:.45}
 .mg .fh:hover .dd{opacity:.8}
 /* own domain: header diamonds and the dice buttons of the sheet (pips in the domain color) */
 .mg .fh.k1 .dd{background:radial-gradient(ellipse 15.95% 15.95% at 50% 50%,var(--paper) 0 70%,transparent 100%)}
@@ -283,10 +282,10 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 /* skill cell: learned box (ring on the name), misfortune box, name (roll), target */
 .mg .cl{position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);border-right:1px solid var(--faint);padding:0 4px;font-size:13.2px;white-space:nowrap}
 .mg .cl .bgk{position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none}
-.mg .cl input.own{-webkit-appearance:none;appearance:none;position:absolute;left:5px;top:7px;z-index:2;width:12px;height:12px;margin:0;border:1px solid var(--ink);border-radius:0;background:var(--paper)}
-.mg .cl input.mis{display:none;position:absolute;left:4px;top:7px;z-index:4;width:13px;height:13px;margin:0;opacity:0}
+.mg .cl input.own{-webkit-appearance:none;appearance:none;position:absolute;left:5px;top:7px;z-index:2;width:12px;height:12px;border:1px solid var(--ink);border-radius:0;background:var(--paper)}
+.mg .cl input.mis{display:none;position:absolute;left:4px;top:7px;z-index:4;width:13px;height:13px;opacity:0}
 .mg .cl .mb{display:none;position:absolute;left:4px;top:7px;z-index:3;width:13px;height:13px;font:500 8.5px/11px var(--sans);text-align:center;pointer-events:none}
-.mg .cl button[type=action].n{position:relative;z-index:1;flex:none;color:inherit;font-size:13.2px;line-height:21px}
+.mg .cl button[type=action].n{position:relative;z-index:1;flex:none;font-size:13.2px;line-height:21px}
 .mg .cl button[type=action].n span{display:inline-block;padding:0 6px;line-height:19px;border:1.3px solid transparent;border-radius:50%}
 .mg .cl button[type=action].n:hover span{text-decoration:underline}
 .mg .cl .tn{position:absolute;right:4px;top:6px;z-index:1;font-size:11px;line-height:1.5;color:var(--sub);pointer-events:none}
@@ -332,7 +331,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .ban,.mg label.ban{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;width:auto;margin:0 0 2px;padding:0;font-weight:400}
 .mg .ban::before,.mg .ban::after{content:"";height:7px;border-top:3px double var(--ink);border-bottom:1px solid var(--ink)}
 .mg .ban b{background:var(--ink);color:var(--paper);font:700 15.4px/24px var(--serif);letter-spacing:.3em;padding:0 16px 0 21px;white-space:nowrap;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
-.mg label.ban input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.mg label.ban input{position:absolute;opacity:0;width:0;height:0}
 .mg .ban b i{display:none;margin-left:2px;letter-spacing:0;font-size:10px}
 .t-type[value="enemy"] ~ .mg label.ban.fd{cursor:pointer}
 .t-type[value="enemy"] ~ .t-fold:not([value="1"]) ~ .mg label.ban.fd .ao,.t-type[value="enemy"] ~ .t-fold[value="1"] ~ .mg label.ban.fd .ac{display:inline}
@@ -407,7 +406,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .mdv[value="say"] ~ .g1 button[type=action].dic,.mg .mdv[value="say"] ~ .g1 .bdg,.mg .mdv:not([value="say"]) ~ .g1 button[type=action].eq{display:none}
 /* seal box (shown while picking seals on summon and spell rows, or when sealed). A sealed row is grayed */
 .mg .mi input.slc,.mg .mi .slb{display:none;grid-column:1;grid-row:2;justify-self:center;align-self:start;width:12px;height:12px;margin-top:4px}
-.mg .mi input.slc{z-index:2;opacity:0;cursor:pointer}
+.mg .mi input.slc{z-index:2;opacity:0}
 .mg .mi .slb{border:1px dashed var(--ink);background:var(--paper);font:500 8px/10px var(--sans);text-align:center;pointer-events:none}
 .t-spick[value="1"] ~ .mg .mi .tyv[value="summon"] ~ input.slc,.t-spick[value="1"] ~ .mg .mi .tyv[value="spell"] ~ input.slc,
 .t-spick[value="1"] ~ .mg .mi .tyv[value="summon"] ~ .slb,.t-spick[value="1"] ~ .mg .mi .tyv[value="spell"] ~ .slb,.mg .mi input.slc:checked,.mg .mi input.slc:checked ~ .slb{display:block}
@@ -421,7 +420,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .mi input.jgc:checked ~ .jgb::after{content:"";position:absolute;left:34%;top:2%;width:34%;height:68%;border:solid var(--line);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
 .mg .mi input.jgc:checked ~ .jgr textarea,.mg .mi input.jgc:checked ~ .jgr span.mir{color:var(--line)}
 /* image toggle: picture icon at the right end of the incantation line, address row when open, thumbnail when there is an address */
-.mg .mi input.uoc{grid-column:2;grid-row:3;justify-self:end;align-self:end;z-index:2;width:12px;height:12px;margin:0 0 2px;opacity:0;cursor:pointer}
+.mg .mi input.uoc{grid-column:2;grid-row:3;justify-self:end;align-self:end;z-index:2;width:12px;height:12px;margin:0 0 2px;opacity:0}
 .mg .mi .uim{position:relative;flex:none;width:11px;height:9px;margin-bottom:3px;border:1px solid var(--ghost);color:var(--ghost)}
 .mg .mi .uim::after{content:"";position:absolute;left:1px;bottom:1px;border-left:3px solid transparent;border-right:3px solid transparent;border-bottom:4px solid currentColor}
 .mg .mi .imv:not([value=""]) ~ .jgr .uim,.mg .mi input.uoc:checked ~ .jgr .uim,.mg .mi input.uoc:hover ~ .jgr .uim{border-color:var(--sub);color:var(--sub)}
@@ -430,10 +429,10 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .ty{display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--sub);white-space:nowrap}
 .mg .ty input.none{display:none}
 .mg label.tyk{display:inline-block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
-.mg label.tyk input{position:absolute;opacity:0;width:0;height:0;margin:0}
+.mg label.tyk input{position:absolute;opacity:0;width:0;height:0}
 .mg label.tyk span{display:inline-block;padding:0 3px;border:1px solid transparent;border-radius:999px;line-height:1.25}
 .mg label.tyk input:checked + span{border-color:var(--ink);color:var(--ink)}
-.mg .ty select.tys{display:none;-webkit-appearance:none;appearance:none;width:auto;max-width:100%;height:auto;padding:0 6px;border:1px solid var(--ink);border-radius:999px;background-color:var(--paper);font-size:11.5px;line-height:1.3;text-align:center}
+.mg .ty select.tys{display:none;-webkit-appearance:none;appearance:none;width:auto;max-width:100%;padding:0 6px;border:1px solid var(--ink);border-radius:999px;background-color:var(--paper);font-size:11.5px;line-height:1.3;text-align:center}
 .t-type[value="enemy"] ~ .mg .lib .ty select.tys{display:block}
 .t-type[value="enemy"] ~ .mg .lib .ty label.tyk,.t-type[value="enemy"] ~ .mg .lib .ty i{display:none}
 /* leader tag of an enemy spell: number and name, struck through when the leader is sealed */
@@ -499,14 +498,13 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .hdr.jh span{white-space:normal;word-break:keep-all;line-height:1.15;letter-spacing:-.02em}
 .mg .jr{display:grid;column-gap:4px;row-gap:2px;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px 4px;font-size:13.2px}
 .mg .jr input[type=text],.mg .jr textarea,.mg .jr select{border-bottom:1px dotted var(--line)}
-.mg .jr input.c{text-align:center}
-.mg .jr select.jst{height:auto;padding:0;background-color:transparent;font-size:12.1px}
+.mg .jr select.jst{font-size:12.1px}
 .mg .jr select option{color:#141414;background:#ffffff}
 .mg .jr .c{display:flex;justify-content:center}
 .mg .jr input.ef{text-align:center}
 .mg .jr .jb,.mg .jr .jbo{display:flex;align-items:center;gap:3px}
 .mg .jr .jb input.ef{flex:0 0 14px}
-.mg .jr .jbo input.ef{flex:1 1 0;min-width:0}
+.mg .jr .jbo input.ef{flex:1 1 0}
 /* durability diamonds of the block effect: click a full one to take damage from it, an empty one to heal to it */
 .mg .jr .hp{display:flex;gap:4px;padding-left:2px}
 .mg .jr .hp button[type=action].hd{width:7px;height:7px;border:1px solid var(--ink);background:transparent;transform:rotate(45deg)}
@@ -600,7 +598,7 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .q textarea{font-size:13.2px}
 .mg .q textarea.tall{min-height:70px}
 .mg .q .qt{float:right;position:relative;display:flex;align-items:center;gap:3px;margin-top:2px}
-.mg .q > input.qio{position:absolute;right:3px;top:6px;z-index:1;width:12px;height:11px;margin:0;opacity:0;cursor:pointer}
+.mg .q > input.qio{position:absolute;top:6px;z-index:1;width:12px;height:11px;opacity:0}
 .mg .q.sy > input.qio{right:20px}
 .mg .q .qim{position:relative;width:11px;height:9px;border:1px solid var(--ghost)}
 .mg .q .qim::after{content:"";position:absolute;left:1px;bottom:1px;border-left:3px solid transparent;border-right:3px solid transparent;border-bottom:4px solid var(--ghost)}
@@ -612,13 +610,13 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .q input.qio:checked ~ input.qurl{display:block}
 /* NPC: dice | name 96 | setting | leader 112 | state 42 | PC 62 x 4 */
 .mg .hdr.nh,.mg .nr{grid-template-columns:24px 96px minmax(0,1fr) 112px 42px repeat(4,62px)}
-.mg .hdr.nh input.pcn{width:100%;border-bottom:1px dashed var(--line);text-align:center;font:500 11px var(--sans);color:var(--ink)}
+.mg .hdr.nh input.pcn{border-bottom:1px dashed var(--line);text-align:center;font:500 11px var(--sans)}
 .mg .nr{display:grid;column-gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:3px;font-size:13.2px}
 .mg .nr .g1{display:flex;justify-content:center}
 .mg .nr input.c{text-align:center;font-size:12px}
 .mg .nr .dcell{display:block;min-width:0}
 .mg .nr .pcv{display:flex;align-items:baseline;justify-content:center;gap:3px}
-.mg .nr .pcv input.pa{flex:1 1 0;min-width:0;text-align:right;font-size:10.5px;color:var(--sub)}
+.mg .nr .pcv input.pa{flex:1 1 0;text-align:right;font-size:10.5px;color:var(--sub)}
 .mg .nr .pcv input.pn{flex:0 0 14px;text-align:center;font-size:12px}
 .mg .nr input[type=text],.mg .nr textarea{border-bottom:1px dotted var(--faint)}
 /* handouts: a folded sheet = secret (dark) and outline (white), single sides take half, 4 column dense grid so halves fill gaps */
@@ -626,12 +624,12 @@ body.sheet-darkmode .mg input[type=text],body.sheet-darkmode .mg input[type=numb
 .mg .hob .repcontainer{flex:0 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row dense;gap:12px}
 .mg .hob .repcontainer .repitem{display:contents}
 .mg .hob .repcontainer.editmode .repitem{display:block;position:relative;grid-column:span 2}
-.mg .hob .repcontrol{flex:none;padding:4px 0}
+.mg .hob .repcontrol{flex:none}
 .mg .hop{display:grid;min-width:0}
 .mg .hk[value="b"] + .hop{grid-column:span 2;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .mg .hk[value="f"] + .hop .hs.bk,.mg .hk[value="k"] + .hop .hs.fr{display:none}
 .mg .hk[value="b"] + .hop .hs + .hs{border-left:1px dashed #9a9a9a}
-.mg button[type=action].hadd{height:auto;padding:0 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:400 11px/18px var(--sans)}
+.mg button[type=action].hadd{padding:0 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:400 11px/18px var(--sans)}
 .mg button[type=action].hadd:hover{border-color:var(--ink)}
 .mg .hs{display:flex;min-width:0;min-height:250px;padding:9px}
 .mg .hs.fr{background:#ffffff;border:1px solid #cfcfcf;color:#141414}
@@ -660,8 +658,7 @@ body.sheet-darkmode .mg .hs input.tt,body.sheet-darkmode .mg .hs textarea{color:
 .mg div.auto{position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:1 1 auto;align-self:stretch}
 .mg span.mir{display:block;width:100%;min-width:0;margin:0;padding:0;background:transparent;color:var(--ink);border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1.5;outline:0}
 body.sheet-darkmode .mg span.mir{background-color:transparent;color:var(--ink)}
-.mg .f span.mir{line-height:1.5}
-.mg .fb .duty span.mir{min-width:0;line-height:30px;padding:1px 0 0;scrollbar-width:none}
+.mg .fb .duty span.mir{line-height:30px;padding:1px 0 0;scrollbar-width:none}
 .mg .fb .duty span.mir::-webkit-scrollbar{display:none}
 .mg .r3 span.mir{border-bottom:1px dotted var(--line)}
 .mg .a2 span.mir,.mg .a3 span.mir{border-bottom-color:var(--faint)}

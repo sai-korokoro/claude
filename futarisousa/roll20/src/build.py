@@ -81,7 +81,7 @@ def table(rows, cols):
 
 
 def cond():
-    return '\n'.join(f'          <label class="st stc"><span class="no">{i + 1}</span><span class="sb"><b><input type="checkbox" name="attr_cond_{i + 1}" value="1">{n}</b>'
+    return '\n'.join(f'          <label class="st"><span class="no">{i + 1}</span><span class="sb"><b><input type="checkbox" name="attr_cond_{i + 1}" value="1">{n}</b>'
                      f'<small>{d}</small></span></label>' for i, (n, d) in enumerate(COND))
 
 

@@ -34,7 +34,7 @@ TOKENS = {'charge': (3, 'bu'), 'block': (3, 'sh'), 'deaths': (6, 'sk')}
 
 
 def gap(g, head=False):
-    return (f'<label class="gap{" gh" if head else ""}"><input type="checkbox" name="attr_gap_{g}" value="1" title="공백 {g.upper()} 칠하기">'
+    return (f'<label class="gap"><input type="checkbox" name="attr_gap_{g}" value="1" title="공백 {g.upper()} 칠하기">'
             f'<span></span>{f"<b>{g.upper()}</b>" if head else ""}</label>')
 
 
@@ -82,7 +82,7 @@ def cyber():
 def tokens(attr, pre):
     n, cls = TOKENS[attr]
     return (f'<span class="tok"><input type="hidden" class="hv" name="attr_{attr}" value="0">'
-            + ''.join(f'<button type="action" class="tk {cls}" name="act_{pre}{k}" title="{k}"></button>' for k in range(1, n + 1)) + '</span>')
+            + ''.join(f'<button type="action" class="{cls}" name="act_{pre}{k}" title="{k}"></button>' for k in range(1, n + 1)) + '</span>')
 
 
 def gen_css():

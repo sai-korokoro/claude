@@ -25,11 +25,11 @@
   </div>
 
   <!-- 탭: 고른 탭은 attr_tab 값으로 칠한다 (라디오 체크가 아니라) -->
-  <div class="tabs tabs-pc k-pc">
+  <div class="tabs k-pc">
     <label class="tb tb-pc"><input type="radio" name="attr_tab" value="pc" checked><span><b class="k-det">탐정 시트</b><b class="k-asi">조수 시트</b></span></label>
     <label class="tb tb-pre"><input type="radio" name="attr_tab" value="pre"><span>사전 조사 시트</span></label>
   </div>
-  <div class="tabs tabs-base k-base">
+  <div class="tabs k-base">
     <label class="tb tb-hq"><input type="radio" name="attr_tab" value="hq"><span>아지트 시트</span></label>
     <label class="tb tb-fight"><input type="radio" name="attr_tab" value="fight"><span>다툼 시트</span></label>
     <label class="tb tb-extra"><input type="radio" name="attr_tab" value="extra"><span>규격 외 탐정 시트</span></label>
@@ -216,15 +216,15 @@
     <div class="qbox qrow"><div class="ql">다툼 키워드:</div><input type="text" name="attr_fight_key"></div>
     <div class="qbox"><div class="ql">해결 방법:</div><div class="auto"><span class="mir" name="attr_fight_how"></span><textarea class="at" name="attr_fight_how" rows="1"></textarea></div></div>
     <h3 class="qq">다툼은 해결되었나요?</h3>
-    <div class="q2 qres"><input type="radio" class="none" name="attr_fight_done" value="" checked>
-      <label class="qr qyes"><input type="radio" name="attr_fight_done" value="yes"><b>네</b><small>임의의 「둘이서 액션」을 하나 선택한다. 이 세션 동안 선택한 둘이서 액션을 습득한다.</small></label>
-      <label class="qr qno"><input type="radio" name="attr_fight_done" value="no"><b>아니오</b><small>「추억의 물품」을 1개 획득한다.</small></label>
+    <div class="q2"><input type="radio" class="none" name="attr_fight_done" value="" checked>
+      <label class="qr"><input type="radio" name="attr_fight_done" value="yes"><b>네</b><small>임의의 「둘이서 액션」을 하나 선택한다. 이 세션 동안 선택한 둘이서 액션을 습득한다.</small></label>
+      <label class="qr"><input type="radio" name="attr_fight_done" value="no"><b>아니오</b><small>「추억의 물품」을 1개 획득한다.</small></label>
     </div>
   </div>
 
   <div class="pane p-extra">
     <div class="names"><div class="fr"><b>탐정의 이름</b><input type="text" name="attr_ex_det"></div><div class="fr"><b>조수의 이름</b><input type="text" name="attr_ex_asi"></div></div>
-    <label class="cf cfx"><input type="checkbox" name="attr_confessed" value="1"><b>고백했다</b><small>고백했다를 체크했다면 규격 외 액션을 습득한 것으로 취급한다</small></label>
+    <label class="cf"><input type="checkbox" name="attr_confessed" value="1"><b>고백했다</b><small>고백했다를 체크했다면 규격 외 액션을 습득한 것으로 취급한다</small></label>
     <div class="hb">탐정 PC의 규격 외 액션</div>
     <div class="rephead acts"><span>이름</span><span>타입</span><span>코스트</span><span>효과</span><span></span></div>
     <fieldset class="repeating_exdet">
@@ -256,12 +256,12 @@
       </div>
       <div class="conds">
         <b class="ch">상태<br>이상<button type="action" name="act_cond" class="cbtn dic" title="상태이상 1D6 굴리기"></button></b>
-          <label class="st stc"><span class="no">1</span><span class="sb"><b><input type="checkbox" name="attr_cond_1" value="1">엇갈림</b><small>체크가 되어 있는 동안 【마음고생】이 감소하지 않는다.</small></span></label>
-          <label class="st stc"><span class="no">2</span><span class="sb"><b><input type="checkbox" name="attr_cond_2" value="1">탐정의 폭주</b><small>체크가 되어 있는 동안 탐정 PC는 모든 판정에 [유리함]을 얻는다. 조수 PC는 모든 판정에 [불리함]을 받는다.</small></span></label>
-          <label class="st stc"><span class="no">3</span><span class="sb"><b><input type="checkbox" name="attr_cond_3" value="1">다툼</b><small>체크가 되어 있는 동안 【둘이서 수사】를 사용할 때 【여유】를 1점 감소해야만 한다.</small></span></label>
-          <label class="st stc"><span class="no">4</span><span class="sb"><b><input type="checkbox" name="attr_cond_4" value="1">미아</b><small>체크가 되어 있는 동안 「시추에이션 수사」 중에는 장면 플레이어만 판정에 참가할 수 있다.</small></span></label>
-          <label class="st stc"><span class="no">5</span><span class="sb"><b><input type="checkbox" name="attr_cond_5" value="1">질 나쁜 소문</b><small>체크가 되어 있는 동안 조수 PC가 게스트를 통해 얻은 기능을 습득하지 않은 것으로 간주한다.</small></span></label>
-          <label class="st stc"><span class="no">6</span><span class="sb"><b><input type="checkbox" name="attr_cond_6" value="1">주목받음</b><small>체크가 되어 있는 동안 「수사 곤란 레벨」이 1점 높은 것으로 간주한다.</small></span></label>
+          <label class="st"><span class="no">1</span><span class="sb"><b><input type="checkbox" name="attr_cond_1" value="1">엇갈림</b><small>체크가 되어 있는 동안 【마음고생】이 감소하지 않는다.</small></span></label>
+          <label class="st"><span class="no">2</span><span class="sb"><b><input type="checkbox" name="attr_cond_2" value="1">탐정의 폭주</b><small>체크가 되어 있는 동안 탐정 PC는 모든 판정에 [유리함]을 얻는다. 조수 PC는 모든 판정에 [불리함]을 받는다.</small></span></label>
+          <label class="st"><span class="no">3</span><span class="sb"><b><input type="checkbox" name="attr_cond_3" value="1">다툼</b><small>체크가 되어 있는 동안 【둘이서 수사】를 사용할 때 【여유】를 1점 감소해야만 한다.</small></span></label>
+          <label class="st"><span class="no">4</span><span class="sb"><b><input type="checkbox" name="attr_cond_4" value="1">미아</b><small>체크가 되어 있는 동안 「시추에이션 수사」 중에는 장면 플레이어만 판정에 참가할 수 있다.</small></span></label>
+          <label class="st"><span class="no">5</span><span class="sb"><b><input type="checkbox" name="attr_cond_5" value="1">질 나쁜 소문</b><small>체크가 되어 있는 동안 조수 PC가 게스트를 통해 얻은 기능을 습득하지 않은 것으로 간주한다.</small></span></label>
+          <label class="st"><span class="no">6</span><span class="sb"><b><input type="checkbox" name="attr_cond_6" value="1">주목받음</b><small>체크가 되어 있는 동안 「수사 곤란 레벨」이 1점 높은 것으로 간주한다.</small></span></label>
       </div>
     </div>
     <div class="secret"><b>숨겨둔 마음</b><input type="checkbox" class="so" name="attr_heart_open" value="1" title="체크하면 보임"><input type="text" name="attr_heart" title="숨겨둔 마음"></div>

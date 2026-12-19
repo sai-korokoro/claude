@@ -75,7 +75,7 @@ def people():
             f'<input type="checkbox" class="box" name="attr_relation_secret_{k}" value="1" title="비밀">'
             f'<input type="checkbox" class="box ob" name="attr_relation_ougi_on_{k}" value="1" title="오의">'
             f'<span class="pk"><input type="text" name="attr_relation_ougi_{k}" title="오의 지정특기"><button type="action" class="dic" name="act_brk{k}" title="파훼 판정"></button></span>'
-            f'<span class="emw"><input type="text" class="emo" name="attr_relation_sense_{k}" title="감정"><input type="hidden" class="emf" name="attr_relation_emo_{k}" value="0"><span class="ic ibk" title="망각">망</span></span>'
+            f'<span class="emw"><input type="text" name="attr_relation_sense_{k}" title="감정"><input type="hidden" class="emf" name="attr_relation_emo_{k}" value="0"><span class="ic ibk" title="망각">망</span></span>'
             f'<span class="pm"><input type="radio" class="none" name="attr_relation_sign_{k}" value="" checked>'
             f'<label class="pmk"><input type="radio" name="attr_relation_sign_{k}" value="+"><span>+</span></label>'
             f'<label class="pmk"><input type="radio" name="attr_relation_sign_{k}" value="-"><span>&minus;</span></label></span></div>')
@@ -200,7 +200,7 @@ def ougi():
         out.append(
             f'<div class="og nj"><input type="checkbox" class="tgl tog" name="attr_Ougi{i}_imgopen" value="1" title="그림 주소 · 썸네일 펴기"><span class="pic"></span>'
             f'<button type="action" class="bub say" name="act_ougi{i}" title="채팅에 출력"></button>'
-            f'<div class="orow"><span class="chip">오의명 {i}</span><input type="text" class="ogn" name="attr_Ougi{i}_name" title="오의명 {i}"></div>'
+            f'<div class="orow"><span class="chip">오의명 {i}</span><input type="text" name="attr_Ougi{i}_name" title="오의명 {i}"></div>'
             f'<div class="orow"><span class="chip">지정 특기</span><input type="text" name="attr_Ougi{i}_skill" title="오의 {i} 지정 특기"></div>'
             f'<div class="lines"><span class="chip">효과</span><textarea name="attr_Ougi{i}" title="오의 {i} 효과"></textarea><img class="thumb" name="attr_Ougi{i}_img" alt=""></div>'
             f'<div class="orow imgrow"><span class="chip">그림 주소</span><input type="text" name="attr_Ougi{i}_img" title="오의 {i} 그림 주소"></div>'

@@ -27,7 +27,7 @@ def pad(color):
     keys = [(k.lower(), k) for k in RANKS]
     jk = '<button type="action" class="jk" name="act_jx" title="광대 (적 · 흑 양쪽)">광대</button>' if color == 'b' else ''
     return (f'<span class="pad{" rd" if color == "r" else ""}">'
-            + ''.join(f'<button type="action" class="pk" name="act_{color}{k}" title="{"흑" if color == "b" else "적"} {lab}">{lab}</button>' for k, lab in keys)
+            + ''.join(f'<button type="action" name="act_{color}{k}" title="{"흑" if color == "b" else "적"} {lab}">{lab}</button>' for k, lab in keys)
             + jk + '</span>')
 
 

@@ -72,9 +72,9 @@ def track(attr, top):
 
 def follower_abilities():
     row = ('          <div class="fa"><button type="action" name="act_ab{k}" class="dice" title="팔로워 어빌리티 사용"></button>'
-           '<input type="text" name="attr_ab{k}_name" placeholder="어빌리티"><input class="ag" type="text" name="attr_ab{k}_group" placeholder="그룹">'
+           '<input type="text" name="attr_ab{k}_name" placeholder="어빌리티"><input type="text" name="attr_ab{k}_group" placeholder="그룹">'
            '<select class="pill" name="attr_ab{k}_type"><option value="" selected></option><option value="공격">공격</option><option value="보조">보조</option><option value="지원">지원</option><option value="상주">상주</option></select>'
-           '<input type="text" name="attr_ab{k}_cost" placeholder="코스트"><input class="as" type="text" name="attr_ab{k}_skill" placeholder="지정특기">'
+           '<input type="text" name="attr_ab{k}_cost" placeholder="코스트"><input type="text" name="attr_ab{k}_skill" placeholder="지정특기">'
            '<textarea class="eff" name="attr_ab{k}_effect" placeholder="효과…"></textarea></div>')
     return '\n'.join(row.format(k=k) for k in (1, 2, 3))
 

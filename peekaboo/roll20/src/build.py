@@ -35,15 +35,15 @@ SLEEP_END = '행동 불능. 【졸음】이 29점 이하가 될 때까지 자유
 OB_ROWS = 5
 
 
-def gap(g, head=False):
-    return (f'<label class="gap{" gh" if head else ""}"><input type="checkbox" name="attr_gap_{g}" value="1" title="공백 칠하기">'
+def gap(g):
+    return (f'<label class="gap"><input type="checkbox" name="attr_gap_{g}" value="1" title="공백 칠하기">'
             '<span></span></label>')
 
 
 def skills():
     head = '<div class="no corner"></div><div class="spc"></div>' + ''.join(
         f'<div class="fh">{name}<input type="checkbox" class="slot" name="attr_slot_{col.lower()}" value="1" title="{name} 원기 슬롯"></div>'
-        + (gap(GAPS[i], True) if i < 5 else '') for i, (col, name, _) in enumerate(FIELDS))
+        + (gap(GAPS[i]) if i < 5 else '') for i, (col, name, _) in enumerate(FIELDS))
     out = [head]
     for r in range(2, 13):
         line = f'<div class="no">{r}</div><div class="spc"></div>'
