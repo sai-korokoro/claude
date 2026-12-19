@@ -41,6 +41,9 @@
   — `.mark` 에 노란 바탕이 붙었다 (9134f42)
   — `.mark` 의 노란 바탕은 Bootstrap 3 값이라 `panel` · `small` · `hidden` · `checkbox` · `radio` 등 Bootstrap 3 이름도 lint 가 막는다 (비기닝 아이돌 `.panel` → `.pnl`)
 - 입력칸 · select · textarea · button 은 Bootstrap 모양(높이 · 테두리 · 그림자 · 그라데이션)이 먼저 깔린다 → 시트 루트 아래에서 height:auto · box-shadow:none 등으로 다시 준다.
+  - 아래 여백도: `.charsheet input[type=number]` 가 `margin-bottom:10px` 를 (0,2,1) 로 준다 → `.루트 input,…{margin:0}`(0,1,1) 로는 못 이긴다. 같은 무게의 `.루트 input[type=text],.루트 input[type=number],…` 규칙에 `margin:0` 을 넣는다
+    (블러드문: 특성치 줄이 24px 대신 36px · 여유 · 혈량 칸이 넘쳐 세로 이름표가 삐져나옴 — 가상 Roll20 에서 보임, 2026-12-19)
+  - 체크 칸은 브라우저 파랑으로 칠해진다 → 루트 입력 규칙에 `accent-color:var(--accent)` (블러드문 2026-12-19 사용자)
 - 아이콘 단추(주사위 · 말풍선 등)는 `.루트 button[type=action].dic` 처럼 쓴다 — 리셋 `.루트 button[type=action]`(0,2,1) 이 `.루트 .dic`(0,2,0) 을 이겨 테두리 · 무늬가 사라진다 (시노비가미)
 - 반복 섹션 아래 Roll20 이 `Modify` · `+Add` 단추(`.repcontrol`)를 붙인다 — 시트 모양에 맞게 다시 그린다 (9416a6d)
 - **시트 폭은 830px** 기준. 넘치면 오른쪽 칸이 밀려난다 (cdb5625)
