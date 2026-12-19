@@ -18,5 +18,6 @@
 - Full-width layout: every block lines up with the title band. Narrower number column so long skill names fit.
 - Recovery check button under the part damage total: 1D6 for hunters, 2D6 for monsters (1D6 after the weak point is hit), plus a modifier. Success when the roll is higher than the number of part damages; automatic failure when all ten body parts are hit.
 - Items: at most 6 rows (the add button hides at 6). New sheets start with one empty row in abilities, happiness and relations.
+- Title band is slimmer with a smaller BLOOD MOON. The skill list bar uses the same dark band, an English SKILLS title in the same font, and the same left edge. The heart before the sheet type menu is gone.
 - Checkboxes are red. Text inputs no longer pick up the base 10px bottom margin. Dice icons and the title sit on whole pixels.
 - Preview image re-taken.
