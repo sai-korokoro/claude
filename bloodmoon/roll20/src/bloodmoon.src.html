@@ -67,7 +67,8 @@
   </div></div>
   <div class="dmg"><b>부위 대미지</b><div class="parts">
 <!--@PARTS-->
-  </div><div class="total">합계&nbsp;<span name="attr_dmg_total">0</span></div></div>
+  </div><div class="total"><span>합계&nbsp;<span name="attr_dmg_total">0</span></span>
+    <span class="rise">재기판정<span class="h-only">1D6</span><select class="m-only" name="attr_rise_dice" title="몬스터는 2D6 · 약점 부위에 부위 대미지를 받은 뒤로는 1D6"><option value="2" selected>2D6</option><option value="1">1D6 (약점)</option></select><input type="number" name="attr_rise_mod" placeholder="±0" title="재기판정 수정치 (어빌리티 · 아이템)"><button type="action" name="act_rise" class="dice red" title="재기판정 — 받고 있는 부위 대미지 수보다 크면 성공"></button></span></div></div>
 
   <!-- 어빌리티: 주사위 = 지정특기로 행동판정(공격 타입은 공격력 자동 가산), 상주 · 지정특기 없음은 효과만 출력 -->
   <div class="list">

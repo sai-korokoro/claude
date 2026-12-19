@@ -56,9 +56,9 @@ def skills():
 
 
 def parts():
-    out = [f'    <label><input type="checkbox" name="attr_dmg_{pid}" value="1"> {n}<sub>{no}</sub></label>' for pid, n, no in BODY]
+    out = [f'    <label><input type="checkbox" name="attr_dmg_{pid}" value="1"><span>{n}<sub>{no}</sub></span></label>' for pid, n, no in BODY]
     out.append('    <span class="sep"></span>')
-    out += [f'    <label><input type="checkbox" name="attr_dmg_{pid}" value="1"> {n}</label>' for pid, n in MIND]
+    out += [f'    <label><input type="checkbox" name="attr_dmg_{pid}" value="1"><span>{n}</span></label>' for pid, n in MIND]
     return '\n'.join(out)
 
 
@@ -103,7 +103,7 @@ if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--preview':
         css = (OUT / 'bloodmoon.css').read_text(encoding='utf-8')
         pathlib.Path(sys.argv[2]).write_text(
-            '<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;background:#e9e9ec}.charsheet{padding:16px}</style>'
+            '<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>body{margin:0;background:#e9e9ec}.charsheet{padding:16px}fieldset{border:0;margin:0;padding:0;min-width:0}</style>'  # Roll20 은 fieldset 을 숨기고 줄을 따로 그린다 — 미리보기도 테두리 없이
             f'<style>{css}</style></head><body><div class="charsheet">{html}</div></body></html>', encoding='utf-8')
     else:
         OUT.mkdir(exist_ok=True)

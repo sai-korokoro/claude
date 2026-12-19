@@ -10,7 +10,8 @@ const has = (name, s, sub) => { const ok = String(s).includes(sub); ok ? pass++ 
   let s = makeSim(HTML); s.open(); await s.settle();
   const items = [...s.attrs.keys()].filter(k => /^repeating_items_.*_row$/.test(k));
   eq('new sheet: 3 item rows', items.length, 3);
-  eq('new sheet: version', String(s.get('sheet_version')), '2');
+  eq('new sheet: version', String(s.get('sheet_version')), '3');
+  eq('new sheet: one empty row in abilities · happiness · relations', ['abilities', 'happiness', 'relations'].map(sec => [...s.attrs.keys()].filter(k => new RegExp(`^repeating_${sec}_.*_row$`).test(k)).length), [1, 1, 1]);
   eq('new sheet: tn all 12', s.get('sk_arm4_tn'), 12);
   eq('new sheet: durability', s.get('durability'), '—');
   s.open(); await s.settle();
@@ -178,6 +179,25 @@ const has = (name, s, sub) => { const ok = String(s).includes(sub); ok ? pass++ 
   eq('dmg follower holds', [last().computed.calc, last().computed.ps], ['대미지 4 < 내구력 5', '버팀']);
   s.set('tgt_reserve', ''); s.set('tgt_dur', ''); s.set('strike', '');
 
+  // ── 재기판정: 헌터 1D6 · 몬스터 2D6(약점이면 1D6) + 수정치 > 부위 대미지 수 → 성공, 신체부위 모두면 자동 실패
+  s.set('dmg_brain', '1'); s.set('dmg_conf', '1'); await s.settle();
+  s.dice.push(3); s.click('rise'); await s.settle();
+  eq('rise hunter 1D6 · 3 > 2 → success', last().computed, { res: 3, dmg: '3', calc: '3 > 부위 대미지 2', pk: 1, ps: '성공' });
+  has('rise card', last().macro, '{{nd=[[1d6]]}} {{title=재기판정}} {{sub=1D6 · 부위 대미지 2}}');
+  s.dice.push(2); s.click('rise'); await s.settle();
+  eq('rise equal → fail (must exceed)', [last().computed.calc, last().computed.ps], ['2 ≤ 부위 대미지 2', '실패']);
+  s.set('rise_mod', '1'); s.dice.push(2); s.click('rise'); await s.settle();
+  eq('rise modifier', [last().computed.res, last().computed.dmg, last().computed.ps], [3, '2 +1', '성공']);
+  s.set('rise_mod', ''); s.set('sheet_type', 'monster'); s.dice.push(1, 1); s.click('rise'); await s.settle();
+  has('rise monster 2D6', last().macro, '{{nd=[[2d6]]}}');
+  eq('rise monster 1+1 = 2 → fail', last().computed.ps, '실패');
+  s.set('rise_dice', '1'); s.dice.push(5); s.click('rise'); await s.settle();
+  has('rise monster weak point 1D6', last().macro, '{{nd=[[1d6]]}}');
+  ['armm', 'legm', 'digest', 'sense', 'mouth', 'breath', 'lego', 'armo', 'heart'].forEach(p => s.set(`dmg_${p}`, '1')); await s.settle();
+  s.dice.push(6); s.click('rise'); await s.settle();
+  eq('rise all body parts → auto fail', [last().computed.calc, last().computed.ps], ['신체부위 모두 부위 대미지 — 자동 실패', '실패']);
+  ['brain', 'armm', 'legm', 'digest', 'sense', 'mouth', 'breath', 'lego', 'armo', 'heart', 'conf'].forEach(p => s.set(`dmg_${p}`, '0')); s.set('rise_dice', '2'); s.set('sheet_type', 'hunter'); await s.settle();
+
   // ── 몬스터 종족 · 마녀 사바트
   s.set('sheet_type', 'monster'); s.set('race', '모노비스트'); await s.settle();
   eq('monobeast', [s.get('mkind'), String(s.get('witch'))], ['mono', '0']);
@@ -238,7 +258,8 @@ const has = (name, s, sub) => { const ok = String(s).includes(sub); ok ? pass++ 
   eq('v1→2: other kind → 아이템 + [분류] in effect', [o.get(`${oi1}_kind`), o.get(`${oi1}_effect`)], ['아이템', '[무기] 대미지 +1']);
   eq('v1→2: 레어 → 레어아이템', o.get(`${oi2}_kind`), '레어아이템');
   eq('v1→2: 아이템 untouched', [o.get(`${oi3}_kind`), o.get(`${oi3}_effect`) || ''], ['아이템', '']);
-  eq('v1→2: version', String(o.get('sheet_version')), '2');
+  eq('v1→3: version', String(o.get('sheet_version')), '3');
+  eq('v1→3: items kept (no extra rows) · empty abilities get one row', [[...o.attrs.keys()].filter(k => /^repeating_items_.*_name$/.test(k)).length, [...o.attrs.keys()].filter(k => /^repeating_items_.*_row$/.test(k)).length, [...o.attrs.keys()].filter(k => /^repeating_abilities_.*_row$/.test(k)).length], [3, 0, 1]);
 
   const errs = s.log.filter(l => l[0] !== 'INFO');
   console.log(`\n${pass} passed, ${fail} failed`, errs.length ? errs : '');
