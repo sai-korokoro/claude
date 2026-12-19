@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.145.2
+// @version      1.146.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.145.2";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.146.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1007,8 +1007,8 @@ const aioDockBtn = (id, label, title, svg, onClick) => {
     return b;
 };
 const aioDockOff = id => { document.getElementById(id)?.remove(); FEAT.screenUI?.place(); };
-// 오른쪽 탭 옆에 붙은 것(서랍에 붙인 시트 · 주크박스 · 저널 서랍)의 왼쪽 끝 — 없으면 null. 단추줄 · 말하는 사람 고르기는 그 왼쪽에
-const aioDrawerEdge = () => FEAT.winMemory?.sheetEdge?.() ?? FEAT.jbDrawer?.leftEdge?.() ?? FEAT.jnDrawer?.leftEdge?.();
+// 오른쪽 탭 옆에 붙은 서랍(주크박스 · 저널)의 왼쪽 끝 — 없으면 null. 단추줄 · 말하는 사람 고르기는 그 왼쪽에
+const aioDrawerEdge = () => FEAT.jbDrawer?.leftEdge?.() ?? FEAT.jnDrawer?.leftEdge?.();
 // 떠 있는 작은 창 (로그 백업 · 맵 가져오기 · 맵 맞추기 · 맵 장면): 머리줄 = 제목 · mid · ✕ (끌기는 AIO_DRAG_HEADS) + 몸통 글
 const aioPopWin = (id, label, title, mid, body) => aioEl("div", { id, role: "dialog", "aria-label": label,
     html: `<div class="hd"><b>${title}</b>${mid}<button type="button" class="x aio-ib" aria-label="닫기">✕</button></div>${body}` });
@@ -1213,8 +1213,8 @@ const aioDockSeg = (modes, cur, onPick, side = "right") => {
     g.className = "aio-dock";
     g.setAttribute("role", "group");
     g.setAttribute("aria-label", "창 자리");
-    const TIP = { dock: "붙임 — 화면 가장자리에 붙이기", half: "½ — 붙이고 반 높이로", float: "떠 있기 — 떠 있는 창으로 (끌어서 옮기기)", drawer: "서랍 — 오른쪽 탭 옆에 위아래 가득 붙이기 (저널 · 주크박스 서랍처럼)" };
-    const ICON = { dock: side === "left" ? "◧" : "◨", half: "½", float: "❐", drawer: "▮" };
+    const TIP = { dock: "붙임 — 화면 가장자리에 붙이기", half: "½ — 붙이고 반 높이로", float: "떠 있기 — 떠 있는 창으로 (끌어서 옮기기)" };
+    const ICON = { dock: side === "left" ? "◧" : "◨", half: "½", float: "❐" };
     modes.forEach(([v, label]) => {
         const b = document.createElement("button");
         b.type = "button"; b.dataset.v = v; b.textContent = ICON[v] || label; b.title = TIP[v] || label;
@@ -7254,10 +7254,9 @@ const screenUI = (() => {
     const place = () => {
         const hb = document.getElementById("sidebarcontrol");
         if (!hb) return;
-        FEAT.winMemory?.reflow?.();          // 서랍에 붙인 시트를 먼저 (서랍 · 오른쪽 탭이 움직였을 수 있다)
         const r = hb.getBoundingClientRect(), side = document.getElementById("rightsidebar")?.getBoundingClientRect();
         const edge = aioDrawerEdge() ?? (side && side.width > 0 && side.left < innerWidth - 1 ? side.left : r.right);       // 대화 판(· 서랍) 안쪽을 덮지 않게
-        let y = r.bottom + 4;
+        let y = r.bottom + 4, col = edge;          // col: 단추줄 왼쪽 끝 (↕ 최대 시트가 피함)
         const els = btnVisible.screenui ? [document.getElementById("page-button"), document.getElementById("vm_zoom_buttons")] : [];
         els.push(document.getElementById("r20-mapshot"), document.getElementById("r20-bebtn"), document.getElementById("r20-snbtn"), document.getElementById("r20-mscnbtn"), document.getElementById("r20-qfbtn"));
         els.forEach(el => {
@@ -7267,10 +7266,11 @@ const screenUI = (() => {
             if (el.id === "vm_zoom_buttons") { set("width", "auto"); set("height", "auto"); }
             set("top", Math.round(y) + "px");
             set("right", Math.round(innerWidth - edge) + "px");
-            y += el.getBoundingClientRect().height + 4;
+            const b = el.getBoundingClientRect();
+            y += b.height + 4; col = Math.min(col, b.left);
         });
         FEAT.quickFind?.dockAt?.(y, edge);         // ▶ 로 붙인 빠른 찾기는 단추줄 바로 밑
-        FEAT.winMemory?.dockAt?.(y, edge);         // 시트 · 핸드아웃을 여는 자리도 같은 곳
+        FEAT.winMemory?.dockAt?.(y, edge, col);    // 시트 · 핸드아웃을 여는 자리도 같은 곳
         FEAT.edgeDock?.place?.(y, edge);           // 그 밑에 덱 · 매크로 (왼쪽 끝 모드)
         FEAT.quickJournal?.place?.();               // 열린 말하는 사람 고르기 창도 (주크박스 서랍을 열고 닫으면 자리가 바뀜)
     };
@@ -9825,6 +9825,7 @@ const quickFind = (() => {
             add("⛶", "일괄 편집기 최대화 · 이전 크기", "브라우저 안에서 꽉 채우기 / 최대화 전 자리 · 크기로", () => FEAT.bulkEditor.toggleMax());
         }
         if (btnVisible.winmem && FEAT.winMemory?.resetFront) add("↺", "시트 · 핸드아웃 창 원래 크기로", "맨 앞 창을 Roll20 기본 크기로 (다음에 열 때도)", () => FEAT.winMemory.resetFront());
+        if (btnVisible.winmem && FEAT.winMemory?.maxFront) add("↕", "캐릭터 시트 세로 최대 ↔ 원래", "맨 앞 시트를 화면 위 끝 ~ 아래 끝으로 (폭은 그대로) · 다시 하면 원래 크기", () => FEAT.winMemory.maxFront());
         // 화면 단추를 대신 누르는 명령 (v1.124.0 전수검사) — 단추가 화면에 있을 때만(기능이 켜져 있고 이 사람이 쓸 수 있을 때) 보인다
         const press = (sel, icon, label, sub) => { if (document.querySelector(sel)) add(icon, label, sub, () => document.querySelector(sel)?.click()); };
         press("#r20-maptray .scn", "🗺", "맵 장면", "이 페이지의 맵 · 토큰을 저장한 배치로 통째로 바꾸기");
@@ -10744,66 +10745,52 @@ const winMemory = (() => {
     // 시트 · 핸드아웃은 단추줄 바로 밑(빠른 찾기를 붙이는 자리)에서 열린다 — 여는 자리만 그곳, 열린 뒤엔 자유롭게 옮김 · 📌 로 기억한 자리가 먼저
     // 제목줄 [◨ 붙임 | ❐ 떠 있기] 로 창마다 고른다(기억 방식을 따름 · 떠 있기만 적어 둔다) · 폭은 크기를 바꾸면 시트 · 핸드아웃 따로 기억
     const OPEN = "r20_win_open";
-    // f: 떠 있기로 고른 것 · d: ▮ 서랍으로 고른 것(캐릭터 시트만) · w: 여는 폭(종류별) · b: Roll20 기본 크기
-    const op = (o => ({ f: o.f || {}, d: o.d || {}, w: o.w || {}, b: o.b || {}, v: o.v }))(aioPref.json(OPEN, {}));
+    // f: 떠 있기로 고른 것 · w: 여는 폭(종류별) · b: Roll20 기본 크기 (1.144 ~ 1.145 의 d: ▮ 서랍은 다음에 저장할 때 빠짐)
+    const op = (o => ({ f: o.f || {}, w: o.w || {}, b: o.b || {}, v: o.v }))(aioPref.json(OPEN, {}));
     const keepOp = () => aioPref.set(OPEN, JSON.stringify(op));
     // v1.115.2 전에는 제목줄 단추(Edit · Show to Players)를 누른 뒤 넓어진 폭도 '핸드아웃 여는 폭'으로 적혔다 → 한 번 지워 Roll20 폭으로
     if (!op.v) { delete op.w.handout; op.v = 2; keepOp(); }
     const dockable = f => f?.kind === "char" || f?.kind === "handout";
-    const sheetMode = f => f?.kind === "char" && op.d[keyOf(f)] ? "drawer" : op.f[keyOf(f)] ? "float" : "dock";
-    const opensDocked = f => dockable(f) && sheetMode(f) === "dock";
-    const inDrawer = f => dockable(f) && sheetMode(f) === "drawer";
-    // 즐겨찾기 바로가기로 연 시트는 자리 설정과 상관없이 서랍 (그 창이 닫힐 때까지 · 자리를 고르면 풀림)
-    let forceId = null;
-    const drawerOn = dlg => { const f = info(dlg); return f?.kind === "char" && (!!dlg.r20wmForceDrawer || inDrawer(f)); };
-    let dockY = null, dockEdge = null;
-    const dockAt = (y, edge) => { dockY = y; dockEdge = edge; };        // 화면 배치(screenUI)가 단추줄을 쌓을 때마다
+    const opensDocked = f => dockable(f) && !op.f[keyOf(f)];
+    // ↕ 세로 최대 (캐릭터 시트): 폭 · 가로 자리는 그대로, 화면 위 끝 ~ 아래 끝. 다시 누르면 누르기 전 크기 · 자리 (dlg.r20wmPre)
+    // '늘 최대 크기로 열기'(MAXK)면 열 때마다 — 끄면 Roll20 기본 크기. 서랍(1.144)과 달리 잠그지 않는다: 옮기거나 크기를 바꾸면 최대가 풀림
+    const MAXK = "r20_win_max";
+    const maxOpen = () => aioPref.get(MAXK) === "1";
+    const paintMax = dlg => { const b = dlg.querySelector(".r20wm-max"); if (b) b.setAttribute("aria-pressed", String(!!dlg.r20wmMax)); };
+    const setMax = (dlg, on) => {
+        if (on) {
+            if (!dlg.r20wmMax) dlg.r20wmPre = geom(dlg);
+            const w = dlg.offsetWidth;
+            let l = dlg.offsetLeft;
+            if (dockCol != null && l < dockEdge && l + w > dockCol) l = dockCol - 2 - w;       // 위 끝까지 올라가므로 단추줄과 겹치면 그 왼쪽에
+            put(dlg, { l, t: 0, w, h: innerHeight, full: true });
+        } else if (dlg.r20wmMax && dlg.r20wmPre) put(dlg, dlg.r20wmPre);
+        dlg.r20wmMax = on;
+        paintMax(dlg);
+    };
+    let dockY = null, dockEdge = null, dockCol = null;
+    const dockAt = (y, edge, col) => { dockY = y; dockEdge = edge; dockCol = col; };        // 화면 배치(screenUI)가 단추줄을 쌓을 때마다
     const dockGeom = (f, dlg) => {
         const b = document.getElementById("r20-qfbtn")?.getBoundingClientRect(), side = document.getElementById("rightsidebar")?.getBoundingClientRect();
         const y = dockY ?? (b ? b.bottom + 4 : 60), edge = dockEdge ?? (side?.width ? side.left : innerWidth), w = Math.min(op.w[f.kind] || dlg.offsetWidth, edge - 8);
         return { l: edge - w, t: y, w, h: innerHeight - y - 8 };
     };
-    // ▮ 서랍: 오른쪽 탭 위 끝 ~ 바닥, 열린 저널 · 주크박스 서랍(없으면 오른쪽 탭) 왼쪽 끝에 틈 없이
-    // 폭은 열 때마다 Roll20 기본 시트 폭 — 연 동안만 왼쪽 끝 ↔ 로 바꾼다 (dlg.r20wmDW · 사용자 12-18: '새로 열 때마다 고정 폭')
-    const drawerGeom = dlg => {
-        const s = document.getElementById("rightsidebar")?.getBoundingClientRect(), on = s && s.width > 0 && s.left < innerWidth - 1;
-        const right = FEAT.jbDrawer?.leftEdge?.() ?? FEAT.jnDrawer?.leftEdge?.() ?? (on ? s.left : innerWidth), top = on ? Math.max(0, s.top) : 0;
-        const w = Math.round(Math.max(320, Math.min(dlg.r20wmDW || op.b.char?.w || dlg.r20wmBase?.w || dlg.offsetWidth, right - 60)));
-        return { l: right - w, t: top, w, h: innerHeight - top, full: true };
-    };
-    // 화면 배치가 DOM 이 바뀔 때마다 부른다 → 목표 자리가 바뀔 때만 맞춤 (Roll20 창이 몇 px 어긋나도 매번 다시 쓰며 다투지 않게 · 접은 창은 그대로)
-    const reflow = () => document.querySelectorAll(".ui-dialog.r20wm-drawer").forEach(d => {
-        if (!content(d)?.getClientRects().length) return;
-        const g = drawerGeom(d), k = [g.l, g.t, g.w, g.h].join();
-        if (d.r20wmAt !== k) { d.r20wmAt = k; put(d, g); }
-    });
-    const sheetEdge = () => { const ls = [...document.querySelectorAll(".ui-dialog.r20wm-drawer")].filter(d => d.getClientRects().length).map(d => d.getBoundingClientRect().left); return ls.length ? Math.min(...ls) : null; };
-    // 서랍에 붙인 동안은 제목줄 · 모서리로 옮기거나 키우지 않는다 (Roll20 jQuery UI 창 옵션) — 폭은 왼쪽 끝 손잡이로
+    // Roll20 jQuery UI 창 옵션 (크기 등) — jQuery UI 창이 아니면 false
     const jqOpt = (dlg, o) => { const $ = window.jQuery, c = content(dlg); try { if ($ && c && ($(c).data("ui-dialog") || $(c).data("uiDialog"))) { $(c).dialog("option", o); return true; } } catch (e) { /* jQuery UI 창이 아님 */ } return false; };
-    const drawerLock = (dlg, on) => {
-        if (dlg.classList.contains("r20wm-drawer") === on) return;
-        dlg.classList.toggle("r20wm-drawer", on);
-        dlg.r20wmAt = "";
-        jqOpt(dlg, { draggable: !on, resizable: !on });
-        dlg.querySelector(":scope > .r20wm-grip")?.remove();
-        if (on) aioGrip(dlg.appendChild(aioEl("div", { class: "r20wm-grip", title: "끌어서 폭 조절 (이번에 연 동안만) · 두 번 누르면 기본 폭" })),
-            ev => { dlg.r20wmDW = Math.round(Math.max(320, dlg.offsetLeft + dlg.offsetWidth - ev.clientX)); put(dlg, drawerGeom(dlg)); }, () => FEAT.screenUI?.place(), () => { delete dlg.r20wmDW; FEAT.screenUI?.place(); });
-        setTimeout(() => FEAT.screenUI?.place(), 0);        // 단추줄 · 말하는 사람 고르기를 시트 왼쪽으로 (또는 되돌림)
-    };
     const save = (dlg, resized) => {        // 여는 폭은 크기를 바꿨을 때만 (옮기기만 했으면 그대로)
         const f = info(dlg);
-        if (!f || !dlg.getClientRects().length || dlg.classList.contains("aio-min") || inDrawer(f)) return;
+        if (!f || !dlg.getClientRects().length || dlg.classList.contains("aio-min")) return;
         if (mem[keyOf(f)]) { mem[keyOf(f)] = { g: geom(dlg) }; keep(); }
         else if (resized && opensDocked(f) && op.w[f.kind] !== dlg.offsetWidth) { op.w[f.kind] = Math.round(dlg.offsetWidth); keepOp(); }
     };
     // 기억한 자리 · 크기로: jQuery UI 창이면 그 옵션으로(안쪽 높이까지 같이 맞춰진다), 아니면 직접
     const apply = dlg => {
-        const f = info(dlg), dr = drawerOn(dlg), g = f && (dr ? drawerGeom(dlg) : mem[keyOf(f)]?.g || (opensDocked(f) ? dockGeom(f, dlg) : null));
+        const f = info(dlg), g = f && (mem[keyOf(f)]?.g || (opensDocked(f) ? dockGeom(f, dlg) : null));
         if (g) put(dlg, g);
-        if (dockable(f)) drawerLock(dlg, dr);
+        if (f?.kind === "char" && (dlg.r20wmMax || maxOpen())) setMax(dlg, true);
     };
     const put = (dlg, g) => {
-        const W = innerWidth, H = innerHeight, pad = g.full ? 0 : 8;      // 서랍은 틈 없이
+        const W = innerWidth, H = innerHeight, pad = g.full ? 0 : 8;      // ↕ 최대는 틈 없이
         const w = Math.min(g.w, W - pad), h = Math.min(g.h, H - pad);
         const l = Math.max(0, Math.min(g.l, W - w)), t = Math.max(0, Math.min(g.t, H - h));
         if ([dlg.offsetWidth - w, dlg.offsetHeight - h, dlg.offsetLeft - l, dlg.offsetTop - t].every(d => Math.abs(d) < 2)) return;      // 이미 그 자리 · 크기
@@ -10823,7 +10810,7 @@ const winMemory = (() => {
     const resetSize = dlg => {
         const f = info(dlg);
         if (!f || !dockable(f)) return;
-        if (inDrawer(f)) { delete dlg.r20wmDW; return FEAT.screenUI?.place(); }      // 서랍: 기본 폭으로
+        if (dlg.r20wmMax) setMax(dlg, false);         // ↕ 최대였으면 먼저 누르기 전 크기로
         const k = keyOf(f), before = { g: geom(dlg), w: op.w[f.kind], m: mem[k] };
         dlg.r20wmTouched = true;
         dlg.r20wmGuard?.disconnect();
@@ -10840,7 +10827,7 @@ const winMemory = (() => {
         } });
     };
     // ↺ 는 × 바로 왼쪽. 그 자리에 Roll20 단추(Edit · Show to Players 등)가 있으면 오른쪽 무리를 단추 하나만큼 왼쪽으로 민다 (모양만 · 누르는 자리도 같이)
-    const OURS = ".r20wm-rs, .r20wm-pin, .r20wm-fav, .r20wm-dock, .r20shot, .r20home, .ui-dialog-titlebar-close";
+    const OURS = ".r20wm-rs, .r20wm-pin, .r20wm-fav, .r20wm-dock, .r20wm-max, .r20shot, .r20home, .ui-dialog-titlebar-close";
     const placeRs = dlg => {
         const bar = dlg.querySelector(":scope > .ui-dialog-titlebar"), b = bar?.querySelector(".r20wm-rs");
         if (!b || !dlg.getClientRects().length) return;
@@ -10851,7 +10838,7 @@ const winMemory = (() => {
         b.style.right = right + "px";
         // 좁은 창이라 왼쪽의 📌 · 자리 단추와 겹치면 그 뒤에 나란히 (겹친 채 두면 📌 를 못 누른다)
         const mine = b.getBoundingClientRect(), hit = r => r.left < mine.right && r.right > mine.left && r.top < mine.bottom && r.bottom > mine.top;
-        if ([...bar.querySelectorAll(".r20wm-pin, .r20wm-fav, .r20wm-dock, .r20shot, .r20home")].some(el => el.getClientRects().length && hit(el.getBoundingClientRect()))) { b.classList.add("inline"); return; }
+        if ([...bar.querySelectorAll(".r20wm-pin, .r20wm-fav, .r20wm-dock, .r20wm-max, .r20shot, .r20home")].some(el => el.getClientRects().length && hit(el.getBoundingClientRect()))) { b.classList.add("inline"); return; }
         if (dlg.querySelector("[data-r20wm-shift]")) return;
         const me = { l: br.right - right - b.offsetWidth, r: br.right - right };
         const near = [...dlg.querySelectorAll("button, a, .btn, input[type=button], [role=button]")].filter(el => {
@@ -10876,8 +10863,7 @@ const winMemory = (() => {
     const opened = dlg => {
         if (!btnVisible.winmem) return;
         dlg.r20wmTouched = false;
-        delete dlg.r20wmDW;         // 서랍 폭은 새로 열 때마다 기본으로
-        dlg.r20wmForceDrawer = forceId != null && info(dlg)?.id === forceId;
+        dlg.r20wmMax = false;           // 다시 연 창은 설정대로 (apply)
         apply(dlg);
         // Roll20 이 자리 · 크기를 늦게 다시 잡는다(시트를 다시 열면 불러온 뒤 높이를 원래대로) → 2.5초 동안은 그 바뀜을 그리기 전에 되돌린다
         // (MutationObserver 는 화면을 그리기 전에 불린다 → 깜빡임 없음 · 그사이 손대면 그만)
@@ -10895,7 +10881,7 @@ const winMemory = (() => {
         b.classList.add("flash");
         setTimeout(() => { b.classList.remove("flash"); b.title = old; }, 1200);
     };
-    // ── 즐겨찾기 시트: 제목줄 ☆ → 채팅 입력칸 바로 위 바로가기 (방마다 · 이 브라우저) — 누르면 저널 탭 없이 ▮ 서랍 자리로, 열려 있고 맨 앞이면 닫기
+    // ── 즐겨찾기 시트: 제목줄 ☆ → 채팅 입력칸 바로 위 바로가기 (방마다 · 이 브라우저) — 누르면 저널 탭 없이 열기(크기는 설정대로), 열려 있고 맨 앞이면 닫기
     const FAV = () => "r20_sheet_fav_" + (window.campaign_id || "");
     const favs = () => aioPref.json(FAV(), []);
     const sheetDlg = id => [...document.querySelectorAll(".ui-dialog")].find(d => { const f = info(d); return f?.kind === "char" && f.id === id; });
@@ -10906,13 +10892,10 @@ const winMemory = (() => {
         const m = window.Campaign?.characters?.get?.(id), d = sheetDlg(id);
         if (!m) return;
         if (d && front(() => true) === d) return d.querySelector(".ui-dialog-titlebar-close")?.click();
-        forceId = id;
         aioOpenItem(m);
-        setTimeout(() => {          // 이미 열려 있던 창은 Roll20 이 다시 열지 않으므로 여기서 서랍으로 · 맨 앞으로
-            forceId = null;
+        setTimeout(() => {          // 이미 열려 있던 창(뒤에 가려진 것)은 맨 앞으로
             const d2 = sheetDlg(id);
             if (!d2?.getClientRects().length) return;
-            if (!d2.r20wmForceDrawer) { d2.r20wmForceDrawer = true; apply(d2); }
             try { window.jQuery?.(content(d2)).dialog("moveToTop"); } catch (e) { /* jQuery UI 창이 아님 */ }
             favRow();
         }, 60);
@@ -10922,7 +10905,7 @@ const winMemory = (() => {
         favMenu ??= document.body.appendChild(aioEl("div", { id: "r20-sfav-menu", class: "aio-menu", popover: "auto", role: "menu",
             onclick: e => { const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return; favMenu.hidePopover(); if (a === "open") favOpen(favMenu.dataset.id); else setFav(favMenu.dataset.id, false); } }));
         favMenu.dataset.id = id;
-        favMenu.innerHTML = `<div class="aio-cap">${escAttr(window.Campaign?.characters?.get?.(id)?.get("name") || "")}</div><button type="button" class="aio-mi" role="menuitem" data-a="open">열기 (서랍)</button>`
+        favMenu.innerHTML = `<div class="aio-cap">${escAttr(window.Campaign?.characters?.get?.(id)?.get("name") || "")}</div><button type="button" class="aio-mi" role="menuitem" data-a="open">열기</button>`
             + '<div class="sep" role="separator"></div><button type="button" class="aio-mi" role="menuitem" data-a="del">☆ 즐겨찾기에서 빼기</button>';
         favMenu.showPopover();
         Object.assign(favMenu.style, { left: Math.max(4, Math.min(x, innerWidth - favMenu.offsetWidth - 4)) + "px", top: Math.max(4, Math.min(y, innerHeight - favMenu.offsetHeight - 4)) + "px" });
@@ -10942,7 +10925,7 @@ const winMemory = (() => {
         const L = F.map(id => [id, C.get(id)]).filter(([, m]) => m);
         row.hidden = !L.length;
         const html = L.map(([id, m]) => { const nm = m.get("name") || "(이름 없음)", d = sheetDlg(id), on = !!d?.getClientRects().length;
-            return `<button type="button" class="aio-chip" draggable="true" data-fav="${escAttr(id)}" aria-pressed="${on}" title="${escAttr(nm)} — 시트를 서랍 자리로 ${on ? "(열림 · 맨 앞이면 닫기)" : "열기"} · 오른쪽 클릭: 메뉴 · 끌어서 차례">${(src => src ? `<img class="aio-th xs face" src="${escAttr(src)}" alt="" draggable="false">` : "")(aioFaceSrc(id))}<span>${escAttr(nm)}</span></button>`; }).join("");
+            return `<button type="button" class="aio-chip" draggable="true" data-fav="${escAttr(id)}" aria-pressed="${on}" title="${escAttr(nm)} — 시트 ${on ? "열림 (맨 앞이면 닫기)" : "열기"} · 오른쪽 클릭: 메뉴 · 끌어서 차례">${(src => src ? `<img class="aio-th xs face" src="${escAttr(src)}" alt="" draggable="false">` : "")(aioFaceSrc(id))}<span>${escAttr(nm)}</span></button>`; }).join("");
         if (row.r20h !== html) { row.innerHTML = html; row.r20h = html; }        // 창이 바뀔 때마다 불리므로 바뀐 때만 다시 그림
         document.querySelectorAll(".ui-dialog .r20wm-fav").forEach(b => { const on = F.includes(info(b.closest(".ui-dialog"))?.id);
             b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
@@ -10984,31 +10967,25 @@ const winMemory = (() => {
                 const after = bar.querySelector(".r20shot") || bar.querySelector(".ui-dialog-title");
                 after ? after.after(b) : bar.prepend(b);
                 paint(b, dlg);
-                if (info(dlg).kind === "char") b.before(aioEl("button", { type: "button", class: "r20wm-fav aio-ib g-md", "aria-label": "즐겨찾기", title: "즐겨찾기 — 채팅 입력칸 위 바로가기 (누르면 서랍 자리로)",
+                if (info(dlg).kind === "char") b.before(aioEl("button", { type: "button", class: "r20wm-fav aio-ib g-md", "aria-label": "즐겨찾기", title: "즐겨찾기 — 채팅 입력칸 위 바로가기 (누르면 저널 탭 없이 열기)",
                     onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); const f = info(dlg); if (f) setFav(f.id, !favs().includes(f.id)); }, "aria-pressed": "false" }, "☆"));      // mousedown: 창 끌기 시작 막기 · ★ 는 favRow 가 칠함
                 if (dockable(info(dlg))) {
-                    const f0 = info(dlg);
-                    const sg = aioDockSeg([["dock", "붙임"], ...(f0.kind === "char" ? [["drawer", "서랍"]] : []), ["float", "떠 있기"]], drawerOn(dlg) ? "drawer" : sheetMode(f0), v => {
+                    const sg = aioDockSeg([["dock", "붙임"], ["float", "떠 있기"]], opensDocked(info(dlg)) ? "dock" : "float", v => {
                         const f = info(dlg);
                         if (!f) return;
-                        const k = keyOf(f);
-                        delete dlg.r20wmForceDrawer;
-                        delete op.f[k]; delete op.d[k];
-                        if (v === "float") op.f[k] = 1; else if (v === "drawer") op.d[k] = 1;
+                        if (v === "dock") delete op.f[keyOf(f)]; else op.f[keyOf(f)] = 1;
                         keepOp();
-                        // 종류별 기억이면 다른 열린 시트도 같이 바뀐다 — 서랍에 들고 나는 것만 다시 맞춤 (붙임 · 떠 있기는 여는 자리만이라 그대로)
-                        document.querySelectorAll(".ui-dialog .r20wm-dock").forEach(x => {
-                            const d = x.closest(".ui-dialog"), f2 = info(d);
-                            if (!f2) return;
-                            x.set(drawerOn(d) ? "drawer" : sheetMode(f2));
-                            if (d === dlg ? v !== "float" : d.classList.contains("r20wm-drawer") !== drawerOn(d)) apply(d); else drawerLock(d, drawerOn(d));
-                        });
+                        if (v === "dock") apply(dlg);
+                        document.querySelectorAll(".ui-dialog .r20wm-dock").forEach(x => { const f2 = info(x.closest(".ui-dialog")); if (f2) x.set(opensDocked(f2) ? "dock" : "float"); });
                     });
                     sg.classList.add("r20wm-dock");
                     sg.querySelector('[data-v="dock"]').title = "붙임 — 단추줄 바로 밑에서 열기 (열린 뒤엔 자유롭게 옮김)";
                     sg.querySelector('[data-v="float"]').title = "떠 있기 — Roll20 이 정한 자리에서 열기";
                     sg.addEventListener("mousedown", e => e.stopPropagation());        // 창 끌기 시작 막기
                     b.after(sg);
+                    if (info(dlg).kind === "char") sg.after(aioEl("button", { type: "button", class: "r20wm-max aio-ib g-md", "aria-label": "세로 최대", "aria-pressed": String(!!dlg.r20wmMax),
+                        title: "세로 최대 — 화면 위 끝 ~ 아래 끝 (폭 · 가로 자리는 그대로) · 다시 누르면 원래 크기 · 늘 최대로 열기는 올인원 설정 › 창 자리 · 크기 기억",
+                        onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); dlg.r20wmTouched = true; setMax(dlg, !dlg.r20wmMax); } }, "↕"));      // mousedown: 창 끌기 시작 막기
                     const rs = document.createElement("button");
                     rs.type = "button";
                     rs.className = "r20wm-rs aio-ib g-xl";
@@ -11044,7 +11021,7 @@ const winMemory = (() => {
         const $ = window.jQuery;
         if (bound || !$) return;
         bound = true;
-        $(document).on("dialogdragstop.r20wm dialogresizestop.r20wm", e => { const d = e.target.closest?.(".ui-dialog"); if (d?.querySelector(".r20wm-pin")) setTimeout(() => { save(d, e.type === "dialogresizestop"); if (e.type === "dialogresizestop") placeRs(d); }, 0); });
+        $(document).on("dialogdragstop.r20wm dialogresizestop.r20wm", e => { const d = e.target.closest?.(".ui-dialog"); if (d?.querySelector(".r20wm-pin")) setTimeout(() => { if (d.r20wmMax) { d.r20wmMax = false; paintMax(d); } save(d, e.type === "dialogresizestop"); if (e.type === "dialogresizestop") placeRs(d); }, 0); });      // 옮기거나 키우면 ↕ 최대는 풀림
         // 창이 열리는 그 순간(그리기 전)에 자리를 잡는다 — 새 창 · 닫았던 창을 다시 여는 경우 모두 (본체 감시는 늦어서 원래 자리가 한 번 보였다)
         $(document).on("dialogopen.r20wm", e => {
             const d = e.target.closest?.(".ui-dialog");
@@ -11057,8 +11034,9 @@ const winMemory = (() => {
             if (btnVisible.winmem && info(d)) { d.r20wmSeen = true; opened(d); } else d.r20wmSeen = false;
             setTimeout(inject, 0);          // 📌 · ◨ 단추
         });
-        // 서랍에 붙인 시트를 닫으면 단추줄을 제자리로 (오른쪽 탭 폭은 화면 배치가 지켜보며 reflow 를 부른다)
-        $(document).on("dialogclose.r20wm", e => { if (e.target.closest?.(".ui-dialog")?.classList.contains("r20wm-drawer")) setTimeout(() => FEAT.screenUI?.place(), 0); setTimeout(favRow, 0); });
+        $(document).on("dialogclose.r20wm", () => setTimeout(favRow, 0));      // 바로가기 칩의 '열림' 표시
+        // 브라우저 창 높이가 바뀌면 ↕ 최대인 시트도 따라감
+        addEventListener("resize", () => btnVisible.winmem && document.querySelectorAll(".ui-dialog").forEach(d => d.r20wmMax && d.getClientRects().length && setMax(d, true)));
     };
     bindJq();
     // ── 제목줄을 두 번 누르면 접기(제목줄만 남김) · 다시 두 번 누르면 펴기 ──
@@ -11077,10 +11055,10 @@ const winMemory = (() => {
     const setMode = m => { mode = m === "kind" ? "kind" : "item"; aioPref.set(MODE, mode); paintAll(); };
     // 설정 창 줄: 기억 방식 (항목마다 · 종류별 하나)
     const modeRow = () => aioSegRow("기억 방식", "항목마다: 캐릭터 · 핸드아웃마다 따로 · 종류별 하나: 시트는 시트끼리, 핸드아웃은 핸드아웃끼리 같은 자리 (덱 선택창 등 그 밖의 창은 늘 창 제목마다)", [["item", "항목마다"], ["kind", "종류별 하나"]], () => mode, setMode);
+    const maxRow = () => aioSegRow("캐릭터 시트 여는 크기", "↕ 세로 최대: 열 때마다 화면 위 끝 ~ 아래 끝 (폭은 Roll20 기본) · 제목줄 ↕ 로 그때그때 바꿀 수도 있어요", [["base", "Roll20 기본"], ["max", "↕ 세로 최대"]], () => maxOpen() ? "max" : "base", v => aioPref.set(MAXK, v === "max" ? "1" : "0"));
     const setEnabled = on => {
         if (on) { bindJq(); inject(); return; }
-        document.querySelectorAll(".ui-dialog.r20wm-drawer").forEach(d => drawerLock(d, false));
-        document.querySelectorAll(".r20wm-pin, .r20wm-fav, .r20wm-dock, .r20wm-rs, #r20-sfav").forEach(b => b.remove());
+        document.querySelectorAll(".r20wm-pin, .r20wm-fav, .r20wm-dock, .r20wm-max, .r20wm-rs, #r20-sfav").forEach(b => b.remove());
         document.querySelectorAll("[data-r20wm-shift]").forEach(el => { el.style.translate = ""; delete el.dataset.r20wmShift; });
     };
     // 빠른 찾기 명령: 맨 앞에 열린 시트 · 핸드아웃 창을 원래 크기로
@@ -11089,7 +11067,14 @@ const winMemory = (() => {
         if (!d) return aioToast("열린 캐릭터 시트 · 핸드아웃 창이 없어요", { kind: "info" });
         resetSize(d);
     };
-    return { inject, setEnabled, modeRow, info, dockAt, reflow, sheetEdge, resetSize, resetFront, watch: ".ui-dialog" };
+    // 빠른 찾기 명령: 맨 앞 캐릭터 시트 ↕ 세로 최대 ↔ 원래
+    const maxFront = () => {
+        const d = front(x => info(x)?.kind === "char");
+        if (!d) return aioToast("열린 캐릭터 시트가 없어요", { kind: "info" });
+        d.r20wmTouched = true;
+        setMax(d, !d.r20wmMax);
+    };
+    return { inject, setEnabled, modeRow, maxRow, info, dockAt, resetSize, resetFront, maxFront, watch: ".ui-dialog" };
 })();
 
 addCss(`
@@ -11208,7 +11193,7 @@ addCss(`
             &:hover .r20wm-pin.other:not(.on) { opacity:.4; }
             & .r20wm-pin.on { filter:none; opacity:1; }
             & .r20wm-pin.flash { animation:r20wm-flash 0.4s ease-in-out 3 alternate; }
-            & .r20wm-dock { float:left; margin:10px 0 0 2px; }
+            & :is(.r20wm-dock, .r20wm-max) { float:left; margin:10px 0 0 2px; }
             & .r20wm-rs { position:absolute; top:50%; z-index:1; margin:-11px 0 0; text-shadow:none; }
             & .r20wm-rs.inline { position:static; float:left; margin:10px 0 0 2px; }
         }
@@ -11219,8 +11204,6 @@ addCss(`
         #r20-sfav .aio-chip { max-width:140px; }
         #r20-sfav .aio-chip > span { overflow:hidden; text-overflow:ellipsis; }
         #r20-sfav-menu { position:fixed; inset:auto; margin:0; }
-        /* ▮ 서랍에 붙인 시트: 왼쪽 끝 폭 손잡이 (보이지 않는 6px · 커서만) */
-        .ui-dialog > .r20wm-grip { position:absolute; top:0; bottom:0; left:-3px; width:6px; z-index:5; cursor:ew-resize; }
         @keyframes r20wm-flash { to { transform:scale(1.25); } }
         @keyframes r20sn-in { from { transform:translateX(-100%); } }
         /* 제목줄 두 번 누르면 접기 (올인원 창 · Roll20 창) */
@@ -11299,7 +11282,7 @@ addBundle({ place: "main", order: 3.1, group: "play", label: "빠른 찾기 (Ctr
     extra: row => { row.querySelector(".cs-text").after(quickFind.openButton()); } });
 addBundle({ place: "main", order: 3.2, group: "view", label: "창 자리 · 크기 기억 · 접기", sub: "캐릭터 시트 · 핸드아웃은 단추줄 바로 밑에서 열림(제목줄 ◨ 붙임 / ❐ 떠 있기 · 열린 뒤엔 자유롭게 옮김 · 크기를 바꾸면 폭 기억) · 저널 탭에서 맨 앞에 열려 있는 시트 · 핸드아웃, 모음 탭의 매크로 · 덱 · 굴림표 제목을 다시 누르면 닫기 · 캐릭터 시트 · 핸드아웃 · 덱 선택창 등 Roll20 창 제목줄의 📌 를 켠 창만 (시트 · 핸드아웃 말고는 제목줄에 마우스를 올리면 📌) · 화면 밖이면 안으로 당겨 열어요 · 📌 길게 누르면 기본 자리로 · 올인원 창과 Roll20 창은 제목줄을 두 번 누르면 접기",
     members: [["winmem", "winMemory"]],
-    extra: () => [winMemory.modeRow()] });
+    extra: () => [winMemory.modeRow(), winMemory.maxRow()] });
 
 // ───────── 시나리오 내비게이터 (📖): 저널 폴더 하나 = 시나리오, 그 안의 핸드아웃 = 장 — 옆에 띄워 보며 길 찾기 ─────────
 // 이름이 ▶ 로 시작하는 핸드아웃을 맨 앞에 · [따로] 한 장씩 / [이어서] 모두 이어 보기 (기억)

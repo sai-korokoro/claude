@@ -1,4 +1,5 @@
-// v1.145.0 즐겨찾는 시트: 시트 제목줄 ☆ → 채팅 입력칸 맨 위 바로가기 · 누르면 저널 탭 없이 ▮ 서랍 자리로 (자리 설정과 상관없이) · 열려 있고 맨 앞이면 닫기
+// v1.145.0 즐겨찾는 시트: 시트 제목줄 ☆ → 채팅 입력칸 맨 위 바로가기 · 누르면 저널 탭 없이 열기 · 열려 있고 맨 앞이면 닫기
+// v1.146.0 서랍을 걷음 → 바로가기로 열어도 시트 자리 · 크기 설정대로 (늘 세로 최대면 ↕)
 // 열린 시트의 바로가기는 눌린 모양 · 오른쪽 클릭 메뉴(열기 · 빼기) · 끌어서 차례 · 즐겨찾기가 없으면 줄이 안 보임
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
@@ -35,7 +36,7 @@ const SHOT = process.env.SHOT;
   const chips = () => p.$$eval('#r20-sfav .aio-chip', cs => cs.map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '') + (c.querySelector('img') ? '🖼' : '')));
   const rowShown = () => p.$eval('#r20-sfav', r => r.getClientRects().length > 0 && !r.hidden);
   const chip = n => `#r20-sfav .aio-chip:has(span:text-is("${n}"))`;
-  const S = await p.evaluate(() => Math.round(document.getElementById('rightsidebar').getBoundingClientRect().left)), H = await p.evaluate(() => innerHeight);
+  const H = await p.evaluate(() => innerHeight);
 
   ok('no favorites → no row', await p.$$eval('#r20-sfav', x => x.length), 0);
   await p.evaluate(() => __open('c1', '리버트')); await W(500);
@@ -44,13 +45,18 @@ const SHOT = process.env.SHOT;
   ok('☆ → ★ · shortcut first in the input box (open = pressed · face)', [await p.$eval(dlg('리버트') + ' .r20wm-fav', b => b.textContent), await rowShown(), await p.$eval('#textchat-input', b => b.firstElementChild.id), await chips()], ['★', true, 'r20-sfav', ['리버트*🖼']]);
   ok('saved per room', await p.evaluate(() => localStorage.getItem('r20_sheet_fav_77')), '["c1"]');
   const docked = await g('리버트');
-  ok('opened from the journal → its own spot (◨ under the buttons, not the drawer)', docked[1] > 0 && docked[3] < H, true);
-  // 맨 앞에 열려 있으면 누르면 닫힘 · 다시 누르면 서랍 자리로
+  ok('opened from the journal → its own spot (◨ under the buttons)', docked[1] > 0 && docked[3] < H, true);
+  // 맨 앞에 열려 있으면 누르면 닫힘 · 다시 누르면 같은 자리로 (늘 세로 최대면 ↕)
   await p.click(chip('리버트')); await W(300);
   ok('click while open & front → closed', [await p.$$eval(dlg('리버트'), x => x.length), await chips()], [0, ['리버트🖼']]);
   await p.click(chip('리버트')); await W(400);
-  ok('click → opens in the drawer spot (Roll20 default width)', await g('리버트'), [S - (docked[2] - docked[0]), 0, S, H]);
-  ok('drawer seg pressed · chip pressed', [await p.$eval(dlg('리버트') + ' .r20wm-dock [aria-pressed="true"]', x => x.dataset.v), await chips()], ['drawer', ['리버트*🖼']]);
+  ok('click → opens at its own spot · chip pressed', [await g('리버트'), await chips()], [docked, ['리버트*🖼']]);
+  await p.click(chip('리버트')); await W(300);
+  await p.evaluate(() => localStorage.setItem('r20_win_max', '1'));
+  await p.click(chip('리버트')); await W(500);
+  const mg = await g('리버트');
+  ok('setting: always ↕ → shortcut opens top to bottom (same width)', [mg[1], mg[3], mg[2] - mg[0], await p.$eval(dlg('리버트') + ' .r20wm-max', b => b.getAttribute('aria-pressed'))], [0, H, docked[2] - docked[0], 'true']);
+  await p.evaluate(() => localStorage.setItem('r20_win_max', '0'));
   if (SHOT) await p.screenshot({ path: SHOT + '-sfav.png' });
   // 둘째 즐겨찾기 · 끌어서 차례 · 오른쪽 클릭 메뉴로 빼기
   await p.evaluate(() => __open('c2', '키어런')); await W(500);
@@ -59,7 +65,7 @@ const SHOT = process.env.SHOT;
   await p.dragAndDrop(chip('키어런'), chip('리버트')); await W();
   ok('drag → order', [await chips(), await p.evaluate(() => localStorage.getItem('r20_sheet_fav_77'))], [['키어런*', '리버트*🖼'], '["c2","c1"]']);
   await p.click(chip('리버트'), { button: 'right' }); await W();
-  ok('right-click menu', await p.$$eval('#r20-sfav-menu:popover-open > *', xs => xs.map(x => x.matches('.sep') ? '-' : x.textContent)), ['리버트', '열기 (서랍)', '-', '☆ 즐겨찾기에서 빼기']);
+  ok('right-click menu', await p.$$eval('#r20-sfav-menu:popover-open > *', xs => xs.map(x => x.matches('.sep') ? '-' : x.textContent)), ['리버트', '열기', '-', '☆ 즐겨찾기에서 빼기']);
   await p.click('#r20-sfav-menu .aio-mi[data-a="del"]'); await W();
   ok('removed → chip gone · ☆ on its sheet', [await chips(), await p.$eval(dlg('리버트') + ' .r20wm-fav', b => b.textContent)], [['키어런*'], '☆']);
   console.log(`pass ${pass} · fail ${fail}`);
