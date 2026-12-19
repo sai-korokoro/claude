@@ -173,6 +173,7 @@
 .bm .repcontrol button.repcontrol_add{background-image:url("https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Blood%20Moon%20%28Korean%29/images/add.png")}
 .bm .repcontainer.editmode~.repcontrol button.repcontrol_edit{background-color:var(--accent);background-image:url("https://raw.githubusercontent.com/Roll20/roll20-character-sheets/master/Blood%20Moon%20%28Korean%29/images/done.png")}
 .bm .repcontrol button:hover{opacity:.8}
+.bm .full[value="1"]~.repcontrol .repcontrol_add{display:none}  /* items: at most 6 rows (worker sets attr_items_full) */
 .bm .adds{display:flex;gap:14px;margin-top:4px;padding:0 12px}
 .bm .adds button{font-size:11px;font-weight:700;color:var(--sub)}
 .bm .adds button:hover{color:var(--accent)}

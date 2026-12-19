@@ -15,6 +15,13 @@ const has = (name, s, sub) => { const ok = String(s).includes(sub); ok ? pass++ 
   eq('new sheet: durability', s.get('durability'), '—');
   s.open(); await s.settle();
   eq('reopen: still 3 item rows', [...s.attrs.keys()].filter(k => /^repeating_items_.*_row$/.test(k)).length, 3);
+  // 아이템 최대 6칸: 6칸이면 +Add 숨김 표시
+  eq('3 items → +Add shown', String(s.get('items_full')), '0');
+  for (const id of ['-x4', '-x5', '-x6']) s.set(`repeating_items_${id}_name`, '부적');
+  await s.settle();
+  eq('6 items → +Add hidden', String(s.get('items_full')), '1');
+  s.remove('repeating_items_-x6'); await s.settle();
+  eq('remove one → +Add back', String(s.get('items_full')), '0');
 
   // ── 목표치
   s.set('sk_arm4', '1'); await s.settle();

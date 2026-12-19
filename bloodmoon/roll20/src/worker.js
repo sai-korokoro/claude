@@ -142,6 +142,9 @@ on('sheet:opened', () => getAttrs(['sheet_version'], v => {
   });
 }));
 
+// 아이템은 최대 6칸 — 6칸이 차면 +Add 를 숨긴다 (Roll20 은 빈 줄을 저장하지 않으므로 값을 적은 줄로 셈 · 예전에 더 적어 둔 줄은 그대로)
+on('change:repeating_items remove:repeating_items sheet:opened', () => getSectionIDs('items', ids => setAttrs({ items_full: ids.length >= 6 ? 1 : 0 }, { silent: true })));
+
 // 몬스터 종족 → 행동력 줄 단추 갈래(모노비스트 학살 · 뱀파이어/흡혈귀/마녀 접촉, 모르면 둘 다), 마녀면 방어력 줄에 사바트 칸
 on('change:race change:sheet_type sheet:opened', () => getAttrs(['race', 'sheet_type'], v => {
   const r = v.race || '';
