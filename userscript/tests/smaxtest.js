@@ -1,5 +1,5 @@
-// v1.146.0 캐릭터 시트 ↕ 세로 최대 (▮ 서랍을 걷고): 제목줄 [◨ 붙임 | ❐ 떠 있기] ↕ — 누르면 화면 위 끝 ~ 아래 끝(폭 · 가로 자리 그대로), 다시 누르면 원래
-// 옮기거나 키우면 최대가 풀림 · 설정 '캐릭터 시트 여는 크기'(r20_win_max) = 세로 최대면 열 때마다 · 끄면 Roll20 기본 · 브라우저 높이를 따라감 · 핸드아웃은 그대로
+// v1.147.0 캐릭터 시트 ↕ 세로 최대 고정: 제목줄 [◨ 붙임 | ❐ 떠 있기] ↕ — 켜면(r20_win_max) 열린 시트 · 앞으로 여는 시트 모두 화면 위 끝 ~ 아래 끝(폭 · 가로 자리 그대로),
+// 끄면 Roll20 기본 크기 · ◨ 는 자리만 · 옮기면 그 창만 풀림 · 브라우저 높이를 따라감 · 시트엔 ↺ 없음 · 핸드아웃은 그대로
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 const SHOT = process.env.SHOT;
@@ -40,12 +40,14 @@ const SHOT = process.env.SHOT;
   const H = await p.evaluate(() => innerHeight);
   const g0 = await g('리버트'), w0 = g0[2] - g0[0];
   const mx = t => p.$eval(dlg(t), d => d.querySelector('.r20wm-max')?.getAttribute('aria-pressed') ?? 'none');
+  const pref = () => p.evaluate(() => localStorage.getItem('r20_win_max'));
   // 단추줄 왼쪽 끝 — 위 끝까지 올라간 시트는 단추줄과 겹치지 않게 그 왼쪽 (2px 틈)
   const col = await p.evaluate(() => Math.round(Math.min(...[...document.querySelectorAll('#r20-mapshot, #r20-bebtn, #r20-snbtn, #r20-mscnbtn, #r20-qfbtn')].filter(e => !e.hidden && e.getClientRects().length).map(e => e.getBoundingClientRect().left))));
   const M = h => [col - 2 - w0, 0, col - 2, h];
-  ok('char seg: no ▮ · ↕ next to it', [await seg('리버트'), await mx('리버트')], ['◨✓ ❐', 'false']);
+  ok('char: seg · ↕ off · no ↺ · ◨ opens at the Roll20 size (not down to the bottom)', [await seg('리버트'), await mx('리버트'), !!(await p.$(dlg('리버트') + ' .r20wm-rs')), g0[3] - g0[1]], ['◨✓ ❐', 'false', false, 320]);
+  ok('settings row gone (↕ is the only switch)', us.includes('캐릭터 시트 여는 크기'), false);
   await p.click(dlg('리버트') + ' .r20wm-max'); await W(300);
-  ok('↕ → top to bottom, same width, left of the button row', [await g('리버트'), await mx('리버트')], [M(H), 'true']);
+  ok('↕ on → top to bottom, same width, left of the button row · saved', [await g('리버트'), await mx('리버트'), await pref()], [M(H), 'true', '1']);
   if (SHOT) await p.screenshot({ path: SHOT + '-max.png' });
   // 렉 방지: Roll20 창이 목표 크기에 못 맞아도(여기선 max-height) 화면이 바뀔 때마다 창 크기를 다시 쓰지 않는다
   await p.addStyleTag({ content: '.ui-dialog { max-height: 700px; }' });
@@ -54,34 +56,31 @@ const SHOT = process.env.SHOT;
   ok('DOM changes → no repeated resizing', await p.evaluate(() => __opt), 0);
   await p.addStyleTag({ content: '.ui-dialog { max-height: none; }' });
   await p.click(dlg('리버트') + ' .r20wm-max'); await W(300);
-  ok('↕ again → back to the size before', [await g('리버트'), await mx('리버트')], [g0, 'false']);
+  ok('↕ off → back to the size before · saved', [await g('리버트'), await mx('리버트'), await pref()], [g0, 'false', '0']);
   // 브라우저 높이를 따라감
   await p.click(dlg('리버트') + ' .r20wm-max'); await W(200);
   await p.setViewportSize({ width: 1366, height: 700 }); await W(300);
   ok('window resize → still top to bottom', await g('리버트'), M(700));
   await p.setViewportSize({ width: 1366, height: 768 }); await W(300);
-  // 제목줄로 옮기면 최대가 풀림 (잠그지 않음)
+  // 제목줄로 옮기면 그 창만 풀림 · 고정은 그대로
   await titleDrag('리버트');
-  ok('drag moves it · ↕ released', [(await g('리버트'))[0] < g0[0], await mx('리버트')], [true, 'false']);
-  // 설정: 늘 세로 최대로 열기
+  ok('drag moves it · ↕ stays on', [(await g('리버트'))[0] < g0[0], await mx('리버트'), await pref()], [true, 'true', '1']);
+  // 고정이 켜져 있으면 다음에 여는 시트도
   await p.click(dlg('리버트') + ' .ui-dialog-titlebar-close'); await W(200);
-  await p.evaluate(() => localStorage.setItem('r20_win_max', '1'));
   await p.evaluate(() => __open('char', 'c2', '키어런')); await W(700);
   const k = await g('키어런');
-  ok('setting on → opens top to bottom at the Roll20 width', [k[1], k[3], k[2] - k[0], await mx('키어런')], [0, H, w0, 'true']);
-  await p.click(dlg('키어런') + ' .r20wm-max'); await W(300);
-  ok('↕ on an auto-max sheet → Roll20 size', [(await g('키어런'))[3] - (await g('키어런'))[1] < H - 20, await mx('키어런')], [true, 'false']);
-  await p.click(dlg('키어런') + ' .ui-dialog-titlebar-close'); await W(200);
-  await p.evaluate(() => localStorage.setItem('r20_win_max', '0'));
+  ok('↕ on → next sheet opens top to bottom at the Roll20 width', [k[1], k[3], k[2] - k[0], await mx('키어런')], [0, H, w0, 'true']);
   await p.evaluate(() => __open('char', 'c1', '리버트')); await W(700);
-  ok('setting off → Roll20 size', [(await g('리버트'))[1] > 0, await mx('리버트')], [true, 'false']);
-  // ↺ 원래 크기는 최대도 풂
-  await p.click(dlg('리버트') + ' .r20wm-max'); await W(300);
-  await p.click(dlg('리버트') + ' .r20wm-rs'); await W(300);
-  ok('↺ → not max any more', [await mx('리버트'), (await g('리버트'))[3] - (await g('리버트'))[1] < H - 20], ['false', true]);
-  // 핸드아웃: ↕ 없음 · 자리 고르기 그대로
+  ok('two sheets open → both top to bottom', [(await g('리버트'))[1], (await g('리버트'))[3], (await g('키어런'))[3]], [0, H, H]);
+  await p.$eval(dlg('키어런') + ' .r20wm-max', b => b.click()); await W(300);      // 두 창이 같은 자리라 뒤 창 단추는 직접
+  ok('↕ off on one sheet → every open sheet back to the Roll20 size', [(await g('키어런'))[3] - (await g('키어런'))[1], (await g('리버트'))[3] - (await g('리버트'))[1], await mx('리버트'), await mx('키어런')], [320, 320, 'false', 'false']);
+  await p.click(dlg('리버트') + ' .ui-dialog-titlebar-close'); await W(200);
+  await p.click(dlg('키어런') + ' .ui-dialog-titlebar-close'); await W(200);
+  await p.evaluate(() => __open('char', 'c1', '리버트')); await W(700);
+  ok('↕ off → reopens at the Roll20 size in the ◨ spot', [await g('리버트'), await mx('리버트')], [g0, 'false']);
+  // 핸드아웃: ↕ 없음 · ↺ 있음 · 자리 고르기 그대로
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await W(500);
-  ok('handout: seg unchanged · no ↕', [await seg('마녀의 편지'), await mx('마녀의 편지')], ['◨✓ ❐', 'none']);
+  ok('handout: seg unchanged · no ↕ · ↺ kept', [await seg('마녀의 편지'), await mx('마녀의 편지'), !!(await p.$(dlg('마녀의 편지') + ' .r20wm-rs'))], ['◨✓ ❐', 'none', true]);
   console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();
 })();

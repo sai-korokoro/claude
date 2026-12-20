@@ -50,7 +50,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await p.evaluate(() => { const $c = $('.characterdialog[data-characterid="c1"]'); $c.dialog('option', 'width', 560); $c.closest('.ui-dialog').trigger('dialogresizestop'); $c.trigger('dialogresizestop'); }); await p.waitForTimeout(100);
   console.log('폭 기억:', await p.evaluate(() => localStorage.getItem('r20_win_open')));
   await close('리버트'); await p.evaluate(() => __open('char', 'c2', '키어런')); await p.waitForTimeout(500);
-  console.log('다른 시트 열기 → 그 폭으로:', await g('키어런'));
+  console.log('다른 시트 열기 → Roll20 폭 그대로 (v1.147: 시트는 폭 기억 안 함):', await g('키어런'));
   // ❐ 떠 있기 → 다음엔 Roll20 자리 · ◨ 붙임 → 바로 그 자리로
   await front('마녀의 편지'); await p.click(dlg('마녀의 편지') + ' .r20wm-dock [data-v="float"]'); await close('마녀의 편지');
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await p.waitForTimeout(500);

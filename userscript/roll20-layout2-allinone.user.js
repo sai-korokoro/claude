@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.146.0
+// @version      1.147.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -22,7 +22,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.146.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.147.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 26 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(26 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -9824,8 +9824,8 @@ const quickFind = (() => {
             add("📄", "템플릿으로 핸드아웃 여러 장", "템플릿 핸드아웃을 표의 줄마다 채워 만들기 — 일괄 편집기 저널", () => FEAT.bulkEditor.stamp());
             add("⛶", "일괄 편집기 최대화 · 이전 크기", "브라우저 안에서 꽉 채우기 / 최대화 전 자리 · 크기로", () => FEAT.bulkEditor.toggleMax());
         }
-        if (btnVisible.winmem && FEAT.winMemory?.resetFront) add("↺", "시트 · 핸드아웃 창 원래 크기로", "맨 앞 창을 Roll20 기본 크기로 (다음에 열 때도)", () => FEAT.winMemory.resetFront());
-        if (btnVisible.winmem && FEAT.winMemory?.maxFront) add("↕", "캐릭터 시트 세로 최대 ↔ 원래", "맨 앞 시트를 화면 위 끝 ~ 아래 끝으로 (폭은 그대로) · 다시 하면 원래 크기", () => FEAT.winMemory.maxFront());
+        if (btnVisible.winmem && FEAT.winMemory?.resetFront) add("↺", "핸드아웃 창 원래 크기로", "맨 앞 핸드아웃 창을 Roll20 기본 크기로 (다음에 열 때도)", () => FEAT.winMemory.resetFront());
+        if (btnVisible.winmem && FEAT.winMemory?.toggleMax) add("↕", "캐릭터 시트 세로 최대 고정 켜기 · 끄기", "열린 시트 · 앞으로 여는 시트를 화면 위 끝 ~ 아래 끝으로 (끄면 Roll20 기본 크기)", () => FEAT.winMemory.toggleMax());
         // 화면 단추를 대신 누르는 명령 (v1.124.0 전수검사) — 단추가 화면에 있을 때만(기능이 켜져 있고 이 사람이 쓸 수 있을 때) 보인다
         const press = (sel, icon, label, sub) => { if (document.querySelector(sel)) add(icon, label, sub, () => document.querySelector(sel)?.click()); };
         press("#r20-maptray .scn", "🗺", "맵 장면", "이 페이지의 맵 · 토큰을 저장한 배치로 통째로 바꾸기");
@@ -10750,13 +10750,15 @@ const winMemory = (() => {
     const keepOp = () => aioPref.set(OPEN, JSON.stringify(op));
     // v1.115.2 전에는 제목줄 단추(Edit · Show to Players)를 누른 뒤 넓어진 폭도 '핸드아웃 여는 폭'으로 적혔다 → 한 번 지워 Roll20 폭으로
     if (!op.v) { delete op.w.handout; op.v = 2; keepOp(); }
+    // v1.147: 캐릭터 시트는 폭을 기억하지 않는다 (크기는 ↕ · Roll20 기본) → 적어 둔 시트 폭 지움
+    if (op.v === 2) { delete op.w.char; op.v = 3; keepOp(); }
     const dockable = f => f?.kind === "char" || f?.kind === "handout";
     const opensDocked = f => dockable(f) && !op.f[keyOf(f)];
-    // ↕ 세로 최대 (캐릭터 시트): 폭 · 가로 자리는 그대로, 화면 위 끝 ~ 아래 끝. 다시 누르면 누르기 전 크기 · 자리 (dlg.r20wmPre)
-    // '늘 최대 크기로 열기'(MAXK)면 열 때마다 — 끄면 Roll20 기본 크기. 서랍(1.144)과 달리 잠그지 않는다: 옮기거나 크기를 바꾸면 최대가 풀림
+    // ↕ 세로 최대 고정 (캐릭터 시트): 켜면(MAXK) 열린 시트 · 앞으로 여는 시트 모두 화면 위 끝 ~ 아래 끝 (폭 · 가로 자리는 그대로), 끄면 Roll20 기본 크기.
+    // 끌어서 옮기거나 크기를 바꾸면 그 창만 풀린다 (고정은 그대로 → 다음에 열면 다시 최대). dlg.r20wmMax = 지금 최대로 펴져 있는지 · dlg.r20wmPre = 펴기 전
     const MAXK = "r20_win_max";
     const maxOpen = () => aioPref.get(MAXK) === "1";
-    const paintMax = dlg => { const b = dlg.querySelector(".r20wm-max"); if (b) b.setAttribute("aria-pressed", String(!!dlg.r20wmMax)); };
+    const paintMax = () => document.querySelectorAll(".ui-dialog .r20wm-max").forEach(b => b.setAttribute("aria-pressed", String(maxOpen())));
     const setMax = (dlg, on) => {
         if (on) {
             if (!dlg.r20wmMax) dlg.r20wmPre = geom(dlg);
@@ -10766,14 +10768,22 @@ const winMemory = (() => {
             put(dlg, { l, t: 0, w, h: innerHeight, full: true });
         } else if (dlg.r20wmMax && dlg.r20wmPre) put(dlg, dlg.r20wmPre);
         dlg.r20wmMax = on;
-        paintMax(dlg);
+    };
+    // ↕ 누름 · 빠른 찾기: 고정을 켜고 끄고, 열려 있는 캐릭터 시트 모두에 바로
+    const toggleMax = () => {
+        const on = !maxOpen();
+        aioPref.set(MAXK, on ? "1" : "0");
+        document.querySelectorAll(".ui-dialog").forEach(d => { if (info(d)?.kind === "char" && d.getClientRects().length) { d.r20wmTouched = true; setMax(d, on); } });
+        paintMax();
     };
     let dockY = null, dockEdge = null, dockCol = null;
     const dockAt = (y, edge, col) => { dockY = y; dockEdge = edge; dockCol = col; };        // 화면 배치(screenUI)가 단추줄을 쌓을 때마다
     const dockGeom = (f, dlg) => {
         const b = document.getElementById("r20-qfbtn")?.getBoundingClientRect(), side = document.getElementById("rightsidebar")?.getBoundingClientRect();
-        const y = dockY ?? (b ? b.bottom + 4 : 60), edge = dockEdge ?? (side?.width ? side.left : innerWidth), w = Math.min(op.w[f.kind] || dlg.offsetWidth, edge - 8);
-        return { l: edge - w, t: y, w, h: innerHeight - y - 8 };
+        const y = dockY ?? (b ? b.bottom + 4 : 60), edge = dockEdge ?? (side?.width ? side.left : innerWidth);
+        // 캐릭터 시트는 자리만 (크기는 Roll20 기본 — 세로 최대는 ↕) · 핸드아웃은 기억한 폭 · 단추줄 밑 ~ 화면 아래
+        const base = f.kind === "char" ? dlg.r20wmBase || op.b.char || geom(dlg) : null, w = Math.min(base ? base.w : op.w[f.kind] || dlg.offsetWidth, edge - 8);
+        return { l: edge - w, t: y, w, h: base ? base.h : innerHeight - y - 8 };
     };
     // Roll20 jQuery UI 창 옵션 (크기 등) — jQuery UI 창이 아니면 false
     const jqOpt = (dlg, o) => { const $ = window.jQuery, c = content(dlg); try { if ($ && c && ($(c).data("ui-dialog") || $(c).data("uiDialog"))) { $(c).dialog("option", o); return true; } } catch (e) { /* jQuery UI 창이 아님 */ } return false; };
@@ -10781,7 +10791,7 @@ const winMemory = (() => {
         const f = info(dlg);
         if (!f || !dlg.getClientRects().length || dlg.classList.contains("aio-min")) return;
         if (mem[keyOf(f)]) { mem[keyOf(f)] = { g: geom(dlg) }; keep(); }
-        else if (resized && opensDocked(f) && op.w[f.kind] !== dlg.offsetWidth) { op.w[f.kind] = Math.round(dlg.offsetWidth); keepOp(); }
+        else if (resized && opensDocked(f) && f.kind !== "char" && op.w[f.kind] !== dlg.offsetWidth) { op.w[f.kind] = Math.round(dlg.offsetWidth); keepOp(); }
     };
     // 기억한 자리 · 크기로: jQuery UI 창이면 그 옵션으로(안쪽 높이까지 같이 맞춰진다), 아니면 직접
     const apply = dlg => {
@@ -10805,12 +10815,11 @@ const winMemory = (() => {
         dlg.style.left = l + "px";
         dlg.style.top = t + "px";
     };
-    // ↺ 원래 크기: Roll20 이 창을 새로 열 때 준 크기(dlg.r20wmBase · 종류별 op.b)로. 붙임이면 오른쪽 끝을 그대로 두고 폭만,
-    // 떠 있기면 왼쪽 위를 그대로 두고 폭 · 높이. 종류별로 기억한 여는 폭은 지우고(다음에 열 때도 원래 크기), 📌 켠 창은 기억한 크기도 바꾼다
+    // ↺ 원래 크기 (핸드아웃 — 캐릭터 시트 크기는 ↕ 가 정한다): Roll20 이 창을 새로 열 때 준 크기(dlg.r20wmBase · op.b)로. 붙임이면 오른쪽 끝을 그대로 두고 폭만,
+    // 떠 있기면 왼쪽 위를 그대로 두고 폭 · 높이. 기억한 여는 폭은 지우고(다음에 열 때도 원래 크기), 📌 켠 창은 기억한 크기도 바꾼다
     const resetSize = dlg => {
         const f = info(dlg);
-        if (!f || !dockable(f)) return;
-        if (dlg.r20wmMax) setMax(dlg, false);         // ↕ 최대였으면 먼저 누르기 전 크기로
+        if (f?.kind !== "handout") return;
         const k = keyOf(f), before = { g: geom(dlg), w: op.w[f.kind], m: mem[k] };
         dlg.r20wmTouched = true;
         dlg.r20wmGuard?.disconnect();
@@ -10983,21 +10992,24 @@ const winMemory = (() => {
                     sg.querySelector('[data-v="float"]').title = "떠 있기 — Roll20 이 정한 자리에서 열기";
                     sg.addEventListener("mousedown", e => e.stopPropagation());        // 창 끌기 시작 막기
                     b.after(sg);
-                    if (info(dlg).kind === "char") sg.after(aioEl("button", { type: "button", class: "r20wm-max aio-ib g-md", "aria-label": "세로 최대", "aria-pressed": String(!!dlg.r20wmMax),
-                        title: "세로 최대 — 화면 위 끝 ~ 아래 끝 (폭 · 가로 자리는 그대로) · 다시 누르면 원래 크기 · 늘 최대로 열기는 올인원 설정 › 창 자리 · 크기 기억",
-                        onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); dlg.r20wmTouched = true; setMax(dlg, !dlg.r20wmMax); } }, "↕"));      // mousedown: 창 끌기 시작 막기
-                    const rs = document.createElement("button");
-                    rs.type = "button";
-                    rs.className = "r20wm-rs aio-ib g-xl";
-                    rs.textContent = "↺";
-                    rs.setAttribute("aria-label", "원래 크기");
-                    rs.title = "원래 크기 — Roll20 기본 크기로 되돌림 (다음에 열 때도 그 크기)";
-                    rs.addEventListener("mousedown", e => e.stopPropagation());        // 창 끌기 시작 막기
-                    rs.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); resetSize(dlg); });
-                    const x = bar.querySelector(".ui-dialog-titlebar-close");
-                    x ? x.before(rs) : bar.append(rs);
-                    placeRs(dlg);
-                    setTimeout(() => placeRs(dlg), 700);        // Roll20 단추가 늦게 그려지는 경우
+                    const isChar = info(dlg).kind === "char";
+                    if (isChar) sg.after(aioEl("button", { type: "button", class: "r20wm-max aio-ib g-md", "aria-label": "세로 최대 고정", "aria-pressed": String(maxOpen()),
+                        title: "세로 최대 고정 — 켜면 이 시트와 앞으로 여는 시트 모두 화면 위 끝 ~ 아래 끝 (폭은 Roll20 기본) · 끄면 Roll20 기본 크기",
+                        onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); toggleMax(); } }, "↕"));      // mousedown: 창 끌기 시작 막기
+                    if (!isChar) {          // ↺ 는 핸드아웃만 (시트 크기는 ↕)
+                        const rs = document.createElement("button");
+                        rs.type = "button";
+                        rs.className = "r20wm-rs aio-ib g-xl";
+                        rs.textContent = "↺";
+                        rs.setAttribute("aria-label", "원래 크기");
+                        rs.title = "원래 크기 — Roll20 기본 크기로 되돌림 (다음에 열 때도 그 크기)";
+                        rs.addEventListener("mousedown", e => e.stopPropagation());        // 창 끌기 시작 막기
+                        rs.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); resetSize(dlg); });
+                        const x = bar.querySelector(".ui-dialog-titlebar-close");
+                        x ? x.before(rs) : bar.append(rs);
+                        placeRs(dlg);
+                        setTimeout(() => placeRs(dlg), 700);        // Roll20 단추가 늦게 그려지는 경우
+                    }
                 }
                 if (dlg.r20wmSeen && !dlg.r20wmTouched) apply(dlg);         // 단추가 들어가 제목줄이 높아진 만큼 다시 맞춤
             }
@@ -11021,7 +11033,7 @@ const winMemory = (() => {
         const $ = window.jQuery;
         if (bound || !$) return;
         bound = true;
-        $(document).on("dialogdragstop.r20wm dialogresizestop.r20wm", e => { const d = e.target.closest?.(".ui-dialog"); if (d?.querySelector(".r20wm-pin")) setTimeout(() => { if (d.r20wmMax) { d.r20wmMax = false; paintMax(d); } save(d, e.type === "dialogresizestop"); if (e.type === "dialogresizestop") placeRs(d); }, 0); });      // 옮기거나 키우면 ↕ 최대는 풀림
+        $(document).on("dialogdragstop.r20wm dialogresizestop.r20wm", e => { const d = e.target.closest?.(".ui-dialog"); if (d?.querySelector(".r20wm-pin")) setTimeout(() => { d.r20wmMax = false; save(d, e.type === "dialogresizestop"); if (e.type === "dialogresizestop") placeRs(d); }, 0); });      // 옮기거나 키우면 그 창만 ↕ 최대가 풀림 (고정은 그대로)
         // 창이 열리는 그 순간(그리기 전)에 자리를 잡는다 — 새 창 · 닫았던 창을 다시 여는 경우 모두 (본체 감시는 늦어서 원래 자리가 한 번 보였다)
         $(document).on("dialogopen.r20wm", e => {
             const d = e.target.closest?.(".ui-dialog");
@@ -11055,26 +11067,18 @@ const winMemory = (() => {
     const setMode = m => { mode = m === "kind" ? "kind" : "item"; aioPref.set(MODE, mode); paintAll(); };
     // 설정 창 줄: 기억 방식 (항목마다 · 종류별 하나)
     const modeRow = () => aioSegRow("기억 방식", "항목마다: 캐릭터 · 핸드아웃마다 따로 · 종류별 하나: 시트는 시트끼리, 핸드아웃은 핸드아웃끼리 같은 자리 (덱 선택창 등 그 밖의 창은 늘 창 제목마다)", [["item", "항목마다"], ["kind", "종류별 하나"]], () => mode, setMode);
-    const maxRow = () => aioSegRow("캐릭터 시트 여는 크기", "↕ 세로 최대: 열 때마다 화면 위 끝 ~ 아래 끝 (폭은 Roll20 기본) · 제목줄 ↕ 로 그때그때 바꿀 수도 있어요", [["base", "Roll20 기본"], ["max", "↕ 세로 최대"]], () => maxOpen() ? "max" : "base", v => aioPref.set(MAXK, v === "max" ? "1" : "0"));
     const setEnabled = on => {
         if (on) { bindJq(); inject(); return; }
         document.querySelectorAll(".r20wm-pin, .r20wm-fav, .r20wm-dock, .r20wm-max, .r20wm-rs, #r20-sfav").forEach(b => b.remove());
         document.querySelectorAll("[data-r20wm-shift]").forEach(el => { el.style.translate = ""; delete el.dataset.r20wmShift; });
     };
-    // 빠른 찾기 명령: 맨 앞에 열린 시트 · 핸드아웃 창을 원래 크기로
+    // 빠른 찾기 명령: 맨 앞에 열린 핸드아웃 창을 원래 크기로
     const resetFront = () => {
-        const d = front(x => dockable(info(x)));
-        if (!d) return aioToast("열린 캐릭터 시트 · 핸드아웃 창이 없어요", { kind: "info" });
+        const d = front(x => info(x)?.kind === "handout");
+        if (!d) return aioToast("열린 핸드아웃 창이 없어요", { kind: "info" });
         resetSize(d);
     };
-    // 빠른 찾기 명령: 맨 앞 캐릭터 시트 ↕ 세로 최대 ↔ 원래
-    const maxFront = () => {
-        const d = front(x => info(x)?.kind === "char");
-        if (!d) return aioToast("열린 캐릭터 시트가 없어요", { kind: "info" });
-        d.r20wmTouched = true;
-        setMax(d, !d.r20wmMax);
-    };
-    return { inject, setEnabled, modeRow, maxRow, info, dockAt, resetSize, resetFront, maxFront, watch: ".ui-dialog" };
+    return { inject, setEnabled, modeRow, info, dockAt, resetSize, resetFront, toggleMax, maxOpen, watch: ".ui-dialog" };
 })();
 
 addCss(`
@@ -11282,7 +11286,7 @@ addBundle({ place: "main", order: 3.1, group: "play", label: "빠른 찾기 (Ctr
     extra: row => { row.querySelector(".cs-text").after(quickFind.openButton()); } });
 addBundle({ place: "main", order: 3.2, group: "view", label: "창 자리 · 크기 기억 · 접기", sub: "캐릭터 시트 · 핸드아웃은 단추줄 바로 밑에서 열림(제목줄 ◨ 붙임 / ❐ 떠 있기 · 열린 뒤엔 자유롭게 옮김 · 크기를 바꾸면 폭 기억) · 저널 탭에서 맨 앞에 열려 있는 시트 · 핸드아웃, 모음 탭의 매크로 · 덱 · 굴림표 제목을 다시 누르면 닫기 · 캐릭터 시트 · 핸드아웃 · 덱 선택창 등 Roll20 창 제목줄의 📌 를 켠 창만 (시트 · 핸드아웃 말고는 제목줄에 마우스를 올리면 📌) · 화면 밖이면 안으로 당겨 열어요 · 📌 길게 누르면 기본 자리로 · 올인원 창과 Roll20 창은 제목줄을 두 번 누르면 접기",
     members: [["winmem", "winMemory"]],
-    extra: () => [winMemory.modeRow(), winMemory.maxRow()] });
+    extra: () => [winMemory.modeRow()] });
 
 // ───────── 시나리오 내비게이터 (📖): 저널 폴더 하나 = 시나리오, 그 안의 핸드아웃 = 장 — 옆에 띄워 보며 길 찾기 ─────────
 // 이름이 ▶ 로 시작하는 핸드아웃을 맨 앞에 · [따로] 한 장씩 / [이어서] 모두 이어 보기 (기억)
