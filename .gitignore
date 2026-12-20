@@ -7,3 +7,6 @@ bloodmoon/d.txt
 # 배포판 결과물 (파일로만 배포)
 userscript/share/out/
 __pycache__/
+
+# 시트 검사 도구 결과 (audit.js · snap.js)
+roll20kit/out/

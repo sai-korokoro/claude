@@ -54,3 +54,19 @@
 - **남는 여백이 보이지 않게 꽉 채운다** — 같은 줄의 칸끼리 높이가 다르면 짧은 칸의 줄 · 입력칸을 늘려 맞춘다 (2026-11-22, 목업 네 개 모두 적용).
 - 공식 한국어판이 없는 게임은 사용자가 준 한국어 시트 · 용어집을 따른다 (예: 사무라이 블레이드 — 특기 1~2 글자). 없으면 일본어 원문을 옮기고 목업의 용어표로 검토받는다.
 - 유저스크립트를 올리면 커밋 해시가 든 raw GitHub 주소를 준다.
+
+## 6. 덧대기 검사 · 화면 비교 (오래된 코드 정리할 때 — 2026-12-19 처음)
+
+화면은 그대로 두고, 효과 없이 남은 코드만 지울 때 쓴다. 결과는 `roll20kit/out/` (저장소에 안 올림).
+
+1. 찾기: `node roll20kit/audit.js [시트 …]` → 시트마다 한 줄 요약 · `node roll20kit/audit.js --show <시트>` → 걸린 규칙마다 원본 CSS 줄
+2. 지울 것 / 둘 것 (사람이 거른다)
+   - 지움: 늘 지는 선언(상태와 상관없이) · autogrow 감싸개에 지는 resize · overflow · height:100%/auto · height 옆 min-height ·
+     같은 선택자를 뒤에서 통째로 다시 쓴 규칙(카드 규칙 두 번 등) · 없는 class 를 가리키는 규칙 · 안 쓰는 HTML class · 브라우저 기본과 같은 `b{font-weight:700}`
+   - 둠: 시트 종류 · 탭 · 값(`.t-type[value=…]` 등)에 따라 이기는 규칙 · Roll20 기본 모양을 지우는 기본 규칙(단추 · 입력칸 · `b{font-weight:inherit}`) ·
+     '밑이 Roll20 기본'인 같은 값(가상 Roll20 의 기본 CSS 는 흉내라 실제와 다를 수 있음) · 줄임 속성 일부만 같은 것(`border:0` 뒤 `border-left` 등)
+   - 같은 값 되풀이는 `python3 roll20kit/rmsame.py <시트> ['선택자|속성' …건너뛸 것]` 로 한꺼번에 (위의 '둠'은 알아서 건너뜀)
+3. 화면 비교: 고치기 전에 두 번 찍고(`node roll20kit/snap.js <시트> roll20kit/out/snap/base` · `…/base2` — 흔들리는 그림 거르기),
+   고친 뒤 build → lint → test → `…/after` 찍고 `node roll20kit/snapcmp.js roll20kit/out/snap/base roll20kit/out/snap/after roll20kit/out/snap/base2` 가 0 이어야 커밋
+   - 찍는 것: 기본 · 다크 · select/라디오 하나씩 · 체크(짝 · 홀 · 모두) · 편집 모드 · 채팅 카드(주사위 눈 4 · 6 · 1 고정, 시각 숨김)
+   - 글자 가장자리 수준(채널 차 96 이하)은 같은 것으로 · 높이만 다르고 남는 아래가 빈 칸이면 같은 것으로 본다
