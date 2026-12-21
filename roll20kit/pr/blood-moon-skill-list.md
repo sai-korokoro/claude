@@ -21,5 +21,6 @@
 - Title band is slimmer with a smaller BLOOD MOON. The skill list bar uses the same dark band, an English SKILLS title in the same font, and the same left edge. The heart before the sheet type menu is gone.
 - Checkboxes are red. Text inputs no longer pick up the base 10px bottom margin. Dice icons and the title sit on whole pixels.
 - Battle tab: the retreat and persuade buttons now turn red while armed, like the other check buttons.
+- Opening a sheet no longer rewrites computed fields with the same values (target numbers, durability, cost totals). Only changed values are written, so reopening a sheet writes nothing.
 - Removed CSS that never takes effect (overridden declarations, textarea settings from before the auto-height wrapper, unused classes). No visual change.
 - Preview image re-taken.
