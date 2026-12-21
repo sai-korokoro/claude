@@ -13,7 +13,7 @@ function sim(html) {
   const { worker, defaults, repDefaults } = parseSheet(html);
   const attrs = new Map(), handlers = [];
   let queue = Promise.resolve(), seq = 0, work = 0, stuck = false;
-  const c = { h: 0, g: 0, s: 0, k: 0, chain: 0, roll: 0, errors: [] };
+  const c = { h: 0, g: 0, s: 0, k: 0, kc: 0, chain: 0, roll: 0, errors: [] };
   const REP = /^repeating_([a-z0-9]+)_([^_]+)_(.+)$/i;
   const def = k => { const m = k.match(REP); if (m) return repDefaults[m[1].toLowerCase()]?.[m[3].toLowerCase()] ?? ''; return defaults[k] ?? ''; };
   const get = k => { k = k.toLowerCase(); return attrs.has(k) ? attrs.get(k) : def(k); };
@@ -31,7 +31,7 @@ function sim(html) {
       if (typeof o === 'function') { cb = o; o = {}; }
       c.s++;
       later(() => {
-        Object.entries(obj).forEach(([k, v]) => { const key = k.toLowerCase(), prev = get(key); attrs.set(key, v); c.k++;
+        Object.entries(obj).forEach(([k, v]) => { const key = k.toLowerCase(), prev = get(key); attrs.set(key, v); c.k++; if (String(prev) !== String(v)) c.kc++;
           if (!(o && o.silent) && String(prev) !== String(v)) { c.chain++; changed(key, prev, v, 'sheetworker'); } });
         if (cb) later(cb);
       });
@@ -45,7 +45,7 @@ function sim(html) {
   vm.createContext(api); vm.runInContext(worker, api);
   const settle = async () => { let q; do { q = queue; await q; } while (q !== queue && !stuck); };
   // 한 동작을 재기: 센 값을 비우고 → 동작 → 다 끝날 때까지
-  const measure = async fn => { Object.assign(c, { h: 0, g: 0, s: 0, k: 0, chain: 0, roll: 0, errors: [] }); work = 0; stuck = false; const t = process.hrtime.bigint(); fn(); await settle(); return { ...c, ms: Number(process.hrtime.bigint() - t) / 1e6, stuck }; };
+  const measure = async fn => { Object.assign(c, { h: 0, g: 0, s: 0, k: 0, kc: 0, chain: 0, roll: 0, errors: [] }); work = 0; stuck = false; const t = process.hrtime.bigint(); fn(); await settle(); return { ...c, ms: Number(process.hrtime.bigint() - t) / 1e6, stuck }; };
   return { handlers, defaults, repDefaults, attrs, get, fire, changed, measure,
     set: (k, v) => { const key = k.toLowerCase(), prev = get(key); attrs.set(key, String(v)); if (String(prev) !== String(v)) changed(key, prev, String(v), 'player'); } };
 }
@@ -76,7 +76,7 @@ function sim(html) {
     // 보고: 무거운 것 위주
     const bad = rows.filter(r => r.stuck || r.errors.length || r.s > 6 || r.chain > 30 || r.h > 40);
     const top = [...rows].sort((a, b) => b.s * 10 + b.chain - (a.s * 10 + a.chain))[0];
-    const fmt = r => `${r.what}: 처리 ${r.h} · getAttrs ${r.g} · setAttrs ${r.s}(칸 ${r.k}) · 사슬 ${r.chain}${r.roll ? ' · 굴림 ' + r.roll : ''} · ${r.ms.toFixed(1)}ms${r.stuck ? ' · ⚠ 끝없는 고리?' : ''}${r.errors.length ? ' · 오류 ' + r.errors[0] : ''}`;
+    const fmt = r => `${r.what}: 처리 ${r.h} · getAttrs ${r.g} · setAttrs ${r.s}(칸 ${r.k} · 값이 바뀐 칸 ${r.kc}) · 사슬 ${r.chain}${r.roll ? ' · 굴림 ' + r.roll : ''} · ${r.ms.toFixed(1)}ms${r.stuck ? ' · ⚠ 끝없는 고리?' : ''}${r.errors.length ? ' · 오류 ' + r.errors[0] : ''}`;
     console.log(`== ${n}: 동작 ${rows.length}개 · 걸린 것 ${bad.length}개`);
     console.log('   ' + fmt(rows[0])); console.log('   ' + fmt(rows[1]));
     console.log('   가장 무거움 → ' + fmt(top));
