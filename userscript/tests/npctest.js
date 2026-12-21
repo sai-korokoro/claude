@@ -51,7 +51,8 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   const toast = () => p.$eval('#aio-toasts', b => { const t = b.querySelector('.aio-t:last-child'); return t ? t.querySelector('.m').textContent + [...t.querySelectorAll('button.a')].map(x => ' [' + x.textContent + ']').join('') : '(없음)'; }).catch(() => '(없음)');   // v1.131.3 공용 알림 자리
   console.log('머리줄:', await p.$eval('#d1 .ui-dialog-titlebar', t => [...t.querySelectorAll('button')].map(x => x.textContent + (x.classList.contains('off') ? '(흐림)' : '')).join(' ')));
   // 1) 📇 보내기
-  await p.click('#d1 .r20home.npc'); await p.waitForTimeout(1000);
+  await p.click('#d1 .r20home'); await p.click('#r20home-menu [data-a="npc"]');   // v1.151.0 🏠▾ 메뉴
+  await p.waitForTimeout(1000);
   console.log('📇 →', await toast());
   console.log('보낸 것:', JSON.stringify({ name: saved?.name, hint: saved?.hint, attrs: saved?.attrs.length, order: saved?.order, abilities: saved?.abilities, gm: saved?.gmnotes, tok: !!saved?.defaulttoken }));
   // 2) 새 시트 이름 칸에 치기 → 고르기 → 채움

@@ -1,4 +1,4 @@
-// v1.113.0 저널 서랍: 📒 탭 → 저널이 채팅 왼쪽에 (탭은 그대로) · 단추줄 밀림 · 주크박스 서랍과 하나씩 · 닫기 · 폭 · ½ · 📌 · 저널 항목 누르기 그대로
+// v1.113.0 저널 서랍: 📒 탭 → 저널이 채팅 왼쪽에 (탭은 그대로) · 단추줄 밀림 · 주크박스 서랍과 하나씩 · 닫기 · 폭 · 📌 · 저널 항목 누르기 그대로
 // 탭 li 에 id 가 없는 Roll20 화면도 (a[href="#journal"])
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
@@ -48,9 +48,6 @@ const SHOT = process.env.SHOT;
   const g = await (await p.$('#r20-jnd-grip')).boundingBox();
   await p.mouse.move(g.x + 3, g.y + 200); await p.mouse.down(); await p.mouse.move(g.x - 97, g.y + 200, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(80);
   console.log('폭 끌기 →', await state(), '| 기억:', await p.evaluate(() => localStorage.getItem('r20_jnd_w')), '| 주크박스 폭은 따로:', await p.evaluate(() => localStorage.getItem('r20_jbd_w')));
-  await p.click('#r20-jnd-hd .aio-dock [data-v="half"]').catch(() => {}); await p.waitForTimeout(120);
-  console.log('½ →', await state());
-  await p.click('#r20-jnd-hd .aio-dock [data-v="dock"]').catch(() => {}); await p.waitForTimeout(80);
   await p.mouse.click(200, 500); await p.waitForTimeout(80); console.log('맵 누름 → 닫힘:', await state());
   await p.click(jt); await p.click('#r20-jnd-hd [data-a="pin"]'); await p.mouse.click(200, 500); await p.waitForTimeout(80); console.log('📌 + 맵 누름 → 그대로:', await state());
   await p.keyboard.press('Escape'); await p.waitForTimeout(80); console.log('Esc →', await state());

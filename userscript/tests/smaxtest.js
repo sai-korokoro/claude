@@ -8,27 +8,30 @@ const SHOT = process.env.SHOT;
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   let pass = 0, fail = 0;
   const ok = (name, got, want) => { const g = JSON.stringify(got), w = JSON.stringify(want); if (g === w) pass++; else { fail++; console.log('✗', name, '\n   got ', g, '\n   want', w); } };
-  await p.goto('http://127.0.0.1:8766/blank.html');
-  await p.addStyleTag({ url: '/sn/jquery-ui.min.css' });
-  await p.addScriptTag({ url: '/sn/jquery.min.js' }); await p.addScriptTag({ url: '/sn/jquery-ui.min.js' });
-  await p.addStyleTag({ content: '.ui-dialog .ui-dialog-title{width:auto}' });
-  await p.evaluate(() => {
-    localStorage.clear();
-    document.body.style.cssText = 'margin:0;height:100vh;background:#3c4a3a';
-    const items = '<ol class="dd-list"><li class="dd-item journalitem" data-itemid="c1"><div class="dd-content"><span class="name">리버트</span></div></li></ol>';
-    document.body.innerHTML = `<div id="rightsidebar" style="position:fixed;right:0;top:0;width:300px;height:100%;background:#fff">
-        <ul class="tabmenu"><li><a href="#textchat">💬</a></li><li><a href="#journal">📒</a></li><li id="jukeboxtab"><a href="#jukebox">♪</a></li></ul>
-        <div id="textchat"><div class="content"></div></div><div id="journal"><div id="journalfolderroot">${items}</div></div><div id="jukebox"></div></div>
-      <div id="sidebarcontrol" style="position:fixed;right:300px;top:6px;width:28px;height:28px;background:#eee"></div>`;
-    $('#rightsidebar').tabs();
-    const mk = (id, a) => ({ id, attributes: a, get: k => a[k] });
-    const coll = arr => ({ models: arr, get: id => arr.find(x => x.id === id), on() {}, off() {}, forEach: f => arr.forEach(f), filter: f => arr.filter(f), map: f => arr.map(f), length: arr.length });
-    window.Campaign = { get: () => '[]', save() {}, on() {}, handouts: coll([mk('h1', { name: '마녀의 편지' })]), characters: coll([mk('c1', { name: '리버트' }), mk('c2', { name: '키어런' })]), rollabletables: coll([]), decks: coll([]), pages: coll([]) };
-    window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'p1', macros: coll([]) }; window.is_gm = true;
-    window.__open = (kind, id, title) => { const $c = $(kind === 'char' ? `<div class="dialog characterdialog" data-characterid="${id}"><div style="height:900px">시트</div></div>` : `<div class="dialog" data-handoutid="${id}"><div style="height:900px">핸드아웃</div></div>`);
-      $c.dialog({ title, width: 420, height: 320, position: { my: 'left top', at: 'left+40 top+40', of: window }, close() { $c.dialog('destroy').remove(); } }); };
-  });
-  await p.addScriptTag({ content: us }); await p.waitForTimeout(400);
+  const boot = async (p, prefs = {}) => {
+    await p.goto('http://127.0.0.1:8766/blank.html');
+    await p.addStyleTag({ url: '/sn/jquery-ui.min.css' });
+    await p.addScriptTag({ url: '/sn/jquery.min.js' }); await p.addScriptTag({ url: '/sn/jquery-ui.min.js' });
+    await p.addStyleTag({ content: '.ui-dialog .ui-dialog-title{width:auto}' });
+    await p.evaluate(prefs => {
+      localStorage.clear(); Object.entries(prefs).forEach(([k, v]) => localStorage.setItem(k, v));
+      document.body.style.cssText = 'margin:0;height:100vh;background:#3c4a3a';
+      const items = '<ol class="dd-list"><li class="dd-item journalitem" data-itemid="c1"><div class="dd-content"><span class="name">리버트</span></div></li></ol>';
+      document.body.innerHTML = `<div id="rightsidebar" style="position:fixed;right:0;top:0;width:300px;height:100%;background:#fff">
+          <ul class="tabmenu"><li><a href="#textchat">💬</a></li><li><a href="#journal">📒</a></li><li id="jukeboxtab"><a href="#jukebox">♪</a></li></ul>
+          <div id="textchat"><div class="content"></div></div><div id="journal"><div id="journalfolderroot">${items}</div></div><div id="jukebox"></div></div>
+        <div id="sidebarcontrol" style="position:fixed;right:300px;top:6px;width:28px;height:28px;background:#eee"></div>`;
+      $('#rightsidebar').tabs();
+      const mk = (id, a) => ({ id, attributes: a, get: k => a[k] });
+      const coll = arr => ({ models: arr, get: id => arr.find(x => x.id === id), on() {}, off() {}, forEach: f => arr.forEach(f), filter: f => arr.filter(f), map: f => arr.map(f), length: arr.length });
+      window.Campaign = { get: () => '[]', save() {}, on() {}, handouts: coll([mk('h1', { name: '마녀의 편지' })]), characters: coll([mk('c1', { name: '리버트' }), mk('c2', { name: '키어런' })]), rollabletables: coll([]), decks: coll([]), pages: coll([]) };
+      window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'p1', macros: coll([]) }; window.is_gm = true;
+      window.__open = (kind, id, title) => { const $c = $(kind === 'char' ? `<div class="dialog characterdialog" data-characterid="${id}"><div style="height:900px">시트</div></div>` : `<div class="dialog" data-handoutid="${id}"><div style="height:900px">핸드아웃</div></div>`);
+        $c.dialog({ title, width: 420, height: 320, position: { my: 'left top', at: 'left+40 top+40', of: window }, close() { $c.dialog('destroy').remove(); } }); };
+    }, prefs);
+    await p.addScriptTag({ content: us }); await p.waitForTimeout(400);
+  };
+  await boot(p);
   const W = ms => p.waitForTimeout(ms || 150);
   const dlg = t => `.ui-dialog:has(.ui-dialog-title:text-is("${t}"))`;
   const g = t => p.$eval(dlg(t), d => { const r = d.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
@@ -44,7 +47,7 @@ const SHOT = process.env.SHOT;
   // 단추줄 왼쪽 끝 — 위 끝까지 올라간 시트는 단추줄과 겹치지 않게 그 왼쪽 (2px 틈)
   const col = await p.evaluate(() => Math.round(Math.min(...[...document.querySelectorAll('#r20-mapshot, #r20-bebtn, #r20-snbtn, #r20-mscnbtn, #r20-qfbtn')].filter(e => !e.hidden && e.getClientRects().length).map(e => e.getBoundingClientRect().left))));
   const M = h => [col - 2 - w0, 0, col - 2, h];
-  ok('char: seg · ↕ off · no ↺ · ◨ opens at the Roll20 size (not down to the bottom)', [await seg('리버트'), await mx('리버트'), !!(await p.$(dlg('리버트') + ' .r20wm-rs')), g0[3] - g0[1]], ['◨✓ ❐', 'false', false, 320]);
+  ok('char: seg · ↕ off · no ↺ · ◨ opens at the Roll20 size (not down to the bottom)', [await seg('리버트'), await mx('리버트'), !!(await p.$(dlg('리버트') + ' .r20wm-rs')), g0[3] - g0[1]], ['◨✓', 'false', false, 320]);
   ok('settings row gone (↕ is the only switch)', us.includes('캐릭터 시트 여는 크기'), false);
   await p.click(dlg('리버트') + ' .r20wm-max'); await W(300);
   ok('↕ on → top to bottom, same width, left of the button row · saved', [await g('리버트'), await mx('리버트'), await pref()], [M(H), 'true', '1']);
@@ -86,16 +89,20 @@ const SHOT = process.env.SHOT;
       for (let i = 0; i < 6; i++) setTimeout(() => { d.style.height = '320px'; }, 50 + i * 40); setTimeout(() => $c.dialog('option', 'height', 320), 1500); }); await W(1900); };
   await p.evaluate(() => __open('char', 'c1', '리버트')); await late();
   ok('◨ docked + ↕: Roll20 resizing late → still top to bottom', [(await g('리버트'))[1], (await g('리버트'))[3]], [0, H]);
-  await p.click(dlg('리버트') + ' .r20wm-pin'); await W(150);
+  // 자리 · 크기 기억은 설정 한 곳 (v1.151.0 — 제목줄 📌 걷음): 기억한 자리가 있는 시트 + ↕ → 그 자리 · 폭에서 위 끝 ~ 아래 끝
   await p.click(dlg('리버트') + ' .ui-dialog-titlebar-close'); await W(200);
-  await p.evaluate(() => __open('char', 'c1', '리버트')); await late();
-  ok('📌 remembered + ↕: still top to bottom', [(await g('리버트'))[1], (await g('리버트'))[3]], [0, H]);
-  await p.click(dlg('리버트') + ' .r20wm-pin'); await W(100);
-  await p.click(dlg('리버트') + ' .ui-dialog-titlebar-close'); await W(200);
+  const p2 = await b.newPage({ viewport: { width: 1366, height: 768 } }); p2.on('pageerror', e => errs.push(e.message));
+  await boot(p2, { r20_win_rem: 'item', r20_win_max: '1', r20_win_mem: JSON.stringify({ 'char:c1': { g: { l: 200, t: 120, w: 428, h: 320 } } }) });
+  await p2.evaluate(() => __open('char', 'c1', '리버트')); await p2.waitForTimeout(100);
+  await p2.evaluate(() => { const d = [...document.querySelectorAll('.ui-dialog')].find(x => x.querySelector('.ui-dialog-title')?.textContent === '리버트'), $c = $(d.querySelector('.ui-dialog-content'));
+      for (let i = 0; i < 6; i++) setTimeout(() => { d.style.height = '320px'; }, 50 + i * 40); setTimeout(() => $c.dialog('option', 'height', 320), 1500); }); await p2.waitForTimeout(1900);
+  ok('remembered (setting) + ↕: at the remembered left, top to bottom', await p2.$eval('.ui-dialog:has(.characterdialog)', d => { const r = d.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.bottom)]; }), [200, 0, H]);
+  await p2.close();
   await p.evaluate(() => localStorage.setItem('r20_win_max', '0'));
-  // 핸드아웃: ↕ 없음 · ↺ 있음 · 자리 고르기 그대로
+  // 핸드아웃: ↕ 없음 · ↺ 없음(설정 · Ctrl+F 에서 한 번에) · ◨ 붙임 하나 · 창 단추는 × 바로 왼쪽
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await W(500);
-  ok('handout: seg unchanged · no ↕ · ↺ kept', [await seg('마녀의 편지'), await mx('마녀의 편지'), !!(await p.$(dlg('마녀의 편지') + ' .r20wm-rs'))], ['◨✓ ❐', 'none', true]);
+  ok('handout: ◨ only · no ↕ · no ↺ · no 📌', [await seg('마녀의 편지'), await mx('마녀의 편지'), !!(await p.$(dlg('마녀의 편지') + ' :is(.r20wm-rs, .r20wm-pin)'))], ['◨✓', 'none', false]);
+  ok('window buttons sit right next to ×', await p.$eval(dlg('마녀의 편지'), d => { const w = d.querySelector('.r20wm-win').getBoundingClientRect(), x = d.querySelector('.ui-dialog-titlebar-close').getBoundingClientRect(); return x.left - w.right >= 0 && x.left - w.right < 8; }), true);
   console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();
 })();

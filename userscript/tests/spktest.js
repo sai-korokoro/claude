@@ -70,7 +70,7 @@ const SHOT = process.env.SHOT;
   await p.mouse.move(g.x + 100, g.y + 2); await p.mouse.down(); await p.mouse.move(g.x + 100, g.y - 120, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(80);
   console.log('붙인 채 너비 +80 · 높이 +120 →', await R('#custom-journal-popup'), '| 기억:', await p.evaluate(() => localStorage.getItem('r20_cj_w') + ' / ' + localStorage.getItem('r20_cj_h')));
   // 띄우기 (독립 창)
-  await p.click('#custom-journal-popup .aio-dock [data-v="float"]'); await p.waitForTimeout(80);
+  await p.click('#custom-journal-popup .aio-dock button[aria-pressed="true"]'); await p.waitForTimeout(80);
   console.log('떠 있기 → 띄움:', await p.$eval('#custom-journal-popup', e => e.classList.contains('float') + ' · resize ' + getComputedStyle(e).resize), '| 자리 그대로:', await R('#custom-journal-popup'));
   const hdr = await p.$eval('#custom-journal-popup .cj-hd', e => e.getBoundingClientRect().toJSON());
   const mvh = await p.$eval('#custom-journal-popup .cj-mv', e => e.getBoundingClientRect().toJSON()); await p.mouse.move(mvh.x + 5, mvh.y + 8); await p.mouse.down(); await p.mouse.move(mvh.x - 295, mvh.y - 142, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(80);
@@ -79,7 +79,7 @@ const SHOT = process.env.SHOT;
   console.log('크기 바꿈 → 기억:', await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('r20_cj_geo')); return Math.round(g.w) + 'x' + Math.round(g.h); }));
   await p.keyboard.press('Escape'); await p.click('#custom-select-visual'); await p.waitForTimeout(100);
   console.log('닫고 다시 → 띄운 자리:', await R('#custom-journal-popup'));
-  await p.click('#custom-journal-popup .aio-dock [data-v="dock"]'); await p.waitForTimeout(80);
+  await p.click('#custom-journal-popup .aio-dock button[aria-pressed="false"]'); await p.waitForTimeout(80);
   console.log('붙임 → 붙임:', await R('#custom-journal-popup'), '| float:', await p.$eval('#custom-journal-popup', e => e.classList.contains('float')));
   await p.keyboard.press('Escape');
   await p.fill('#custom-speaker-name', '수상한 사람'); await p.focus('#custom-speaker-name'); await p.keyboard.press('Escape');

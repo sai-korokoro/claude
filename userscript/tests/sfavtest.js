@@ -1,6 +1,4 @@
-// v1.145.0 즐겨찾는 시트: 시트 제목줄 ☆ → 채팅 입력칸 맨 위 바로가기 · 누르면 저널 탭 없이 열기 · 열려 있고 맨 앞이면 닫기
-// v1.146.0 서랍을 걷음 → 바로가기로 열어도 시트 자리 · 크기 설정대로 (늘 세로 최대면 ↕)
-// 열린 시트의 바로가기는 눌린 모양 · 오른쪽 클릭 메뉴(열기 · 빼기) · 끌어서 차례 · 즐겨찾기가 없으면 줄이 안 보임
+// v1.145.0 즐겨찾는 시트 (시트 제목줄 ☆) — v1.151.0 채팅 입력칸 위 바로가기 줄을 걷고, 말하는 사람 고르기(저널 찾기) 목록 · 큰 그림 맨 앞에 ★ 로
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 const SHOT = process.env.SHOT;
@@ -19,7 +17,7 @@ const SHOT = process.env.SHOT;
     document.body.style.cssText = 'margin:0;height:100vh;background:#3c4a3a';
     document.body.innerHTML = `<div id="rightsidebar" style="position:fixed;right:0;top:0;width:300px;height:100%;background:#fff;display:flex;flex-direction:column">
         <ul class="tabmenu"><li><a href="#textchat">💬</a></li><li><a href="#journal">📒</a></li></ul>
-        <div id="textchat" style="flex:1;display:flex;flex-direction:column"><div class="content" style="flex:1">채팅</div><div id="textchat-input" style="padding:4px"><textarea></textarea></div></div><div id="journal"><ol><li class="dd-item character" data-itemid="c1"><img src="https://files.d20.io/images/1/a/thumb.png"></li></ol></div></div>
+        <div id="textchat" style="flex:1;display:flex;flex-direction:column"><div class="content" style="flex:1">채팅</div><div id="textchat-input" style="padding:4px"><div><select id="speakingas"><option value="player|p1">니레</option><option value="character|c3">가나다</option><option value="character|c2">키어런</option><option value="character|c1">리버트</option></select></div><textarea></textarea><button id="chatSendBtn">Send</button></div></div><div id="journal"><ol><li class="dd-item character" data-itemid="c1"><img src="https://files.d20.io/images/1/a/thumb.png"></li><li class="dd-item character" data-itemid="c2"></li><li class="dd-item character" data-itemid="c3"></li></ol></div></div>
       <div id="sidebarcontrol" style="position:fixed;right:300px;top:6px;width:28px;height:28px;background:#eee"></div>`;
     $('#rightsidebar').tabs();
     const coll = arr => ({ models: arr, get: id => arr.find(x => x.id === id), on() {}, off() {}, forEach: f => arr.forEach(f), filter: f => arr.filter(f), map: f => arr.map(f), length: arr.length });
@@ -32,42 +30,32 @@ const SHOT = process.env.SHOT;
   await p.addScriptTag({ content: us }); await p.waitForTimeout(400);
   const W = ms => p.waitForTimeout(ms || 150);
   const dlg = t => `.ui-dialog:has(.ui-dialog-title:text-is("${t}"))`;
-  const g = t => p.$eval(dlg(t), d => { const r = d.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
-  const chips = () => p.$$eval('#r20-sfav .aio-chip', cs => cs.map(c => c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '*' : '') + (c.querySelector('img') ? '🖼' : '')));
-  const rowShown = () => p.$eval('#r20-sfav', r => r.getClientRects().length > 0 && !r.hidden);
-  const chip = n => `#r20-sfav .aio-chip:has(span:text-is("${n}"))`;
-  const H = await p.evaluate(() => innerHeight);
+  const star = t => p.$eval(dlg(t) + ' .r20wm-fav', b => [b.textContent, b.getAttribute('aria-pressed')]);
+  const rows = () => p.$$eval('#custom-journal-popup .cj-list .cj-item', is => is.map(i => (i.querySelector('.cj-star') ? '★' : '') + i.querySelector('.cj-nm').textContent.replace('★', '')));
+  const openPick = async () => { if (!(await p.$eval('#custom-journal-popup', e => e.classList.contains('show')).catch(() => false))) await p.click('#custom-select-visual'); await W(); };
 
-  ok('no favorites → no row', await p.$$eval('#r20-sfav', x => x.length), 0);
+  ok('바로가기 줄 없음', await p.$$eval('#r20-sfav', x => x.length), 0);
+  await openPick();
+  ok('즐겨찾기 없으면 원래 차례', await rows(), ['니레', '가나다', '키어런', '리버트']);
+  await p.keyboard.press('Escape'); await W();
   await p.evaluate(() => __open('c1', '리버트')); await W(500);
-  ok('char title bar ☆', await p.$eval(dlg('리버트') + ' .r20wm-fav', b => [b.textContent, b.getAttribute('aria-pressed')]), ['☆', 'false']);
+  ok('시트 제목줄 ☆', await star('리버트'), ['☆', 'false']);
   await p.click(dlg('리버트') + ' .r20wm-fav'); await W();
-  ok('☆ → ★ · shortcut first in the input box (open = pressed · face)', [await p.$eval(dlg('리버트') + ' .r20wm-fav', b => b.textContent), await rowShown(), await p.$eval('#textchat-input', b => b.firstElementChild.id), await chips()], ['★', true, 'r20-sfav', ['리버트*🖼']]);
-  ok('saved per room', await p.evaluate(() => localStorage.getItem('r20_sheet_fav_77')), '["c1"]');
-  const docked = await g('리버트');
-  ok('opened from the journal → its own spot (◨ under the buttons)', docked[1] > 0 && docked[3] < H, true);
-  // 맨 앞에 열려 있으면 누르면 닫힘 · 다시 누르면 같은 자리로 (늘 세로 최대면 ↕)
-  await p.click(chip('리버트')); await W(300);
-  ok('click while open & front → closed', [await p.$$eval(dlg('리버트'), x => x.length), await chips()], [0, ['리버트🖼']]);
-  await p.click(chip('리버트')); await W(400);
-  ok('click → opens at its own spot · chip pressed', [await g('리버트'), await chips()], [docked, ['리버트*🖼']]);
-  await p.click(chip('리버트')); await W(300);
-  await p.evaluate(() => localStorage.setItem('r20_win_max', '1'));
-  await p.click(chip('리버트')); await W(500);
-  const mg = await g('리버트');
-  ok('setting: always ↕ → shortcut opens top to bottom (same width)', [mg[1], mg[3], mg[2] - mg[0], await p.$eval(dlg('리버트') + ' .r20wm-max', b => b.getAttribute('aria-pressed'))], [0, H, docked[2] - docked[0], 'true']);
-  await p.evaluate(() => localStorage.setItem('r20_win_max', '0'));
-  if (SHOT) await p.screenshot({ path: SHOT + '-sfav.png' });
-  // 둘째 즐겨찾기 · 끌어서 차례 · 오른쪽 클릭 메뉴로 빼기
+  ok('☆ → ★ · 방마다 저장 · 채팅 입력칸 위 줄은 여전히 없음', [await star('리버트'), await p.evaluate(() => localStorage.getItem('r20_sheet_fav_77')), await p.$$eval('#r20-sfav', x => x.length)], [['★', 'true'], '["c1"]', 0]);
+  await openPick();
+  ok('말하는 사람 고르기: 즐겨찾기가 맨 앞 · ★', await rows(), ['★리버트', '니레', '가나다', '키어런']);
+  // 큰 그림(격자)에서도 맨 앞 — 연 채로 ☆ 를 더 누르면 바로 다시 그림
+  await p.click('#custom-journal-popup [data-a="view"]'); await W();
   await p.evaluate(() => __open('c2', '키어런')); await W(500);
   await p.click(dlg('키어런') + ' .r20wm-fav'); await W();
-  ok('two shortcuts (no face → name only)', await chips(), ['리버트*🖼', '키어런*']);
-  await p.dragAndDrop(chip('키어런'), chip('리버트')); await W();
-  ok('drag → order', [await chips(), await p.evaluate(() => localStorage.getItem('r20_sheet_fav_77'))], [['키어런*', '리버트*🖼'], '["c2","c1"]']);
-  await p.click(chip('리버트'), { button: 'right' }); await W();
-  ok('right-click menu', await p.$$eval('#r20-sfav-menu:popover-open > *', xs => xs.map(x => x.matches('.sep') ? '-' : x.textContent)), ['리버트', '열기', '-', '☆ 즐겨찾기에서 빼기']);
-  await p.click('#r20-sfav-menu .aio-mi[data-a="del"]'); await W();
-  ok('removed → chip gone · ☆ on its sheet', [await chips(), await p.$eval(dlg('리버트') + ' .r20wm-fav', b => b.textContent)], [['키어런*'], '☆']);
+  await openPick();
+  ok('큰 그림: 즐겨찾기 둘이 맨 앞 (Roll20 차례)', [await p.$eval('#custom-journal-popup .cj-list', b => b.classList.contains('grid')), await rows()], [true, ['★키어런', '★리버트', '니레', '가나다']]);
+  if (SHOT) await p.screenshot({ path: SHOT + '-sfav.png' });
+  ok('찾기 → 거른 것 안에서도 즐겨찾기 먼저', (await p.fill('#custom-journal-popup .cj-q', 'ㄹ'), await W(), await rows()), ['★키어런', '★리버트', '니레']);
+  await p.fill('#custom-journal-popup .cj-q', ''); await W();
+  await p.$eval(dlg('리버트') + ' .r20wm-fav', b => b.click()); await W();
+  await openPick();
+  ok('★ 다시 누르면 빠짐', [await star('리버트'), await rows()], [['☆', 'false'], ['★키어런', '니레', '가나다', '리버트']]);
   console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();
 })();

@@ -73,22 +73,16 @@ const NOTES = {
   if (SHOT) await p.screenshot({ path: SHOT + '/edgenav-narrow.png', clip: { x: 0, y: 0, width: 460, height: 400 } });
   await p.evaluate(() => { localStorage.removeItem('r20_sn_tw'); document.querySelector('#r20-sn').style.setProperty('--sn-tw', '112px'); });
   // 3) 붙이기
-  await p.click('#r20-sn .aio-dock [data-v="dock"]'); await p.waitForTimeout(200);
+  await p.click('#r20-sn .aio-dock button[aria-pressed="false"]'); await p.waitForTimeout(200);
   const pz = () => p.$eval('#playerzone', e => Math.round(e.getBoundingClientRect().left));
   console.log('« 단추:', await R('.collapse-toggle'), '| 머리줄 왼쪽 여백:', await p.$eval('#r20-sn .hd', h => h.style.paddingLeft), '| ☰ 위치:', await R('#r20-sn .hd .tg'));
   console.log('도구 줄 위에 뜸:', await p.evaluate(() => !!document.elementFromPoint(10, 300)?.closest('#r20-sn')), '| 밀려 나옴:', await p.$eval('#r20-sn', e => getComputedStyle(e).animationName));
   const bar = () => p.evaluate(() => { const b = document.querySelector('.master-toolbar-outer').getBoundingClientRect(), w = document.querySelector('#r20-sn'); return '도구 줄 왼쪽 ' + Math.round(b.left) + ' · 창 오른쪽 ' + (w.hidden ? '(닫힘)' : Math.round(w.getBoundingClientRect().right)); });
   console.log('도구 줄은 창 오른쪽 끝으로:', await bar(), '| 맵 층 위에 보임:', await p.evaluate(() => { const b = document.querySelector('.master-toolbar-outer').getBoundingClientRect(); return !!document.elementFromPoint(b.left + b.width / 2, 300)?.closest('.master-toolbar-outer'); }));
   console.log('머리줄 단추 보임 (밀려 나오는 동안 여백이 잘못 들어가던 것):', await p.$eval('#r20-sn .hd', h => 'pad ' + (h.style.paddingLeft || '0') + ' · ✕ ' + Math.round(h.querySelector('[data-a="x"]').getBoundingClientRect().right) + ' / 창 ' + Math.round(h.getBoundingClientRect().right)));
-  console.log('붙임:', await R('#r20-sn'), '| 자리:', await p.$eval('#r20-sn .aio-dock [aria-pressed="true"]', b => b.getAttribute('aria-label')), '| 📌 숨김:', await p.$eval('#r20-sn .pin', b => b.hidden), '| playerzone left:', await pz());
-  // ½ 반쪽 · 아래 끝 끌기 · 두 번 → 반쪽
-  await p.click('#r20-sn .aio-dock [data-v="half"]'); await p.waitForTimeout(100);
-  console.log('½ →', await R('#r20-sn'), '| 자리:', await p.$eval('#r20-sn .aio-dock [aria-pressed="true"]', b => b.getAttribute('aria-label')));
-  let g = await p.$eval('#r20-sn .hg', e => e.getBoundingClientRect().toJSON());
-  await p.mouse.move(400, g.y + 3); await p.mouse.down(); await p.mouse.move(400, g.y + 103, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(100);
-  console.log('아래 끝 +100 →', await R('#r20-sn'), '| 저장:', await p.evaluate(() => localStorage.getItem('r20_sn_dh')));
-  await p.click('#r20-sn .aio-dock [data-v="dock"]'); await p.waitForTimeout(100);
-  console.log('붙임 → 전체:', await R('#r20-sn'));
+  console.log('붙임:', await R('#r20-sn'), '| 자리:', await p.$eval('#r20-sn .aio-dock button', b => b.getAttribute('aria-pressed') === 'true' ? '붙임' : '떠 있기'), '| 📌 숨김:', await p.$eval('#r20-sn .pin', b => b.hidden), '| playerzone left:', await pz());
+  // v1.151.0 ½ 반쪽 걷음 — 붙임은 늘 위 끝 ~ 아래 끝 · 자리 단추는 붙임 하나(켬 · 끔)
+  console.log('½ 없음:', !(await p.$('#r20-sn .hg')), '| 자리 단추 수:', await p.$$eval('#r20-sn .aio-dock button', b => b.length));
   // 너비 끌기
   let r = await p.$eval('#r20-sn .eg', e => e.getBoundingClientRect().toJSON());
   await p.mouse.move(r.x + 3, 300); await p.mouse.down(); await p.mouse.move(r.x + 103, 300, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(100);
@@ -177,7 +171,7 @@ const NOTES = {
   console.log('도구 줄 원래로 → 창:', await R('#r20-sn'));
   await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(200); await seg('thin'); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   // 9) 띄우기로
-  await p.click('#r20-sn .aio-dock [data-v="float"]'); await p.waitForTimeout(150);
+  await p.click('#r20-sn .aio-dock button[aria-pressed="true"]'); await p.waitForTimeout(150);
   console.log('떠 있기 →', await R('#r20-sn'), '| playerzone left:', await pz());
   console.log('errors:', errs, '| aio 오류:', await p.evaluate(() => document.querySelector('#r20-bebtn')?.dataset.err || ''));
   await b.close();

@@ -1,4 +1,4 @@
-// 빠른 찾기(Ctrl+K) · 창 자리·크기 기억(📌) — Roll20 흉내 화면
+// 빠른 찾기(Ctrl+K) · 창 자리·크기 기억(v1.151.0 창마다 📌 → 설정 '자리 · 크기 기억' 하나) — Roll20 흉내 화면
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 const SHOT = process.env.SHOT;
@@ -11,7 +11,8 @@ const SHOT = process.env.SHOT;
   await p.addScriptTag({ url: '/sn/jquery.min.js' }); await p.addScriptTag({ url: '/sn/jquery-ui.min.js' });
   await p.evaluate(() => {
     localStorage.clear(); window.__log = [];
-    localStorage.setItem("r20_win_open", JSON.stringify({ f: { "char:c1": 1, "char:c2": 1, "handout:h1": 1 } }));      // 📌 기억 시험 — 여기 창들은 ❐ 떠 있기로 (붙임은 owtest)
+    localStorage.setItem("r20_win_open", JSON.stringify({ f: { "char:c1": 1, "char:c2": 1, "handout:h1": 1 } }));      // 기억 시험 — 여기 창들은 ❐ 떠 있기로 (붙임은 owtest)
+    localStorage.setItem("r20_win_rem", "item");      // 설정 '자리 · 크기 기억' = 창마다
     document.body.style.cssText = 'margin:0;height:100vh;background:#3c4a3a';
     document.body.insertAdjacentHTML('beforeend', `<div id="journal"><div class="content"></div></div>
       <div id="jukebox"><div class="content"><ol id="jukeboxfolderroot"><li class="dd-item dd-folder"><ol class="dd-list">
@@ -77,10 +78,10 @@ const SHOT = process.env.SHOT;
   await mkDlg('dialog', '', '마녀의 편지 ㊙️', 'left+760 top+20');
   await mkDlg('dialog', '', '토큰 설정', 'left+760 top+400');
   await p.waitForTimeout(300);
-  console.log('📌 단추:', await p.$$eval('.ui-dialog', ds => ds.map(d => d.querySelector('.ui-dialog-title').textContent + (d.querySelector('.r20wm-pin') ? ' 📌' : ' -')).join(' / ')));
+  const pins = await p.$$eval('.ui-dialog', ds => ds.map(d => d.querySelector('.ui-dialog-title').textContent + (d.querySelector('.r20wm-pin') ? ' 📌' : '') + (d.querySelector('.r20wm-win') ? ' ◨' : ' -')).join(' / '));
+  console.log((pins === 'Eebrih Iski ◨ / 마녀의 편지 ㊙️ ◨ / 토큰 설정 -' ? '✓' : '✗') + ' 📌 없음 · 창 단추는 시트 · 핸드아웃만:', pins);
   const cd = '.ui-dialog:has(.characterdialog)';
   const first = await geo(cd); console.log('처음:', first);
-  await p.click(cd + ' .r20wm-pin'); console.log('켬:', await p.$eval(cd + ' .r20wm-pin', b => b.getAttribute('aria-pressed')));
   // 실제로 끌기 · 크기 바꾸기
   const tb = await p.$(cd + ' .ui-dialog-titlebar'), bb = await tb.boundingBox();
   await p.mouse.move(bb.x + 150, bb.y + 15); await p.mouse.down(); await p.mouse.move(bb.x + 450, bb.y + 115, { steps: 8 }); await p.mouse.up();
@@ -104,22 +105,16 @@ const SHOT = process.env.SHOT;
   // 다른 캐릭터는 항목마다 → 기본 자리
   await mkDlg('dialog characterdialog', 'data-characterid="c1"', '마을 노인', 'left+20 top+400'); await p.waitForTimeout(500);
   console.log('다른 캐릭터(항목마다):', await geo('.ui-dialog:has([data-characterid="c1"])'));
-  // 길게 누르기 → 지움
-  const pin = await (await p.$(cd + ' .r20wm-pin')).boundingBox();
-  await p.mouse.move(pin.x + 5, pin.y + 5); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up();
-  console.log('길게 누름 뒤:', await p.evaluate(() => localStorage.getItem('r20_win_mem')), '| 켜짐 유지:', await p.$eval(cd + ' .r20wm-pin', b => b.getAttribute('aria-pressed')));
-  // 덱 선택창(그 밖의 창): 제목줄에 올리면 📌 → 켜고 옮기면 다음에 그 자리
+  // 그 밖의 창(덱 선택창 등)도 옮기면 다음에 그 자리 (📌 없이)
   await mkDlg('dialog', '', '카드 고르기 — 장면 덱', 'left+380 top+200'); await p.waitForTimeout(300);
   const dk = '.ui-dialog:has(.ui-dialog-title:text-is("카드 고르기 — 장면 덱"))';
-  console.log('덱 📌 숨김(평소):', await p.$eval(dk + ' .r20wm-pin', b => getComputedStyle(b).opacity));
-  await p.hover(dk + ' .ui-dialog-titlebar'); console.log('덱 📌 (올림):', await p.$eval(dk + ' .r20wm-pin', b => getComputedStyle(b).opacity));
-  await p.click(dk + ' .r20wm-pin');
   const tb2 = await (await p.$(dk + ' .ui-dialog-titlebar')).boundingBox();
   await p.mouse.move(tb2.x + 100, tb2.y + 12); await p.mouse.down(); await p.mouse.move(tb2.x + 300, tb2.y - 120, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(150);
   const dmoved = await geo(dk);
   await p.evaluate(() => { $('.ui-dialog-title').filter((i, e) => e.textContent === '카드 고르기 — 장면 덱').closest('.ui-dialog').find('.ui-dialog-content').dialog('destroy').remove(); });
   await mkDlg('dialog', '', '카드 고르기 — 장면 덱', 'left+380 top+200'); await p.waitForTimeout(500);
-  console.log('덱 옮김:', dmoved, '→ 다시 열기:', await geo(dk), '| 켜짐:', await p.$eval(dk + ' .r20wm-pin', b => getComputedStyle(b).opacity));
+  const dre = await geo(dk);
+  console.log((dre === dmoved ? '✓' : '✗') + ' 덱 옮김 → 다시 열기 같은 자리:', dmoved, dre);
   console.log('errors:', errs);
   await b.close();
 })();

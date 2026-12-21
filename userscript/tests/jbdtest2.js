@@ -63,18 +63,12 @@ const SHOT = process.env.SHOT;
   console.log('곡 이름 누름 → 서랍:', await p.evaluate(() => document.body.classList.contains('r20jbd-open')), '| 깜빡임:', await p.$eval('#jukebox li[data-itemid="t0"]', li => li.classList.contains('r20jbd-flash')));
   await p.click('#r20-jbm [data-a="drawer"]'); await p.waitForTimeout(100);
   console.log('▾ → 서랍:', await p.evaluate(() => document.body.classList.contains('r20jbd-open')));
-  // 반쪽 서랍
+  // 서랍 자리
   const geo = () => p.evaluate(() => { const r = id => { const e = document.getElementById(id); if (!e || !e.getClientRects().length) return '-'; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round).join(','); }; return `주크박스 ${r('jukebox')} · 머리줄 ${r('r20-jbd-hd')} · 🔍 ${r('r20-qfbtn')}`; });
   await p.click('#jukeboxtab a'); await p.waitForTimeout(100);
   console.log('♪ (전체) →', await geo());
-  await p.click('#r20-jbd-hd .aio-dock [data-v="half"]'); await p.waitForTimeout(100);
-  console.log('½ (반쪽) →', await geo(), '| 기억:', await p.evaluate(() => localStorage.getItem('r20_jbd_mode')));
-  const hg = await (await p.$('#r20-jbd-hgrip')).boundingBox();
-  await p.mouse.move(hg.x + 100, hg.y + 3); await p.mouse.down(); await p.mouse.move(hg.x + 100, hg.y - 97, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(80);
-  console.log('위 끝 끌기 100 위로 →', await geo(), '| 높이 기억:', await p.evaluate(() => localStorage.getItem('r20_jbd_h')));
-  await p.mouse.move(hg.x + 100, hg.y - 97); await p.mouse.down(); await p.mouse.move(hg.x + 100, 5, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(80);
-  console.log('맨 위까지 끌기 → (단추줄 밑에서 멈춤)', await geo());
-  if (SHOT) await p.screenshot({ path: SHOT + '/jbd-half.png' });
+  // v1.151.0 ½ 반쪽 걷음 — 서랍 머리줄에 자리 단추 없음
+  console.log('½ · 자리 단추 없음:', !(await p.$('#r20-jbd-hd .aio-dock')), !(await p.$('#r20-jbd-hgrip')));
   // 곡 찾기
   await p.fill('#r20-jbd-hd .q', 'ㅁㄴ'); await p.waitForTimeout(80);
   console.log('찾기 ㅁㄴ →', await p.$$eval('#r20-jbd-res .r', rs => rs.map(r => r.textContent + (r.classList.contains('on') ? '◀' : '')).join(' | ')));

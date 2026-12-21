@@ -35,7 +35,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   const close = async t => { await front(t); await p.click(dlg(t) + ' .ui-dialog-titlebar-close'); };
   console.log('붙는 자리:', await spot());
   await p.evaluate(() => __open('char', 'c1', '리버트')); await p.waitForTimeout(500);
-  console.log('시트 열기 →', await g('리버트'), '| 제목줄:', await p.$eval(dlg('리버트'), d => [...d.querySelectorAll('.r20wm-pin, .r20wm-dock button')].map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '✓' : '')).join(' ')));
+  console.log('시트 열기 →', await g('리버트'), '| 제목줄:', await p.$eval(dlg('리버트'), d => [...d.querySelectorAll('.r20wm-dock button')].map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '✓' : '')).join(' ')));
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await p.waitForTimeout(500);
   console.log('핸드아웃도 같은 자리(겹침) →', await g('마녀의 편지'), '| 옛 핸드아웃 폭 지움:', await p.evaluate(() => localStorage.getItem('r20_win_open')));
   // 제목줄 단추(Roll20 Edit 등)를 누른 뒤 넓어져도 여는 폭으로 적지 않음
@@ -52,15 +52,16 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await close('리버트'); await p.evaluate(() => __open('char', 'c2', '키어런')); await p.waitForTimeout(500);
   console.log('다른 시트 열기 → Roll20 폭 그대로 (v1.147: 시트는 폭 기억 안 함):', await g('키어런'));
   // ❐ 떠 있기 → 다음엔 Roll20 자리 · ◨ 붙임 → 바로 그 자리로
-  await front('마녀의 편지'); await p.click(dlg('마녀의 편지') + ' .r20wm-dock [data-v="float"]'); await close('마녀의 편지');
+  await front('마녀의 편지'); await p.click(dlg('마녀의 편지') + ' .r20wm-dock button[aria-pressed="true"]'); await close('마녀의 편지');
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await p.waitForTimeout(500);
-  console.log('❐ 고른 핸드아웃 다시 열기 → Roll20 자리:', await g('마녀의 편지'), '| 표시:', await p.$eval(dlg('마녀의 편지') + ' .r20wm-dock [aria-pressed="true"]', x => x.textContent));
-  await front('마녀의 편지'); await p.click(dlg('마녀의 편지') + ' .r20wm-dock [data-v="dock"]'); await p.waitForTimeout(100);
+  console.log('❐ 고른 핸드아웃 다시 열기 → Roll20 자리:', await g('마녀의 편지'), '| 표시:', await p.$eval(dlg('마녀의 편지') + ' .r20wm-dock button', x => x.getAttribute('aria-pressed') === 'true' ? '◨' : '❐'));
+  await front('마녀의 편지'); await p.click(dlg('마녀의 편지') + ' .r20wm-dock button[aria-pressed="false"]'); await p.waitForTimeout(100);
   console.log('◨ 누름 → 붙는 자리로:', await g('마녀의 편지'));
-  // 📌 기억이 먼저
-  await front('키어런'); await p.click(dlg('키어런') + ' .r20wm-pin'); await p.evaluate(() => { const d = [...document.querySelectorAll('.ui-dialog')].find(x => x.textContent.includes('키어런')); d.style.left = '100px'; d.style.top = '120px'; $(d).find('.ui-dialog-content').trigger('dialogdragstop'); }); await p.waitForTimeout(100);
+  // v1.151.0 창마다 📌 걷음 — 자리 · 크기 기억은 설정 한 줄(기본 끔: 옮긴 자리는 다음에 안 씀 · 켠 경우는 settest · smaxtest)
+  const kd = await g('키어런');
+  await front('키어런'); await p.evaluate(() => { const d = [...document.querySelectorAll('.ui-dialog')].find(x => x.textContent.includes('키어런')); d.style.left = '100px'; d.style.top = '120px'; $(d).find('.ui-dialog-content').trigger('dialogdragstop'); }); await p.waitForTimeout(100);
   await close('키어런'); await p.evaluate(() => __open('char', 'c2', '키어런')); await p.waitForTimeout(500);
-  console.log('📌 켠 시트 → 기억한 자리:', await g('키어런'));
+  const kd2 = await g('키어런'); console.log((kd2 === kd ? '✓' : '✗') + ' 기억 끔 → 옮겼다 다시 열면 붙는 자리 · 📌 없음', kd2, !(await p.$('.r20wm-pin')));
   // 주크박스 서랍이 열려 있으면 서랍 왼쪽 끝
   await close('마녀의 편지'); await p.click('#jukeboxtab a'); await p.waitForTimeout(200);
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await p.waitForTimeout(500);
