@@ -25,6 +25,8 @@ const SHOT = process.env.SHOT;
     window.Campaign = { get: () => '[]', save() {}, on() {}, handouts: coll([]), characters: coll([]), rollabletables: coll([]), decks: coll([]), pages: coll([]) };
     window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'p1', macros: coll([]) }; window.is_gm = true;
   });
+  // Roll20 vtt.css 의 덱 판 규칙 (2026-12-21 저장본): 덱마다 위 여백 10 · 최소 높이 125px(100px 카드 기준) · 카드 위 15px
+  await p.addStyleTag({ content: '#showndecks .adeck{display:block;margin-top:10px;min-height:125px}#showndecks .deckstack{position:relative;padding-top:15px}' });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(600);
   const geo = () => p.evaluate(() => {
     const r = s => { const e = document.querySelector(s); if (!e) return '-'; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round).join(','); };
@@ -52,5 +54,8 @@ const SHOT = process.env.SHOT;
   await p.evaluate(() => localStorage.setItem('r20_edge_dm', 'map'));
   await p.evaluate(() => window.dispatchEvent(new Event('resize'))); await p.waitForTimeout(200);
   console.log('원래 자리(설정 값) →', await geo());
+  // v1.152.2 왼쪽 끝 덱 판: 덱 사이 간격 최소 (54px 카드에 Roll20 의 125px 최소 높이 · 10px 위 여백이 남아 휑했음)
+  const gap = await p.$$eval('#showndecks .adeck', ds => { const [a, z] = ds.map(d => d.getBoundingClientRect()); return [Math.round(z.top - a.bottom), Math.round(a.height)]; }).catch(() => null);
+  console.log((gap && gap[0] <= 2 && gap[1] < 110 ? '✓' : '✗') + ' 덱 사이 간격 · 덱 높이', JSON.stringify(gap));
   console.log('errors:', errs); await b.close();
 })();

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.152.1
+// @version      1.152.2
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.152.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.152.2";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -687,14 +687,15 @@ function applyCocofoliaLayout() {
     let targetHeight = 90;
     let isApplying = false;
 
+    // 귓속말 대상 줄이 보이면 그 높이만큼 입력칸을 줄인다 — 입력 칸 전체(채팅 기록 판)가 늘지 않게 (2026-12-21 사용자)
     const applyTextareaHeight = () => {
         if (isApplying) return;
         isApplying = true;
-        textarea.style.setProperty("height", targetHeight + "px", "important");
-        textarea.style.setProperty("min-height", targetHeight + "px", "important");
+        const wb = whisperBar.hidden ? 0 : whisperBar.offsetHeight + 3, h = Math.max(30, targetHeight - wb);
+        textarea.style.setProperty("height", h + "px", "important");
+        textarea.style.setProperty("min-height", h + "px", "important");
         isApplying = false;
     };
-    applyTextareaHeight();
 
     new MutationObserver(applyTextareaHeight).observe(textarea, {
         attributes: true,
@@ -724,6 +725,8 @@ function applyCocofoliaLayout() {
     container.appendChild(resizer);
     container.appendChild(textarea);
     container.classList.add("layout-applied-v11");
+    applyTextareaHeight();
+    new ResizeObserver(applyTextareaHeight).observe(whisperBar);         // 대상 줄을 켜고 끄거나 칩이 두 줄이 되면
     renderCustomButtons();
     updateWhisperUI();
 }
@@ -947,6 +950,8 @@ const nextPreview = m => {
     m.src = alts[0];
     return true;
 };
+// 펼침 메뉴(popover="auto")는 바깥을 누르면 브라우저가 닫지만, 시트 · 핸드아웃 iframe 안을 누른 것은 모른다 → 이 문서가 포커스를 잃으면(= iframe 을 누름) 닫는다
+window.addEventListener("blur", () => document.querySelectorAll("[popover=auto]:popover-open").forEach(p => p.hidePopover()));
 // 움직이는 그림 미리보기는 마우스를 올린 동안만 재생 (여러 개가 한꺼번에 돌아 무거워지지 않게)
 document.addEventListener("mouseover", e => { if (e.target.matches?.("video.r20-anim")) e.target.play().catch(() => {}); });
 document.addEventListener("mouseout", e => { if (e.target.matches?.("video.r20-anim")) e.target.pause(); });
@@ -7971,7 +7976,6 @@ addCss(`
             & #showndecks::-webkit-scrollbar { display:none; }
             & #showndecks.r20dk-on {
                 & .deckstack, & .deckstack .allback, & .deckstack .nextcard > div, & .deckstack img { width:54px !important; }
-                & .adeck { margin-bottom:4px !important; }
             }
         }
         /* 매크로: 오른쪽 끝을 맞춘 알약을 위에서부터 · 칸 밖(빈 곳)은 맵을 누를 수 있게 통과 */
@@ -8161,9 +8165,9 @@ addCss(`
         /* Roll20 은 메뉴를 판 안 40px 폭에 넣어서 글자가 한 자씩 꺾였다 → position:fixed 로 판 밖에 (자리는 deckView 가 잡는다) */
         #showndecks.r20dk-on { width:auto !important; padding:6px !important; overflow-x:hidden !important; overflow-y:auto !important; background:color-mix(in srgb, var(--aio-ink-inv) 22%, transparent) !important; border-radius:var(--aio-r-lg); box-sizing:border-box; }
         #showndecks.r20dk-on {
-            & .adeck { width:auto !important; height:auto !important; margin:0 0 6px !important; padding:0 !important; float:none !important; }
+            & .adeck { width:auto !important; height:auto !important; min-height:0 !important; margin:0 0 2px !important; padding:0 !important; float:none !important; }      /* 덱 사이 최소 (Roll20: 위 여백 10 · 최소 높이 125px — 2026-12-21 사용자) */
             & .adeck:last-child { margin-bottom:0 !important; }
-            & .deckstack { left:0 !important; margin:0 !important; width:70px !important; height:auto !important; }
+            & .deckstack { left:0 !important; margin:0 !important; padding-top:6px !important; width:70px !important; height:auto !important; }      /* 위 6px: 뽑을 카드가 올라오는 자리 (Roll20 15px) */
             & .deckstack .allback, & .deckstack .nextcard > div { width:70px !important; height:auto !important; }
             & .deckstack img { display:block; width:70px !important; height:auto !important; max-width:none !important; max-height:none !important; }
             & .controls { display:none !important; }
@@ -19131,6 +19135,7 @@ const abTok = (() => {
         const picked = new Map();       // 토큰 → 체크 (처음: 이미 연결된 것 · 이름이 같은 것)
         pop = document.createElement("div");
         pop.id = "r20-abt"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", `${x.nm} 을 토큰에 연결`);
+        pop.addEventListener("error", e => { if (e.target.matches?.("img, video")) nextPreview(e.target); }, true);      // 안 열린 미리보기는 다음 크기 · 주소로
         const state = g => g.get("represents") === x.c.id && g.get("name") === x.nm ? "on" : g.get("represents") && g.get("represents") !== x.c.id ? "other" : g.get("name") === x.nm ? "same" : "";
         // 탭: 맵의 토큰(고르기) · 복사해서 새로 · 덱에서 꺼내기 · 그림 파일 — 새로 만든 토큰은 바로 연결한다
         const TABS = [["map", "맵의 토큰"], ["copy", "복사해서 새로"], ["deck", "덱에서 꺼내기"], ["file", "그림 파일"]];
@@ -19152,7 +19157,7 @@ const abTok = (() => {
             return out;
         })();
         const bpick = new Map(rowsAll.map(r => [r.nm, !linked(x.c, r.nm).length]));
-        const thumb = (u, nm) => `<img src="${escAttr(sizedUrl(r20img(u || ""), "thumb"))}" alt="" loading="lazy"><span>${escAttr(nm)}</span>`;
+        const thumb = (u, nm) => `${previewHtml(u || "")}<span>${escAttr(nm)}</span>`;
         const draw = () => {
             const list = toks().map(g => ({ g, st: state(g) })).filter(t => t.st === "on" || !t.g.get("represents")).sort((a, b) => ORD[a.st] - ORD[b.st] || zAt(b.g) - zAt(a.g));
             // 이름이 같은 토큰이 없으면 맨 위 토큰 하나를 미리 고른다 (쌓아 둔 토큰 더미에서 맨 위 것부터 쓰게)
@@ -19173,7 +19178,7 @@ const abTok = (() => {
             } else if (tab === "map") {
                 body = (list.length > 5 ? `<input type="search" class="q aio-in sm" placeholder="토큰 찾기 — 이름" aria-label="토큰 찾기" value="${escAttr(q)}">` : "")
                     + `<div class="list">` + (list.length ? list.map((t, i) => `<label class="row"><input type="checkbox" data-i="${i}"${picked.get(t.g) ? " checked" : ""}>`
-                    + `<img class="aio-th" src="${escAttr(sizedUrl(t.g.get("imgsrc") || "", "thumb"))}" alt="" loading="lazy"><span>${escAttr(t.g.get("name") || "이름 없는 토큰")}<i>${Math.floor((Number(t.g.get("left")) || 0) / 70) + 1}열 ${Math.floor((Number(t.g.get("top")) || 0) / 70) + 1}행</i></span>`
+                    + `${previewHtml(t.g.get("imgsrc") || "", "aio-th")}<span>${escAttr(t.g.get("name") || "이름 없는 토큰")}<i>${Math.floor((Number(t.g.get("left")) || 0) / 70) + 1}열 ${Math.floor((Number(t.g.get("top")) || 0) / 70) + 1}행</i></span>`
                     + `<small class="${t.st}">${{ on: "연결됨", same: "이름 같음" }[t.st] || ""}</small>`
                     + `<button type="button" class="im aio-ib" data-i="${i}" title="이 토큰의 그림 바꾸기 (파일 고르기)" aria-label="${escAttr(t.g.get("name") || "토큰")} 그림 바꾸기">🖼</button></label>`).join("")
                     : `<p>이 페이지의 토큰 층에 연결 안 된 토큰이 없어요 — 위 탭에서 새로 만들 수 있어요.</p>`) + `</div>`;
@@ -19370,7 +19375,7 @@ addCss(`
             & .gear[aria-expanded=true] { border-color:var(--aio-accent); background:var(--aio-accent-bg); }
             & .grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; flex:none; max-height:236px; overflow-y:auto; }
             & .tile { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; padding:3px; }
-            & .tile img { width:100%; aspect-ratio:1; object-fit:contain; }
+            & .tile :is(img, video) { width:100%; aspect-ratio:1; object-fit:contain; }
             & .tile span { max-width:100%; overflow:hidden; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
             & .row::before, & .row::after { content:none; }       /* Roll20(Bootstrap) .row 의 가짜 칸을 없앤다 — 줄 배치가 밀리지 않게 */
             & .row i { margin-left:6px; color:var(--aio-ink-5); font-size:var(--aio-fs-sm); font-style:normal; }

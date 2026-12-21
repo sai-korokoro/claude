@@ -36,7 +36,12 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   ok('back on the chat tab it is flex again', await disp() === 'flex');
   console.log('오른쪽 묶음:', await p.$$eval('#custom-btn-row > :not(#custom-left-group)', bs => bs.map(b => b.id || b.textContent).join(' ')));
   ok('right group: Aa · emoji · whisper · Send', await p.$$eval('#custom-btn-row > :not(#custom-left-group)', bs => bs.map(b => b.id).join(' ')) === 'custom-fmt-toggle custom-emoji-toggle custom-whisper-toggle chatSendBtn');
+  const hs = () => p.evaluate(() => [Math.round(document.getElementById('textchat-input').getBoundingClientRect().height), Math.round(document.querySelector('#textchat-input textarea').getBoundingClientRect().height)]);
+  const h0 = await hs();
   await p.click('#custom-whisper-toggle'); await p.waitForTimeout(80);
+  // v1.152.2 대상 줄이 생겨도 입력 칸 전체 높이는 그대로 — 그만큼 글칸이 줄어듦 (채팅 기록 판이 안 밀림)
+  const h1 = await hs();
+  ok('whisper bar → input box keeps its height, textarea shrinks', Math.abs(h1[0] - h0[0]) <= 1 && h1[1] < h0[1]);
   console.log('칩:', JSON.stringify(await chips()));
   ok('target chips: online first, me excluded, GM last', JSON.stringify(await chips()) === '["하루카","렌(off)","GM"]');
   ok('input outlined in whisper mode', await p.$eval('#textchat-input', e => e.classList.contains('r20ci-w')) && await p.$eval(ta, e => getComputedStyle(e).borderTopColor) === 'rgb(138, 61, 158)');
@@ -55,6 +60,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   // desc 를 켜면 귓속말은 꺼진다
   await p.click('#custom-desc-toggle'); await p.waitForTimeout(50);
   ok('desc turns whisper off', !(await p.$eval('#custom-whisper-toggle', e => e.classList.contains('on'))) && await p.$eval('#custom-whisper-bar', e => e.hidden));
+  ok('whisper off → textarea back to full height', JSON.stringify(await hs()) === JSON.stringify(h0));
   await p.click('#custom-desc-toggle');
 
   // ── Alt 말머리 단축키 (입력칸에서)

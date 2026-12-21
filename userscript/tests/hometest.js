@@ -40,6 +40,12 @@ const SHOT = process.env.SHOT;
   await send(); await p.waitForTimeout(100);
   const note = () => p.$eval('#aio-toasts', b => { const t = b.querySelector('.aio-t:last-child'); return t ? t.querySelector('.m').textContent + [...t.querySelectorAll('button.a')].map(x => ' [' + x.textContent + ']').join('') : '(없음)'; }).catch(() => '(없음)');   // v1.131.3 알림은 공용 알림(aioToast) 자리
   console.log('설정 전 누름 →', await note());
+  // v1.152.2 메뉴는 시트(iframe) 안을 눌러도 닫힘 — 바깥 누르기 닫기(popover)는 iframe 안 누름을 모름
+  await p.click('.r20home'); await p.waitForTimeout(80);
+  const openM = () => p.$$eval('#r20home-menu:popover-open', x => x.length);
+  const m1 = await openM();
+  await p.click('.characterdialog iframe', { position: { x: 40, y: 40 } }); await p.waitForTimeout(120);
+  console.log((m1 === 1 && (await openM()) === 0 ? '✓' : '✗') + ' 🏠▾ 메뉴 → 시트(iframe) 안을 누르면 닫힘', m1, await openM());
   await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(200);
   const rows = await p.$$('#custom-settings-popup .r20home-row input');
   console.log('설정 줄 칸 수:', rows.length);

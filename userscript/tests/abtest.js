@@ -87,6 +87,12 @@ const SHOT = process.env.SHOT;
   console.log('캐릭터 그림으로:', await last());
   await openFor('[name="attr_Magic_01_Name"]');
   console.log('목록 (다른 것에 연결된 토큰은 빠짐):', await rows());
+  // v1.152.2 맵의 토큰 미리보기: 옛 S3 주소(s3.amazonaws.com/files.d20.io)는 files.d20.io 로 · webm 토큰은 <video> (전에는 둘 다 안 열린 <img>)
+  await p.keyboard.press('Escape'); await p.waitForTimeout(80);
+  await p.evaluate(() => { const gs = __pg.thegraphics.models; gs.find(g => g.id === 'g3').attributes.imgsrc = 'https://s3.amazonaws.com/files.d20.io/images/3/old/thumb.png?1'; gs.find(g => g.id === 'g2').attributes.imgsrc = 'https://files.d20.io/images/2/fire/thumb.webm?1'; });
+  await openFor('[name="attr_Magic_01_Name"]'); await p.click('#r20-abt [data-tab=map]'); await p.waitForTimeout(100);
+  const pv = await p.$$eval('#r20-abt .row', rs => rs.map(r => { const m = r.querySelector('.aio-th'); return r.querySelector('span').firstChild.textContent + ':' + m.tagName.toLowerCase() + ':' + m.getAttribute('src').replace(/^https:\/\/([^/]+).*\/(\w+\.\w+).*$/, '$1/$2'); }));
+  console.log((pv.some(x => x.startsWith('치유:img:files.d20.io/')) && pv.some(x => x.startsWith('화염:video:files.d20.io/')) ? '✓' : '✗') + ' 맵의 토큰 미리보기 (옛 S3 주소 · webm)', pv.join(' | '));
   await p.keyboard.press('Escape'); await p.waitForTimeout(80);
   console.log('Esc → 닫힘:', !(await p.$('#r20-abt')));
   // 플레이어에게는 안 보임
