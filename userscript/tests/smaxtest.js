@@ -78,6 +78,21 @@ const SHOT = process.env.SHOT;
   await p.click(dlg('키어런') + ' .ui-dialog-titlebar-close'); await W(200);
   await p.evaluate(() => __open('char', 'c1', '리버트')); await W(700);
   ok('↕ off → reopens at the Roll20 size in the ◨ spot', [await g('리버트'), await mx('리버트')], [g0, 'false']);
+  // v1.150.2 ◨ 붙임 · 📌 기억한 시트: Roll20 이 연 뒤 크기를 여러 번 · 늦게(1.5초) 다시 잡아도 ↕ 최대가 남는다
+  // (전에는 붙임 · 기억 크기로 줄였다 다시 펴느라 높이가 오가 되돌리기 감시가 20번을 바로 써 버려, 늦은 되돌림이 그대로 남음 — 떠 있기만 됐음)
+  await p.click(dlg('리버트') + ' .ui-dialog-titlebar-close'); await W(200);
+  await p.evaluate(() => localStorage.setItem('r20_win_max', '1'));
+  const late = async () => { await p.evaluate(() => { const d = [...document.querySelectorAll('.ui-dialog')].find(x => x.querySelector('.ui-dialog-title')?.textContent === '리버트'), $c = $(d.querySelector('.ui-dialog-content'));
+      for (let i = 0; i < 6; i++) setTimeout(() => { d.style.height = '320px'; }, 50 + i * 40); setTimeout(() => $c.dialog('option', 'height', 320), 1500); }); await W(1900); };
+  await p.evaluate(() => __open('char', 'c1', '리버트')); await late();
+  ok('◨ docked + ↕: Roll20 resizing late → still top to bottom', [(await g('리버트'))[1], (await g('리버트'))[3]], [0, H]);
+  await p.click(dlg('리버트') + ' .r20wm-pin'); await W(150);
+  await p.click(dlg('리버트') + ' .ui-dialog-titlebar-close'); await W(200);
+  await p.evaluate(() => __open('char', 'c1', '리버트')); await late();
+  ok('📌 remembered + ↕: still top to bottom', [(await g('리버트'))[1], (await g('리버트'))[3]], [0, H]);
+  await p.click(dlg('리버트') + ' .r20wm-pin'); await W(100);
+  await p.click(dlg('리버트') + ' .ui-dialog-titlebar-close'); await W(200);
+  await p.evaluate(() => localStorage.setItem('r20_win_max', '0'));
   // 핸드아웃: ↕ 없음 · ↺ 있음 · 자리 고르기 그대로
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await W(500);
   ok('handout: seg unchanged · no ↕ · ↺ kept', [await seg('마녀의 편지'), await mx('마녀의 편지'), !!(await p.$(dlg('마녀의 편지') + ' .r20wm-rs'))], ['◨✓ ❐', 'none', true]);

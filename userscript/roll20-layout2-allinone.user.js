@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.150.1
+// @version      1.150.2
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.150.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.150.2";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -8278,7 +8278,7 @@ addCss(`
             & .ui-dialog-content { overflow-y:auto !important; padding:10px 12px !important; }
             &:has(.sidechoices) .ui-dialog-content { height:min(60vh, 520px) !important; }
             /* 카드 창은 창 높이를 따라 칸이 늘고 준다 (Roll20 이 칸 높이를 315px 로 박아 두어, 창을 키우거나 기억한 크기로 열면 아래가 비었음) */
-            &:has(.deckpile) { display:flex !important; flex-direction:column; }
+            &:has(.deckpile):not([style*="display: none"]) { display:flex !important; flex-direction:column; }      /* 닫을 때 Roll20 이 주는 display:none 은 그대로 */
             &:has(.deckpile) .ui-dialog-content { flex:1 1 auto; height:auto !important; min-height:0 !important; }
             /* Roll20 은 그림 링크(a.lightly)에 position:relative · inline-block 을 주어 그 안의 그림 칸이 0 이 됐음 → 그림은 카드 칸 기준으로 */
             & .cardinhand > a.lightly { position:static !important; }
@@ -11275,11 +11275,12 @@ const winMemory = (() => {
     const MAXK = "r20_win_max";
     const maxOpen = () => aioPref.get(MAXK) === "1";
     const paintMax = () => document.querySelectorAll(".ui-dialog .r20wm-max").forEach(b => b.setAttribute("aria-pressed", String(maxOpen())));
-    const setMax = (dlg, on) => {
+    // g: 펴기 전 자리(붙임 · 📌 기억한 자리) — 주면 그 자리 · 폭으로 바로 편다 (먼저 그 크기로 줄였다 다시 펴면 높이가 오가며 되돌리기 감시가 일찍 끝났다)
+    const setMax = (dlg, on, g) => {
         if (on) {
-            if (!dlg.r20wmMax) dlg.r20wmPre = geom(dlg);
-            const w = dlg.offsetWidth;
-            let l = dlg.offsetLeft;
+            if (!dlg.r20wmMax) dlg.r20wmPre = g || geom(dlg);
+            const w = g?.w ?? dlg.offsetWidth;
+            let l = g?.l ?? dlg.offsetLeft;
             if (dockCol != null && l < dockEdge && l + w > dockCol) l = dockCol - 2 - w;       // 위 끝까지 올라가므로 단추줄과 겹치면 그 왼쪽에
             put(dlg, { l, t: 0, w, h: innerHeight, full: true });
         } else if (dlg.r20wmMax && dlg.r20wmPre) put(dlg, dlg.r20wmPre);
@@ -11312,8 +11313,8 @@ const winMemory = (() => {
     // 기억한 자리 · 크기로: jQuery UI 창이면 그 옵션으로(안쪽 높이까지 같이 맞춰진다), 아니면 직접
     const apply = dlg => {
         const f = info(dlg), g = f && (mem[keyOf(f)]?.g || (opensDocked(f) ? dockGeom(f, dlg) : null));
+        if (f?.kind === "char" && (dlg.r20wmMax || maxOpen())) return setMax(dlg, true, g);
         if (g) put(dlg, g);
-        if (f?.kind === "char" && (dlg.r20wmMax || maxOpen())) setMax(dlg, true);
     };
     const put = (dlg, g) => {
         const W = innerWidth, H = innerHeight, pad = g.full ? 0 : 8;      // ↕ 최대는 틈 없이

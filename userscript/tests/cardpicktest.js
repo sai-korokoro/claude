@@ -52,6 +52,8 @@ const SHOT = process.env.SHOT;
   // 끄는 중인 카드(.ui-draggable-dragging)는 격자 규칙을 받지 않음 (Roll20 그대로)
   ok('dragging card keeps Roll20 position', await p.evaluate(() => { const c = document.querySelector('.cardinhand'); c.classList.add('ui-draggable-dragging'); const v = getComputedStyle(c).aspectRatio; c.classList.remove('ui-draggable-dragging'); return v; }), 'auto');
   if (SHOT) await p.screenshot({ path: SHOT + '/cardpick.png' });
+  await p.click(`${D} .ui-dialog-titlebar-close`); await p.waitForTimeout(150);
+  ok('✕ closes the dialog (Roll20 display:none not overridden)', await p.$eval('#cards', c => getComputedStyle(c.closest('.ui-dialog')).display), 'none');
   console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();
 })();
