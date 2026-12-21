@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.149.0
+// @version      1.150.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.149.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.150.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -88,7 +88,8 @@ const btnVisible = {
     mapanim:   aioPref.on("r20_show_mapanim"),
     whisper:   aioPref.on("r20_show_whisper"),
     fmtbar:    aioPref.on("r20_show_fmtbar"),
-    sidetabs:  aioPref.on("r20_show_sidetabs")
+    sidetabs:  aioPref.on("r20_show_sidetabs"),
+    tabdrawer: aioPref.on("r20_show_tabdrawer")
 };
 // GM 인지: Roll20 이 편집기에 심어 두는 is_gm. 방 데이터를 고치거나 플레이어에게 숨긴 것을 보여 줄 수 있는 기능은
 // 이것이 true 일 때만 단추를 낸다. 아직 안 뜬 동안(gmKnown 거짓)은 정하지 않고 다음 inject 때 다시 본다
@@ -1012,7 +1013,8 @@ const aioDockBtn = (id, label, title, svg, onClick) => {
 };
 const aioDockOff = id => { document.getElementById(id)?.remove(); FEAT.screenUI?.place(); };
 // 오른쪽 탭 옆에 붙은 서랍(주크박스 · 저널)의 왼쪽 끝 — 없으면 null. 단추줄 · 말하는 사람 고르기는 그 왼쪽에
-const aioDrawerEdge = () => FEAT.jbDrawer?.leftEdge?.() ?? FEAT.jnDrawer?.leftEdge?.();
+const aioDrawerEdge = () => DRAWERS.map(d => d.leftEdge()).find(v => v != null);
+const aioDrawerHalf = () => DRAWERS.map(d => d.halfTop()).find(v => v != null);
 // 떠 있는 작은 창 (로그 백업 · 맵 가져오기 · 맵 맞추기 · 맵 장면): 머리줄 = 제목 · mid · ✕ (끌기는 AIO_DRAG_HEADS) + 몸통 글
 const aioPopWin = (id, label, title, mid, body) => aioEl("div", { id, role: "dialog", "aria-label": label,
     html: `<div class="hd"><b>${title}</b>${mid}<button type="button" class="x aio-ib" aria-label="닫기">✕</button></div>${body}` });
@@ -2859,7 +2861,8 @@ const makeDrawer = cfg => {
         if (!open()) { pass = true; try { t.querySelector("a")?.click(); } finally { pass = false; } }
     }, true);
     // 다른 데 누르면 닫기 (📌 면 그대로) — Roll20 창(오디오 관리 · 곡 설정 · 시트 · 핸드아웃) · 메뉴와 올인원 말풍선 · 미니 재생 줄은 빼고
-    const KEEP = `#${cfg.pane}, #r20-${P}-hd, #r20-${P}-res, #r20-${P}-grip, #r20-${P}-hgrip, ${cfg.keep}, .ui-dialog, .ui-widget-overlay, .ui-menu, .ui-autocomplete, .aio-tip, .r20jb-menu, #aio-toasts`;
+    // 그림 라이브러리 탭 · 칸도 빼서 저널 서랍을 띄운 채 그림을 끌어 넣을 수 있게
+    const KEEP = `#${cfg.pane}, #r20-${P}-hd, #r20-${P}-res, #r20-${P}-grip, #r20-${P}-hgrip, ${cfg.keep}, #arttab, #imagedialog, .ui-dialog, .ui-widget-overlay, .ui-menu, .ui-autocomplete, .aio-tip, .r20jb-menu, #aio-toasts`;
     document.addEventListener("pointerdown", e => {
         if (!on || pinned() || !e.isTrusted) return;        // 스크립트가 보낸 누르기(⛶ 화면 맞춤이 배율 메뉴를 닫을 때 등)는 무시
         if (e.target.closest?.(KEEP)) return;
@@ -2874,7 +2877,7 @@ const makeDrawer = cfg => {
     window.addEventListener("resize", () => { if (on) { place(); FEAT.screenUI?.place(); } });
     const setEnabled = v => { if (!v) close(); };
     const halfTop = () => { if (!on || !half()) return null; const r = sideRect(); return r ? topOf(r) : null; };
-    const self = { setEnabled, leftEdge, halfTop, dockBottom, isOpen: () => on, open, close, show };
+    const self = { setEnabled, leftEdge, halfTop, dockBottom, isOpen: () => on, open, close, show, tab, flag: cfg.flag, icon: cfg.icon, name: cfg.name };
     DRAWERS.push(self);
     return self;
 };
@@ -2888,6 +2891,26 @@ addFeature("jbDrawer", jbDrawer);
 addBundle({ place: "main", order: 1.05, group: "play", label: "주크박스 서랍 (♪ 를 누르면 채팅 왼쪽에)", sub: "주크박스 탭을 눌러도 탭이 바뀌지 않고 채팅은 그대로 — 주크박스가 채팅 판 왼쪽에 펼쳐져요 · [½] 반쪽(아래쪽만 · 위 끝을 끌어 높이) ↔ 전체 높이 · 머리줄 곡 찾기(초성 · #태그 · 🎧 나만 미리듣기 · 곡 이름 = 모두에게 재생 · Enter 재생 · Shift+Enter 미리듣기) · 다시 ♪ · ✕ · Esc · 다른 데 누르기로 닫기 (📌 면 열어 둠) · 왼쪽 끝을 끌어 폭 조절",
     members: [["jbdrawer", "jbDrawer"]] });
 addFeature("jnDrawer", jnDrawer);
+// 나머지 탭도 서랍 (컬렉션 · 개요서 · 공지사항 · 내 설정 — 켜고 끄기 하나 tabdrawer): 채팅 판 왼쪽에
+// 그림 라이브러리는 탭 그대로 — 저널 서랍을 띄운 채 그림을 끌어 넣어야 해서 (2026-12-21 사용자)
+// Element Plus(내 설정 · 공지)는 고르기 목록 · 창을 body 밑(.el-popper · .el-overlay)에 띄우므로 거기를 눌러도 닫지 않는다
+const TAB_DRAWER_DEF = [["cld", "deckstables", "🗂", "컬렉션", "collectionstab"], ["cpd", "vm_compendium_panel", "📖", "개요서", "vm_compendiumtab"],
+    ["and", "vm_announcement_tab", "ⓘ", "공지사항", "announcement_tab"], ["std", "vm_settings_categories", "⚙", "내 설정", "tab_settings_categories"]];
+const TAB_DRAWERS_CSS = TAB_DRAWER_DEF.map(([p, pane]) => drawerCss(p, pane, 34)).join("\n");
+const TAB_DRAWERS = TAB_DRAWER_DEF.map(([p, pane, icon, name, id]) =>
+    makeDrawer({ p, pane, title: icon + " " + name, icon, name, flag: "tabdrawer", label: name + " 서랍", tab: () => document.getElementById(id), tabSel: "#" + id,
+        keep: `#${id}, .el-popper, .el-overlay, .context-menu, .ui-draggable-dragging` }));
+TAB_DRAWERS.forEach((d, i) => addFeature("tabDrawer" + i, d));
+// 서랍인 탭이 열린 채로 시작하면(그 탭은 다시 눌러도 Roll20 그대로라 서랍이 안 열림) 채팅 탭으로 한 번 돌려 둔다
+addFeature("drawerHome", (() => {
+    let done = false;
+    const inject = () => {
+        if (done || !document.querySelector("#rightsidebar .ui-tabs-active")) return;
+        done = true;
+        if (DRAWERS.some(d => btnVisible[d.flag] && d.tab()?.classList.contains("ui-tabs-active"))) document.querySelector("#textchattab a, #rightsidebar a[href$='#textchat']")?.click();
+    };
+    return { inject };
+})());
 // 시트(iframe) 안 문서에도 가는 스크롤 막대 — 같은 출처 문서만 (다른 출처는 건드릴 수 없음). 문서를 새로 쓰면(load) 다시 넣는다
 const sbFrames = (() => {
     const seen = new WeakSet();
@@ -2907,10 +2930,13 @@ const sbFrames = (() => {
 addFeature("sbFrames", sbFrames);
 addBundle({ place: "main", order: 1.06, group: "play", label: "저널 서랍 (📒 를 누르면 채팅 왼쪽에)", sub: "저널 탭을 눌러도 탭이 바뀌지 않고 채팅은 그대로 — Roll20 저널이 채팅 판 왼쪽에 펼쳐져요 (찾기 · 폴더 · 맵으로 끌어다 놓기 그대로) · [½] 반쪽 ↔ 전체 높이 · 다시 📒 · ✕ · Esc · 다른 데 누르기로 닫기 (📌 면 열어 둠) · 왼쪽 끝을 끌어 폭 조절 · 주크박스 서랍과는 하나씩",
     members: [["jndrawer", "jnDrawer"]] });
+addBundle({ place: "main", order: 1.07, group: "play", label: "나머지 탭도 서랍 (컬렉션 · 개요서 · 공지사항 · 내 설정)", sub: "탭을 눌러도 채팅은 그대로, 그 칸이 채팅 판 왼쪽에 펼쳐져요 (주크박스 · 저널 서랍과 같은 틀 · 한 번에 하나) · 그림 라이브러리는 탭 그대로 — 서랍을 띄운 채 그림을 끌어 넣을 수 있게",
+    members: TAB_DRAWERS.map((d, i) => ["tabdrawer", "tabDrawer" + i]) });
 addCss(`
         /* 옆 서랍: Roll20 칸을 채팅 판 왼쪽에 띄운다 (제자리에 둔 채) — 주크박스 · 저널이 같은 틀 */
         ${drawerCss("jbd", "jukebox", 62)}
         ${drawerCss("jnd", "journal", 34)}
+        ${TAB_DRAWERS_CSS}
         body.r20jbd-open {
             & #jukebox :is(#jukeboxfolderroot, #jukeboxfolderroot > .dd-list) { margin-left:0 !important; margin-right:0 !important; padding-left:0 !important; padding-right:0 !important; list-style:none !important; }
         }
@@ -7641,7 +7667,7 @@ const edgeDock = (() => {
         B.classList.toggle("r20edge-mb", act && btnVisible.macrobar);
         if (!act) return;
         const st = document.documentElement.style, top = last.y + 4;          // 위 끝: 단추줄 밑
-        const ht = FEAT.jbDrawer?.halfTop?.() ?? FEAT.jnDrawer?.halfTop?.(), bot = Math.round(ht != null ? innerHeight - ht + 6 : 8);      // 아래 끝: 반쪽 주크박스 서랍이 열려 있으면 그 위
+        const ht = aioDrawerHalf(), bot = Math.round(ht != null ? innerHeight - ht + 6 : 8);      // 아래 끝: 반쪽 주크박스 서랍이 열려 있으면 그 위
         st.setProperty("--r20e-r", Math.round(innerWidth - last.edge) + "px");
         st.setProperty("--r20e-mb", bot + "px");
         const sd = document.getElementById("showndecks"), hasDeck = btnVisible.deckview && shown(sd) && !!sd.querySelector(".adeck");
@@ -9699,7 +9725,7 @@ const quickJournal = (() => {
             return;
         }
         if (!side || !side.width) return close();
-        const edge = aioDrawerEdge() ?? side.left, ht = FEAT.jbDrawer?.halfTop?.() ?? FEAT.jnDrawer?.halfTop?.();
+        const edge = aioDrawerEdge() ?? side.left, ht = aioDrawerHalf();
         const bottom = ht != null ? innerHeight - ht : 0, top = (FEAT.jbDrawer?.dockBottom?.() || 0) + 6, room = Math.max(160, innerHeight - bottom - top), dh = parseInt(aioPref.get(DH), 10);
         Object.assign(pop.style, { right: (innerWidth - edge) / z + "px", bottom: bottom / z + "px", left: "auto", top: "auto", width: dockW() + "px", height: dh > 0 ? Math.min(dh, room / z) + "px" : "", maxHeight: room / z + "px" });
     };
@@ -10322,6 +10348,7 @@ const quickFind = (() => {
         if (isGM() && btnVisible.mapshot && FEAT.mapShot?.shoot) add("📷", "맵 촬영", "맵 · 토큰 레이어를 그려 미리보기 → 전체 또는 고른 부분을 클립보드에 (토큰 이름 · 바는 설정대로)", () => FEAT.mapShot.shoot());
         if (isGM() && btnVisible.jbdrawer && FEAT.jbDrawer?.open) add("♪", "주크박스 서랍 열기", "채팅 왼쪽에 펼치기", () => FEAT.jbDrawer.open());
         if (btnVisible.jndrawer && FEAT.jnDrawer?.open) add("📒", "저널 서랍 열기", "채팅 왼쪽에 펼치기", () => FEAT.jnDrawer.open());
+        if (btnVisible.tabdrawer) TAB_DRAWERS.filter(d => d.tab()?.getClientRects().length).forEach(d => add(d.icon, d.name + " 서랍 열기", "채팅 왼쪽에 펼치기", () => d.open()));
         if (isGM() && window.Jukebox?.playlist?.models) add("■", "주크박스 모두 멈춤", "지금 나오는 곡을 모두 멈추기", () => {
             const on = window.Jukebox.playlist.models.filter(m => m.get("playing"));
             on.forEach(m => m.save({ playing: false, softstop: false }));

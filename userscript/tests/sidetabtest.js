@@ -15,7 +15,7 @@ const SHOT = process.env.SHOT;
     await p.goto('http://127.0.0.1:8766/blank.html');
     await p.addScriptTag({ url: '/sn/jquery.min.js' }); await p.addScriptTag({ url: '/sn/jquery-ui.min.js' });
     await p.evaluate(([cur, prefs]) => {
-      localStorage.clear(); Object.entries(prefs).forEach(([k, v]) => localStorage.setItem(k, v)); window.__tech = [];
+      localStorage.clear(); Object.entries({ r20_show_tabdrawer: 'false', ...prefs }).forEach(([k, v]) => localStorage.setItem(k, v)); window.__tech = [];
       // Roll20 탭 줄 모양 (vtt.css 그대로) · Bootstrap 판넬
       document.head.insertAdjacentHTML('beforeend', `<style>#rightsidebar ul.tabmenu{position:fixed;display:flex;top:-3px;padding-left:4px;width:305px;margin:0;list-style:none;justify-content:space-between}
         #rightsidebar ul.tabmenu .Roll20Icon{padding:0 6px;font-size:20px}.panel-group .panel+.panel{margin-top:5px}.panel{border:1px solid #ddd;border-radius:4px}.panel-heading{padding:10px 15px}.panel-title{font-size:16px;margin:0}</style>`);
