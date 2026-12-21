@@ -54,6 +54,22 @@ const SHOT = process.env.SHOT;
   if (SHOT) await p.screenshot({ path: SHOT + '/cardpick.png' });
   await p.click(`${D} .ui-dialog-titlebar-close`); await p.waitForTimeout(150);
   ok('✕ closes the dialog (Roll20 display:none not overridden)', await p.$eval('#cards', c => getComputedStyle(c.closest('.ui-dialog')).display), 'none');
+  // v1.151.1 오른쪽 판 · 그 왼쪽 세로 줄(단추줄 · 덱 · 매크로 — Roll20 창보다 위 층)이 있으면 그 왼쪽 빈 자리 가운데 (전에는 화면 전체 가운데라 단추 밑에 깔림)
+  const p2 = await b.newPage({ viewport: { width: 1000, height: 760 } });
+  await p2.goto('http://127.0.0.1:8766/blank.html');
+  await p2.addStyleTag({ url: '/sn/jquery-ui.min.css' });
+  await p2.addScriptTag({ url: '/sn/jquery.min.js' }); await p2.addScriptTag({ url: '/sn/jquery-ui.min.js' });
+  await p2.evaluate(() => {
+    localStorage.clear();
+    document.body.insertAdjacentHTML('beforeend', `<div id="rightsidebar" style="position:fixed;right:0;top:0;width:300px;height:100%;background:#fff"></div><div id="sidebarcontrol" style="position:fixed;right:300px;top:6px;width:28px;height:28px"></div>
+      <div id="showndecks"><div class="adeck" style="width:130px;height:90px"></div></div>
+      <div id="cards" title="플롯 Available Cards"><div class="hand deckpile" data-deckid="d1"><div class="handcontainer open"><div class="cardgroup">${Array.from({ length: 6 }, (_, i) => `<div class="cardinhand"><a class="lightly"><img></a></div>`).join('')}</div></div></div></div>`);
+  });
+  await p2.addScriptTag({ content: us }); await p2.waitForTimeout(400);
+  await p2.evaluate(() => $('#cards').dialog({ width: 420, height: 380 })); await p2.waitForTimeout(500);
+  const col = await p2.evaluate(() => Math.min(...['r20-qfbtn', 'showndecks'].map(id => document.getElementById(id)).filter(e => e?.getClientRects().length).map(e => e.getBoundingClientRect().left)));
+  const cr = await p2.$eval('.ui-dialog:has(.deckpile)', d => { const r = d.getBoundingClientRect(); return [r.left, r.right]; });
+  ok('card dialog left of the button · deck column (not under it) · centered in the free area', [col < 700, cr[1] <= col, Math.abs((cr[0] + cr[1]) / 2 - col / 2) < 6], [true, true, true]);
   console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();
 })();

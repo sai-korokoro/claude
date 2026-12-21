@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.151.0
+// @version      1.151.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.151.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.151.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1044,9 +1044,10 @@ const aioMemo = KEY => ({ get: id => aioPref.json(KEY, {})[id], set: (id, v) => 
     aioPref.set(KEY, JSON.stringify(m));
 } });
 // Roll20 창(jQuery UI)을 maxW 까지 키워서 화면 가운데로
+// 맵 위 빈 자리 가운데 — 오른쪽 판과 그 왼쪽 세로 줄(단추줄 · 덱 · 매크로)은 Roll20 창보다 위 층이라 겹치면 창이 그 밑에 깔린다
 const aioCenterDlg = (dlg, maxW) => {
-    const w = Math.min(maxW, innerWidth - 40);
-    Object.assign(dlg.style, { width: w + "px", left: Math.max(10, (innerWidth - w) / 2) + "px" });
+    const R = FEAT.screenUI?.freeRight?.() ?? innerWidth, w = Math.min(maxW, R - 40);
+    Object.assign(dlg.style, { width: w + "px", left: Math.max(10, (R - w) / 2) + "px" });
     dlg.style.top = Math.max(10, (innerHeight - dlg.offsetHeight) / 2) + "px";
 };
 // Roll20 모델 값 숫자로 (없거나 숫자가 아니면 d) · 지금 페이지
@@ -7312,13 +7313,18 @@ const sideTabs = (() => {
 // Roll20 요소는 그대로 두고 자리·모양만 바꾼다
 const screenUI = (() => {
     const Z_KEYS = ["position", "left", "right", "top", "width", "height"];
+    let col = null;         // 단추줄 왼쪽 끝 (place 가 쌓을 때마다)
+    // 맵 위 빈 자리 오른쪽 끝: 단추줄 · 그 밑 덱 · 매크로(왼쪽 끝 모드) 중 가장 왼쪽 — 가운데 두는 창(카드 · 면 선택 등)이 그 밑에 깔리지 않게
+    const freeRight = () => Math.min(col ?? innerWidth, ...[...document.querySelectorAll("body.r20edge-dk #showndecks, body.r20edge-mb #macrobar")]
+        .filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().left));
     // 햄버거 바로 밑부터 차례로 쌓고, 오른쪽 끝을 햄버거에 맞춘다
     const place = () => {
         const hb = document.getElementById("sidebarcontrol");
         if (!hb) return;
         const r = hb.getBoundingClientRect(), side = document.getElementById("rightsidebar")?.getBoundingClientRect();
         const edge = aioDrawerEdge() ?? (side && side.width > 0 && side.left < innerWidth - 1 ? side.left : r.right);       // 대화 판(· 서랍) 안쪽을 덮지 않게
-        let y = r.bottom + 4, col = edge;          // col: 단추줄 왼쪽 끝 (↕ 최대 시트가 피함)
+        let y = r.bottom + 4;
+        col = edge;
         const els = btnVisible.screenui ? [document.getElementById("page-button"), document.getElementById("vm_zoom_buttons")] : [];
         els.push(document.getElementById("r20-mapshot"), document.getElementById("r20-bebtn"), document.getElementById("r20-snbtn"), document.getElementById("r20-mscnbtn"), document.getElementById("r20-qfbtn"));
         els.forEach(el => {
@@ -7332,7 +7338,7 @@ const screenUI = (() => {
             y += b.height + 4; col = Math.min(col, b.left);
         });
         FEAT.quickFind?.dockAt?.(y, edge);         // ▶ 로 붙인 빠른 찾기는 단추줄 바로 밑
-        FEAT.winMemory?.dockAt?.(y, edge, col);    // 시트 · 핸드아웃을 여는 자리도 같은 곳
+        FEAT.winMemory?.dockAt?.(y, edge, col);    // 시트 · 핸드아웃을 여는 자리도 같은 곳 (↕ 최대 시트는 단추줄 왼쪽에)
         FEAT.edgeDock?.place?.(y, edge);           // 그 밑에 덱 · 매크로 (왼쪽 끝 모드)
         FEAT.quickJournal?.place?.();               // 열린 말하는 사람 고르기 창도 (주크박스 서랍을 열고 닫으면 자리가 바뀜)
     };
@@ -7430,7 +7436,7 @@ const screenUI = (() => {
     };
     window.addEventListener("resize", () => place());
     setEnabled(btnVisible.screenui);
-    return { inject, setEnabled, place };
+    return { inject, setEnabled, place, freeRight };
 })();
 
 // ───────── 움직이는 그림 멈춤: 맵 · 토큰의 webm 은 문서에 붙지 않은 <video> 를 Babylon 이 매 프레임 그래픽 카드로 올린다 ─────────
