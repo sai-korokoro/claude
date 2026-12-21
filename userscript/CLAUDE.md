@@ -212,6 +212,9 @@
     - 내 설정 · 공지(Element Plus)는 목록 · 창을 body 밑(`.el-popper` · `.el-overlay`)에 띄우므로 거기는 KEEP
     - 서랍인 탭이 열린 채로 시작하면(그 탭은 다시 눌러도 Roll20 그대로라 서랍이 안 열림) 채팅 탭으로 한 번 (`drawerHome`)
     - 서랍 왼쪽 끝 · 반쪽 위 끝은 `DRAWERS` 전부에서 (`aioDrawerEdge` · `aioDrawerHalf` — 예전엔 주크박스 · 저널만 봄) · Ctrl+F '… 서랍 열기' (숨은 개요서 탭은 빼고) (`tabdrawertest`)
+  - [x] (v1.150.1) 카드 창 고침 (2026-12-21 사용자 스크린샷 — 그림이 안 보이고 아래가 빔): Roll20 이 그림 링크 `a.lightly` 에 position:relative · inline-block 을 줘서
+    그 안의 그림(카드 칸 기준 absolute)이 0 크기 → 링크를 static 으로. Roll20 이 칸 높이를 315px 로 박아 두어 창을 키우거나 기억한 크기로 열면 아래가 빔
+    → 카드 창은 세로 flex 로 칸이 창 높이를 따름 · 높이가 정해지지 않은 창은 처음에 min(화면 − 40, 640)px (`cardpicktest` — 옛 판에서 셋 다 실패하는 것 확인)
   - [x] 남은 색 중 쓰임새가 분명한 것 (v1.89.4): 강조색 옅게 14곳 → `color-mix(in srgb, var(--aio-accent) n%, transparent)`, 검은 덮개 3곳 → `--aio-scrim`
   - 일부러 두는 색: 어두운 바탕 위 반투명 흰색(알림 · 배지), 여러 바탕 위에 얹는 스크롤 막대 회색, 한 번 쓰는 표시색(노랑 강조 · 보라 등)
 - [~] 3단계 `!important`: 1,109개 중 약 918개가 Roll20 요소(주크박스 · 채팅 입력칸 · 페이지 메뉴 등)를 덮어쓰는 것 — Roll20 의 인라인 스타일 · 자체 !important 를 이기려면 필요해서 둔다.

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.150.0
+// @version      1.150.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.150.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.150.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -6316,7 +6316,10 @@ const sidePicker = (() => {
         dlg.querySelector(".ui-dialog-titlebar")?.after(bar);
         if (side) addGroups(dlg, list, bar);
         // 카드 창은 처음 한 번만 (나눠 줄 때마다 움직이지 않게) · 📌 로 자리 · 크기를 기억했으면 그 자리 그대로
-        if (side || (!dlg._r20csAt && !dlg.querySelector('.r20wm-pin[aria-pressed="true"]'))) aioCenterDlg(dlg, 760);
+        const first = !dlg._r20csAt, pinned = !!dlg.querySelector('.r20wm-pin[aria-pressed="true"]');
+        // 카드 창 높이가 정해져 있지 않으면 칸이 카드 수만큼 길어지므로 처음에 화면 높이에 맞춰 둔다
+        if (!side && first && !pinned && !/px$/.test(dlg.style.height)) dlg.style.height = Math.min(innerHeight - 40, 640) + "px";
+        if (side || (first && !pinned)) aioCenterDlg(dlg, 760);
         dlg._r20csAt = true;
         if (side) list[cur]?.scrollIntoView({ block: "center" });
     };
@@ -8274,6 +8277,11 @@ addCss(`
         .ui-dialog.r20cs {
             & .ui-dialog-content { overflow-y:auto !important; padding:10px 12px !important; }
             &:has(.sidechoices) .ui-dialog-content { height:min(60vh, 520px) !important; }
+            /* 카드 창은 창 높이를 따라 칸이 늘고 준다 (Roll20 이 칸 높이를 315px 로 박아 두어, 창을 키우거나 기억한 크기로 열면 아래가 비었음) */
+            &:has(.deckpile) { display:flex !important; flex-direction:column; }
+            &:has(.deckpile) .ui-dialog-content { flex:1 1 auto; height:auto !important; min-height:0 !important; }
+            /* Roll20 은 그림 링크(a.lightly)에 position:relative · inline-block 을 주어 그 안의 그림 칸이 0 이 됐음 → 그림은 카드 칸 기준으로 */
+            & .cardinhand > a.lightly { position:static !important; }
             /* 덱 'Available Cards' 창(.cardgroup > .cardinhand)도 같은 격자 — 끄는 중인 카드(.ui-draggable-dragging)는 Roll20 그대로 */
             & :is(.sidechoices, .cardgroup) { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(var(--cs-size, 96px), 1fr)); gap:8px; counter-reset:side; }
             & :is(.sidechoice, .cardinhand:not(.ui-draggable-dragging)) { position:relative !important; display:block !important; float:none !important; width:auto !important; height:auto !important; aspect-ratio:var(--cs-ar, 1); margin:0 !important; padding:0 !important; border-radius:var(--aio-r-lg); overflow:hidden; background:var(--aio-bg-4); cursor:pointer; counter-increment:side; }
