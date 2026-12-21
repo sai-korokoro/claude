@@ -62,8 +62,9 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await p.evaluate(() => { const bar = [...document.querySelectorAll('.ui-dialog')].find(x => x.textContent.includes('마녀의 편지')).querySelector('.ui-dialog-titlebar');
     bar.insertAdjacentHTML('beforeend', '<button class="btn r20edit" style="position:absolute;right:30px;top:6px;width:40px;height:24px">Edit</button><button class="btn r20show" style="position:absolute;right:74px;top:6px;width:110px;height:24px">Show to Players</button>'); });
   await p.waitForTimeout(900);
-  const lay = await p.$eval(dlg('마녀의 편지'), d => { const r = d.querySelector('.r20wm-win').getBoundingClientRect(), e = d.querySelector('.r20edit').getBoundingClientRect(), s = d.querySelector('.r20show').getBoundingClientRect(); return [e.right <= r.left, s.right <= e.left]; });
-  ok('겹치던 Roll20 단추 무리를 왼쪽으로 (차례 그대로)', lay, [true, true]);
+  // v1.152.0 머리줄은 flex 한 줄 — Roll20 단추(absolute 였던 것도)는 창 단추 왼쪽에 나란히 · 겹치지 않음
+  const lay = await p.$eval(dlg('마녀의 편지'), d => { const r = d.querySelector('.r20wm-win').getBoundingClientRect(), e = d.querySelector('.r20edit').getBoundingClientRect(), s = d.querySelector('.r20show').getBoundingClientRect(); return [e.right <= r.left, s.right <= r.left, s.right <= e.left || e.right <= s.left]; });
+  ok('Roll20 단추는 창 단추 왼쪽에 나란히 (겹치지 않음)', lay, [true, true, true]);
   // 그 밖의 Roll20 창에는 창 단추 없음
   await p.evaluate(() => $('<div>설정</div>').dialog({ title: '토큰 설정', width: 300 })); await p.waitForTimeout(400);
   ok('토큰 설정 창 → 창 단추 없음', !(await p.$(dlg('토큰 설정') + ' :is(.r20wm-win, .r20wm-rs, .r20wm-pin)')), true);

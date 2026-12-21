@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.151.2
+// @version      1.152.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.151.2";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.152.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -3904,8 +3904,6 @@ addBundle({ place: "main", order: 6.1, group: "prep", label: "홈페이지로 �
     members: [["home", "homeExport"]], extra: () => homeExport.rows() });
 addCss(`
         :is(html, #r20be) .ui-dialog-titlebar {
-            & .r20home { position:relative; float:left; margin:10px 0 0 9px; }
-            & .r20home::before { content:""; position:absolute; left:-5px; top:3px; bottom:3px; width:1px; background:var(--aio-line-3); }      /* [📷 ☆] │ [🏠▾] */
             & .r20home.off { filter:grayscale(1); opacity:.6; }
             & .r20home.busy { animation:r20home-busy 0.8s ease-in-out infinite alternate; }
         }
@@ -6122,8 +6120,7 @@ addCss(`
         #textchat .content > .message.r20cap-sel { box-shadow:var(--aio-mark) !important; background-color:color-mix(in srgb, var(--aio-accent) 8%, transparent) !important; }
         #custom-capture-copy b { font:700 var(--aio-fs-xs)/1 sans-serif; }
         @keyframes r20cap-spin { to { transform:rotate(360deg); } }
-        /* 시트 촬영: 캐릭터 창 제목(float:left) 바로 옆 단추 — 제목 글자 가운데 높이에 맞춘다. 창을 접으면 Roll20 이 제목줄 단추와 함께 숨긴다 */
-        :is(html, #r20be) .ui-dialog-titlebar .r20shot { float:left; margin:10px 0 0 2px; }
+        /* 시트 촬영: 캐릭터 창 제목 바로 옆 단추 (자리는 Roll20 창 머리줄 flex 규칙) */
         :is(html, #r20be) .ui-dialog-titlebar {
             & .r20shot[data-state="ok"] { color:var(--aio-ok); }
             & .r20shot[data-state="bad"] { color:var(--aio-bad); }
@@ -6243,7 +6240,7 @@ const sidePicker = (() => {
         info.heads.forEach(i => list[i].classList.add("r20cs-hdside"));      // 묶음 제목 자리(빈 면)는 감춤
         const memo = aioMemo(GRP_KEY);
         let grp = info.groups.findIndex(x => x.name === memo.get(info.id));
-        const row = document.createElement("div");
+        const row = document.createElement("span");
         row.className = "r20cs-grps";
         const apply = () => {
             const keep = grp >= 0 ? new Set(info.groups[grp].sides) : null;
@@ -6252,7 +6249,7 @@ const sidePicker = (() => {
         const src = i => list[i]?.querySelector("img")?.getAttribute("src") || "";
         const total = list.length - info.heads.length;
         row.appendChild(grpDrop(info.groups.map(x => ({ name: x.name, count: x.sides.length, thumb: src(x.sides[0]) })), grp, total, k => { grp = k; memo.set(info.id, info.groups[k]?.name); apply(); }));
-        bar.after(row);
+        bar.prepend(row);
         apply();
     };
 
@@ -6270,10 +6267,11 @@ const sidePicker = (() => {
         const bar = document.createElement("div");
         bar.className = "r20cs-bar";
         bar.innerHTML = '<strong class="r20cs-num"></strong><span class="r20cs-info"></span><span class="r20cs-flex"></span>'
-            + '<label>번호로 가기 <input type="number" class="aio-in" min="1" aria-label="번호로 가기"></label>'
+            + '<label title="번호로 가기"><input type="number" class="aio-in sm" min="1" aria-label="번호로 가기"></label>'
             + '<span class="r20cs-zoom aio-pm sm"><button type="button" data-d="-1" aria-label="썸네일 작게">−</button><button type="button" data-d="1" aria-label="썸네일 크게">+</button></span>';
         bar.querySelector(".r20cs-num").textContent = side ? `${cur + 1}번` : `${list.length}장`;
-        bar.querySelector(".r20cs-info").textContent = side ? `/ 전체 ${list.length}면 · 지금 ${cur + 1}번 · 더블클릭하면 바로 적용` : "· 끌어서 맵에 놓기";
+        bar.querySelector(".r20cs-info").textContent = side ? `/ ${list.length}면` : "";
+        bar.title = side ? `전체 ${list.length}면 · 지금 ${cur + 1}번 · 더블클릭하면 바로 적용` : "끌어서 맵에 놓기";
         const inp = bar.querySelector("input");
         inp.max = list.length;
         inp.value = cur + 1;
@@ -6286,7 +6284,9 @@ const sidePicker = (() => {
             c.scrollIntoView({ block: "nearest" });
         });
         bar.querySelectorAll(".r20cs-zoom button").forEach(b => b.addEventListener("click", () => dlg.style.setProperty("--cs-size", size.add(+b.dataset.d) + "px")));
-        dlg.querySelector(".ui-dialog-titlebar")?.after(bar);
+        // 창 머리줄 안 제목 바로 뒤 (위 줄을 따로 두지 않음 — 2026-12-21 B안)
+        const tt = dlg.querySelector(":scope > .ui-dialog-titlebar > .ui-dialog-title");
+        tt ? tt.after(bar) : dlg.querySelector(".ui-dialog-titlebar")?.after(bar);
         if (side) addGroups(dlg, list, bar);
         // 카드 창은 처음 한 번만 (나눠 줄 때마다 움직이지 않게) · 자리 · 크기를 기억했으면 그 자리 그대로
         const first = !dlg._r20csAt, pinned = !!FEAT.winMemory?.remembered?.(dlg);
@@ -6328,7 +6328,6 @@ const sidePicker = (() => {
                 if (dlg._r20csFirst === list[0] && dlg._r20csN === list.length) return;
                 // Roll20 이 같은 창을 다른 토큰 · 덱으로 다시 썼거나 카드를 나눠 줘서 장수가 바뀐 경우: 새로 꾸민다
                 dlg.querySelector(".r20cs-bar")?.remove();
-                dlg.querySelector(".r20cs-grps")?.remove();
                 dlg.querySelectorAll(".r20cs-cur").forEach(c => c.classList.remove("r20cs-cur"));
             }
             enhance(dlg, k);
@@ -8267,19 +8266,19 @@ addCss(`
                 & img, & video { position:absolute !important; inset:0 !important; display:block !important; width:100% !important; height:100% !important; min-width:0 !important; min-height:0 !important; max-width:none !important; max-height:none !important; margin:0 !important; padding:0 !important; object-fit:contain !important; pointer-events:none; }
                 &[hidden], &.r20cs-hdside { display:none !important; }
             }
-            & .r20cs-grps { display:flex; margin:0; padding:6px 12px; border-bottom:1px solid var(--aio-line-3); }
             & .sidechoice[data-n]::after { content:attr(data-n) !important; }
             & :is(.sidechoice, .cardinhand:not(.ui-draggable-dragging))::after { content:counter(side); position:absolute; left:4px; bottom:4px; padding:0 5px; border-radius:var(--aio-r); background:var(--aio-scrim); color:var(--aio-ink-inv); font-size:var(--aio-fs-xs); font-weight:700; line-height:15px; }
             & :is(.sidechoice, .cardinhand):hover { outline:2px solid var(--aio-accent-mid); outline-offset:-2px; }
             & :is(.sidechoice, .cardinhand)[data-selected="true"] { outline:3px solid var(--aio-accent); outline-offset:-3px; }
             & .sidechoice.r20cs-cur::before { content:"현재"; position:absolute; right:4px; top:4px; z-index:1; padding:0 5px; border-radius:var(--aio-r); background:var(--aio-bg); color:var(--aio-accent); font-size:9px; font-weight:700; line-height:14px; }
         }
-        .r20cs-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--aio-line-3); font-size:var(--aio-fs-md); color:var(--aio-ink-2); }
+        .r20cs-bar { display:flex; align-items:center; gap:4px; font-size:var(--aio-fs-sm); font-weight:normal; color:var(--aio-ink-3); }
         .r20cs-bar {
-            & .r20cs-info { color:var(--aio-ink-3); font-size:var(--aio-fs-sm); }
+            & .r20cs-num { color:var(--aio-ink-2); }
+            & .r20cs-grps { display:flex; margin-right:4px; }
             & .r20cs-flex { flex:1; }
-            & label { display:flex; align-items:center; gap:4px; margin:0; font-size:var(--aio-fs-sm); font-weight:normal; color:var(--aio-ink-3); }
-            & input { width:58px !important; }
+            & label { display:flex; margin:0; }
+            & input { width:46px !important; }
         }
         /* 오른쪽 탭 줄 · 내 설정 탭 (sideTabs) — Roll20 탭 줄(flex · space-between) · Bootstrap 판넬 · Vue 갈래 글씨를 덮어쓰므로 !important */
         body.r20st-on #rightsidebar ul.tabmenu {
@@ -9540,7 +9539,7 @@ const queryPicker = (() => {
         dlg.style.setProperty("--qp-bg", chatBg());
         const box = document.createElement("div");
         box.className = "r20qp-box";
-        box.innerHTML = '<div class="r20qp-bar"><input type="search" class="aio-in" placeholder="이름으로 찾기" aria-label="이름으로 찾기">'
+        box.innerHTML = '<div class="r20qp-bar"><input type="search" class="aio-in sm" placeholder="이름으로 찾기" aria-label="이름으로 찾기">'
             + '<span class="r20qp-zoom aio-pm"><button type="button" data-d="-1" aria-label="썸네일 작게">−</button><button type="button" data-d="1" aria-label="썸네일 크게">+</button></span></div>'
             + '<div class="r20qp-grid"></div>';
         const grid = box.querySelector(".r20qp-grid"), q = box.querySelector("input");
@@ -9611,6 +9610,7 @@ const queryPicker = (() => {
         }
         q.addEventListener("input", apply);
         box.querySelectorAll(".r20qp-zoom button").forEach(b => b.addEventListener("click", () => dlg.style.setProperty("--qp-size", size.add(+b.dataset.d) + "px")));
+        dlg.querySelector(":scope > .ui-dialog-titlebar > .ui-dialog-title")?.after(box.querySelector(".r20qp-bar"));      // 묶음 · 찾기 · −/+ 는 창 머리줄 안 (2026-12-21 B안)
         apply();
         mark(dlg, sel);
         aioCenterDlg(dlg, 720);
@@ -9627,7 +9627,7 @@ const queryPicker = (() => {
             // 그림 고르기 → 그림 격자 · 글 선택지 → 칩 · 선택지가 하나뿐이면 그대로
             const k = kindOf(dlg);
             if (k === "칸") { dlg._r20qpNo = sel; return; }
-            dlg.querySelectorAll(".r20qp-box, .r20qt-box").forEach(x => x.remove());      // Roll20 이 창을 다른 질문에 다시 쓴 경우
+            dlg.querySelectorAll(".r20qp-box, .r20qp-bar, .r20qt-box").forEach(x => x.remove());      // Roll20 이 창을 다른 질문에 다시 쓴 경우
             dlg.classList.remove("r20qp", "r20qt");
             if (k === "그림") enhance(dlg, sel); else enhanceText(dlg, sel);
         });
@@ -9930,10 +9930,9 @@ addCss(`
             & .r20qt-c { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
         }
         .ui-dialog.r20qp {
-            & .r20qp-bar { display:flex; align-items:center; gap:6px; margin:6px 0 8px; }
+            & .r20qp-bar { display:flex; align-items:center; gap:4px; }
             & .r20qp-bar input { flex:1; min-width:0; }
-            /* 'Macro Options' 제목은 감추고 제목줄은 끌어 옮기는 얇은 띠로만 */
-            & .ui-dialog-titlebar { min-height:0 !important; height:12px !important; padding:0 !important; border:0 !important; background:transparent !important; cursor:move; }
+            /* 'Macro Options' 제목은 감추고 그 자리에 묶음 · 찾기 · −/+ */
             & .ui-dialog-titlebar .ui-dialog-title { display:none !important; }
             & .r20qp-bad { flex-direction:column; gap:2px; border:1px dashed var(--aio-line); background:var(--aio-bg-2); }
             & .r20qp-bad small { color:var(--aio-warn); font-size:var(--aio-fs-xs); }
@@ -11337,30 +11336,6 @@ const winMemory = (() => {
             mem = before.mem; keep();
         } });
     };
-    // 창 단추 묶음(◨ 붙임 · ↕)은 × 바로 왼쪽. 그 자리에 Roll20 단추(Edit · Show to Players 등)가 있으면 오른쪽 무리를 묶음 폭만큼 왼쪽으로 민다 (모양만 · 누르는 자리도 같이)
-    const OURS = ".r20wm-win, .r20wm-fav, .r20shot, .r20home, .ui-dialog-titlebar-close";
-    const placeWin = dlg => {
-        const bar = dlg.querySelector(":scope > .ui-dialog-titlebar"), b = bar?.querySelector(".r20wm-win");
-        if (!b || !dlg.getClientRects().length) return;
-        b.classList.remove("inline");
-        const x = bar.querySelector(".ui-dialog-titlebar-close"), br = bar.getBoundingClientRect();
-        const xr = x?.getClientRects().length ? x.getBoundingClientRect() : null;
-        const right = Math.round(xr ? br.right - xr.left + 2 : 30);
-        b.style.right = right + "px";
-        // 좁은 창이라 왼쪽의 📷 · ☆ · 🏠 와 겹치면 그 뒤에 나란히 (겹친 채 두면 못 누른다)
-        const mine = b.getBoundingClientRect(), hit = r => r.left < mine.right && r.right > mine.left && r.top < mine.bottom && r.bottom > mine.top;
-        if ([...bar.querySelectorAll(".r20wm-fav, .r20shot, .r20home")].some(el => el.getClientRects().length && hit(el.getBoundingClientRect()))) { b.classList.add("inline"); return; }
-        if (dlg.querySelector("[data-r20wm-shift]")) return;
-        const me = { l: br.right - right - b.offsetWidth, r: br.right - right };
-        const near = [...dlg.querySelectorAll("button, a, .btn, input[type=button], [role=button]")].filter(el => {
-            if (el.closest(OURS) || !el.getClientRects().length) return false;
-            const r = el.getBoundingClientRect();
-            return r.top < br.bottom && r.bottom > br.top && r.left > br.left + br.width / 2;
-        });
-        if (!near.some(el => { const r = el.getBoundingClientRect(); return r.left < me.r && r.right > me.l; })) return;
-        const w = b.offsetWidth + 4;
-        near.filter(el => !near.some(o => o !== el && o.contains(el))).forEach(el => { el.style.translate = `-${w}px 0`; el.dataset.r20wmShift = "1"; });
-    };
     // 창이 (다시) 열릴 때: 바로 한 번, Roll20 이 자리를 늦게 잡는 경우를 위해 조금 뒤 한 번 더 (그사이 손대면 그만)
     const opened = dlg => {
         if (!btnVisible.winmem) return;
@@ -11410,8 +11385,6 @@ const winMemory = (() => {
                         onclick: e => { e.preventDefault(); e.stopPropagation(); toggleMax(); } }, "↕") : null);
                     const x = bar.querySelector(".ui-dialog-titlebar-close");
                     x ? x.before(w) : bar.append(w);
-                    placeWin(dlg);
-                    setTimeout(() => placeWin(dlg), 700);        // Roll20 단추가 늦게 그려지는 경우
                 }
                 if (dlg.r20wmSeen && !dlg.r20wmTouched) apply(dlg);         // 단추가 들어가 제목줄이 높아진 만큼 다시 맞춤
             }
@@ -11435,7 +11408,7 @@ const winMemory = (() => {
         const $ = window.jQuery;
         if (bound || !$) return;
         bound = true;
-        $(document).on("dialogdragstop.r20wm dialogresizestop.r20wm", e => { const d = e.target.closest?.(".ui-dialog"); if (d && info(d)) setTimeout(() => { d.r20wmMax = false; save(d, e.type === "dialogresizestop"); if (e.type === "dialogresizestop") placeWin(d); }, 0); });      // 옮기거나 키우면 그 창만 ↕ 최대가 풀림 (고정은 그대로)
+        $(document).on("dialogdragstop.r20wm dialogresizestop.r20wm", e => { const d = e.target.closest?.(".ui-dialog"); if (d && info(d)) setTimeout(() => { d.r20wmMax = false; save(d, e.type === "dialogresizestop"); }, 0); });      // 옮기거나 키우면 그 창만 ↕ 최대가 풀림 (고정은 그대로)
         // 창이 열리는 그 순간(그리기 전)에 자리를 잡는다 — 새 창 · 닫았던 창을 다시 여는 경우 모두 (본체 감시는 늦어서 원래 자리가 한 번 보였다)
         $(document).on("dialogopen.r20wm", e => {
             const d = e.target.closest?.(".ui-dialog");
@@ -11476,10 +11449,39 @@ const winMemory = (() => {
         if (on) { bindJq(); inject(); return; }
         document.querySelectorAll(".r20wm-fav, .r20wm-win").forEach(b => b.remove());
         document.querySelectorAll(".ui-dialog-titlebar").forEach(b => { b.r20wmDone = false; });
-        document.querySelectorAll("[data-r20wm-shift]").forEach(el => { el.style.translate = ""; delete el.dataset.r20wmShift; });
     };
     return { inject, setEnabled, modeRow, info, dockAt, resetHandouts, remembered, favIds: favs, toggleMax, maxOpen, watch: ".ui-dialog" };
 })();
+// ───────── Roll20 창 머리줄 (2026-12-21 사용자 — B안): 모양은 CSS 한 곳(.ui-dialog > .ui-dialog-titlebar), 여기서는 둘만 ─────────
+// · Roll20 글 단추 Show to Players → 👁 · Edit → ✎ (글이 바뀌면 — 편집 ↔ 저장 — 다시 보고 안 맞으면 글 칩으로)
+// · 캐릭터 시트 탭 줄(ul.nav-tabs)을 제목 옆 알약(.aio-seg)으로 — 누르면 Roll20 탭을 대신 누름 · 탭 줄은 감춤 (못 찾으면 그대로 둠)
+const dlgBar = (() => {
+    const ICONS = [[/^(show to players|플레이어에게\s*(보이기|공개|보여주기))$/i, "👁"], [/^(edit|편집|수정)$/i, "✎"]];
+    const SHORT = { "Character Sheet": "Sheet", "Bio & Info": "Bio", "Attributes & Abilities": "Attr" };
+    const iconize = bar => bar.querySelectorAll(":scope > :is(button, a, .btn):not(.ui-dialog-titlebar-close, [class*='aio-'], [class*='r20'])").forEach(b => {
+        const t = b.textContent.trim(), ic = ICONS.find(([re]) => re.test(t))?.[1];
+        if (ic) { if (b.dataset.r20tbIc !== ic || b.getAttribute("aria-label") !== t) { b.dataset.r20tbIc = ic; b.setAttribute("aria-label", t); if (!b.title || b.dataset.r20tbT) { b.title = t; b.dataset.r20tbT = "1"; } } }
+        else if (b.dataset.r20tbIc) { delete b.dataset.r20tbIc; b.removeAttribute("aria-label"); if (b.dataset.r20tbT) { b.removeAttribute("title"); delete b.dataset.r20tbT; } }
+    });
+    const tabs = (dlg, bar) => {
+        const ul = dlg.querySelector(".characterdialog .nav-tabs"), seg = bar.querySelector(":scope > .r20tb-tabs");
+        if (seg?.r20tbUl === ul) return;
+        seg?.remove();          // Roll20 이 탭 줄을 새로 그렸으면 다시
+        const as = ul ? [...ul.querySelectorAll(":scope > li > a")] : [];
+        if (as.length < 2) return;
+        ul.classList.add("r20tb-src");
+        const s = aioEl("span", { class: "r20tb-tabs aio-seg", role: "radiogroup", "aria-label": "시트 탭", onmousedown: e => e.stopPropagation() },
+            ...as.map(a => { const t = a.textContent.trim(); return aioEl("button", { type: "button", role: "radio", title: t, onclick: () => a.click() }, SHORT[t] || t.split(/\s*&\s*/)[0]); }));
+        s.r20tbUl = ul;
+        const paint = () => s.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-checked", String(!!as[i].parentElement?.classList.contains("active"))));
+        new MutationObserver(paint).observe(ul, { attributes: true, subtree: true, attributeFilter: ["class"] });
+        paint();
+        bar.querySelector(":scope > .ui-dialog-title")?.after(s);
+    };
+    const inject = () => document.querySelectorAll(".ui-dialog > .ui-dialog-titlebar").forEach(bar => { iconize(bar); tabs(bar.parentElement, bar); });
+    return { inject, watch: ".ui-dialog" };
+})();
+addFeature("dlgBar", dlgBar);
 
 addCss(`
         /* 빠른 찾기 (Ctrl+F) — 예전 모은 트랙 창과 같은 모양 · 340px · 화면을 덮지 않음 (창만 누를 수 있게) */
@@ -11589,13 +11591,34 @@ addCss(`
         #r20-scq .aio-ib:hover { opacity:1; }
         @keyframes r20qf-flash { 0%, 40% { background-color:color-mix(in srgb, var(--aio-accent) 14%, transparent); box-shadow:var(--aio-mark); } }
         :is(.r20qf-open, .r20pz-open, button.r20be-mini) { margin-left:auto; margin-right:6px; }
-        /* 캐릭터 시트 · 핸드아웃 제목줄: 왼쪽 [📷 ☆] │ [🏠▾] · × 바로 왼쪽 창 단추 묶음 [◨ 붙임 · ↕] (자리는 placeWin — 좁으면 왼쪽 묶음 뒤에 나란히 .inline) */
-        :is(html, #r20be) .ui-dialog-titlebar {
-            & .r20wm-win { position:absolute; top:50%; z-index:1; display:inline-flex; align-items:center; gap:2px; margin:-11px 0 0; padding-left:5px; border-left:1px solid var(--aio-line-3); text-shadow:none; }
-            & .r20wm-win.inline { position:static; float:left; margin:10px 0 0 6px; }
-            & .r20wm-fav { float:left; margin:10px 0 0 2px; color:var(--aio-ink-5); }
+        /* Roll20 창 머리줄 (2026-12-21 사용자 — B안 목업): 28px 한 줄 · 옅은 회색 · 제목만 또렷하고 단추는 마우스를 올리면(· 포커스) 진하게.
+           Roll20 제목줄(56px · 제목 float · 단추 absolute)을 flex 한 줄로 — 차례: 제목 · [시트 탭 · 면 선택 / 카드 / 그림 고르기 줄] | 📷 ☆ 🏠 · Roll20 단추 · [◨ ↕] · ✕
+           Roll20 이 따로 꾸민 창(고급 시트 · 복사 창 · 개요서 핸드아웃)은 그대로 · Roll20 규칙(위치 · 여백 · 글자 크기)을 이기려고 !important */
+        .ui-dialog:not(.advanced-charsheet-dialog, .write-text-to-clipboard-dialog, .nexus-compendium-handout) > .ui-dialog-titlebar {
+            display:flex !important; flex:none; align-items:center; gap:2px; height:28px; min-height:0 !important; padding:0 3px 0 9px !important; border:0 !important; border-radius:0 !important; background:var(--aio-bg-3) !important; font-size:var(--aio-fs-md) !important; line-height:normal !important; text-shadow:none;
+            &::before { display:none !important; }
+            &::after { content:"" !important; display:block !important; flex:1 1 0; order:2; min-width:4px; }
+            & > * { position:static !important; float:none !important; flex:none; margin:0 !important; order:4; }
+            & > .ui-dialog-title { order:0; flex:0 1 auto; width:auto !important; min-width:0; padding:0 4px 0 0 !important; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--aio-ink-2) !important; font-size:var(--aio-fs-md) !important; font-weight:700; }
+            & > :is(.r20tb-tabs, .r20cs-bar, .r20qp-bar) { order:1; }
+            & > :is(.r20shot, .r20wm-fav, .r20home) { order:3; }
+            & > :is(.r20cs-bar, .r20qp-bar) { flex:1 1 auto; min-width:0; }
+            &:has(> :is(.r20cs-bar, .r20qp-bar))::after { display:none !important; }
+            & > .r20wm-win { order:5; display:inline-flex; align-items:center; gap:2px; }
+            & > .ui-dialog-titlebar-close { order:6; display:grid !important; place-items:center; width:var(--aio-h-sm) !important; height:var(--aio-h-sm) !important; padding:0 !important; opacity:.6; }
+            & > .ui-dialog-titlebar-close:is(:hover, :focus-visible) { opacity:1; }
+            &:not(:hover, :focus-within) > :not(.ui-dialog-title, .r20tb-tabs, .ui-dialog-titlebar-close) { opacity:.35; }
+            /* Roll20 글 단추: 작은 칩 · Show to Players / Edit 는 아이콘(dlgBar — 툴팁에 원래 이름) */
+            & > :is(button, a, .btn):not(.ui-dialog-titlebar-close, [class*="aio-"], [class*="r20"]) { height:var(--aio-h-sm) !important; padding:0 6px !important; border-radius:var(--aio-r-sm) !important; font-size:var(--aio-fs-sm) !important; line-height:20px !important; }
+            & > :is(button, a, .btn)[data-r20tb-ic] { width:var(--aio-h-sm); padding:0 !important; border-color:transparent !important; background:none !important; box-shadow:none !important; color:var(--aio-ink-3) !important; font-size:0 !important; }
+            & > :is(button, a, .btn)[data-r20tb-ic]::before { content:attr(data-r20tb-ic); font-size:var(--aio-fs-lg); line-height:var(--aio-h-sm); }
+            & > :is(button, a, .btn)[data-r20tb-ic]:hover { background:var(--aio-bg-4) !important; }
+            & .r20wm-fav { color:var(--aio-ink-5); }
             & .r20wm-fav.on { color:var(--aio-warn); }
+            & .r20tb-tabs { min-width:0; overflow:hidden; }
+            & .r20tb-tabs button { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         }
+        .ui-dialog .r20tb-src { display:none !important; }         /* 제목줄 알약으로 옮긴 시트 탭 줄 (Roll20 탭은 그대로 두고 감춤) */
         #r20home-menu { position:fixed; inset:auto; margin:0; }
         @keyframes r20sn-in { from { transform:translateX(-100%); } }
         /* 제목줄 두 번 누르면 접기 (올인원 창 · Roll20 창) */

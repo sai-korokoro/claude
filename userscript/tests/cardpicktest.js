@@ -30,13 +30,19 @@ const SHOT = process.env.SHOT;
     size: d.style.getPropertyValue('--cs-size'), ar: d.style.getPropertyValue('--cs-ar'), w: Math.round(d.querySelector('.cardinhand').getBoundingClientRect().width), h: Math.round(d.querySelector('.cardinhand').getBoundingClientRect().height),
     badge: getComputedStyle(d.querySelector('.cardinhand'), '::after').content, left: Math.round(d.getBoundingClientRect().left) }));
   const s1 = await st();
-  ok('card dialog → grid · bar (장수 · 끌어서 놓기) · picture ratio 2:1 tiles · number badge', [s1.grid, s1.n, s1.info, s1.size, s1.ar, Math.abs(s1.w - 2 * s1.h) <= 1, s1.badge], ['grid', '12장', '· 끌어서 맵에 놓기', '140px', '2.000', true, 'counter(side)']);
+  ok('card dialog → grid · bar (장수) · picture ratio 2:1 tiles · number badge', [s1.grid, s1.n, s1.info, s1.size, s1.ar, Math.abs(s1.w - 2 * s1.h) <= 1, s1.badge], ['grid', '12장', '', '140px', '2.000', true, 'counter(side)']);
+  // v1.152.0 장수 · 번호 · −/+ 는 창 머리줄(28px) 안 — 따로 위 줄을 두지 않음 · 안내는 툴팁
+  ok('bar sits inside the 28px title bar · hint as tooltip', await p.$eval(D, d => { const tb = d.querySelector('.ui-dialog-titlebar'); return [!!tb.querySelector('.r20cs-bar'), Math.round(tb.getBoundingClientRect().height), tb.querySelector('.r20cs-bar').title]; }), [true, 28, '끌어서 맵에 놓기']);
   ok('pictures fill the tiles (Roll20 a.lightly is position:relative)', await p.$eval(`${D} .cardinhand`, c => { const a = c.getBoundingClientRect(), i = c.querySelector('img').getBoundingClientRect(); return [i.width > 0, Math.round(i.width) === Math.round(a.width), Math.round(i.height) === Math.round(a.height)]; }), [true, true, true]);
   // 창 높이 = 화면에 맞춰 640 (Roll20 은 칸만 315px) · 칸이 창 바닥까지
   const fillH = () => p.$eval(D, d => { const c = d.querySelector('.ui-dialog-content').getBoundingClientRect(), r = d.getBoundingClientRect(); return [Math.round(r.height / 10) * 10, Math.abs(c.bottom - r.bottom) < 6]; });
   ok('first open: dialog ~640 high · content reaches the bottom', await fillH(), [650, true]);
   await p.evaluate(D => { const d = document.querySelector(D); d.style.height = '700px'; d.querySelector('.ui-dialog-content').style.height = '315px'; }, D);
   ok('resized / remembered size → content follows (no blank below)', await fillH(), [710, true]);
+  // 카드 창은 세로 flex — 장수가 많아 칸이 길어도 머리줄(28px)이 눌려 줄지 않음 (실제 저장본 468장에서 1px 로 눌렸던 것)
+  await p.evaluate(D => { const d = document.querySelector(D); d.style.height = '160px'; d.querySelector('.ui-dialog-content').style.height = '900px'; }, D);
+  ok('short dialog with tall content → title bar stays 28px', await p.$eval(D + ' > .ui-dialog-titlebar', e => Math.round(e.getBoundingClientRect().height)), 28);
+  await p.evaluate(D => { const d = document.querySelector(D); d.style.height = '700px'; d.querySelector('.ui-dialog-content').style.height = '315px'; }, D);
   ok('widened to 760px (+ jQuery UI frame) and centered', await p.$eval(D, d => { const r = d.getBoundingClientRect(); return [r.width >= 760 && r.width < 780, Math.abs(r.left + r.width / 2 - innerWidth / 2) < 6]; }), [true, true]);
   await p.click(`${D} .r20cs-zoom [data-d="1"]`); await p.click(`${D} .r20cs-zoom [data-d="1"]`);
   const s2 = await st();
