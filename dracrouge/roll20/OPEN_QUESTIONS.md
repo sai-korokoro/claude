@@ -26,3 +26,10 @@
 
 ## 물어볼 것
 - 유대 가득 참: 「가득」 단추로 처리 (자동으로 비우지 않음) — 이대로 좋은지.
+
+## 다음에 고칠 것 (QA 끝난 뒤 · 2026-12-21 workerload.js 측정)
+- 행위 판정 단추: 끝에 `setAttrs(out)` 가 silent 가 아니라 `t*_s` 19칸이 바뀜 이벤트를 하나씩 불러 tsum 을 또 씀 (setAttrs 19번 · 사슬 23).
+  `out` 에 이미 `tsum: 0` 이 있으니 `{ silent: true }` 만 붙이면 됨. 눈 지우기(tclr) · 행위 ▶ 도 같은 모양.
+- 유대 칸 단추(bf N/R 1~8): 갈증 · 해갈을 silent 없이 써서 nf/rf · thirst_hi 처리가 뒤따름 (setAttrs 7번).
+  갈증이면 thirst_hi 와 _nf/_rf 를 같이 계산해 한 번에 silent 로.
+- 시트 다시 열 때 2칸을 같은 값으로 다시 씀 → 블러드문처럼 바뀐 칸만 쓰기 (`setChanged`).

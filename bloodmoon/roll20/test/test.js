@@ -41,7 +41,7 @@ const has = (name, s, sub) => { const ok = String(s).includes(sub); ok ? pass++ 
   // ── 부위 대미지 (주팔 = arm5 → 십자 사용불능)
   s.set('dmg_armm', '1'); await s.settle();
   eq('dmg total', s.get('dmg_total'), 1);
-  eq('dmg cross off', ['arm5', 'arm4', 'arm6', 'head5', 'body5', 'arm3'].map(id => s.get(`sk_${id}_off`)), [1, 1, 1, 1, 1, 0]);
+  eq('dmg cross off', ['arm5', 'arm4', 'arm6', 'head5', 'body5', 'arm3'].map(id => +s.get(`sk_${id}_off`)), [1, 1, 1, 1, 1, 0]);
   eq('dmg: learned skill off → all 12', [s.get('sk_arm3_tn'), s.get('sk_head4_tn')], [12, 12]);
   s.set('sk_head2', '1'); await s.settle();
   eq('dmg: other source still works', [s.get('sk_head2_tn'), s.get('sk_head3_tn'), s.get('sk_head5_tn')], [5, 6, 12]);
@@ -50,7 +50,7 @@ const has = (name, s, sub) => { const ok = String(s).includes(sub); ok ? pass++ 
 
   // ── 공황
   s.set('cond_panic', '1'); await s.settle();
-  eq('panic off ▲', ['soc2', 'arm2', 'leg2', 'soc12', 'arm12', 'leg12', 'arm3'].map(id => s.get(`sk_${id}_off`)), [1, 1, 1, 1, 1, 1, 0]);
+  eq('panic off ▲', ['soc2', 'arm2', 'leg2', 'soc12', 'arm12', 'leg12', 'arm3'].map(id => +s.get(`sk_${id}_off`)), [1, 1, 1, 1, 1, 1, 0]);
   s.set('cond_panic', '0'); await s.settle();
 
   // ── 내구력
