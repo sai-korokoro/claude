@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.151.1
+// @version      1.151.2
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.151.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.151.2";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -11648,7 +11648,8 @@ const winOrder = (() => {
         [300, 800, 1500].forEach(ms => setTimeout(() => { const nd = dialogs().find(x => !before.has(x)); if (nd) opened.set(k, nd); }, ms));
     };
     document.addEventListener("click", e => {
-        if (!btnVisible.winmem || !e.isTrusted || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+        // 두 번 누르기의 둘째 누름은 닫기가 아님 — 첫 누름에 Roll20 이 막 연 창을 바로 닫아 버리고, 아직 불러오는 창을 닫으면 Roll20 안에서 오류가 났다 (진단 2026-12-21)
+        if (!btnVisible.winmem || !e.isTrusted || e.button !== 0 || e.detail > 1 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
         const row = e.target.closest?.(COLL);
         if (row) { if (!e.target.closest("input, select, textarea")) collClick(e, row); return; }
         const li = e.target.closest?.("#journal li.journalitem");

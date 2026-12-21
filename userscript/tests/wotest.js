@@ -54,5 +54,12 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   console.log('내비게이터가 옆에 열린 채 단서 창 맨 앞:', await z());
   await p.click('#journal li[data-itemid="h1"] .namecontainer'); await p.waitForTimeout(100);
   console.log('내비게이터가 옆에 열린 채 다시 누름 → 닫힘:', await z());
+  // v1.151.2 두 번 누르기: 첫 누름에 열린 창을 둘째 누름이 닫지 않음 (Roll20 이 아직 불러오는 창을 닫으면 Roll20 안에서 오류)
+  if (await p.$eval('#d-h1', d => d.getClientRects().length > 0)) await p.click('#journal li[data-itemid="h1"] .namecontainer');
+  await p.waitForTimeout(100);
+  const shut = await p.$eval('#d-h1', d => d.getClientRects().length > 0);
+  await p.dblclick('#journal li[data-itemid="h1"] .namecontainer'); await p.waitForTimeout(150);
+  const dbl = await p.$eval('#d-h1', d => d.getClientRects().length > 0);
+  console.log((!shut && dbl ? '✓' : '✗') + ' 닫힌 항목을 두 번 누름 → 열린 채로', shut, dbl);
   console.log('errors:', errs); await b.close();
 })();
