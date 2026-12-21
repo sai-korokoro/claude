@@ -239,7 +239,10 @@
     - 걷은 것: `placeWin`(창 단추 자리 계산 · Roll20 단추 밀기 · 좁을 때 .inline) · 📷 ☆ 🏠 float · 여백 · 🏠 앞 세로선 · `.r20wm-win` absolute
     - 그대로 둔 것: Roll20 이 따로 꾸민 창(고급 시트 `.advanced-charsheet-dialog` · 복사 창 · 개요서 핸드아웃) · 올인원 자체 창(32px 머리줄)
     - 카드 창은 세로 flex 라 머리줄이 눌려 1px 이 됐던 것(실제 저장본 468장) → 머리줄 `flex:none` (`tbtest` · `cardpicktest`)
-    - 실제 Roll20 에서 못 본 것: 시트 창 제목줄의 실제 단추 · 탭 줄 구조(Bootstrap `ul.nav-tabs` 로 짐작) — 안 맞으면 시트를 연 채 저장본으로 맞춘다
+  - [x] (v1.152.1) 시트 · 핸드아웃 머리줄이 깨지던 것 (2026-12-21 사용자 스크린샷 · 콘솔로 받은 실제 구조):
+    Roll20 은 두 창의 단추(⧉ `.showpopout` · Show to Players `.broadcastcharacter/handout` · Edit `.editcharacter/handout` · 🔍 `.zoomoptions` + `.zoomoptionsmenu`)를 **제목 칸 span 안**에 absolute 로 둔다
+    → 제목 칸에 `.btn` 이 있으면 `display:contents` (DOM 은 그대로 — 단추가 머리줄 한 줄의 차례를 따름) · 이름 글만 `span.r20tb-name` 으로 감싸 줄임표 · ⧉ 🔍 는 Pictos 글자 그대로 22px 아이콘
+    · 시트 탭 줄(캐릭터 시트 · 개요 및 정보 · 속성 및 능력)은 **시트 iframe 안** → 같은 출처라 iframe 문서에서 `.nav-tabs`(`.charsheet` 밖)를 찾아 알약(시트 · 개요 · 속성) · 탭 줄은 그 문서에서 인라인으로 감춤 · iframe 을 불러올 때마다 6초 동안 찾음 (`tbtest` — 실제 구조로 고침, 옛 판에서 실패)
   - [x] 남은 색 중 쓰임새가 분명한 것 (v1.89.4): 강조색 옅게 14곳 → `color-mix(in srgb, var(--aio-accent) n%, transparent)`, 검은 덮개 3곳 → `--aio-scrim`
   - 일부러 두는 색: 어두운 바탕 위 반투명 흰색(알림 · 배지), 여러 바탕 위에 얹는 스크롤 막대 회색, 한 번 쓰는 표시색(노랑 강조 · 보라 등)
 - [~] 3단계 `!important`: 1,109개 중 약 918개가 Roll20 요소(주크박스 · 채팅 입력칸 · 페이지 메뉴 등)를 덮어쓰는 것 — Roll20 의 인라인 스타일 · 자체 !important 를 이기려면 필요해서 둔다.

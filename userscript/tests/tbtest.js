@@ -25,36 +25,44 @@ const SHOT = process.env.SHOT;
     window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'p1', macros: coll([]) }; window.is_gm = true;
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(400);
+  // 실제 Roll20 구조 (2026-12-21 사용자 진단): 단추는 제목 칸(span.ui-dialog-title) 안 · 시트 탭 줄은 시트 iframe 안
+  await p.addStyleTag({ content: `.ui-dialog-title .broadcastcharacter,.ui-dialog-title .broadcasthandout{position:absolute;top:10px;right:128px}.ui-dialog-title .editcharacter,.ui-dialog-title .edithandout{position:absolute;top:10px;right:78px}.ui-dialog-title .zoomoptions{position:absolute;top:10px;right:40px}.pictos{font-family:monospace}` });
   await p.evaluate(() => {
-    // 캐릭터 시트: Roll20 탭 줄(ul.nav-tabs) · 제목줄 Edit 단추(absolute)
-    const $c = $(`<div class="dialog characterdialog" data-characterid="c1"><ul class="nav nav-tabs"><li class="active"><a href="javascript:void(0)" data-tab="charsheet">Character Sheet</a></li><li><a href="javascript:void(0)" data-tab="bioinfo">Bio &amp; Info</a></li><li><a href="javascript:void(0)" data-tab="attributesabilities">Attributes &amp; Abilities</a></li></ul><div style="height:500px">시트</div></div>`);
-    $c.dialog({ title: '리버트', width: 520, height: 420, position: { my: 'left top', at: 'left+20 top+20', of: window } });
-    $c.on('click', '.nav-tabs a', function () { $(this).closest('ul').children().removeClass('active'); $(this).parent().addClass('active'); window.__tab = this.dataset.tab; });     // Roll20 탭 흉내 (창 안에 위임)
-    $c.closest('.ui-dialog').find('.ui-dialog-titlebar').append('<button class="btn" style="position:absolute;right:40px;top:8px">Edit</button>');
-    const $h = $('<div class="dialog" data-handoutid="h1"><div style="height:200px">글</div></div>').dialog({ title: '마녀의 편지', width: 460, height: 280, position: { my: 'left top', at: 'left+600 top+20', of: window } });
-    $h.closest('.ui-dialog').find('.ui-dialog-titlebar').append('<button class="btn" style="position:absolute;right:90px;top:8px">Show to Players</button><button class="btn" style="position:absolute;right:30px;top:8px">Edit</button>');
-    $('<div>설정</div>').dialog({ title: '토큰 설정', width: 320, height: 160, position: { my: 'left top', at: 'left+600 top+360', of: window } });
+    const btns = k => `<button class="broadcast${k} btn">Show to Players</button> <button class="edit${k} btn">Edit</button><button class="zoomoptions btn"><span class="pictos">s</span></button><div class="zoomoptionsmenu" style="display: none;"><button class="zoomin"><span class="pictos">&amp;</span></button><button class="zoomdisplay">100%</button><button class="zoomout"><span class="pictos">_</span></button></div>`;
+    const $c = $(`<div class="dialog characterdialog" data-characterid="c1"><iframe name="iframe_c1" title="Character sheet for 리버트" style="width:100%;height:360px;border:0"></iframe></div>`);
+    $c.dialog({ title: '리버트', width: 560, height: 420, position: { my: 'left top', at: 'left+20 top+20', of: window } });
+    $c.closest('.ui-dialog').find('.ui-dialog-title').html(`<button class="showpopout btn pictos" style="margin-right: 15px;">|</button>리버트${btns('character')}`);
+    const d = $c.find('iframe')[0].contentDocument;
+    d.open(); d.write(`<style>.nav-tabs{display:flex;list-style:none;margin:0;padding:0;border-bottom:1px solid #ddd}.nav-tabs>li>a{display:block;padding:8px 12px}</style><ul class="nav nav-tabs"><li class="active"><a href="javascript:void(0)" data-tab="charsheet">캐릭터 시트</a></li><li><a href="javascript:void(0)" data-tab="bioinfo">개요 및 정보</a></li><li><a href="javascript:void(0)" data-tab="attributesabilities">속성 및 능력</a></li></ul><div class="charsheet"><ul class="nav-tabs"><li><a>시트 안 탭</a></li><li><a>둘</a></li></ul>시트</div>`); d.close();
+    d.addEventListener('click', e => { const a = e.target.closest('.nav-tabs > li > a'); if (!a || a.closest('.charsheet')) return; a.closest('ul').querySelectorAll('li').forEach(li => li.classList.remove('active')); a.parentElement.classList.add('active'); window.__tab = a.dataset.tab; });
+    const $h = $('<div class="dialog" data-handoutid="h1"><div style="height:200px">글</div></div>').dialog({ title: '마녀의 편지', width: 420, height: 280, position: { my: 'left top', at: 'left+620 top+20', of: window } });
+    $h.closest('.ui-dialog').find('.ui-dialog-title').html(`<button class="showpopout btn pictos" style="margin-right: 15px;">|</button>마녀의 편지 — 도입 타입 결정 / 관계 속성 표 (아주 긴 제목)${btns('handout')}`);
+    $('<div>설정</div>').dialog({ title: '토큰 설정', width: 320, height: 160, position: { my: 'left top', at: 'left+620 top+360', of: window } });
   });
-  await p.waitForTimeout(500);
-  const D = t => `.ui-dialog:has(.ui-dialog-title:text-is("${t}"))`;
+  await p.waitForTimeout(1200);
+  const D = t => `.ui-dialog:has(.ui-dialog-title:has-text("${t}"))`;
   const tb = t => D(t) + ' > .ui-dialog-titlebar';
   ok('세 창 머리줄 모두 28px (Roll20 56px → 28)', await Promise.all(['리버트', '마녀의 편지', '토큰 설정'].map(t => p.$eval(tb(t), e => Math.round(e.getBoundingClientRect().height)))), [28, 28, 28]);
-  // 시트 탭 → 알약
-  ok('시트 탭 줄 → 제목 옆 알약 Sheet · Bio · Attr (탭 줄은 감춤)', await p.$eval(D('리버트'), d => [[...d.querySelectorAll('.r20tb-tabs button')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')), d.querySelector('.r20tb-tabs').previousElementSibling.className.includes('ui-dialog-title'), getComputedStyle(d.querySelector('ul.nav-tabs')).display]), [['Sheet*', 'Bio', 'Attr'], true, 'none']);
+  // 제목 칸 안 단추 · 이름
+  ok('이름 글만 감쌈 · 긴 이름은 줄임표 (단추는 제목 칸 안 그대로)', await p.$eval(tb('마녀의 편지'), bar => { const n = bar.querySelector('.r20tb-name'); return [n.parentElement.className, n.scrollWidth > n.clientWidth, !!bar.querySelector(':scope > .ui-dialog-title > .edithandout')]; }), ['ui-dialog-title', true, true]);
+  const box = (t, sels) => p.$eval(tb(t), (bar, sels) => { const b = bar.getBoundingClientRect(); return sels.map(s => { const r = bar.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5]; }); }, sels);
+  const SEQ = ['.r20tb-name', '.r20tb-tabs', '.r20wm-fav', '.showpopout', '.broadcastcharacter', '.editcharacter', '.zoomoptions', '.r20wm-win', '.ui-dialog-titlebar-close'];
+  const seq = await box('리버트', SEQ);
+  ok('시트 차례: 이름 < 알약 < ☆ < ⧉ < 👁 < ✎ < 🔍 < [◨ ↕] < ✕ · 겹치지 않고 모두 머리줄 안', [seq.every((x, i) => !i || seq[i - 1][1] <= x[0] + 0.5), seq.every(x => x[2])], [true, true]);
+  // 시트 탭 (iframe 안) → 알약
+  ok('시트 iframe 안 탭 줄 → 알약 시트 · 개요 · 속성 (탭 줄은 감춤 · 시트 안 탭은 그대로)', await p.$eval(D('리버트'), d => { const f = d.querySelector('iframe').contentDocument; return [[...d.querySelectorAll('.r20tb-tabs button')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : '')), getComputedStyle(f.querySelector(':scope body > ul.nav-tabs')).display, getComputedStyle(f.querySelector('.charsheet .nav-tabs')).display]; }), [['시트*', '개요', '속성'], 'none', 'flex']);
   await p.click(D('리버트') + ' .r20tb-tabs button:nth-child(2)'); await p.waitForTimeout(80);
-  ok('알약 Bio → Roll20 탭을 대신 누름 · 알약 표시도 따라감', [await p.evaluate(() => window.__tab), await p.$$eval(D('리버트') + ' .r20tb-tabs button', bs => bs.map(b => b.getAttribute('aria-checked')))], ['bioinfo', ['false', 'true', 'false']]);
-  // Roll20 글 단추 → 아이콘
-  const ics = t => p.$$eval(tb(t) + ' > .btn', bs => bs.map(b => [b.dataset.r20tbIc || b.textContent, b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().width)]));
-  ok('핸드아웃 Show to Players → 👁 · Edit → ✎ (이름은 읽어 주는 이름 · 22px · 글은 안 보임)', [await ics('마녀의 편지'), await p.$$eval(tb('마녀의 편지') + ' > .btn', bs => bs.map(b => getComputedStyle(b).fontSize + '/' + Math.round(b.getBoundingClientRect().height)))], [[['👁', 'Show to Players', 22], ['✎', 'Edit', 22]], ['0px/22', '0px/22']]);
-  await p.evaluate(() => { const e = [...document.querySelectorAll('.ui-dialog-titlebar .btn')].find(b => b.textContent === 'Edit'); e.textContent = 'Save Changes'; }); await p.waitForTimeout(300);
-  ok('글이 바뀌면(Edit → Save Changes) 아이콘을 풀고 작은 글 칩', await p.$eval(tb('리버트') + ' > .btn', b => [b.dataset.r20tbIc || '', b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().height), getComputedStyle(b).fontSize]), ['', null, 22, '11px']);
-  // 차례: 제목 · 왼쪽 무리 | Roll20 단추 · [◨ ↕] · ✕ — 겹치지 않음
-  ok('차례: 제목 < 알약 < ☆ < Roll20 단추 < [◨ ↕] < ✕', await p.$eval(tb('리버트'), bar => ['.ui-dialog-title', '.r20tb-tabs', '.r20wm-fav', '.btn', '.r20wm-win', '.ui-dialog-titlebar-close'].map(s => bar.querySelector(':scope > ' + s).getBoundingClientRect()).every((r, i, a) => !i || a[i - 1].right <= r.left + 0.5)), true);
-  // 평소엔 흐리게 · 올리면 진하게 (제목 · 알약 · ✕ 는 늘 또렷)
-  const op = () => p.$eval(tb('마녀의 편지'), bar => ['.ui-dialog-title', '.btn', '.r20wm-win', '.ui-dialog-titlebar-close'].map(s => getComputedStyle(bar.querySelector(':scope > ' + s)).opacity));
+  ok('알약 개요 → Roll20 탭을 대신 누름 · 알약 표시도 따라감', [await p.evaluate(() => window.__tab), await p.$$eval(D('리버트') + ' .r20tb-tabs button', bs => bs.map(b => b.getAttribute('aria-checked')))], ['bioinfo', ['false', 'true', 'false']]);
+  // Roll20 단추 → 아이콘 (⧉ · 🔍 는 Roll20 Pictos 글자 그대로)
+  const ics = t => p.$$eval(tb(t) + ' .ui-dialog-title > .btn', bs => bs.map(b => [b.dataset.r20tbIc || b.className.split(' ')[0], Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height), getComputedStyle(b).fontSize]));
+  ok('핸드아웃 ⧉ · 👁 · ✎ · 🔍 모두 22px 아이콘 (👁 ✎ 는 글 숨김 · Pictos 는 13px)', await ics('마녀의 편지'), [['showpopout', 22, 22, '13px'], ['👁', 22, 22, '0px'], ['✎', 22, 22, '0px'], ['zoomoptions', 22, 22, '13px']]);
+  await p.evaluate(() => { document.querySelector('.editcharacter').textContent = 'Save Changes'; }); await p.waitForTimeout(300);
+  ok('글이 바뀌면(Edit → Save Changes) 아이콘을 풀고 작은 글 칩', await p.$eval('.editcharacter', b => [b.dataset.r20tbIc || '', b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().height), getComputedStyle(b).fontSize]), ['', null, 22, '11px']);
+  // 평소엔 흐리게 · 올리면 진하게 (이름 · 알약 · ✕ 는 늘 또렷)
+  const op = () => p.$eval(tb('마녀의 편지'), bar => ['.r20tb-name', '.edithandout', '.r20wm-win', '.ui-dialog-titlebar-close'].map(s => getComputedStyle(bar.querySelector(s)).opacity));
   await p.mouse.move(5, 790);
-  ok('평소: 단추 흐리게 · 제목 · ✕ 또렷', await op(), ['1', '0.35', '0.35', '0.6']);
-  await p.hover(tb('마녀의 편지') + ' > .ui-dialog-title');
+  ok('평소: 단추 흐리게 · 이름 · ✕ 또렷', await op(), ['1', '0.35', '0.35', '0.6']);
+  await p.hover(tb('마녀의 편지') + ' .r20tb-name');
   ok('머리줄에 올리면 모두 진하게', await op(), ['1', '1', '1', '0.6']);
   if (SHOT) { await p.mouse.move(5, 790); await p.screenshot({ path: SHOT + '/tb.png', clip: { x: 0, y: 0, width: 1100, height: 540 } }); }
   console.log(`pass ${pass} · fail ${fail}`);
