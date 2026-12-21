@@ -70,3 +70,5 @@
    고친 뒤 build → lint → test → `…/after` 찍고 `node roll20kit/snapcmp.js roll20kit/out/snap/base roll20kit/out/snap/after roll20kit/out/snap/base2` 가 0 이어야 커밋
    - 찍는 것: 기본 · 다크 · select/라디오 하나씩 · 체크(짝 · 홀 · 모두) · 편집 모드 · 채팅 카드(주사위 눈 4 · 6 · 1 고정, 시각 숨김)
    - 글자 가장자리 수준(채널 차 96 이하)은 같은 것으로 · 높이만 다르고 남는 아래가 빈 칸이면 같은 것으로 본다
+4. 워커 부하: `node roll20kit/workerload.js [시트 …]` → 시트 열기 · 칸 하나 바꾸기 · 단추마다 워커 처리 · getAttrs · setAttrs 횟수와 '사슬'(워커가 바꾼 값이 또 부른 바뀜 이벤트) ·
+   끝없는 고리를 센다. setAttrs 를 여러 번 나눠 부르거나 사슬이 길면 실제 Roll20 에서 칸이 하나씩 늦게 바뀐다 → 결과를 한 번에 · 파생 값까지 같이 넣고 `{ silent: true }`
