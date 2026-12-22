@@ -65,20 +65,23 @@ const SHOT = process.env.SHOT;
   await p.hover(tb('마녀의 편지') + ' .r20tb-name');
   ok('머리줄에 올리면 모두 진하게', await op(), ['1', '1', '1', '0.6']);
   if (SHOT) { await p.mouse.move(5, 790); await p.screenshot({ path: SHOT + '/tb.png', clip: { x: 0, y: 0, width: 1100, height: 540 } }); }
-  // v1.154.0 시트 배율 기억: Roll20 단추로 90% 로 줄이면 적어 두고 → 다음에 연 시트는 다 뜬 뒤 그 단추를 대신 눌러 90% · 핸드아웃 배율은 안 적음 · 100% 로 되돌리면 그만
-  await p.evaluate(() => { window.__z = []; const set = (m, v) => { m.querySelector('.zoomdisplay').textContent = v + '%'; };
+  // v1.155.0 시트 배율 기억 — 실제 Roll20 처럼(2026-12-22 본체 코드에서 확인): 단추는 문서에 걸린 처리기가 받고, 캐릭터의 view.$iframe 에서 .tab-content 를 찾아 줄인다.
+  // $iframe 은 시트를 다 그린 뒤에야 생겨서 그 전에 누르면 오류 (1.154.0 은 탭 줄이 보이자마자 눌러 늘 100% 였다) · 단계 …75 · 90 · 100 · 110…
+  await p.evaluate(() => { window.__z = []; const steps = [50, 67, 75, 90, 100, 110, 125], views = {}; const g0 = window.Campaign.characters.get; window.Campaign.characters.get = id => views[id] ? { id, view: views[id], get: k => k === 'name' ? id : '' } : g0(id);
     $(document).on('click', '.zoomoptions', e => $(e.currentTarget).siblings('.zoomoptionsmenu').toggle());
-    $(document).on('click', '.zoomoptionsmenu button', e => { const m = e.currentTarget.parentElement, v = parseInt(m.querySelector('.zoomdisplay').textContent, 10); if (e.currentTarget.className === 'zoomout') set(m, v - 5); else if (e.currentTarget.className === 'zoomin') set(m, v + 5); else set(m, 100); __z.push(m.querySelector('.zoomdisplay').textContent); });
-    window.__sheet = (id, nm, late) => { const $c = $(`<div class="dialog characterdialog" data-characterid="${id}"><iframe style="width:100%;height:300px;border:0"></iframe></div>`).dialog({ title: nm, width: 460, height: 360, position: { my: 'left top', at: 'left+40 top+300', of: window } });
+    const go = (btn, d) => { const box = $(btn).parents('.ui-dialog-titlebar').siblings('.dialog'), t = box.attr('data-handoutid') ? box : window.Campaign.characters.get(box.attr('data-characterid')).view.$iframe.find('.tab-content'), z = d ? steps[steps.indexOf(+(t.attr('data-zoom') || 100)) + d] : 100;
+      t.attr('data-zoom', z).css('transform', `scale(${z / 100})`); $(btn).parent().find('.zoomdisplay').text(z + '%'); __z.push(z); };
+    $(document).on('click', '.zoomoptionsmenu .zoomin', function () { go(this, 1); }); $(document).on('click', '.zoomoptionsmenu .zoomout', function () { go(this, -1); }); $(document).on('click', '.zoomoptionsmenu .zoomdisplay', function () { go(this, 0); });
+    window.__sheet = (id, nm, tabs, done) => { const $c = $(`<div class="dialog characterdialog" data-characterid="${id}"><iframe style="width:100%;height:300px;border:0"></iframe></div>`), v = views[id] = {}; $c.dialog({ title: nm, width: 460, height: 360, position: { my: 'left top', at: 'left+40 top+300', of: window } });
       $c.closest('.ui-dialog').find('.ui-dialog-title').html(`<button class="showpopout btn pictos">|</button>${nm}<button class="editcharacter btn">Edit</button><button class="zoomoptions btn"><span class="pictos">s</span></button><div class="zoomoptionsmenu" style="display: none;"><button class="zoomin">+</button><button class="zoomdisplay">100%</button><button class="zoomout">-</button></div>`);
-      setTimeout(() => { const d = $c.find('iframe')[0].contentDocument; d.open(); d.write('<ul class="nav nav-tabs"><li class="active"><a>캐릭터 시트</a></li><li><a>속성 및 능력</a></li></ul><div class="charsheet">시트</div>'); d.close(); }, late); }; });
-  const zv = t => p.$eval(tb(t) + ' .zoomdisplay', e => e.textContent), zp = () => p.evaluate(() => localStorage.getItem('r20_sheet_zoom'));
-  await p.click(tb('마녀의 편지') + ' .zoomoptions'); await p.click(tb('마녀의 편지') + ' .zoomout'); await p.waitForTimeout(200); ok('handout zoom is not remembered', [await zv('마녀의 편지'), await zp()], ['95%', null]);
-  await p.click(tb('리버트') + ' .zoomoptions'); await p.click(tb('리버트') + ' .zoomout'); await p.click(tb('리버트') + ' .zoomout'); await p.waitForTimeout(200); ok('sheet zoom remembered', [await zv('리버트'), await zp()], ['90%', '90']);
-  await p.evaluate(() => { __z.length = 0; __sheet('c2', '키어런', 700); }); await p.waitForTimeout(400); ok('not before the sheet is drawn', await zv('키어런'), '100%');
-  await p.waitForTimeout(1300); ok('next sheet opens at 90% · menu stays closed', [await zv('키어런'), await p.evaluate(() => __z.join()), await p.$eval(tb('키어런') + ' .zoomoptionsmenu', e => getComputedStyle(e).display), await zp()], ['90%', '95%,90%', 'none', '90']);
-  await p.click(tb('키어런') + ' .zoomoptions'); await p.click(tb('키어런') + ' .zoomdisplay'); await p.waitForTimeout(200); await p.evaluate(() => { $('.characterdialog').last().dialog('destroy').remove(); __z.length = 0; __sheet('c3', '셋째', 0); }); await p.waitForTimeout(900);
-  ok('back to 100% → next sheet untouched', [await zp(), await zv('셋째'), await p.evaluate(() => __z.length)], ['100', '100%', 0]);
+      setTimeout(() => { const d = $c.find('iframe')[0].contentDocument; d.open(); d.write('<ul class="nav nav-tabs"><li class="active"><a>캐릭터 시트</a></li><li><a>속성 및 능력</a></li></ul><div class="tab-content"><div class="charsheet">시트</div></div>'); d.close(); setTimeout(() => { v.$iframe = $(d.body); }, done); }, tabs); }; });
+  const zv = t => p.$eval(tb(t) + ' .zoomdisplay', e => e.textContent), zp = () => p.evaluate(() => localStorage.getItem('r20_sheet_zoom')), scale = t => p.$eval(D(t) + ' iframe', f => f.contentDocument.querySelector('.tab-content').style.transform);
+  await p.click(tb('마녀의 편지') + ' .zoomoptions'); await p.click(tb('마녀의 편지') + ' .zoomout'); await p.waitForTimeout(200); ok('handout zoom is not remembered', [await zv('마녀의 편지'), await zp()], ['90%', null]);
+  await p.evaluate(() => __sheet('c2', '키어런', 0, 0)); await p.waitForTimeout(700); await p.click(tb('키어런') + ' .zoomoptions'); await p.click(tb('키어런') + ' .zoomout'); await p.waitForTimeout(200); ok('sheet zoom remembered', [await zv('키어런'), await zp()], ['90%', '90']);
+  await p.evaluate(() => { $('.characterdialog').last().dialog('destroy').remove(); __z.length = 0; __sheet('c3', '셋째', 200, 1200); }); await p.waitForTimeout(900); ok('tab row is there but the sheet is not drawn yet → waits', [await p.$$eval(tb('셋째') + ' .r20tb-tabs button', x => x.length), await zv('셋째'), await p.evaluate(() => __z.length)], [2, '100%', 0]);
+  await p.waitForTimeout(1400); ok('then 90% for real · one click · menu stays closed · still 90 remembered', [await zv('셋째'), await scale('셋째'), await p.evaluate(() => __z.join()), await p.$eval(tb('셋째') + ' .zoomoptionsmenu', e => getComputedStyle(e).display), await zp()], ['90%', 'scale(0.9)', '90', 'none', '90']);
+  await p.click(tb('셋째') + ' .zoomoptions'); await p.click(tb('셋째') + ' .zoomdisplay'); await p.waitForTimeout(200); await p.evaluate(() => { $('.characterdialog').last().dialog('destroy').remove(); __z.length = 0; __sheet('c4', '넷째', 0, 0); }); await p.waitForTimeout(900);
+  ok('back to 100% → next sheet untouched', [await zp(), await zv('넷째'), await p.evaluate(() => __z.length)], ['100', '100%', 0]);
   console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();
 })();

@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.154.0
+// @version      1.155.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.154.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.155.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1255,20 +1255,41 @@ const aioGrip = (el, mv, done, reset) => {
     });
     if (reset) el.addEventListener("dblclick", e => { e.preventDefault(); reset(); });
 };
+// 올인원의 큰 창 (창 순서 · 창 자석)
+const AIO_WINS = ["r20be", "r20-sn", "r20-ccf", "r20-fit", "r20-mscn", "custom-journal-popup"];
+const aioWins = () => AIO_WINS.map(id => document.getElementById(id)).filter(Boolean);        // 아이디로 바로 — querySelectorAll 묶음은 문서 전체를 훑는다
+// 창 자석: 끄는 창이 화면 끝 · 왼쪽 도구 줄 · 단추줄 · 서랍(채팅 판) 끝 · 다른 창의 가장자리에 12px 안으로 다가오면 딱 붙는다 (Alt 를 누르고 끌면 안 붙음 · 설정 '창 자석')
+// aioMagnet(끄는 창) → 끌기 시작할 때 붙을 자리를 모아 두고 (left, top, Alt) → [left, top] 을 돌려주는 함수 (화면 좌표)
+const aioMagnet = win => {
+    if (!btnVisible.winmem || aioPref.get("r20_win_snap") === "off") return (l, t) => [l, t];
+    const { width: w, height: h } = win.getBoundingClientRect(), side = document.getElementById("rightsidebar")?.getBoundingClientRect();
+    const right = aioDrawerEdge() ?? (side?.width && side.left < innerWidth - 1 ? side.left : innerWidth);
+    const xs = [0, FEAT.leftBar?.edge?.() || 0, FEAT.screenUI?.freeRight?.() ?? right, right], ys = [0, innerHeight];
+    const rs = [...document.querySelectorAll("body > .ui-dialog"), ...aioWins()].filter(e => e !== win && e.getClientRects().length).map(e => e.getBoundingClientRect());
+    // a ~ a+size 의 두 끝 가운데 붙을 자리에 가장 가까운 쪽으로
+    const pull = (a, size, to) => { let d = 13; to.forEach(v => [v - a, v - a - size].forEach(x => { if (Math.abs(x) < Math.abs(d)) d = x; })); return Math.abs(d) < 13 ? a + d : a; };
+    return (l, t, off) => {
+        if (off) return [l, t];
+        // 다른 창은 옆에 나란히(40px 안) 있을 때만 — 멀리 있는 창의 선에 걸리지 않게
+        const x = pull(l, w, xs.concat(rs.filter(r => t < r.bottom + 40 && t + h > r.top - 40).flatMap(r => [r.left, r.right])));
+        return [x, pull(t, h, ys.concat(rs.filter(r => x < r.right + 40 && x + w > r.left - 40).flatMap(r => [r.top, r.bottom])))];
+    };
+};
 // 끌어 옮기기: 머리줄을 누르고 끌면 win(position:fixed) 이 따라온다 · 단추 · 입력칸 위에서는 안 함 · 다 끌면 onEnd(left, top) (배율 나눈 값)
 // onStart: 처음 움직일 때 (최대화 풀기 등)
 const aioDragFrom = (win, e, onEnd, onStart) => {
     if (e.button !== 0 || e.target.closest("button, input, select, textarea, a, label, [contenteditable]")) return;
     e.preventDefault();         // 끄는 동안 글이 골라지지 않게
     const z = aioZoom.get(), r = win.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
-    let moved = false;
+    let moved = false, mag = null;
     const mv = ev => {
         const dx = ev.clientX - sx, dy = ev.clientY - sy;
         if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
-        if (!moved) { onStart?.(); Object.assign(win.style, { right: "auto", bottom: "auto", transform: "none" }); }      // 오른쪽 · 아래 기준 자리였어도 끄는 동안은 왼쪽 · 위로
+        if (!moved) { onStart?.(); Object.assign(win.style, { right: "auto", bottom: "auto", transform: "none" }); mag = aioMagnet(win); }      // 오른쪽 · 아래 기준 자리였어도 끄는 동안은 왼쪽 · 위로
         moved = true;
-        win.style.left = Math.max(0, Math.min(innerWidth - 60, r.left + dx)) / z + "px";
-        win.style.top = Math.max(0, Math.min(innerHeight - 30, r.top + dy)) / z + "px";
+        const [x, y] = mag(r.left + dx, r.top + dy, ev.altKey);
+        win.style.left = Math.max(0, Math.min(innerWidth - 60, x)) / z + "px";
+        win.style.top = Math.max(0, Math.min(innerHeight - 30, y)) / z + "px";
     };
     const up = () => {
         removeEventListener("pointermove", mv); removeEventListener("pointerup", up);
@@ -11407,6 +11428,14 @@ const winMemory = (() => {
         const $ = window.jQuery;
         if (bound || !$) return;
         bound = true;
+        // 창 자석: jQuery UI 는 drag 이벤트에서 고친 ui.position 을 그대로 쓴다
+        let mag = null, off0 = [0, 0];
+        $(document).on("dialogdragstart.r20wm", e => { const d = e.target.closest?.(".ui-dialog"), r = d?.getBoundingClientRect(); mag = d && aioMagnet(d); if (d) off0 = [r.left - d.offsetLeft, r.top - d.offsetTop]; });
+        $(document).on("dialogdrag.r20wm", (e, ui) => {
+            if (!mag || !ui?.position) return;
+            const o = e.originalEvent?.originalEvent || e.originalEvent || e, p = ui.position, [x, y] = mag(p.left + off0[0], p.top + off0[1], o.altKey);
+            p.left = x - off0[0]; p.top = y - off0[1];
+        });
         $(document).on("dialogdragstop.r20wm dialogresizestop.r20wm", e => { const d = e.target.closest?.(".ui-dialog"); if (d && info(d)) setTimeout(() => { d.r20wmMax = false; save(d, e.type === "dialogresizestop"); }, 0); });      // 옮기거나 키우면 그 창만 ↕ 최대가 풀림 (고정은 그대로)
         // 창이 열리는 그 순간(그리기 전)에 자리를 잡는다 — 새 창 · 닫았던 창을 다시 여는 경우 모두 (본체 감시는 늦어서 원래 자리가 한 번 보였다)
         $(document).on("dialogopen.r20wm", e => {
@@ -11442,8 +11471,9 @@ const winMemory = (() => {
     // 설정 창 줄: 자리 · 크기 기억 (끔 · 창마다 · 종류마다) · 핸드아웃 모두 원래 크기로
     const modeRow = () => [aioSegRow("자리 · 크기 기억", "켜면 시트 · 핸드아웃 · 덱 선택창 등 Roll20 창을 옮기거나 크기를 바꾼 그대로 다음에 열려요 · 창마다: 캐릭터 · 핸드아웃마다 따로 · 종류마다: 시트는 시트끼리, 핸드아웃은 핸드아웃끼리 (그 밖의 창은 늘 창 제목마다)",
         [["off", "끔"], ["item", "창마다"], ["kind", "종류마다"]], () => rem, setRem),
+        aioSegRow("창 자석", "창을 끌 때 화면 끝 · 서랍 · 채팅창 · 다른 창 가장자리에 가까워지면 딱 붙어요 (Roll20 창 · 올인원 창 모두) · Alt 를 누르고 끌면 안 붙어요",
+            [["on", "켬"], ["off", "끔"]], () => aioPref.get("r20_win_snap") === "off" ? "off" : "on", v => aioPref.set("r20_win_snap", v)),
         aioRow("핸드아웃 원래 크기", "열린 핸드아웃 창을 Roll20 기본 크기로 · 기억한 폭 · 자리도 지워 다음에 열 때도 원래 크기", aioEl("button", { type: "button", class: "aio-btn sm", onclick: e => { e.stopPropagation(); resetHandouts(); } }, "모두 원래 크기로"))];
-    // 덱 카드 창 등: 기억한 자리 · 크기로 여는 창인지 (그러면 가운데로 옮기지 않음)
     const setEnabled = on => {
         if (on) { bindJq(); inject(); return; }
         document.querySelectorAll(".r20wm-fav, .r20wm-win").forEach(b => b.remove());
@@ -11486,24 +11516,31 @@ const dlgBar = (() => {
         new MutationObserver(paint).observe(ul, { attributes: true, subtree: true, attributeFilter: ["class"] });
         paint();
         bar.querySelector(":scope > .ui-dialog-title")?.after(s);
-        zoomTo(bar);
+        zoomTo(dlg, bar);
         return true;
     };
-    // 시트 배율: Roll20 확대 · 축소(+ 90% −)로 바꾸면 적어 두고, 다음에 여는 시트는 시트가 다 뜬 때(탭 줄이 생김) 그 단추를 대신 눌러 맞춘다 — 모든 시트가 같은 배율 · 100% 로 되돌리면 그만
+    // 시트 배율: Roll20 확대 · 축소(+ 90% −)로 바꾸면 적어 두고, 다음에 여는 시트는 그 단추를 대신 눌러 맞춘다 — 모든 시트가 같은 배율 · 100% 로 되돌리면 그만
     const ZOOM = "r20_sheet_zoom";
     const pct = bar => parseInt(bar.querySelector(".zoomoptionsmenu .zoomdisplay")?.textContent, 10) || 0;
-    const zoomTo = async bar => {
-        const want = parseInt(aioPref.get(ZOOM), 10) || 0;
-        for (let i = 0, now = pct(bar); want && now && now !== want && i < 20; i++) {
+    let zooming = false;        // 우리가 누르는 중 (적지 않게)
+    // Roll20 은 배율 단추를 누르면 캐릭터의 view.$iframe(시트 문서)에서 .tab-content 를 찾아 줄인다. $iframe 은 시트를 다 그릴 때 생겨서, 그 전에 누르면 Roll20 안에서 오류만 나고 100% 그대로다 → 생길 때까지 기다림
+    const zoomTo = async (dlg, bar) => {
+        const want = parseInt(aioPref.get(ZOOM), 10) || 100, id = dlg.querySelector(".characterdialog")?.dataset.characterid;
+        if (want === 100) return;
+        const ready = () => window.Campaign?.characters?.get(id)?.view?.$iframe?.find(".tab-content").length;
+        for (let i = 0; i < 100 && !ready(); i++) await aioSleep(200);
+        if (!ready() || !bar.isConnected) return;
+        zooming = true;
+        for (let i = 0, now = pct(bar); now && now !== want && i < 20; i++) {
             bar.querySelector(`.zoomoptionsmenu ${now > want ? ".zoomout" : ".zoomin"}`)?.click();
-            await aioSleep(30);
             const v = pct(bar);
-            if (v === now || (v > want) !== (now > want)) return;        // 안 먹음 · 지나침 → 거기서 그만
+            if (v === now || (v > want) !== (now > want)) break;        // 안 먹음 · 지나침(단계가 달라짐) → 거기서 그만
             now = v;
         }
+        zooming = false;
     };
     document.addEventListener("click", e => {
-        const bar = e.isTrusted ? e.target.closest?.(".zoomoptionsmenu button")?.closest(".ui-dialog-titlebar") : null;
+        const bar = zooming ? null : e.target.closest?.(".zoomoptionsmenu button")?.closest(".ui-dialog-titlebar");
         if (bar?.parentElement.querySelector(".characterdialog")) setTimeout(() => { const v = pct(bar); if (v) aioPref.set(ZOOM, String(v)); }, 100);
     }, true);
     // 시트 iframe 은 늦게 불러오고 그 안의 변화는 이 문서 감시에 안 걸린다 → 불러올 때마다 탭 줄이 생길 때까지 잠깐(0.5초씩 6초) 본다
@@ -11675,14 +11712,13 @@ addFeature("winMemory", winMemory);
 // + 저널 탭에서 이미 맨 앞에 열려 있는 시트 · 핸드아웃의 제목을 다시 누르면 닫는다 (뒤에 깔려 있으면 Roll20 이 앞으로 가져오게 둔다)
 // + 모음 탭(매크로 · 덱 · 굴림표)도 같게: 항목을 눌러 새로 뜬 창을 기억해 두고, 그 창이 맨 앞에 있을 때 같은 곳을 다시 누르면 닫는다
 const winOrder = (() => {
-    const WINS = "#r20be, #r20-sn, #r20-ccf, #r20-fit, #r20-mscn, #custom-journal-popup";
-    const wins = () => WINS.split(", ").map(q => document.getElementById(q.slice(1))).filter(Boolean);        // 아이디로 바로 — querySelectorAll 묶음은 문서 전체를 훑는다
+    const WINS = AIO_WINS.map(id => "#" + id).join(", ");
     const zOf = e => parseInt(getComputedStyle(e).zIndex, 10) || 0;
     const shown = e => e.getClientRects().length > 0;
     const dialogs = () => [...document.querySelectorAll("body > .ui-dialog")].filter(shown);
-    const topZ = skip => Math.max(0, ...[...dialogs(), ...wins()].filter(e => e !== skip && shown(e)).map(zOf));
+    const topZ = skip => Math.max(0, ...[...dialogs(), ...aioWins()].filter(e => e !== skip && shown(e)).map(zOf));
     // 맨 앞인지: 그 창과 겹치는 창들 가운데서만 본다 (옆에 붙은 내비게이터 · 떨어진 편집기는 가리지 않으니 상관없음)
-    const front = d => { const r = d.getBoundingClientRect(); return zOf(d) >= Math.max(0, ...[...dialogs(), ...wins()]
+    const front = d => { const r = d.getBoundingClientRect(); return zOf(d) >= Math.max(0, ...[...dialogs(), ...aioWins()]
         .filter(e => e !== d && shown(e)).filter(e => { const q = e.getBoundingClientRect(); return q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom; }).map(zOf)); };
     // 펼침 창 · 편집기의 말풍선 층(--aio-z-pop)은 늘 모든 창 위에
     const lift = () => document.documentElement.style.setProperty("--aio-z-pop", String(Math.max(10010, topZ() + 10)));
@@ -11731,7 +11767,7 @@ const winOrder = (() => {
     return {
         front,
         // 새로 연 창도 맨 앞으로 (보이기 시작한 때)
-        inject() { wins().forEach(w => { const on = shown(w); if (on && !w._aioShown) raise(w); w._aioShown = on; }); }
+        inject() { aioWins().forEach(w => { const on = shown(w); if (on && !w._aioShown) raise(w); w._aioShown = on; }); }
     };
 })();
 addFeature("winOrder", winOrder);

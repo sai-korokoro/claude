@@ -277,6 +277,12 @@
     - 서랍 폭은 모두 같이 `r20_drawer_w` (전에는 `r20_<p>_w` 따로 — 처음엔 저널 폭을 이어받음) (`jndtest`)
     - 주크박스 '지금 재생 중' 칸의 테두리 · 제목 걷음
     - 시트 배율(Roll20 확대 · 축소 `.zoomoptionsmenu`) 기억 `r20_sheet_zoom`: 시트가 다 뜬 때(탭 줄이 생김) 그 단추를 대신 눌러 맞춤 · 모든 시트 같이 · 핸드아웃은 안 함 (`dlgBar.zoomTo` · `tbtest`)
+  - [x] (v1.155.0) 시트 배율이 안 먹던 것 · 창 자석 (2026-12-22 사용자)
+    - 배율: 1.154.0 은 시트 탭 줄이 보이자마자 Roll20 배율 단추를 눌러, 아직 없는 `view.$iframe` 때문에 Roll20 안에서 오류가 나고 100% 그대로였다 → `$iframe` 안 `.tab-content` 가 생길 때까지 기다렸다 누름 (`tbtest` 가 그 순서를 흉내 냄)
+    - 창 자석 `aioMagnet`: 끄는 창이 화면 끝 · 도구 줄 · 단추줄 · 서랍(채팅 판) · 다른 창 가장자리 12px 안이면 붙음. 올인원 창은 `aioDragFrom`, Roll20 창은 jQuery UI `dialogdrag` 의 `ui.position` 을 고침
+      · Alt = 안 붙음 · 설정 '창 자석' `r20_win_snap` · 큰 창 목록은 `AIO_WINS` 로 `winOrder` 와 같이 씀 (`snaptest` — `JQ19=폴더` 로 실제 판에서도)
+    - Roll20 본체 코드에서 확인한 것 (저장본의 `vtt.bundle` — 짐작하기 전에 여기부터 볼 것): jQuery 1.9.1 + migrate + jQuery UI **1.9.0** · 시트 · 핸드아웃 창은 `zIndex:10500`(카드 창 등은 1000대라 단추줄 밑)
+      · 시트 창은 닫으면 버리고 열 때마다 새로 만든다 · 배율은 시트 iframe 의 `.tab-content`(핸드아웃은 `.handoutviewer`)에 `data-zoom` + `transform:scale`, 단계 25·33·50·67·75·90·100·110·125… · `window.Campaign` = `d20.Campaign`
   - [x] 남은 색 중 쓰임새가 분명한 것 (v1.89.4): 강조색 옅게 14곳 → `color-mix(in srgb, var(--aio-accent) n%, transparent)`, 검은 덮개 3곳 → `--aio-scrim`
   - 일부러 두는 색: 어두운 바탕 위 반투명 흰색(알림 · 배지), 여러 바탕 위에 얹는 스크롤 막대 회색, 한 번 쓰는 표시색(노랑 강조 · 보라 등)
 - [~] 3단계 `!important`: 1,109개 중 약 918개가 Roll20 요소(주크박스 · 채팅 입력칸 · 페이지 메뉴 등)를 덮어쓰는 것 — Roll20 의 인라인 스타일 · 자체 !important 를 이기려면 필요해서 둔다.
