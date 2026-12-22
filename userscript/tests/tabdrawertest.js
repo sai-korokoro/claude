@@ -16,7 +16,7 @@ const SHOT = process.env.SHOT;
     await p.goto('http://127.0.0.1:8766/blank.html');
     await p.addScriptTag({ url: '/sn/jquery.min.js' }); await p.addScriptTag({ url: '/sn/jquery-ui.min.js' });
     await p.evaluate(([TABS, active, prefs]) => {
-      localStorage.clear(); Object.entries(prefs).forEach(([k, v]) => localStorage.setItem(k, v));
+      localStorage.clear(); Object.entries({ r20_show_sidetabs: 'false', ...prefs }).forEach(([k, v]) => localStorage.setItem(k, v));      // v1.157.0 탭 줄 간소화는 공지사항 탭을 숨긴다
       document.body.style.cssText = 'margin:0;height:100vh;background:#3c4a3a';
       document.body.insertAdjacentHTML('beforeend', `<div id="rightsidebar" style="position:fixed;right:0;top:0;width:310px;height:100%;background:#fff">
         <ul class="tabmenu" style="display:flex;margin:0;padding:0;list-style:none">${TABS.map(([t, pn]) => `<li id="${t}"${t === 'vm_compendiumtab' ? ' style="display:none"' : ''}><a href="#${pn}">${t.slice(0, 3)}</a></li>`).join('')}</ul>

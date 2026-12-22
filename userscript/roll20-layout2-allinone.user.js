@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.156.1
+// @version      1.157.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.156.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.157.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -7277,8 +7277,8 @@ const deckView = (() => {
 })();
 
 // ───────── 오른쪽 탭 줄 · 내 설정 탭 (body.r20st-on — 모양은 CSS) ─────────
-// 탭 줄: 그림 라이브러리 · 공지사항 · 내 설정은 오른쪽 끝에 작게 (보이는 차례만 order — jQuery UI 탭 DOM 은 그대로)
-// + 그 옆에 단추 둘: 떠 있는 창 모두 닫기(winOrder.closeAll) · 게임 나가기 (a[href] 없는 li 라 jQuery UI 는 탭으로 안 본다)
+// 탭 줄: 그림 라이브러리 · 내 설정은 오른쪽 끝에 작게 · 공지사항은 숨김 (보이는 차례만 order — jQuery UI 탭 DOM 은 그대로)
+// + 그 옆에 단추 셋: 떠 있는 창 모두 닫기(winOrder.closeAll) · 채팅 기록 삭제(GM) · 게임 나가기 (a[href] 없는 li 라 jQuery UI 는 탭으로 안 본다)
 // 내 설정 탭: 갈래 줄을 얇게 + 맨 위 '영상 · 음성 채팅' 한 줄 — Roll20 '채팅 기술' 고르기(Element Plus)의 항목을 대신 누른다.
 // 방을 복사하면 다시 켜져 있어서 '방에 들어오면 늘 끔'(r20_av_autooff)을 켜 두면 들어올 때 한 번 끈다
 const sideTabs = (() => {
@@ -7311,6 +7311,25 @@ const sideTabs = (() => {
         const b = document.querySelector("#rejoin-exit button.quaternary");
         b ? b.click() : location.assign(`/campaigns/exit_landing/${window.campaign_id}`);
     };
+    // 채팅 기록 삭제: Roll20 은 게임 세부 정보 페이지의 '설정' 메뉴에서만 지울 수 있다 → 묻고 그 페이지를 새 탭으로 열어 그 줄을 대신 누른다 (위키: 그 뒤 Roll20 이 CONFIRM 을 쳐 넣게 해 한 번 더 확인함)
+    const CLEAR = "r20_clearchat_pending";
+    const clearChat = async () => {
+        if (!await aioAsk({ title: "채팅 기록 삭제", msg: "이 게임의 채팅 기록을 모두 지울까요? 새 탭에서 게임 세부 정보 페이지를 열어 Roll20 의 「채팅 기록 삭제」를 대신 눌러요.", warn: "지운 기록은 되돌릴 수 없어요. 남길 것이 있으면 먼저 백업하세요.", ok: "삭제", danger: true })) return;
+        aioPref.set(CLEAR, JSON.stringify({ cid: String(window.campaign_id), at: Date.now() }));
+        window.open(`/campaigns/details/${window.campaign_id}`, "_blank", "noopener");
+    };
+    // 세부 정보 페이지에서 (2분 안 · 이 게임에서 넘어온 때 한 번만)
+    const details = async () => {
+        const pre = aioPref.json(CLEAR, null);
+        if (!pre || pre.cid !== (location.pathname.match(/\/campaigns\/details\/(\d+)/) || [])[1]) return;
+        aioPref.del(CLEAR);
+        if (Date.now() - pre.at > 120000) return;
+        const item = () => [...document.querySelectorAll("li, a, button")].filter(e => /^(채팅 기록 삭제|clear chat archive)$/i.test(e.textContent.trim())).pop();      // 가장 안쪽 것
+        for (let i = 0; i < 50 && !item(); i++) await aioSleep(200);
+        await aioSleep(500);          // Roll20 이 누름 처리기를 걸 틈
+        const it = item();
+        it ? it.click() : alert("올인원: '채팅 기록 삭제' 메뉴를 못 찾았어요. 이 페이지의 설정 메뉴에서 직접 눌러 주세요.");
+    };
     const act = (id, label, path, onclick) => aioEl("li", { id, class: "r20st-act" }, aioEl("button", { type: "button", class: "aio-ib", title: label, "aria-label": label, onclick,
         html: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>` }));
     let acts = null;
@@ -7320,6 +7339,7 @@ const sideTabs = (() => {
         if (!btnVisible.sidetabs) acts?.forEach(l => l.remove());
         else if (tabs && !acts?.[0].isConnected) tabs.append(...acts ||= [
             act("r20st-closeall", "떠 있는 창 모두 닫기", '<path d="M8 7V4h12v12h-3"/><rect x="4" y="8" width="12" height="12" rx="1"/><path d="M7.5 11.5l5 5M12.5 11.5l-5 5"/>', () => FEAT.winOrder.closeAll()),
+            ...window.is_gm ? [act("r20st-clear", "채팅 기록 삭제", '<path d="M4 4h16v12h-9l-4 4v-4H4z"/><path d="M9.5 7.5l5 5M14.5 7.5l-5 5"/>', clearChat)] : [],
             act("r20st-exit", "게임 나가기", '<path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/>', exit)]);
         const box = document.getElementById("settings-categories");
         if (!btnVisible.sidetabs || !box || !tech()) return;
@@ -7331,7 +7351,7 @@ const sideTabs = (() => {
         }
     };
     const setEnabled = v => { if (!v) row?.remove(); inject(); };
-    return { inject, setEnabled, get watch() { return "#vm_settings_categories"; } };
+    return { inject, setEnabled, details, get watch() { return "#vm_settings_categories"; } };
 })();
 
 // ───────── 화면 배치: 햄버거(≡) 밑에 페이지 메뉴 버튼, 그 밑에 화면 제어(보기 · 중앙 · 확대 · 배율 · 축소)를 세로로 (body.r20sc-on) ─────────
@@ -8314,11 +8334,12 @@ addCss(`
         /* 오른쪽 탭 줄 · 내 설정 탭 (sideTabs) — Roll20 탭 줄(flex · space-between) · Bootstrap 판넬 · Vue 갈래 글씨를 덮어쓰므로 !important */
         body.r20st-on #rightsidebar ul.tabmenu {
             & > li { order:1; }
-            & > :is(#arttab, #announcement_tab, #tab_settings_categories, .r20st-act) { order:2; }
+            & > #announcement_tab { display:none; }
+            & > :is(#arttab, #tab_settings_categories, .r20st-act) { order:2; }
             & > .r20st-act { display:flex; align-items:center; }
             & > #arttab { margin-left:auto !important; padding-left:4px; border-left:1px solid var(--aio-line-3); }
-            & > :is(#arttab, #announcement_tab, #tab_settings_categories) a { padding:0 2px !important; }
-            & > :is(#arttab, #announcement_tab, #tab_settings_categories) .Roll20Icon { padding:0 3px !important; font-size:var(--aio-fs-xl) !important; }
+            & > :is(#arttab, #tab_settings_categories) a { padding:0 2px !important; }
+            & > :is(#arttab, #tab_settings_categories) .Roll20Icon { padding:0 3px !important; font-size:var(--aio-fs-xl) !important; }
         }
         body.r20st-on #settings-accordion {
             margin:0 !important;
@@ -8620,7 +8641,7 @@ addFeature("tokenSet", tokenSet);
 addBundle({ place: "main", order: 2, group: "view", label: "토큰 · 클릭 메뉴 · 화면 간소화", sub: "토큰 메뉴(면 선택 · 면 순서 · 롤러블로 합치기 · 가운데 정렬) · 면 고르기 창 · 토큰 액션 클릭 메뉴 · 토큰 설정 창 · 덱 창 · 화면 제어 · 페이지 창 · 매크로 줄 (덱 · 매크로는 오른쪽 판 왼쪽 끝 / 원래 자리) · 왼쪽 도구 줄 가늘게",
     members: [["tokmenu", "tokenMenu"], ["sidepick", "sidePicker"], ["tokact", "tokenActs"], ["deckview", "deckView"], ["screenui", "screenUI"], ["pageslim", "pagePanel"], ["macrobar", "macroBar"], ["tokset", "tokenSet"]],
     extra: () => [edgeDock.modeRow(), leftBar.modeRow()] });
-addBundle({ place: "main", order: 2.06, group: "view", label: "오른쪽 탭 줄 · 내 설정 탭 간소화", sub: "그림 라이브러리 · 공지사항 · 내 설정 탭은 오른쪽 끝에 작게 · 그 옆에 떠 있는 창 모두 닫기 · 게임 나가기 단추 · 내 설정 갈래 줄 얇게 · 맨 위에서 영상 · 음성 채팅 바로 끄고 켜기 (방에 들어오면 늘 끄기)",
+addBundle({ place: "main", order: 2.06, group: "view", label: "오른쪽 탭 줄 · 내 설정 탭 간소화", sub: "그림 라이브러리 · 내 설정 탭은 오른쪽 끝에 작게 · 공지사항 탭 숨김 · 그 옆에 떠 있는 창 모두 닫기 · 채팅 기록 삭제 · 게임 나가기 단추 · 내 설정 갈래 줄 얇게 · 맨 위에서 영상 · 음성 채팅 바로 끄고 켜기 (방에 들어오면 늘 끄기)",
     members: [["sidetabs", "sideTabs"]] });
 addBundle({ place: "main", order: 2.05, group: "view", label: "움직이는 그림 멈춤 단추", sub: "맵 · 토큰의 움직이는 그림(webm)이 있으면 확대 · 축소 단추 밑에 ⏸ — 누르면 내 화면에서만 멈춰 브라우저가 가벼워져요 (다른 사람 화면은 그대로 움직임) · 멈춘 상태는 새로고침해도 기억",
     members: [["mapanim", "mapAnim"]] });
@@ -19883,8 +19904,8 @@ addCss(`
 // (예전 버전 사본이 먼저 넣은 스타일이 있으면 알리고 이 버전 것으로 바꾼다)
 // 채팅 아카이브 페이지: 로그 백업 단추만 (묶음을 뺀 판이면 아무것도 안 한다)
 if (IS_ARCHIVE) { FEAT.logBackup?.archive(); return; }
-// 게임 세부 정보 페이지: 게임 그림 고르기만
-if (IS_DETAILS) { FEAT.roomImages?.details(); return; }
+// 게임 세부 정보 페이지: 게임 그림 고르기 · 에디터에서 넘어온 채팅 기록 삭제
+if (IS_DETAILS) { FEAT.sideTabs?.details(); FEAT.roomImages?.details(); return; }
 const oldAddonStyle = document.getElementById("r20-addon-style");
 if (oldAddonStyle && !oldAddonStyle.dataset.aio) warnDuplicate();
 if (!oldAddonStyle || !oldAddonStyle.dataset.aio) {
