@@ -78,8 +78,8 @@ const SHOT = process.env.SHOT;
   await mkDlg('dialog', '', '마녀의 편지 ㊙️', 'left+760 top+20');
   await mkDlg('dialog', '', '토큰 설정', 'left+760 top+400');
   await p.waitForTimeout(300);
-  const pins = await p.$$eval('.ui-dialog', ds => ds.map(d => d.querySelector('.ui-dialog-title').textContent + (d.querySelector('.r20wm-pin') ? ' 📌' : '') + (d.querySelector('.r20wm-win') ? ' ◨' : ' -')).join(' / '));
-  console.log((pins === 'Eebrih Iski ◨ / 마녀의 편지 ㊙️ ◨ / 토큰 설정 -' ? '✓' : '✗') + ' 📌 없음 · 창 단추는 시트 · 핸드아웃만:', pins);
+  const pins = await p.$$eval('.ui-dialog', ds => ds.map(d => d.querySelector('.ui-dialog-title').textContent + (d.querySelector('.r20wm-pin') ? ' 📌' : '') + (d.querySelector('.r20tb-set') ? ' ⚙' : ' -')).join(' / '));
+  console.log((pins === 'Eebrih Iski ⚙ / 마녀의 편지 ㊙️ ⚙ / 토큰 설정 -' ? '✓' : '✗') + ' 📌 없음 · 창 단추는 시트 · 핸드아웃만:', pins);
   const cd = '.ui-dialog:has(.characterdialog)';
   const first = await geo(cd); console.log('처음:', first);
   // 실제로 끌기 · 크기 바꾸기

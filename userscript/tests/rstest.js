@@ -35,9 +35,9 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await p.evaluate(() => __open('handout', 'h2', '사냥 의뢰')); await p.waitForTimeout(500);
   const base = await w('사냥 의뢰');
   ok('처음 연 크기를 Roll20 기본으로 적음', (await opened()).b?.handout?.w, base);
-  // v1.151.0: 제목줄 ↺ · 📌 걷음 — 창 단추 묶음(◨)은 × 바로 왼쪽
+  // v1.151.0: 제목줄 ↺ · 📌 걷음 — ⚙ 는 × 바로 왼쪽
   ok('핸드아웃 제목줄 → ↺ · 📌 없음', !!(await p.$(dlg('사냥 의뢰') + ' :is(.r20wm-rs, .r20wm-pin)')), false);
-  const pos = await p.$eval(dlg('사냥 의뢰'), d => { const r = d.querySelector('.r20wm-win').getBoundingClientRect(), x = d.querySelector('.ui-dialog-titlebar-close').getBoundingClientRect(), gap = x.left - r.right; return [gap >= 0 && gap <= 4, Math.abs(Math.round((r.top + r.bottom) / 2 - (x.top + x.bottom) / 2)) <= 2]; });
+  const pos = await p.$eval(dlg('사냥 의뢰'), d => { const r = d.querySelector('.r20tb-set').getBoundingClientRect(), x = d.querySelector('.ui-dialog-titlebar-close').getBoundingClientRect(), gap = x.left - r.right; return [gap >= 0 && gap <= 4, Math.abs(Math.round((r.top + r.bottom) / 2 - (x.top + x.bottom) / 2)) <= 2]; });
   ok('창 단추는 × 바로 왼쪽 (틈 0~4px · 높이 가운데)', pos, [true, true]);
   // 크기를 바꾸면 폭 기억 → 다른 핸드아웃도 그 폭 → '핸드아웃 모두 원래 크기로'(Ctrl+F · 설정) 로 열린 것 모두 원래대로 · 기억 지움
   const edge = await right('사냥 의뢰');
@@ -63,15 +63,15 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
     bar.insertAdjacentHTML('beforeend', '<button class="btn r20edit" style="position:absolute;right:30px;top:6px;width:40px;height:24px">Edit</button><button class="btn r20show" style="position:absolute;right:74px;top:6px;width:110px;height:24px">Show to Players</button>'); });
   await p.waitForTimeout(900);
   // v1.152.0 머리줄은 flex 한 줄 — Roll20 단추(absolute 였던 것도)는 창 단추 왼쪽에 나란히 · 겹치지 않음
-  const lay = await p.$eval(dlg('마녀의 편지'), d => { const r = d.querySelector('.r20wm-win').getBoundingClientRect(), e = d.querySelector('.r20edit').getBoundingClientRect(), s = d.querySelector('.r20show').getBoundingClientRect(); return [e.right <= r.left, s.right <= r.left, s.right <= e.left || e.right <= s.left]; });
+  const lay = await p.$eval(dlg('마녀의 편지'), d => { const r = d.querySelector('.r20tb-set').getBoundingClientRect(), e = d.querySelector('.r20edit').getBoundingClientRect(), s = d.querySelector('.r20show').getBoundingClientRect(); return [e.right <= r.left, s.right <= r.left, s.right <= e.left || e.right <= s.left]; });
   ok('Roll20 단추는 창 단추 왼쪽에 나란히 (겹치지 않음)', lay, [true, true, true]);
   // 그 밖의 Roll20 창에는 창 단추 없음
   await p.evaluate(() => $('<div>설정</div>').dialog({ title: '토큰 설정', width: 300 })); await p.waitForTimeout(400);
-  ok('토큰 설정 창 → 창 단추 없음', !(await p.$(dlg('토큰 설정') + ' :is(.r20wm-win, .r20wm-rs, .r20wm-pin)')), true);
-  // 캐릭터 시트: × 옆 [◨ ↕] · 왼쪽 ☆ · 좁은 창이면 묶음이 ☆ 뒤에 나란히 (겹치지 않게)
+  ok('토큰 설정 창 → 창 단추 없음', !(await p.$(dlg('토큰 설정') + ' :is(.r20tb-set, .r20wm-rs, .r20wm-pin)')), true);
+  // 캐릭터 시트: × 옆 ⚙ · 왼쪽 ☆ · 좁은 창이면 ⚙ 가 ☆ 뒤에 나란히 (겹치지 않게)
   await p.evaluate(() => __open('char', 'c1', '리버트')); await p.waitForTimeout(400);
-  ok('캐릭터 시트 → ↺ 없음 · [◨ ↕] 묶음 · ☆', [!!(await p.$(dlg('리버트') + ' .r20wm-rs')), await p.$eval(dlg('리버트') + ' .r20wm-win', x => x.textContent), !!(await p.$(dlg('리버트') + ' .r20wm-fav'))], [false, '◨↕', true]);
+  ok('캐릭터 시트 → ↺ 없음 · ⚙ · ☆', [!!(await p.$(dlg('리버트') + ' .r20wm-rs')), await p.$eval(dlg('리버트') + ' .r20tb-set', x => x.textContent), !!(await p.$(dlg('리버트') + ' .r20wm-fav'))], [false, '⚙', true]);
   await front('리버트'); await p.evaluate(() => { const $c = $('.dialog[data-characterid="c1"]'); $c.dialog('option', 'width', 120); $c.trigger('dialogresizestop'); }); await p.waitForTimeout(150);
-  ok('좁은 창 → 창 단추가 ☆ 를 가리지 않음', await p.$eval(dlg('리버트'), d => { const r = d.querySelector('.r20wm-win').getBoundingClientRect(), q = d.querySelector('.r20wm-fav').getBoundingClientRect(); return !(q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top); }), true);
+  ok('좁은 창 → 창 단추가 ☆ 를 가리지 않음', await p.$eval(dlg('리버트'), d => { const r = d.querySelector('.r20tb-set').getBoundingClientRect(), q = d.querySelector('.r20wm-fav').getBoundingClientRect(); return !(q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top); }), true);
   console.log('errors:', errs); await b.close();
 })();

@@ -45,7 +45,7 @@ const mock = ([ids, sheets]) => {
   const ok = (label, got, want) => console.log((JSON.stringify(got) === JSON.stringify(want) ? '✓ ' : '✗ ') + label, JSON.stringify(got));
   const W = '#r20-dp ', txt = s => p.$$eval(W + s, es => es.map(e => e.textContent.trim())), names = () => txt('tbody td b'), frame = async () => (await p.$('.characterdialog iframe')).contentFrame();
   const open = async id => { await p.evaluate(id => window.sheetOpen(id), id); await p.waitForSelector('.r20dp-btn', { timeout: 1500 }).catch(() => {}); if (await p.$('.r20dp-btn')) { await p.click('.r20dp-btn'); await p.waitForTimeout(60); return true; } return false; };
-  const tab = async t => { await p.click(`${W}[data-tab="${t}"]`); await p.waitForTimeout(30); }, chk = n => p.click(`${W}tbody tr:has(b:text-is("${n}")) input`);
+  const tab = async t => { await p.click(`${W}[data-tab="${t}"]`); await p.waitForTimeout(30); }, chk = n => p.click(`${W}tbody:has(b:text-is("${n}")) input`);
   const put = async () => { await p.click(W + '[data-a="put"]'); await p.waitForFunction(() => /넣었어요|못했어요/.test(document.querySelector('#aio-toasts')?.lastElementChild?.textContent || ''), null, { timeout: 5000 }); const t = await p.$eval('#aio-toasts', e => e.lastElementChild.textContent.replace(/[✓✕⚠]/g, '').trim()); await p.evaluate(() => document.querySelectorAll('#aio-toasts > *').forEach(e => e.remove())); return t; };
   // 시트 줄 하나의 값 (고르기 단추는 고른 글자)
   const rows = async (g, ns) => (await frame()).$$eval(g, (rs, ns) => rs.map(r => ns.map(n => { const es = [...r.querySelectorAll(`[name="attr_${n}"]`)].filter(e => /INPUT|TEXTAREA|SELECT/.test(e.tagName) && e.type !== 'hidden'), c = es.find(e => e.type === 'radio' && e.checked); return es[0]?.type === 'radio' ? c?.closest('label')?.textContent || '' : es[0]?.tagName === 'SELECT' ? es[0].selectedOptions[0]?.textContent : es[0]?.value; }).join('/')), ns);
@@ -55,11 +55,16 @@ const mock = ([ids, sheets]) => {
   ok('블러드문 📖', await open('bloodmoon'), true);
   { const box = async () => p.$eval('#r20-dp', e => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.width].map(Math.round); });
     const b0 = await box(); const d = await p.$eval('.ui-dialog', e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }); ok('시트 · 채팅과 겹치지 않게', [b0[1] <= d[0] || b0[0] >= d[1], b0[0] >= 0 && b0[1] <= 1066], [true, true]);
-    await p.evaluate(() => { document.querySelector('#r20-dp').style.width = '600px'; document.querySelector('#r20-dp .x').click(); }); await p.click('.r20dp-btn'); ok('바꾼 크기는 기억', (await box())[2], 600); }
+    await p.evaluate(() => { document.querySelector('#r20-dp').style.width = '600px'; document.querySelector('#r20-dp .x').click(); }); await p.click('.r20dp-btn'); ok('바꾼 폭은 기억', (await box())[2], 600);
+    // 위 끝 · 높이는 시트를 따라감 — 열 때도, 연 채로 시트가 세로 최대가 돼도
+    const tall = () => p.evaluate(() => ['.ui-dialog', '#r20-dp'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.height].map(Math.round).join('/'); }));
+    const t0 = await tall(); ok('시트와 같은 위 끝 · 높이', t0[0] === t0[1] || t0.join(' '), true); await p.evaluate(() => { document.querySelector('.r20tb-set').click(); document.querySelector('#r20tb-menu [data-a="max"]').click(); }); await p.waitForTimeout(150); ok('시트 세로 최대 → 이 창도', await tall(), ['0/768', '0/768']); await p.evaluate(() => { document.querySelector('.r20tb-set').click(); document.querySelector('#r20tb-menu [data-a="max"]').click(); }); await p.waitForTimeout(100); }
   ok('탭', await txt('[role=tab]'), ['어빌리티 3', '아이템 1', '팔로워 1']);
   ok('에너미 전용은 숨김', await names(), ['달리기', '울음']); await p.click(W + '[data-a="foe"]'); ok('칩을 켜면 보임', await names(), ['달리기', '울음', '큰 울음']);
-  await p.selectOption(W + '[data-by="group"]', '짐승'); ok('고르기로 거르기', [await names(), await txt('.qn')], [['울음', '큰 울음'], ['2개']]);
+  await p.selectOption(W + '[data-by="group"]', '짐승'); ok('고르기로 거르기', [await names(), await txt('.tb .qn')], [['울음', '큰 울음'], ['2개']]);
   await p.selectOption(W + '[data-by="group"]', ''); await p.fill(W + '.q', '달린'); ok('효과 글에서도 찾기', await names(), ['달리기']); await p.fill(W + '.q', '');
+  ok('개요는 칩으로', [await txt('tbody:first-of-type .w'), (await p.click(W + '[data-a="lore"]'), await txt('tbody:first-of-type .w'))], [['빠르다.'], []]); await p.click(W + '[data-a="lore"]');
+  ok('머리칸이 거르기 줄에 붙음 · 첫 칸은 좁게', await p.evaluate(() => { const q = s => document.querySelector('#r20-dp ' + s).getBoundingClientRect(); document.querySelector('#r20-dp .lg').scrollTop = 30; return [Math.round(q('th').top - q('.cfg').bottom), q('th').width < 60]; }), [0, true]);
   await chk('달리기'); await chk('울음'); await tab('아이템'); await chk('은 종'); await tab('팔로워'); await chk('이웃');
   ok('탭을 옮겨도 담은 것이 남음', [await txt('.bag .aio-chip'), await txt('.nt')], [['달리기 ✕', '울음 ✕', '은 종 ✕', '이웃 ✕'], ['어빌리티 2 · 아이템 1 · 팔로워 1']]);
   await p.click(W + '.bag .aio-chip >> nth=1'); ok('칩을 누르면 빠짐', await txt('.bag .aio-chip'), ['달리기 ✕', '은 종 ✕', '이웃 ✕']);
@@ -67,7 +72,7 @@ const mock = ([ids, sheets]) => {
   ok('넣기', await put(), '3개를 시트에 넣었어요');
   ok('어빌리티 줄', await rows(R('abilities'), ['name', 'group', 'type', 'lv', 'cost', 'skill', 'effect', 'flavor']), ['달리기/공통/보조/1/0/발/달린다./빠르다.']);
   ok('아이템 · 팔로워 줄', [await rows(R('items'), ['name', 'kind', 'effect', 'flavor']), await rows(R('followers'), ['kind', 'special'])], [['은 종/레어아이템/울린다./맑다.'], ['이웃/도와준다.']]);
-  await tab('어빌리티'); ok('시트에 있는 것은 표시 · 못 담음', [await txt('tr:has(b:text-is("달리기")) .aio-tag'), await p.$eval(W + 'tbody input', e => e.disabled)], [['시트에 있음'], true]);
+  await tab('어빌리티'); ok('시트에 있는 것은 표시 · 못 담음', [await txt('tbody:has(b:text-is("달리기")) .aio-tag'), await p.$eval(W + 'tbody input', e => e.disabled)], [['시트에 있음'], true]);
 
   // ── 시노비가미: 내 유파만(하위 유파면 상위 유파까지 + 범용) · 고정 줄 8개를 먼저 쓰고 모자라면 +Add · 유파 + 로고
   await p.evaluate(() => { window.sheetOpen('shinobigami'); document.querySelector('.characterdialog iframe').contentDocument.querySelector('[name="attr_clan"]').value = '여울목'; });
@@ -96,9 +101,9 @@ const mock = ([ids, sheets]) => {
   await p.click(W + '[data-a="own"]'); ok('전용도', (await names()).includes('등대지기의 별'), true); await p.click(W + '[data-a="own"]');
   await p.selectOption(W + '[data-by="type"]', '리액션'); ok('타이밍이 둘인 것도 잡음', await names(), ['별 등불']); await p.selectOption(W + '[data-by="type"]', '');
   await p.click(W + 'th[data-sort="name"]'); ok('이름순', await names(), ['별 등불', '별빛 화살', '숨 고르기']);
-  await p.click(W + 'tbody td b:text-is("별빛 화살")'); ok('줄을 누르면 효과 · 책 쪽', [await txt('.lg .t'), await txt('.lg .te')], [['별빛 화살 효과'], ['지어낸 책 7쪽']]);
-  await chk('별빛 화살'); for (let i = 0; i < 4; i++) await p.click(W + '[data-lv="1"]'); ok('레벨은 최대까지', await txt('.bag .aio-chip'), ['별빛 화살 Lv 3 ✕']); await p.click(W + '[data-lv="-1"]');
-  await tab('아이템'); ok('수치 칸', await txt('tbody tr:first-child td'), ['', '나무 검', '백병', '〈백병〉', '명중 -1 · 공격 3 · 가드 2 · 사정 지근', '2']); await chk('나무 검'); await chk('낚싯대'); ok('상비화 합', await txt('.nt'), ['이펙트 1 · 아이템 2 — 상비화 합 5']);
+  ok('효과 · 책 쪽이 늘 보임', (await txt('.lg .t'))[1], '별빛 화살 효과 지어낸 책 7쪽');
+  await p.click(W + 'tbody:has(b:text-is("별빛 화살")) .t'); ok('줄 아무 데나 눌러 담기', await txt('.bag .aio-chip'), ['별빛 화살 Lv 1 ✕']); for (let i = 0; i < 4; i++) await p.click(W + '[data-lv="1"]'); ok('레벨은 최대까지', await txt('.bag .aio-chip'), ['별빛 화살 Lv 3 ✕']); await p.click(W + '[data-lv="-1"]');
+  await tab('아이템'); ok('수치 칸', (await txt('tbody:first-of-type .r1 td')), ['', '나무 검', '백병', '〈백병〉', '명중 -1 · 공격 3 · 가드 2 · 사정 지근', '2']); await chk('나무 검'); await chk('낚싯대'); ok('상비화 합', await txt('.nt'), ['이펙트 1 · 아이템 2 — 상비화 합 5']);
   await tab('라이프패스'); ok('목차', await txt('.toc button'), ['워크스', '각성', '충동']); await chk('등대지기');
   await p.evaluate(() => { Math.random = () => 0.7; }); await p.click(W + '.toc button >> nth=1'); await p.click(W + '[data-a="roll"]'); ok('굴려서 담기', [await txt('.rl'), (await txt('.toc button'))[1]], [['→ 8 「우르릉」'], '각성 — 우르릉']);
   await p.click(W + '.toc button >> nth=2'); await p.click(W + '[data-a="roll"]'); ok('기본 침식치', (await txt('.nt'))[0], '이펙트 1 · 아이템 2 · 라이프패스 3 — 상비화 합 5 — 기본 침식치 25');
@@ -109,7 +114,7 @@ const mock = ([ids, sheets]) => {
   await tab('이펙트'); await p.evaluate(() => { window.noAdd = true; }); await chk('별 등불'); await chk('숨 고르기'); ok('줄을 못 만들 때', await put(), '「별 등불」을 넣을 줄을 만들지 못했어요 — 2개는 담은 채로 뒀어요'); await p.evaluate(() => { window.noAdd = false; });
   await open('bloodmoon'); ok('시트마다 따로 담음', await txt('.bag .aio-chip'), []); await open('doublecross'); ok('돌아와도 남음', await txt('.bag .aio-chip'), ['별 등불 Lv 1 ✕', '숨 고르기 Lv 1 ✕']);
   await p.click(W + '[data-a="none"]'); await p.evaluate(() => { window.is_gm = false; }); await tab('이펙트'); ok('플레이어: 에너미 전용 없음', [await txt('[data-a="foe"]'), (await names()).includes('도깨비 별')], [[], false]);
-  await p.focus(W + 'tbody tr:first-child input'); await p.keyboard.press('Space'); await p.keyboard.press('Enter'); ok('키보드: 스페이스 = 담기 · Enter = 자세히 · 초점은 그 줄에', [(await txt('.bag .aio-chip')).length, (await txt('.lg .t')).length, await p.evaluate(() => document.activeElement.matches('#r20-dp tbody tr:first-child input'))], [1, 1, true]);
+  await p.focus(W + 'tbody input'); await p.keyboard.press('Space'); ok('키보드: 스페이스 = 담기 · 초점은 그 줄에', [(await txt('.bag .aio-chip')).length, await p.evaluate(() => document.activeElement === document.querySelector('#r20-dp tbody input'))], [1, true]);
   await p.keyboard.press('Escape'); ok('Esc 로 닫힘', await p.$eval('#r20-dp', e => e.hidden), true);
   ok('다른 시트에는 단추 없음', await open('etc'), false);
   console.log('errors:', errs); await b.close();

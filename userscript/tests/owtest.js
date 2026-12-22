@@ -33,9 +33,13 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   // 같은 자리에 겹치므로 누르기 전에 그 창을 맨 앞으로 (Roll20 에선 저널에서 그 항목을 다시 누르면 앞으로 옴)
   const front = t => p.evaluate(t => { const d = [...document.querySelectorAll('.ui-dialog')].find(x => x.querySelector('.ui-dialog-title')?.textContent === t); $(d).find('.ui-dialog-content').dialog('moveToTop'); }, t);
   const close = async t => { await front(t); await p.click(dlg(t) + ' .ui-dialog-titlebar-close'); };
+  // v1.160.0 창 단추(◨ · ↕)는 ⚙ 메뉴 안 — 열어서 켜짐을 읽고 닫거나, 항목을 누른다
+  const gear = (pg, t) => pg.$eval(dlg(t) + ' .r20tb-set', b => b.click());
+  const menu = async (t, pg = p) => { await gear(pg, t); const r = await pg.$$eval('#r20tb-menu [role=menuitemcheckbox]', es => Object.fromEntries(es.map(e => [e.dataset.a, e.getAttribute('aria-checked')]))); await pg.evaluate(() => document.querySelector('#r20tb-menu').hidePopover()); return r; };
+  const press = async (t, a, pg = p) => { await gear(pg, t); await pg.click(`#r20tb-menu [data-a="${a}"]`); };
   console.log('붙는 자리:', await spot());
   await p.evaluate(() => __open('char', 'c1', '리버트')); await p.waitForTimeout(500);
-  console.log('시트 열기 →', await g('리버트'), '| 제목줄:', await p.$eval(dlg('리버트'), d => [...d.querySelectorAll('.r20wm-dock button')].map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '✓' : '')).join(' ')));
+  console.log('시트 열기 →', await g('리버트'), '| 제목줄:', JSON.stringify(await menu('리버트')));
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await p.waitForTimeout(500);
   console.log('핸드아웃도 같은 자리(겹침) →', await g('마녀의 편지'), '| 옛 핸드아웃 폭 지움:', await p.evaluate(() => localStorage.getItem('r20_win_open')));
   // 제목줄 단추(Roll20 Edit 등)를 누른 뒤 넓어져도 여는 폭으로 적지 않음
@@ -52,10 +56,10 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await close('리버트'); await p.evaluate(() => __open('char', 'c2', '키어런')); await p.waitForTimeout(500);
   console.log('다른 시트 열기 → Roll20 폭 그대로 (v1.147: 시트는 폭 기억 안 함):', await g('키어런'));
   // ❐ 떠 있기 → 다음엔 Roll20 자리 · ◨ 붙임 → 바로 그 자리로
-  await front('마녀의 편지'); await p.click(dlg('마녀의 편지') + ' .r20wm-dock button[aria-pressed="true"]'); await close('마녀의 편지');
+  await front('마녀의 편지'); await press('마녀의 편지', 'dock'); await close('마녀의 편지');
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await p.waitForTimeout(500);
-  console.log('❐ 고른 핸드아웃 다시 열기 → Roll20 자리:', await g('마녀의 편지'), '| 표시:', await p.$eval(dlg('마녀의 편지') + ' .r20wm-dock button', x => x.getAttribute('aria-pressed') === 'true' ? '◨' : '❐'));
-  await front('마녀의 편지'); await p.click(dlg('마녀의 편지') + ' .r20wm-dock button[aria-pressed="false"]'); await p.waitForTimeout(100);
+  console.log('❐ 고른 핸드아웃 다시 열기 → Roll20 자리:', await g('마녀의 편지'), '| 표시:', (await menu('마녀의 편지')).dock === 'true' ? '◨' : '❐');
+  await front('마녀의 편지'); await press('마녀의 편지', 'dock'); await p.waitForTimeout(100);
   console.log('◨ 누름 → 붙는 자리로:', await g('마녀의 편지'));
   // v1.151.0 창마다 📌 걷음 — 자리 · 크기 기억은 설정 한 줄(기본 끔: 옮긴 자리는 다음에 안 씀 · 켠 경우는 settest · smaxtest)
   const kd = await g('키어런');
@@ -82,6 +86,6 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   console.log('다시 열기 깜빡임:', await rec("__c4.dialog('open'); setTimeout(() => __c4.dialog('option', 'height', 320), 800);"));
   // 그 밖의 Roll20 창은 그대로
   await p.evaluate(() => $('<div>설정</div>').dialog({ title: '토큰 설정', width: 300, position: { my: 'left top', at: 'left+40 top+40', of: window } })); await p.waitForTimeout(400);
-  console.log('토큰 설정 창 → 그대로:', await g('토큰 설정'), '| ◨ 없음:', !(await p.$(dlg('토큰 설정') + ' .r20wm-dock')));
+  console.log('토큰 설정 창 → 그대로:', await g('토큰 설정'), '| ⚙ 없음:', !(await p.$(dlg('토큰 설정') + ' .r20tb-set')));
   console.log('errors:', errs); await b.close();
 })();

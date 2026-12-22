@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.159.0
+// @version      1.160.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.159.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.160.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1453,6 +1453,13 @@ const aioZoom = (() => {
 })();
 const zpx = v => v / aioZoom.get() + "px";
 // 맵 서랍 옆 GM 창 (코코포리아 맵 가져오기 · 맵 맞추기 · 맵 장면) 한 틀: 누른 단추 왼쪽에 붙어 뜨고 · 창 안에서 Esc = 닫기 · 화면 크기가 바뀌면 다시 붙인다
+// 펼침 메뉴(popover)를 단추 바로 아래에 (화면 밖으로 안 나가게) — 시트 머리줄 🏠 · ⚙
+const aioMenuAt = (menu, b) => {
+    menu.showPopover();
+    const r = b.getBoundingClientRect();
+    Object.assign(menu.style, { left: Math.max(4, Math.min(r.left, innerWidth - menu.offsetWidth - 4)) + "px", top: Math.max(4, Math.min(r.bottom + 2, innerHeight - menu.offsetHeight - 4)) + "px" });
+    menu.querySelector(".aio-mi")?.focus();
+};
 // aioTrayPop(build, onOpen, onClose) → { isOpen, open(at), close, toggle(at), anchor() } — build() 는 처음 열 때 한 번, 창 요소를 만들어 body 에 넣고 돌려준다
 const aioTrayPop = (build, onOpen, onClose) => {
     let pop = null, at0 = null;
@@ -1642,6 +1649,7 @@ const CORE_CSS = `
             & table { width:100%; border-collapse:collapse; word-break:keep-all; }
             & th { position:sticky; top:0; padding:6px 12px 3px; background:var(--aio-bg-3); color:var(--aio-ink-3); font-size:var(--aio-fs-sm); text-align:left; }
             & td { padding:3px 12px; border-bottom:1px solid var(--aio-line-4); vertical-align:top; }
+            & .r1 > td { padding:6px 12px 0; border-bottom:0; }        /* 데이터 고르기: 한 항목 = 이름 줄 + 내용 줄 */
         }
         #aio-ask {
             width:min(360px, calc((100vw - 32px) / var(--aio-z, 1))); font-size:var(--aio-fs-md); line-height:1.5;
@@ -3857,7 +3865,7 @@ const homeExport = (() => {
         catch (e) { note(`${ic} ${m.get("name") || ""} — 못 보냈어요: ${e.message || String(e)}`, { kind: "err" }); }
         finally { b.classList.remove("busy"); }
     };
-    // 캐릭터 창 제목줄 🏠▾ 하나 → 메뉴 [🏠 홈페이지로 보내기 · 📇 NPC 보관소로 보내기] (덜 쓰는 기능이라 한 단추로 — 2026-12-21 사용자)
+    // 캐릭터 창 제목줄 🏠 하나 → 메뉴 [🏠 홈페이지로 보내기 · 📇 NPC 보관소로 보내기] (덜 쓰는 기능이라 한 단추로 — 2026-12-21 사용자)
     let menu = null;
     const openMenu = (dlg, b) => {
         menu ??= document.body.appendChild(aioEl("div", { id: "r20home-menu", class: "aio-menu", popover: "auto", role: "menu",
@@ -3866,10 +3874,7 @@ const homeExport = (() => {
             aioEl("button", { type: "button", class: "aio-mi", role: "menuitem", "data-a": "pc", title: "캐릭터 게시판에 시트 글 · 이름 · 룰이 같은 시트가 있으면 새 판, 없으면 새 시트(공개)" }, "🏠 홈페이지로 보내기 (PC)"),
             aioEl("button", { type: "button", class: "aio-mi", role: "menuitem", "data-a": "npc", title: "시트 통째로 (게시판 글은 안 만듦) · 같은 룰 · 이름이면 덮어씀 — 다른 방에서는 새 시트 이름 칸에 NPC 이름을 치면 불러와요" }, "📇 NPC 보관소로 보내기")));
         menu.r20dlg = dlg; menu.r20btn = b;
-        menu.showPopover();
-        const r = b.getBoundingClientRect();
-        Object.assign(menu.style, { left: Math.max(4, Math.min(r.left, innerWidth - menu.offsetWidth - 4)) + "px", top: Math.max(4, Math.min(r.bottom + 2, innerHeight - menu.offsetHeight - 4)) + "px" });
-        menu.querySelector(".aio-mi")?.focus();
+        aioMenuAt(menu, b);
     };
     const inject = () => {
         if (!btnVisible.home) return;
@@ -3878,7 +3883,7 @@ const homeExport = (() => {
             if (!bar || bar.querySelector(".r20home") || !dlg.querySelector(".characterdialog iframe")) return;
             const b = aioEl("button", { type: "button", class: "r20home aio-ib g-md" + (ready() ? "" : " off"), "aria-label": "홈페이지로 보내기 메뉴", "aria-haspopup": "menu",
                 title: "🏠 홈페이지 — 홈페이지로 보내기 (PC) · NPC 보관소로 보내기", onmousedown: e => e.stopPropagation(),        // 창 끌기 시작 막기
-                onclick: e => { e.preventDefault(); e.stopPropagation(); openMenu(dlg, b); } }, "🏠▾");
+                onclick: e => { e.preventDefault(); e.stopPropagation(); openMenu(dlg, b); } }, "🏠");
             const at = bar.querySelector(".r20wm-fav") || bar.querySelector(".r20shot") || bar.querySelector(".ui-dialog-title");       // [📷 ☆] 뒤
             if (at) at.after(b); else bar.prepend(b);
         });
@@ -11233,7 +11238,7 @@ const quickFind = (() => {
 
 // ───────── 창 자리 · 크기 기억 (설정 하나: 끔 · 창마다 · 종류마다) — 켜면 Roll20 창을 옮기거나 크기를 바꾼 그대로 다음에 열린다 ─────────
 // 창마다(그 캐릭터 · 핸드아웃만) / 종류마다(시트끼리 · 핸드아웃끼리 같은 자리) · 그 밖의 창(덱 선택창 등)은 제목으로. 화면 밖이면 안으로 당겨 연다
-// 제목줄: ☆ 즐겨찾기(시트) · × 옆 [◨ 붙임 켜고 끄기 · ↕ 세로 최대(시트)] · 핸드아웃 원래 크기는 설정 · Ctrl+F 에서 한 번에
+// 제목줄: ☆ 즐겨찾기(시트) · ⚙ 메뉴의 ◨ 붙임 · ↕ 세로 최대(시트) · 핸드아웃 원래 크기는 설정 · Ctrl+F 에서 한 번에
 const winMemory = (() => {
     const KEY = "r20_win_mem", MODE = "r20_win_mode", REM = "r20_win_rem";
     let mem = aioPref.json(KEY, {});
@@ -11265,7 +11270,7 @@ const winMemory = (() => {
     const keyOf = f => mode === "kind" && f.kind !== "dlg" ? f.kind : f.kind + ":" + f.id;
     const geom = dlg => ({ l: Math.round(dlg.offsetLeft), t: Math.round(dlg.offsetTop), w: Math.round(dlg.offsetWidth), h: Math.round(dlg.offsetHeight) });
     // 시트 · 핸드아웃은 단추줄 바로 밑(빠른 찾기를 붙이는 자리)에서 열린다 — 여는 자리만 그곳, 열린 뒤엔 자유롭게 옮김 · 자리 · 크기 기억(설정)을 켰으면 기억한 자리가 먼저
-    // 제목줄 [◨ 붙임 | ❐ 떠 있기] 로 창마다 고른다(기억 방식을 따름 · 떠 있기만 적어 둔다) · 폭은 크기를 바꾸면 시트 · 핸드아웃 따로 기억
+    // ⚙ 메뉴의 ◨ 붙임으로 창마다 고른다(기억 방식을 따름 · 떠 있기만 적어 둔다) · 폭은 크기를 바꾸면 시트 · 핸드아웃 따로 기억
     const OPEN = "r20_win_open";
     // f: 떠 있기로 고른 것 · w: 여는 폭(종류별) · b: Roll20 기본 크기 (1.144 ~ 1.145 의 d: ▮ 서랍은 다음에 저장할 때 빠짐)
     const op = (o => ({ f: o.f || {}, w: o.w || {}, b: o.b || {}, v: o.v }))(aioPref.json(OPEN, {}));
@@ -11280,7 +11285,6 @@ const winMemory = (() => {
     // 끌어서 옮기거나 크기를 바꾸면 그 창만 풀린다 (고정은 그대로 → 다음에 열면 다시 최대). dlg.r20wmMax = 지금 최대로 펴져 있는지 · dlg.r20wmPre = 펴기 전
     const MAXK = "r20_win_max";
     const maxOpen = () => aioPref.get(MAXK) === "1";
-    const paintMax = () => document.querySelectorAll(".ui-dialog .r20wm-max").forEach(b => b.setAttribute("aria-pressed", String(maxOpen())));
     // g: 펴기 전 자리(붙임 · 기억한 자리) — 주면 그 자리 · 폭으로 바로 편다 (먼저 그 크기로 줄였다 다시 펴면 높이가 오가며 되돌리기 감시가 일찍 끝났다)
     const setMax = (dlg, on, g) => {
         if (on) {
@@ -11289,12 +11293,19 @@ const winMemory = (() => {
         } else if (dlg.r20wmMax && dlg.r20wmPre) put(dlg, dlg.r20wmPre);
         dlg.r20wmMax = on;
     };
-    // ↕ 누름 · 빠른 찾기: 고정을 켜고 끄고, 열려 있는 캐릭터 시트 모두에 바로
+    // ⚙ 메뉴 · 빠른 찾기: 고정을 켜고 끄고, 열려 있는 캐릭터 시트 모두에 바로
     const toggleMax = () => {
         const on = !maxOpen();
         aioPref.set(MAXK, on ? "1" : "0");
         document.querySelectorAll(".ui-dialog").forEach(d => { if (info(d)?.kind === "char" && d.getClientRects().length) { d.r20wmTouched = true; setMax(d, on); } });
-        paintMax();
+    };
+    // ◨ 붙임 (⚙ 메뉴): 켜면 단추줄 바로 밑에서 열고(열린 뒤엔 자유롭게 옮김), 끄면 Roll20 이 정한 자리에서 연다 · 시트 · 핸드아웃이 아니면 null
+    const dockOn = dlg => { const f = btnVisible.winmem && info(dlg); return dockable(f) ? opensDocked(f) : null; };
+    const toggleDock = dlg => {
+        const f = info(dlg), on = !opensDocked(f);
+        if (on) delete op.f[keyOf(f)]; else op.f[keyOf(f)] = 1;
+        keepOp();
+        if (on) apply(dlg);
     };
     let dockY = null, dockEdge = null, dockCol = null;
     const dockAt = (y, edge, col) => {         // 화면 배치(screenUI)가 단추줄을 쌓을 때마다
@@ -11395,7 +11406,7 @@ const winMemory = (() => {
     const favs = () => aioPref.json(FAV(), []);
     const paintFav = () => { const F = favs(); document.querySelectorAll(".ui-dialog .r20wm-fav").forEach(b => { const on = F.includes(info(b.closest(".ui-dialog"))?.id); b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }); };
     const setFav = (id, on) => { aioPref.set(FAV(), JSON.stringify([...favs().filter(x => x !== id), ...(on ? [id] : [])])); paintFav(); FEAT.quickJournal?.redraw?.(); };
-    // 제목줄: 왼쪽 [📷 ☆] │ [🏠▾] (📷 · 🏠 는 각 기능이 넣음) · × 바로 왼쪽 창 단추 묶음 [◨ 붙임 · ↕ 세로 최대(시트)]
+    // 제목줄: 왼쪽 [📷 ☆ 🏠 📖] (☆ 말고는 각 기능이 넣음) · × 바로 왼쪽 ⚙ (dlgBar — 새 창 · 배율 · ↕ 세로 최대 · ◨ 붙임)
     const inject = () => {
         if (!btnVisible.winmem) return;
         document.querySelectorAll(".ui-dialog").forEach(dlg => {
@@ -11409,23 +11420,6 @@ const winMemory = (() => {
                 if (f.kind === "char") (bar.querySelector(".r20shot") || bar.querySelector(".ui-dialog-title"))?.after(aioEl("button", { type: "button", class: "r20wm-fav aio-ib g-md", "aria-label": "즐겨찾기",
                     title: "즐겨찾기 — 말하는 사람 고르기 창에서 맨 앞에", "aria-pressed": "false", onmousedown: stop,
                     onclick: e => { e.preventDefault(); e.stopPropagation(); const f2 = info(dlg); if (f2) setFav(f2.id, !favs().includes(f2.id)); } }, "☆"));      // ★ 는 paintFav 가 칠함
-                if (dockable(f)) {
-                    const sg = aioDockSeg(opensDocked(f), on => {
-                        const f2 = info(dlg);
-                        if (!f2) return;
-                        if (on) delete op.f[keyOf(f2)]; else op.f[keyOf(f2)] = 1;
-                        keepOp();
-                        if (on) apply(dlg);
-                        document.querySelectorAll(".ui-dialog .r20wm-dock").forEach(x => { const f3 = info(x.closest(".ui-dialog")); if (f3) x.set(opensDocked(f3)); });
-                    });
-                    sg.classList.add("r20wm-dock");
-                    sg.querySelector("button").title = "붙임 — 켜면 단추줄 바로 밑에서 열고(열린 뒤엔 자유롭게 옮김), 끄면 Roll20 이 정한 자리에서 열어요";
-                    const w = aioEl("span", { class: "r20wm-win", onmousedown: stop }, sg, f.kind === "char" ? aioEl("button", { type: "button", class: "r20wm-max aio-ib g-md", "aria-label": "세로 최대 고정",
-                        "aria-pressed": String(maxOpen()), title: "세로 최대 고정 — 켜면 이 시트와 앞으로 여는 시트 모두 화면 위 끝 ~ 아래 끝 (폭은 Roll20 기본) · 끄면 Roll20 기본 크기",
-                        onclick: e => { e.preventDefault(); e.stopPropagation(); toggleMax(); } }, "↕") : null);
-                    const x = bar.querySelector(".ui-dialog-titlebar-close");
-                    x ? x.before(w) : bar.append(w);
-                }
                 if (dlg.r20wmSeen && !dlg.r20wmTouched) apply(dlg);         // 단추가 들어가 제목줄이 높아진 만큼 다시 맞춤
             }
             if (!dlg.r20wmSeen) { dlg.r20wmSeen = true; opened(dlg); }
@@ -11469,7 +11463,7 @@ const winMemory = (() => {
             }
             d.r20wmSeen = btnVisible.winmem && !!info(d);
             if (info(d)) opened(d);
-            setTimeout(inject, 0);          // ☆ · ◨ · ↕ 단추
+            setTimeout(inject, 0);          // ☆ 단추
         });
         // 브라우저 창 높이가 바뀌면 ↕ 최대인 시트도 따라감
         addEventListener("resize", () => btnVisible.winmem && document.querySelectorAll(".ui-dialog").forEach(d => d.r20wmMax && d.getClientRects().length && setMax(d, true)));
@@ -11497,15 +11491,15 @@ const winMemory = (() => {
         aioRow("핸드아웃 원래 크기", "열린 핸드아웃 창을 Roll20 기본 크기로 · 기억한 폭 · 자리도 지워 다음에 열 때도 원래 크기", aioEl("button", { type: "button", class: "aio-btn sm", onclick: e => { e.stopPropagation(); resetHandouts(); } }, "모두 원래 크기로"))];
     const setEnabled = on => {
         if (on) { bindJq(); inject(); return; }
-        document.querySelectorAll(".r20wm-fav, .r20wm-win").forEach(b => b.remove());
+        document.querySelectorAll(".r20wm-fav").forEach(b => b.remove());
         document.querySelectorAll(".ui-dialog-titlebar").forEach(b => { b.r20wmDone = false; });
     };
-    return { inject, setEnabled, modeRow, info, dockAt, opened, resetHandouts, favIds: favs, toggleMax, maxOpen, watch: ".ui-dialog" };
+    return { inject, setEnabled, modeRow, info, dockAt, opened, resetHandouts, favIds: favs, toggleMax, maxOpen, dockOn, toggleDock, watch: ".ui-dialog" };
 })();
 // ───────── Roll20 창 머리줄 (2026-12-21 사용자 — B안): 모양은 CSS 한 곳(.ui-dialog > .ui-dialog-titlebar), 여기서는 넷만 ─────────
 // · 시트 · 핸드아웃은 Roll20 이 제목 칸(span.ui-dialog-title) 안에 단추(⧉ · Show to Players · Edit · 🔍)를 넣는다 → 이름 글만 span 으로 감싸 줄임표가 되게 (단추는 그 자리 그대로 — CSS 가 제목 칸을 풀어 한 줄에)
 // · Roll20 글 단추 Show to Players → 👁 · Edit → ✎ (글이 바뀌면 — 편집 ↔ 저장 — 다시 보고 안 맞으면 글 칩으로)
-// · 캐릭터 시트 배율(Roll20 확대 · 축소) 기억
+// · 캐릭터 시트 배율(Roll20 확대 · 축소) 기억 · ⚙ 창 설정 메뉴 (새 창 · 배율 · 세로 최대 · 붙임)
 // · 캐릭터 시트 탭 줄(ul.nav-tabs — Roll20 은 시트 iframe 안에 그림)을 제목 옆 알약(.aio-seg)으로 — 누르면 Roll20 탭을 대신 누름 · 탭 줄은 감춤 (못 찾으면 그대로 둠)
 const dlgBar = (() => {
     const ICONS = [[/^show to players$/i, "👁"], [/^edit$/i, "✎"]];        // Roll20 은 한국어 화면에서도 이 두 단추는 영어 (2026-12-21 사용자 진단)
@@ -11580,7 +11574,36 @@ const dlgBar = (() => {
         f.addEventListener("load", look);
         look();
     };
-    const inject = () => document.querySelectorAll(".ui-dialog > .ui-dialog-titlebar").forEach(bar => { name(bar); iconize(bar); if (!tabs(bar.parentElement, bar)) hook(bar.parentElement, bar); });
+    // ⚙ 창 설정 하나로 모음 (2026-12-22 사용자 — 머리줄 아이콘이 너무 많음): Roll20 의 ⧉ 새 창 · 🔍 배율(원래 단추는 CSS 로 감추고 대신 누름) + 올인원의 ↕ 세로 최대 · ◨ 붙임(winMemory)
+    let menu = null;
+    const openMenu = (bar, b) => {
+        const dlg = bar.parentElement, W = FEAT.winMemory, r20 = q => bar.querySelector(".ui-dialog-title " + q), dock = W?.dockOn(dlg), char = dock != null && W.info(dlg).kind === "char";
+        menu ??= document.body.appendChild(aioEl("div", { id: "r20tb-menu", class: "aio-menu", popover: "auto", role: "menu", onclick: e => {
+            const a = e.target.closest("[data-a]")?.dataset.a, x = menu.r20bar;
+            if (!a) return;
+            if (a.startsWith("zoom")) { x.querySelector(`.zoomoptionsmenu .${a}`)?.click(); menu.querySelector(".aio-zv").textContent = pct(x) + "%"; return; }      // 배율은 이어 누르게 열어 둔다
+            menu.hidePopover();
+            if (a === "pop") x.querySelector(".showpopout")?.click();
+            if (a === "max") FEAT.winMemory.toggleMax();
+            if (a === "dock") FEAT.winMemory.toggleDock(x.parentElement);
+        } }));
+        menu.r20bar = bar;
+        const mi = (a, l, tip, on) => aioEl("button", { type: "button", class: "aio-mi", role: on == null ? "menuitem" : "menuitemcheckbox", "aria-checked": on == null ? null : String(on), "data-a": a, title: tip }, (on ? "✓ " : "") + l);
+        menu.replaceChildren(...[aioEl("div", { class: "aio-cap" }, "⚙ 창 설정"),
+            r20(".showpopout") && mi("pop", "⧉ 새 창으로 띄우기", "브라우저 새 창으로 (Roll20)"),
+            r20(".zoomoptionsmenu") && aioEl("div", { class: "aio-mi", role: "group", "aria-label": "배율" }, "🔍 배율", aioEl("span", { class: "aio-pm sm aio-zm" },
+                aioEl("button", { type: "button", "data-a": "zoomout", "aria-label": "배율 줄이기" }, "−"), aioEl("button", { type: "button", class: "aio-zv", "data-a": "zoomdisplay", title: "눌러서 100% 로" }, pct(bar) + "%"), aioEl("button", { type: "button", "data-a": "zoomin", "aria-label": "배율 키우기" }, "+"))),
+            char && mi("max", "↕ 세로 최대 고정", "켜면 이 시트와 앞으로 여는 시트 모두 화면 위 끝 ~ 아래 끝 (폭은 Roll20 기본) · 끄면 Roll20 기본 크기", W.maxOpen()),
+            dock != null && mi("dock", "◨ 붙임", "켜면 단추줄 바로 밑에서 열고(열린 뒤엔 자유롭게 옮김), 끄면 Roll20 이 정한 자리에서 열어요", dock)].filter(Boolean));
+        aioMenuAt(menu, b);
+    };
+    const gear = bar => {
+        if (bar.querySelector(":scope > .r20tb-set") || !(bar.querySelector(".ui-dialog-title > :is(.showpopout, .zoomoptions)") || FEAT.winMemory?.dockOn(bar.parentElement) != null)) return;
+        const b = aioEl("button", { type: "button", class: "r20tb-set aio-ib g-lg", "aria-label": "창 설정 메뉴", "aria-haspopup": "menu", title: "창 설정 — 새 창으로 띄우기 · 배율 · 세로 최대 · 붙임",
+            onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); openMenu(bar, b); } }, "⚙"), x = bar.querySelector(".ui-dialog-titlebar-close");
+        x ? x.before(b) : bar.append(b);
+    };
+    const inject = () => document.querySelectorAll(".ui-dialog > .ui-dialog-titlebar").forEach(bar => { name(bar); iconize(bar); gear(bar); if (!tabs(bar.parentElement, bar)) hook(bar.parentElement, bar); });
     return { inject, watch: ".ui-dialog" };
 })();
 addFeature("dlgBar", dlgBar);
@@ -11710,29 +11733,23 @@ addCss(`
             & > :is(.r20shot, .r20wm-fav, .r20home, .r20dp-btn) { order:3; }
             & > :is(.r20cs-bar, .r20qp-bar) { flex:1 1 auto; min-width:0; }
             &:has(> :is(.r20cs-bar, .r20qp-bar))::after { display:none !important; }
-            & > .r20wm-win { order:5; display:inline-flex; align-items:center; gap:2px; }
+            & > .r20tb-set { order:5; }
+            &:has(> .r20tb-set) > .ui-dialog-title > :is(.showpopout, .zoomoptions, .zoomoptionsmenu) { display:none !important; }      /* ⚙ 메뉴로 옮긴 Roll20 단추 */
             & > .ui-dialog-titlebar-close { order:6; display:grid !important; place-items:center; width:var(--aio-h-sm) !important; height:var(--aio-h-sm) !important; padding:0 !important; opacity:.6; }
             & > .ui-dialog-titlebar-close:is(:hover, :focus-visible) { opacity:1; }
             &:not(:hover, :focus-within) > :not(.ui-dialog-title, .r20tb-tabs, .ui-dialog-titlebar-close), &:not(:hover, :focus-within) > .ui-dialog-title > :not(.r20tb-name) { opacity:.4; }
             /* Roll20 글 단추: 작은 칩 · Show to Players / Edit 는 아이콘(dlgBar — 툴팁에 원래 이름) */
             & > :is(button, a, .btn):not(.ui-dialog-titlebar-close, [class*="aio-"], [class*="r20"]), & > .ui-dialog-title > .btn { height:var(--aio-h-sm) !important; padding:0 6px !important; border-radius:var(--aio-r-sm) !important; font-size:var(--aio-fs-sm) !important; line-height:20px !important; }
-            & > :is(button, a, .btn)[data-r20tb-ic], & > .ui-dialog-title > .btn:is([data-r20tb-ic], .pictos, :has(> .pictos)) { width:var(--aio-h-sm); padding:0 !important; border-color:transparent !important; background:none !important; box-shadow:none !important; color:var(--aio-ink-3) !important; }
+            & > :is(button, a, .btn)[data-r20tb-ic], & > .ui-dialog-title > .btn[data-r20tb-ic] { width:var(--aio-h-sm); padding:0 !important; border-color:transparent !important; background:none !important; box-shadow:none !important; color:var(--aio-ink-3) !important; }
             & > :is(button, a, .btn)[data-r20tb-ic], & > .ui-dialog-title > .btn[data-r20tb-ic] { font-size:0 !important; }
-            & > .ui-dialog-title > .btn:is(.pictos, :has(> .pictos)):not([data-r20tb-ic]) { font-size:var(--aio-fs-lg) !important; line-height:var(--aio-h-sm) !important; }      /* ⧉ 따로 띄우기 · 🔍 확대 (Roll20 Pictos 글꼴 글자) */
             & > :is(button, a, .btn)[data-r20tb-ic]::before, & > .ui-dialog-title > .btn[data-r20tb-ic]::before { content:attr(data-r20tb-ic); font-size:var(--aio-fs-lg); line-height:var(--aio-h-sm); }
-            & > :is(button, a, .btn)[data-r20tb-ic]:hover, & > .ui-dialog-title > .btn:is([data-r20tb-ic], .pictos, :has(> .pictos)):hover { background:var(--aio-bg-4) !important; }
-            /* 🔍 를 누르면 그 옆에 − 90% + (Roll20 은 다른 단추들 위에 겹쳐 띄운다 · 보이고 숨기는 것은 Roll20 이 인라인 display 로) */
-            & .zoomoptionsmenu { position:static; align-items:center; &[style*="block"] { display:inline-flex !important; }
-                & > button { width:var(--aio-h-sm); height:var(--aio-h-sm); margin:0; padding:0; border:0; border-radius:var(--aio-r-sm); background:none; box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); line-height:1; }
-                & > button:hover { background:var(--aio-bg-4); }
-                & > .zoomdisplay { order:1; width:36px; }
-                & > .zoomin { order:2; } }
+            & > :is(button, a, .btn)[data-r20tb-ic]:hover, & > .ui-dialog-title > .btn[data-r20tb-ic]:hover { background:var(--aio-bg-4) !important; }
             & .r20wm-fav { color:var(--aio-ink-5); }
             & .r20wm-fav.on { color:var(--aio-warn); }
             & .r20tb-tabs { min-width:0; overflow:hidden; }
             & .r20tb-tabs button { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         }
-        #r20home-menu { position:fixed; inset:auto; margin:0; }
+        :is(#r20home-menu, #r20tb-menu) { position:fixed; inset:auto; margin:0; }
         @keyframes r20sn-in { from { transform:translateX(-100%); } }
         /* 제목줄 두 번 누르면 접기 (올인원 창 · Roll20 창) */
         :is(#r20be, #custom-journal-popup, #r20-ccf, #r20-fit, #r20-mscn, #r20-dp, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min { height:auto !important; min-height:0 !important; resize:none !important; }
@@ -11820,7 +11837,7 @@ addFeature("winOrder", winOrder);
 addBundle({ place: "main", order: 3.1, group: "play", label: "빠른 찾기 (Ctrl+F)", sub: "핸드아웃 · 캐릭터 · BGM 곡 · 매크로를 이름 일부 · 초성 · #태그로 찾아 바로 열기 · 재생 · 실행 (Shift+Enter = 일괄 편집기에서) · 핸드아웃 본문 · 채팅 로그 전체도 낱말로 (채팅만 켜면 앞뒤 n개 함께) · 장면(GM): 채팅에서 구간을 찍어 목차 · 장면 로그 창",
     members: [["qfind", "quickFind"]],
     extra: row => { row.querySelector(".cs-text").after(quickFind.openButton()); } });
-addBundle({ place: "main", order: 3.2, group: "view", label: "창 자리 · 크기 기억 · 접기", sub: "캐릭터 시트 · 핸드아웃은 단추줄 바로 밑에서 열림(제목줄 × 옆 ◨ 붙임 — 끄면 Roll20 자리 · 열린 뒤엔 자유롭게 옮김 · 크기를 바꾸면 폭 기억) · 시트는 ↕ 세로 최대 고정 · ☆ 즐겨찾기 = 말하는 사람 고르기 창 맨 앞 · 저널 탭에서 맨 앞에 열려 있는 시트 · 핸드아웃, 모음 탭의 매크로 · 덱 · 굴림표 제목을 다시 누르면 닫기 · 아래 '자리 · 크기 기억'을 켜면 시트 · 핸드아웃 · 덱 선택창 등 Roll20 창을 옮긴 그대로 다음에 열어요 (화면 밖이면 안으로) · 올인원 창과 Roll20 창은 제목줄을 두 번 누르면 접기",
+addBundle({ place: "main", order: 3.2, group: "view", label: "창 자리 · 크기 기억 · 접기", sub: "캐릭터 시트 · 핸드아웃은 단추줄 바로 밑에서 열림(제목줄 ⚙ › ◨ 붙임 — 끄면 Roll20 자리 · 열린 뒤엔 자유롭게 옮김 · 크기를 바꾸면 폭 기억) · 시트는 ⚙ › ↕ 세로 최대 고정 · ☆ 즐겨찾기 = 말하는 사람 고르기 창 맨 앞 · 저널 탭에서 맨 앞에 열려 있는 시트 · 핸드아웃, 모음 탭의 매크로 · 덱 · 굴림표 제목을 다시 누르면 닫기 · 아래 '자리 · 크기 기억'을 켜면 시트 · 핸드아웃 · 덱 선택창 등 Roll20 창을 옮긴 그대로 다음에 열어요 (화면 밖이면 안으로) · 올인원 창과 Roll20 창은 제목줄을 두 번 누르면 접기",
     members: [["winmem", "winMemory"]],
     extra: () => winMemory.modeRow() });
 
@@ -19302,7 +19319,7 @@ addBundle({ place: "main", order: 5, group: "prep", label: "기본시트 데이�
 // 넣는 일은 자동완성 그대로 (autofill.fill · addRep) · 시트 줄은 autofill.ctx 가 알아보는 것 그대로 → 시트를 더하려면 자동완성부터
 // 창 모양도 새로 쓰지 않는다: 틀 · 거르기 줄(.cfg) · 목차(.toc) · 본문(.lg) = 시나리오 내비게이터(#r20-sn), 표 = 단축키 모음(#aio-keys)
 const dataPick = (() => {
-    const ID = "r20-dp", SIZE = "r20_dp_size";
+    const ID = "r20-dp", WIDE = "r20_dp_w", LORE = "r20_dp_lore";
     // 표에 쓸 값: "이름표" 또는 ["이름표", 레코드 → 글]
     const label = d => Array.isArray(d) ? d[0] : d, val = (r, k, d) => Array.isArray(d) ? d[1](r) : r[k];
     const join = (...ks) => r => ks.map(k => r[k]).filter(v => v && v !== "-").join(" · ");
@@ -19341,10 +19358,10 @@ const dataPick = (() => {
         }
     };
     const SHEET = { doublecross: '[name="attr_chk_syndrome_type"]', bloodmoon: ".bm", shinobigami: '.sg, [name="attr_Ninpo_01_Clan"]', magicalogia: '.mg, [name="attr_Magic_01_Name"]' };       // 그 시트에만 있는 것
-    const TEXT = [["effect", ""], ["special", "특수능력"], ["upper", "상위특수능력"], ["recite", "주구"], ["flavor", "개요"], ["desc", "개요"], ["skills", "기능"], ["limit", "제한"], ["diff", "난이도"]];
+    const TEXT = [["effect", ""], ["special", "특수능력 : "], ["upper", "상위특수능력 : "], ["recite", "주구 : "]];
 
     let win = null, id = "", busy = false;
-    const bags = new Map();         // 캐릭터 id → { tab, q, by, mine, own, foe, sys, open, sort, roll, picks: Map(열쇠 → { tab, sys, rec, lv }) } — 시트를 바꿔 열어도 담은 것이 남게
+    const bags = new Map();         // 캐릭터 id → { tab, q, by, mine, own, foe, sys, sort, picks: Map(열쇠 → { tab, sys, rec, lv }) } — 시트를 바꿔 열어도 담은 것이 남게
     const $ = q => win.querySelector(q);
     const docOf = i => document.querySelector(`.characterdialog[data-characterid="${CSS.escape(i)}"] iframe`)?.contentDocument;
     const sheetOf = d => d && Object.keys(SHEET).find(k => d.querySelector(SHEET[k]));
@@ -19409,32 +19426,42 @@ const dataPick = (() => {
             + (mineOf() ? chip("mine", T().mine[0], B.mine, "시트에 적힌 것과 누구나 쓰는 것만") : "")
             + (!t.keep && all.some(own) ? chip("own", "전용 빼기", B.own, "다른 것을 얻어야 쓸 수 있는 전용 데이터를 빼고 보기") : "")
             + (foes ? chip("foe", "에너미 전용도", B.foe, "에너미 전용 데이터도 보기 (GM 만)") : "")
+            + (all.some(lore) ? chip("lore", "개요", aioPref.on(LORE), "개요(분위기 글)도 같이 보기 — 끄면 효과만") : "")
             + Object.entries(t.by).map(([k, l]) => {
                 const vs = [...new Set(all.flatMap(r => tokens(val(r, k, l))))];
                 return vs.length < 2 ? "" : `<select class="aio-in sm" data-by="${k}" aria-label="${label(l)}"><option value="">${label(l)} 전체</option>${vs.map(v => `<option${v === B.by[k] ? " selected" : ""}>${escAttr(v)}</option>`).join("")}</select>`;
             }).join("");
         $(".cfg").hidden = !$(".cfg").childElementCount;
         $(".toc").hidden = !toc;
-        if (toc) $(".pane").innerHTML = heads().map(([k, l, now]) => `<button type="button" class="${k === B.sys ? "on" : ""}" data-sys="${escAttr(k)}"><span>${escAttr(l)}${now ? ` — ${escAttr(now)}` : ""}</span></button>`).join("");
+        drawToc();
         drawList();
     };
-    const detail = r => TEXT.filter(([k]) => r[k] && r[k] !== "-" && !(k === "desc" && r.flavor)).map(([k, l]) => (l && (k !== "desc" || r.effect) ? `${l} : ` : "") + r[k]).join("\n");
-    const drawList = keep => {
-        const t = T(), list = rows(), col = Object.entries(t.col).filter(([k, d]) => list.some(([, r]) => val(r, k, d))), n = col.length + 2, top = $(".lg").scrollTop;
+    const drawToc = () => {
+        if (!$(".toc").hidden) $(".pane").innerHTML = heads().map(([k, l, now]) => `<button type="button" class="${k === B.sys ? "on" : ""}" data-sys="${escAttr(k)}"><span>${escAttr(l)}${now ? ` — ${escAttr(now)}` : ""}</span></button>`).join("");
+    };
+    // 줄마다 내용을 늘 보인다: 효과(없으면 해설) + 뒤에 난이도 · 책 쪽 / 개요는 칩으로 켜고 끔
+    const lore = r => TEXT.some(([k]) => r[k]) ? r.flavor || r.desc || "" : "";
+    const body = r => TEXT.filter(([k]) => r[k] && r[k] !== "-").map(([k, l]) => l + r[k]).join("\n") || (lore(r) ? "" : r.flavor || r.desc || "");
+    const drawList = () => {
+        const t = T(), list = rows(), col = Object.entries(t.col).filter(([k, d]) => list.some(([, r]) => val(r, k, d))), more = aioPref.on(LORE);
         const th = (k, l) => `<th class="aio-row" tabindex="0" data-sort="${k}" aria-sort="${B.sort?.[0] === k ? (B.sort[1] > 0 ? "ascending" : "descending") : "none"}">${escAttr(l)}${B.sort?.[0] === k ? (B.sort[1] > 0 ? " ▴" : " ▾") : ""}</th>`;
         win._rows = list;
         $(".qn").textContent = list.length + "개";
-        $(".lg").innerHTML = !list.length ? '<p class="aio-empty">맞는 데이터가 없어요 — 거르기를 풀어 보세요</p>' : `<table><thead><tr><th></th>${th("name", "이름")}${col.map(([k, d]) => th(k, label(d))).join("")}</tr></thead><tbody>`
+        $(".lg").innerHTML = !list.length ? '<p class="aio-empty">맞는 데이터가 없어요 — 거르기를 풀어 보세요</p>' : `<table><thead><tr><th style="width:1%"></th>${th("name", "이름")}${col.map(([k, d]) => th(k, label(d))).join("")}</tr></thead>`
             + list.map(([sys, r], i) => {
-                const key = keyOf(sys, r), on = B.picks.has(key), lv = has.get(sys)?.get(autofill.norm(r.name)), dup = lv != null && !t.many;
-                const now = B.open === key, cls = on || now ? " act" : "";
-                return `<tr class="aio-row${cls}" data-i="${i}" aria-expanded="${now}"><td><input type="checkbox" aria-label="${escAttr(r.name)} 담기"${on ? " checked" : ""}${dup ? " disabled" : ""}></td>`
+                const on = B.picks.has(keyOf(sys, r)), lv = has.get(sys)?.get(autofill.norm(r.name)), dup = lv != null && !t.many, tx = body(r), lo = more && lore(r), tail = [r.diff && r.diff !== "-" && "난이도 " + r.diff, r.src].filter(Boolean).join(" · ");
+                return `<tbody class="aio-row${on ? " act" : ""}" data-i="${i}"><tr class="r1"><td><input type="checkbox" aria-label="${escAttr(r.name)} 담기"${on ? " checked" : ""}${dup ? " disabled" : ""}></td>`
                     + `<td><b>${escAttr(r.name)}</b>${lv != null ? ` <i class="aio-tag ok">시트에 있음${lv ? " Lv " + escAttr(lv) : ""}</i>` : ""}${r.enemy ? ' <i class="aio-tag bad">에너미 전용</i>' : ""}${own(r) && !t.col.note ? ` <i class="aio-tag warn">${escAttr(r.note)}</i>` : ""}${t.lv && r.limit && r.limit !== "-" ? ` <i class="aio-tag warn">${escAttr(r.limit)}</i>` : ""}</td>`
                     + col.map(([k, d]) => `<td>${escAttr(val(r, k, d) || "-")}</td>`).join("") + "</tr>"
-                    + (now ? `<tr class="aio-row${cls}"><td></td><td colspan="${n - 1}"><div class="t">${escAttr(detail(r) || "적힌 글이 없어요")}</div>${r.src ? `<div class="te">${escAttr(r.src)}</div>` : ""}</td></tr>` : "");
-            }).join("") + "</tbody></table>";
-        $(".lg").scrollTop = keep ? top : 0;
+                    + `<tr><td></td><td colspan="${col.length + 1}">${tx || tail ? `<div class="t">${escAttr(tx)}${tail ? ` <span class="qn">${escAttr(tail)}</span>` : ""}</div>` : ""}${lo ? `<div class="w"><span>${escAttr(lo)}</span></div>` : ""}</td></tr></tbody>`;
+            }).join("") + "</table>";
+        $(".lg").scrollTop = 0;
         drawTray();
+    };
+    // 담기 · 빼기: 목록은 그대로 두고 표시만 (항목이 수백 개라 다시 그리면 굼뜸)
+    const mark = () => {
+        win.querySelectorAll("tbody[data-i]").forEach(b => { const on = B.picks.has(keyOf(...win._rows[b.dataset.i])); b.classList.toggle("act", on); b.querySelector("input").checked = on; });
+        drawToc(); drawTray();
     };
     const drawTray = () => {
         const ps = [...B.picks.entries()], cnt = {}, sum = {};
@@ -19443,7 +19470,7 @@ const dataPick = (() => {
         $(".bag").hidden = !ps.length;
         $(".bag").innerHTML = ps.map(([k, p]) => `<span class="ph"><button type="button" class="aio-chip on" data-out="${escAttr(k)}" title="눌러서 빼기">${escAttr(p.rec.name)}${p.lv ? ` Lv ${p.lv}` : ""} ✕</button>`
             + (p.lv ? `<span class="aio-pm sm" role="group" aria-label="${escAttr(p.rec.name)} 레벨"><button type="button" data-lv="-1" data-k="${escAttr(k)}" aria-label="레벨 낮추기">−</button><button type="button" data-lv="1" data-k="${escAttr(k)}" aria-label="레벨 올리기">+</button></span>` : "") + "</span>").join("");
-        $(".mt.nt").textContent = !ps.length ? "체크해서 담은 뒤 한 번에 넣어요 · 줄을 누르면 자세히" : [Object.entries(cnt).map(([n, c]) => `${n} ${c}`).join(" · "), ...Object.entries(sum).filter(([, v]) => v).map(([l, v]) => `${l} 합 ${v}`), inf.length === 2 && `기본 침식치 ${inf[0] + inf[1]}`].filter(Boolean).join(" — ");
+        $(".mt.nt").textContent = !ps.length ? "줄을 눌러 담은 뒤 한 번에 넣어요" : [Object.entries(cnt).map(([n, c]) => `${n} ${c}`).join(" · "), ...Object.entries(sum).filter(([, v]) => v).map(([l, v]) => `${l} 합 ${v}`), inf.length === 2 && `기본 침식치 ${inf[0] + inf[1]}`].filter(Boolean).join(" — ");
         const go = $('[data-a="put"]');
         go.textContent = `시트에 넣기 (${ps.length})`; go.disabled = busy || !ps.length; $('[data-a="none"]').disabled = busy || !ps.length;
     };
@@ -19474,43 +19501,48 @@ const dataPick = (() => {
     const roll = () => {
         const list = pool(), die = list.find(([, r]) => r.die)?.[1].die || 10, n = 1 + Math.floor(Math.random() * die);
         const hit = list.find(([, r]) => { const [a, z] = String(r.roll).split(/[~～-]/).map(x => parseInt(x, 10)); return n >= a && n <= (z || a); });
-        if (hit) { pick(hit, true); B.open = keyOf(...hit); B.q = $(".q").value = ""; }
+        if (hit) { pick(hit, true); B.q = $(".q").value = ""; }
         drawTab();
         $(".rl").textContent = `→ ${n}${hit ? ` 「${hit[1].name}」` : ""}`;
-        $('tr[aria-expanded="true"]')?.scrollIntoView({ block: "nearest" });
+        $("tbody.act")?.scrollIntoView({ block: "nearest" });
     };
 
-    let size0 = "";         // 열 때 준 크기 — 모서리로 바꿨을 때만 기억 (자리에 맞춰 줄인 폭은 기억 안 함)
-    const sizeNow = () => JSON.stringify([win.offsetWidth, win.offsetHeight]);
-    const close = () => { if (win && !win.hidden) { if (sizeNow() !== size0 && !win.classList.contains("aio-min")) aioPref.set(SIZE, sizeNow()); win.hidden = true; } };
+    // 크기: 위 끝 · 높이는 시트 창을 따라간다(시트가 세로 최대면 이 창도) · 폭은 모서리로 바꾼 것만 기억 (자리에 맞춰 줄인 폭은 기억 안 함)
+    let w0 = 0;
+    const follow = new ResizeObserver(() => { const d = win && !win.hidden && docOf(id)?.defaultView.frameElement.closest(".ui-dialog"); if (d) tall(d); });
+    const tall = dlg => {
+        const z = aioZoom.get(), r = dlg.getBoundingClientRect(), h = Math.min(Math.max(r.height, 480 * z), innerHeight);
+        Object.assign(win.style, { height: h / z + "px", top: Math.max(0, Math.min(r.top, innerHeight - h)) / z + "px" });
+    };
+    const close = () => { if (win && !win.hidden) { if (win.offsetWidth !== w0) aioPref.set(WIDE, win.offsetWidth); follow.disconnect(); win.hidden = true; } };
     const build = () => {
         win = aioPopWin(ID, "데이터 고르기", "데이터 고르기", '<span class="mt to"></span>', '<div class="tb"><div class="aio-tabs" role="tablist" aria-label="데이터 종류"></div></div>'
             + '<div class="tb"><input type="search" class="q aio-in sm" placeholder="찾기 — 이름 · 효과" aria-label="데이터 찾기" spellcheck="false" autocomplete="off"><span class="qn" role="status"></span></div><div class="cfg"></div>'
-            + '<div class="sp"><div class="toc" hidden><div class="pane aio-nav"></div></div><div class="lg" tabindex="-1"></div></div><div class="cfg bag" role="group" aria-label="담은 것" hidden></div>'
+            + '<div class="sp"><div class="toc" hidden><div class="pane aio-nav"></div></div><div class="lg" tabindex="-1" style="padding:0"></div></div><div class="cfg bag" role="group" aria-label="담은 것" hidden></div>'
             + '<div class="tb"><span class="mt nt"></span><button type="button" class="aio-btn sm" data-a="none">비우기</button><button type="button" class="aio-btn sm pri" data-a="put"></button></div>');
         win.style.setProperty("--sn-tw", "190px");
         win.hidden = true;
         const act = b => {
-            const x = b.dataset, tr = b.closest("tr[data-i]");
-            if (b.matches("[type=checkbox]")) { pick(win._rows[+tr.dataset.i], b.checked); return drawList(true); }
-            if (x.i != null) { const k = keyOf(...win._rows[+x.i]); B.open = B.open === k ? "" : k; return drawList(true); }
-            if (x.tab) { Object.assign(B, { tab: x.tab, by: {}, sys: "", open: "", sort: null }); return drawTab(); }
-            if (x.sys != null) { B.sys = x.sys; B.open = ""; return drawTab(); }
+            const x = b.dataset;
+            if (x.i != null) { if (!b.querySelector("input").disabled) pick(win._rows[+x.i]); return mark(); }
+            if (x.tab) { Object.assign(B, { tab: x.tab, by: {}, sys: "", sort: null }); return drawTab(); }
+            if (x.sys != null) { B.sys = x.sys; return drawTab(); }
             if (x.sort) { B.sort = B.sort?.[0] !== x.sort ? [x.sort, 1] : B.sort[1] > 0 ? [x.sort, -1] : null; return drawList(); }
-            if (x.out) { B.picks.delete(x.out); return drawList(true); }
+            if (x.out) { B.picks.delete(x.out); return mark(); }
             if (x.lv) { const p = B.picks.get(x.k), max = parseInt(p.rec.lv_max, 10) || 99; p.lv = Math.max(1, Math.min(max, p.lv + +x.lv)); return drawTray(); }
             if (x.a === "mine" || x.a === "own" || x.a === "foe") { B[x.a] = !B[x.a]; return drawTab(); }
+            if (x.a === "lore") { aioPref.set(LORE, String(!aioPref.on(LORE))); return drawTab(); }
             if (x.a === "roll") return roll();
-            if (x.a === "none") { B.picks.clear(); return drawTab(); }
+            if (x.a === "none") { B.picks.clear(); return mark(); }
             if (x.a === "put") put();
         };
         win.addEventListener("click", e => {
-            const b = e.target.closest("button, th[data-sort], tr[data-i], select, input");
-            if (!b || b.matches("select, .q")) return;
+            const b = e.target.closest("button, th[data-sort], tbody[data-i], select, .q");
+            if (!b || b.matches("select, .q") || (b.matches("tbody") && !getSelection().isCollapsed)) return;      // 글을 끌어 고르는 중이면 담지 않음
             if (b.classList.contains("x")) return close();
             if (busy) return;
             // 다시 그려도 누르던 것에 초점이 남게 (없어졌으면 목록에)
-            const tr = b.closest("tr[data-i]"), at = tr ? `tr[data-i="${tr.dataset.i}"] input` : Object.entries(b.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join("");
+            const at = b.matches("tbody") ? `tbody[data-i="${b.dataset.i}"] input` : Object.entries(b.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join("");
             act(b);
             [at && $(at), $(".lg")].forEach(el => win.contains(document.activeElement) || el?.focus({ preventScroll: true }));
         });
@@ -19518,11 +19550,11 @@ const dataPick = (() => {
         win.addEventListener("change", e => { if (e.target.dataset.by) { B.by[e.target.dataset.by] = e.target.value; drawList(); } });
         win.addEventListener("keydown", e => {
             if (e.key === "Escape") { e.stopPropagation(); return close(); }
-            if (e.key === "Enter" && e.target.matches("th[data-sort], [type=checkbox]")) (e.target.closest("tr[data-i]") || e.target).click();      // 체크 칸에서 Enter = 자세히
+            if (e.key === "Enter" && e.target.matches("th[data-sort], [type=checkbox]")) e.target.click();
         });
         document.body.appendChild(win);
     };
-    // 시트 창 옆 빈 쪽에 (오른쪽 먼저) · 조금 모자라면 폭을 줄여서, 많이 모자라면 시트에 겹쳐서 — 크기는 지난번 그대로
+    // 시트 창 옆 빈 쪽에 (오른쪽 먼저) · 조금 모자라면 폭을 줄여서, 많이 모자라면 시트에 겹쳐서
     const open = dlg => {
         const i = dlg.querySelector(".characterdialog")?.dataset.characterid || "", d = i && docOf(i), kind = sheetOf(d);
         if (!kind) return;
@@ -19531,16 +19563,17 @@ const dataPick = (() => {
         id = i; tabs = tabsOf(d);
         if (!Object.keys(tabs).length) return aioToast("이 시트에 넣을 데이터가 없어요", { kind: "info", id: "dp" });
         B = bags.get(i);
-        if (B?.kind !== kind) bags.set(i, B = { kind, tab: "", q: "", by: {}, mine: true, own: true, foe: false, sys: "", open: "", sort: null, picks: new Map() });
+        if (B?.kind !== kind) bags.set(i, B = { kind, tab: "", q: "", by: {}, mine: true, own: true, foe: false, sys: "", sort: null, picks: new Map() });
         if (!tabs[B.tab]) Object.assign(B, { tab: Object.keys(tabs)[0], by: {}, sys: "", sort: null });
         $(".mt.to").textContent = "→ " + (window.Campaign?.characters?.get(i)?.get("name") || "캐릭터");
         $(".q").value = B.q;
-        const z = aioZoom.get(), r = dlg.getBoundingClientRect(), edge = document.getElementById("rightsidebar")?.getBoundingClientRect().left || innerWidth, m = aioPref.json(SIZE);
-        const room = Math.max(edge - r.right - 8, r.left - 8), w = Math.min((m?.[0] || 720) * z, room >= 480 * z ? room : innerWidth - 16), h = Math.min((m?.[1] || 620) * z, innerHeight - 16);
+        const z = aioZoom.get(), r = dlg.getBoundingClientRect(), edge = document.getElementById("rightsidebar")?.getBoundingClientRect().left || innerWidth;
+        const room = Math.max(edge - r.right - 8, r.left - 8), w = Math.min((parseInt(aioPref.get(WIDE), 10) || 900) * z, room >= 480 * z ? room : innerWidth - 16);
         const x = r.right + w + 4 <= edge ? r.right + 4 : r.left - w - 4 >= 0 ? r.left - w - 4 : Math.max(8, edge - w - 4);
-        Object.assign(win.style, { width: w / z + "px", height: h / z + "px", left: x / z + "px", top: Math.max(8, Math.min(r.top, innerHeight - h - 8)) / z + "px" });
+        Object.assign(win.style, { width: w / z + "px", left: x / z + "px" });
         win.hidden = false;
-        size0 = sizeNow();
+        w0 = win.offsetWidth;
+        tall(dlg); follow.disconnect(); follow.observe(dlg);
         drawTab();
         $(".q").focus({ preventScroll: true });
     };

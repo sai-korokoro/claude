@@ -34,7 +34,7 @@ const SHOT = process.env.SHOT;
     window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'p1', macros: coll([]) }; window.is_gm = true;
   });
   await p.addScriptTag({ content: us }); await p.waitForTimeout(500);
-  // v1.151.0 🏠▾ 하나 → 메뉴 [홈페이지로 보내기 · NPC 보관소로 보내기]
+  // v1.151.0 🏠 하나 → 메뉴 [홈페이지로 보내기 · NPC 보관소로 보내기]
   const send = async (a = 'pc') => { await p.click('.r20home'); await p.click(`#r20home-menu [data-a="${a}"]`); };
   console.log('🏠 단추:', await p.$eval('.ui-dialog-titlebar', t => [...t.children].map(c => c.className || c.tagName).join(' | ')), '| 흐림(설정 전):', await p.$eval('.r20home', x => x.classList.contains('off')));
   await send(); await p.waitForTimeout(100);
@@ -45,7 +45,7 @@ const SHOT = process.env.SHOT;
   const openM = () => p.$$eval('#r20home-menu:popover-open', x => x.length);
   const m1 = await openM();
   await p.click('.characterdialog iframe', { position: { x: 40, y: 40 } }); await p.waitForTimeout(120);
-  console.log((m1 === 1 && (await openM()) === 0 ? '✓' : '✗') + ' 🏠▾ 메뉴 → 시트(iframe) 안을 누르면 닫힘', m1, await openM());
+  console.log((m1 === 1 && (await openM()) === 0 ? '✓' : '✗') + ' 🏠 메뉴 → 시트(iframe) 안을 누르면 닫힘', m1, await openM());
   await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(200);
   const rows = await p.$$('#custom-settings-popup .r20home-row input');
   console.log('설정 줄 칸 수:', rows.length);
