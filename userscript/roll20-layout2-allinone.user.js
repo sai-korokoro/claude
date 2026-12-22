@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.156.0
+// @version      1.156.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.156.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.156.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -3670,7 +3670,7 @@ const sheetShot = (() => {
         const win = doc.defaultView, chain = [];
         for (let e = sheet; e; e = e.parentElement) chain.push(e);
         const bg = chain.map(e => win.getComputedStyle(e).backgroundColor).find(c => c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent") || "#fff";
-        const width = Math.ceil(sheet.getBoundingClientRect().width);
+        const width = sheet.offsetWidth;         // 배율(zoom · scale)을 뺀 원래 폭
         const blob = await domShot.paint(domShot.clone([sheet], sheet.parentElement, width, bg), FULL);
         const base = (dlg.querySelector(".ui-dialog-title")?.textContent || "").trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").slice(0, 80) || "character";
         return { blob, base, width };
@@ -11539,6 +11539,12 @@ const dlgBar = (() => {
     const ZOOM = "r20_sheet_zoom";
     const pct = bar => parseInt(bar.querySelector(".zoomoptionsmenu .zoomdisplay")?.textContent, 10) || 0;
     let zooming = false;        // 우리가 누르는 중 (적지 않게)
+    // Roll20 은 배율을 바꾸면 '처음 누른 순간의 폭 × 배율' 로 폭을 박고 그것을 또 scale 로 줄인다 → 90% 면 창의 81% 만 쓰고, 그 뒤 창을 넓혀도 좁은 채라 시트 칸이 겹친다 (2026-12-22 사용자)
+    // → 그 둘을 걷고 같은 배율을 CSS zoom 으로: 늘 창 폭에 꽉 차고 아래 빈칸도 없다 (시트 · 핸드아웃 모두 · 숫자와 data-zoom 은 Roll20 것 그대로)
+    const fit = bar => {
+        const dlg = bar.parentElement, doc = dlg.querySelector(".characterdialog iframe")?.contentDocument;
+        (doc ? doc.querySelectorAll(".tab-content") : dlg.querySelectorAll(".handoutviewer")).forEach((e, i) => Object.assign(e.style, { transform: "", width: "", zoom: i ? "" : pct(bar) / 100 || "" }));
+    };
     // Roll20 은 배율 단추를 누르면 캐릭터의 view.$iframe(시트 문서)에서 .tab-content 를 찾아 줄인다. $iframe 은 시트를 다 그릴 때 생겨서, 그 전에 누르면 Roll20 안에서 오류만 나고 100% 그대로다 → 생길 때까지 기다림
     const zoomTo = async (dlg, bar) => {
         const want = parseInt(aioPref.get(ZOOM), 10) || 100, id = dlg.querySelector(".characterdialog")?.dataset.characterid;
@@ -11554,10 +11560,11 @@ const dlgBar = (() => {
             now = v;
         }
         zooming = false;
+        fit(bar);
     };
     document.addEventListener("click", e => {
         const bar = zooming ? null : e.target.closest?.(".zoomoptionsmenu button")?.closest(".ui-dialog-titlebar");
-        if (bar?.parentElement.querySelector(".characterdialog")) setTimeout(() => { const v = pct(bar); if (v) aioPref.set(ZOOM, String(v)); }, 100);
+        if (bar) setTimeout(() => { fit(bar); const v = pct(bar); if (v && bar.parentElement.querySelector(".characterdialog")) aioPref.set(ZOOM, String(v)); });      // Roll20 처리기(문서에 걸림)가 끝난 바로 뒤
     }, true);
     // 시트 iframe 은 늦게 불러오고 그 안의 변화는 이 문서 감시에 안 걸린다 → 불러올 때마다 탭 줄이 생길 때까지 잠깐(0.5초씩 6초) 본다
     const hook = (dlg, bar) => {
@@ -11709,6 +11716,12 @@ addCss(`
             & > .ui-dialog-title > .btn:is(.pictos, :has(> .pictos)):not([data-r20tb-ic]) { font-size:var(--aio-fs-lg) !important; line-height:var(--aio-h-sm) !important; }      /* ⧉ 따로 띄우기 · 🔍 확대 (Roll20 Pictos 글꼴 글자) */
             & > :is(button, a, .btn)[data-r20tb-ic]::before, & > .ui-dialog-title > .btn[data-r20tb-ic]::before { content:attr(data-r20tb-ic); font-size:var(--aio-fs-lg); line-height:var(--aio-h-sm); }
             & > :is(button, a, .btn)[data-r20tb-ic]:hover, & > .ui-dialog-title > .btn:is([data-r20tb-ic], .pictos, :has(> .pictos)):hover { background:var(--aio-bg-4) !important; }
+            /* 🔍 를 누르면 그 옆에 − 90% + (Roll20 은 다른 단추들 위에 겹쳐 띄운다 · 보이고 숨기는 것은 Roll20 이 인라인 display 로) */
+            & .zoomoptionsmenu { position:static; align-items:center; &[style*="block"] { display:inline-flex !important; }
+                & > button { width:var(--aio-h-sm); height:var(--aio-h-sm); margin:0; padding:0; border:0; border-radius:var(--aio-r-sm); background:none; box-shadow:none; color:var(--aio-ink-3); font-size:var(--aio-fs-sm); line-height:1; }
+                & > button:hover { background:var(--aio-bg-4); }
+                & > .zoomdisplay { order:1; width:36px; }
+                & > .zoomin { order:2; } }
             & .r20wm-fav { color:var(--aio-ink-5); }
             & .r20wm-fav.on { color:var(--aio-warn); }
             & .r20tb-tabs { min-width:0; overflow:hidden; }

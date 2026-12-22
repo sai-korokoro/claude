@@ -23,4 +23,5 @@
 - Battle tab: the retreat and persuade buttons now turn red while armed, like the other check buttons.
 - Opening a sheet no longer rewrites computed fields with the same values (target numbers, durability, cost totals). Only changed values are written, so reopening a sheet writes nothing.
 - Removed CSS that never takes effect (overridden declarations, textarea settings from before the auto-height wrapper, unused classes). No visual change.
+- The sheet keeps a minimum width of 800px. With Roll20's zoom control or a narrow window, the stats column used to collapse and cover the skill list; now the sheet scrolls sideways instead.
 - Preview image re-taken.
