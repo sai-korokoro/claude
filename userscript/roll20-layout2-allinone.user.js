@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.157.1
+// @version      1.158.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.157.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.158.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1805,6 +1805,7 @@ const CORE_CSS = `
         .r20ms-opt label { display:inline-flex; align-items:center; gap:4px; width:auto; margin:0; font-size:var(--aio-fs-sm); font-weight:normal; color:var(--aio-ink-2); cursor:pointer; }
         .cs-rd .cs-rd-file { flex-shrink:0; margin-left:4px; }
         .cs-rd input { flex:1; min-width:0; }
+        .cs-rd > small { flex:1; min-width:0; overflow:hidden; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); text-overflow:ellipsis; white-space:nowrap; }
         .cs-switch { position:relative; flex:none; width:26px; height:14px; display:inline-block; cursor:pointer; }
         .cs-switch input { opacity:0; width:0; height:0; }
         .cs-slider { position:absolute; inset:0; background:var(--aio-bg-5); border-radius:var(--aio-r); transition:background .15s; }
@@ -18644,10 +18645,10 @@ addFeature("attrWatch", attrWatch);
 // ───────── 자동완성: 시트 인법/마법 · 어빌리티 · 아이템 목록 이름칸에 데이터명을 입력하면 그 행을 채운다 ─────────
 // 데이터: window.NIRE_RULEDATA = { insane:[…], shinobigami:[…], magicalogia:[…], bloodmoon:[…], bloodmoon_item:[…], bloodmoon_follower:[…],
 //   futari_action · futari_class · futari_background (둘이서 수사) · redblack_magic · _basic · _noble · _crest · _lineage (적과 흑) ·
-//   shinobigami_clan (유파 로고 — 한국어 시노비가미 유파 칸 · 문장 주소 칸) … }
+//   shinobigami_clan (유파 로고 — 한국어 시노비가미 유파 칸 · 문장 주소 칸) · doublecross_… (더블크로스 — 책 그대로 적은 JSON 을 dxRules 가 바꿔 담는다) … }
 //   레코드에 enemy:1 이 있으면 에너미 전용 (같은 목록 · 같은 주소 — 고르는 목록에 표시만)
 //   (홈페이지 쪽 입력기 · 내보내는 주소는 homepage/PROMPT-ruledata-npc.md)
-//   — @require 로 들어오거나 설정의 '데이터 주소'에서 받아 오거나, 홈페이지가 없으면 '파일'로 고른 데이터 파일(같은 모양)을 브라우저에 넣어 둔다
+//   — @require 로 들어오거나 설정의 '데이터 주소'에서 받아 오고, '파일'로 고른 데이터 파일(여러 개)은 브라우저에 넣어 둔다. 둘 다 있으면 합친다
 // 레코드 키: name, group(유파 · 그룹), type, skill, range, target, cost, charge, effect, flavor, recite, kind(아이템 분류)
 //   블러드문 어빌리티 · 아이템의 개요는 flavor — 없으면 desc (홈페이지 붙여 넣기의 '개요' · '설명' 머리줄)
 // type/skill 은 시트 드롭다운에 보이는 글자(예: "공격", "폭력")로 적으면 된다.
@@ -18675,8 +18676,21 @@ const autofill = (() => {
         redblack_basic: { name: "name", boot: "boot", effect: "text" },
         redblack_noble: { name: "name", boot: "boot", effect: "text" },
         redblack_crest: { name: "name", effect: "text" },
-        redblack_lineage: { name: "lineage" }
+        redblack_lineage: { name: "lineage" },
+        // 더블크로스 3rd (Roll20 공식 시트 DoubleCross3rd): 반복 줄 칸 이름은 앞머리(DX_ROW)가 붙는다 · 한 칸짜리(DX_ONE)는 이름만
+        doublecross_effect:  { name: "tit", lv_max: "lv_max", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", cost: "reu", limit: "lim", effect: "eff" },
+        doublecross_easy:    { name: "tit", lv_max: "lv_max", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", cost: "reu", limit: "lim", effect: "eff" },
+        doublecross_elois:   { name: "tit", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", impulse: "reu", effect: "eff" },
+        doublecross_dlois:   { no: "number", name: "tit", effect: "desc" },
+        doublecross_weapon:  { name: "tit", kind: "cate", skill: "spe", hit: "mark", dmg: "dam", guard: "def", range: "dist", cost: "cost", exp: "exp", effect: "com" },
+        doublecross_armor:   { name: "tit", kind: "cate", dodge: "dot2", act: "act", armor: "arm", cost: "cost", exp: "exp", effect: "com" },
+        doublecross_vehicle: { name: "tit", kind: "cate", skill: "spe", dmg: "dam", act: "act", armor: "arm", move: "move", cost: "cost", exp: "exp", effect: "com" },
+        doublecross_item:    { name: "tit", kind: "cate", skill: "func", cost: "cost", exp: "exp", effect: "com" },
+        doublecross_works: { name: "works" }, doublecross_birth: { name: "birth_txt" }, doublecross_past: { name: "experience_txt" }, doublecross_meet: { name: "reunion" },
+        doublecross_awaken: { name: "awaken" }, doublecross_urge: { name: "compulsion" }, doublecross_good: { name: "emot_good" }, doublecross_bad: { name: "emot_bad" }
     };
+    const DX_ROW = { effect_repeeat_: "effect", easy_effect_repeat_: "easy", elois_: "elois", dlois_: "dlois", weapon_repeat_: "weapon", defen_repeat_: "armor", vehicle_repeat_: "vehicle", item_repeat_: "item" };
+    const DX_ONE = { works: "works", birth_txt: "birth", experience_txt: "past", reunion: "meet", awaken: "awaken", compulsion: "urge" };
     const RB_SYS = { au: "redblack_magic", bc: "redblack_basic", nc: "redblack_noble", crest: "redblack_crest" };
     const RB_RE = /^attr_((au|bc|nc|crest)\d+_)name$/;
     const FT_ROWS = ["repeating_acts", "repeating_exdet", "repeating_exasi"].map(g => `.repcontainer[data-groupname="${g}"] > .repitem`).join(", ");
@@ -18695,31 +18709,55 @@ const autofill = (() => {
 
     // Roll20 CSP 가 외부 <script> 는 막지만 fetch 는 허락한다 → 주소에서 글로 받아 JSON 부분만 읽는다.
     // 홈페이지 PHP 가 Access-Control-Allow-Origin: https://app.roll20.net 을 내야 한다.
-    const URL_KEY = "r20_ruledata_url", FILE_KEY = "r20_ruledata_file";       // 주소 · 파일은 둘 중 하나만 (마지막에 넣은 것)
-    let status = window.NIRE_RULEDATA ? "ok" : "none";     // none · loading · ok · badkey · fail
+    const URL_KEY = "r20_ruledata_url", FILE_KEY = "r20_ruledata_file";       // 주소 하나 + 파일 여러 개 { files: { 이름: 데이터 } } — 합쳐서 쓴다 (같은 목록이 있으면 파일 것)
+    let fromUrl = window.NIRE_RULEDATA || {}, files = {};
+    let status = window.NIRE_RULEDATA ? "ok" : "none";     // 주소 쪽: none · loading · ok · badkey · fail
     const getUrl = () => aioPref.get(URL_KEY) || "";
-    const fileName = () => aioPref.json(FILE_KEY)?.name || "";
+    const merge = () => {
+        const d = Object.assign({}, fromUrl, ...Object.values(files));
+        if (Object.keys(d).length) window.NIRE_RULEDATA = d; else delete window.NIRE_RULEDATA;
+        normCache.clear();
+    };
+    // 더블크로스: 칸 이름이 책 그대로인 { 이펙트 · 아이템 · D 로이스 · E 로이스 · 에너미 · 워크스 · 표 } → doublecross_… 목록으로. "-" 는 책에 - 로 적힌 칸이라 그대로, "" 는 책에 없는 칸이라 비운다
+    const dxRules = d => {
+        const out = {}, line = v => String(v ?? "").replace(/\s*\n\s*/g, " ");       // 한 줄짜리 칸에 들어갈 글
+        const each = (key, f) => (Array.isArray(d[key]) ? d[key] : []).forEach(r => {
+            const [sys, rec] = f(r) || [];
+            if (sys) (out["doublecross_" + sys] ||= []).push({ name: r.이름, src: [r.책, r.쪽 && r.쪽 + "쪽"].filter(Boolean).join(" "), ...rec });
+        });
+        each("이펙트", r => [r.구분 === "이지 이펙트" ? "easy" : "effect", { group: r.신드롬, lv_max: r["최대 레벨"], type: r.타이밍, skill: r.기능, diff: r.난이도, target: r.대상, range: r.사정거리, cost: r.침식치, limit: r.제한, effect: r.효과,
+            ...r.구분 === "에너미 이펙트" ? { enemy: 1 } : /^(이지 )?이펙트$/.test(r.구분) ? {} : { note: r.구분 } }]);
+        each("아이템", r => {
+            const sys = /백병|사격/.test(r.종별) ? "weapon" : /방어구/.test(r.종별) ? "armor" : /비클/.test(r.종별) ? "vehicle" : "item";
+            // 구입/상비화 "4/1": 시트 칸은 상비화뿐이라 구입 쪽은 해설 끝에 · 비클의 탑승 데이터는 해설 끝에 '공격력: … 전력이동: …' 으로 적혀 있다
+            const [buy, keep = ""] = String(r["구입/상비화"] || "").split("/"), text = line(r.해설), v = sys === "vehicle" && text.match(/공격력:\s*(\S+)\s+행동:\s*(\S+)\s+장갑치:\s*(\S+)\s+전력이동:\s*(.+)$/);
+            return [sys, { kind: r.종별, skill: r.기능, hit: r.명중, guard: r.가드치, range: r.사정거리, dodge: r.닷지, cost: keep, exp: r.필요경험점, note: r.구분 === r.종별 ? "" : r.구분,
+                dmg: v ? v[1] : r.공격력, act: v ? v[2] : r.행동, armor: v ? v[3] : r.장갑치, move: v ? v[4] : "", effect: text + (buy ? ` (구입 ${buy.replace(/^구입/, "")})` : "") }];
+        });
+        each("D 로이스", r => ["dlois", { no: r.번호, note: r.전용, effect: line(r.효과) }]);
+        each("E 로이스", r => ["elois", { type: r.타이밍, skill: r.기능, diff: r.난이도, target: r.대상, range: r.사정거리, impulse: r.충동, effect: r.효과 }]);
+        each("워크스", r => ["works", { group: r.능력치, skills: [1, 2, 3, 4, 5].map(n => r["기능 " + n]).filter(Boolean).join(" ") }]);
+        each("에너미", r => ["enemy", { raw: r }]);
+        // 표는 줄마다 하나씩 (이름 = 항목): 출생 · 경험 · 해후 · 각성 · 충동 · 감정(좋은 · 나쁜)
+        (Array.isArray(d.표) ? d.표 : []).forEach(t => {
+            const sys = [[/출생/, "birth"], [/경험/, "past"], [/해후/, "meet"], [/각성/, "awaken"], [/충동/, "urge"], [/감정표\s*1/, "good"], [/감정표\s*2/, "bad"]].find(([re]) => re.test(t.이름))?.[1];
+            if (sys) (t.줄 || []).forEach(x => (out["doublecross_" + sys] ||= []).push({ name: x.항목 || x.포지티브 || x.네거티브 || "", group: t.이름.replace(/표/, "").trim(), roll: x[t.칸?.[0]] || "", inf: x.침식치 || "", desc: x.해설 || "" }));
+        });
+        return out;
+    };
     // 'window.NIRE_RULEDATA = {…};' 모양이면 = 뒤만, 아니면 통째로 JSON
     const parseData = text => {
         const at = text.indexOf("window.NIRE_RULEDATA");
         const d = JSON.parse(at < 0 ? text : text.slice(text.indexOf("=", at) + 1).trim().replace(/;\s*$/, ""));
         if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("데이터 모양이 아님");
-        return d;
+        return Array.isArray(d.이펙트) ? dxRules(d) : d;
     };
-    const statusText = () => {
-        if (status === "ok") return Object.values(window.NIRE_RULEDATA || {}).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) + "개";
-        return { loading: "불러오는 중…", badkey: "열쇠가 맞지 않음", fail: "불러오기 실패" }[status] || "데이터 없음";
-    };
+    const count = d => Object.values(d || {}).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0);
+    const statusText = () => [count(window.NIRE_RULEDATA) && count(window.NIRE_RULEDATA) + "개", { loading: "불러오는 중…", badkey: "열쇠가 맞지 않음", fail: "불러오기 실패" }[status]].filter(Boolean).join(" · ") || "데이터 없음";
     const setStatus = st => { status = st; document.dispatchEvent(new CustomEvent("r20-ruledata")); };
     const load = async () => {
         const url = getUrl();
-        if (!url) {
-            const f = aioPref.get(FILE_KEY);
-            if (!f) return;
-            try { window.NIRE_RULEDATA = parseData(JSON.parse(f).text); normCache.clear(); setStatus("ok"); }
-            catch (e) { console.warn("[자동완성] 넣어 둔 데이터 파일을 못 읽음:", e); setStatus("fail"); }
-            return;
-        }
+        if (!url) return;
         setStatus("loading");
         try {
             // 열쇠는 주소가 아니라 본문에 (서버 기록에 남지 않게) · text/plain 이라 사전 요청 없음. 열쇠가 없거나 옛 홈페이지면 GET
@@ -18732,8 +18770,8 @@ const autofill = (() => {
                 console.warn("[자동완성] 데이터가 아닌 응답:", res.status, text.slice(0, 200));
                 return setStatus(/열쇠/.test(text) ? "badkey" : "fail");
             }
-            window.NIRE_RULEDATA = JSON.parse(text.slice(text.indexOf("=", at) + 1).trim().replace(/;\s*$/, ""));
-            normCache.clear();
+            fromUrl = parseData(text);
+            merge();
             setStatus("ok");
         } catch (e) {
             console.warn("[자동완성] 데이터 불러오기 실패 — 홈페이지 PHP 의 Access-Control-Allow-Origin 헤더를 확인하세요.", e);
@@ -18743,23 +18781,30 @@ const autofill = (() => {
     // '// @require  https://…' 줄을 통째로 붙여 넣어도 주소만 쓴다
     const setUrl = v => {
         const url = (String(v).match(/https?:\/\/\S+/) || [""])[0];
-        if (url) { aioPref.set(URL_KEY, url); aioPref.del(FILE_KEY); load(); }
-        else { aioPref.del(URL_KEY); setStatus(window.NIRE_RULEDATA ? "ok" : "none"); }
+        if (url) { aioPref.set(URL_KEY, url); load(); }
+        else { aioPref.del(URL_KEY); fromUrl = {}; merge(); setStatus("none"); }
         return url;
     };
-    // 데이터 파일(.js · .json)을 읽어 브라우저(localStorage)에 넣어 둔다 → 다음부터 주소 없이 쓴다. 성공하면 true
+    // 데이터 파일(.js · .json)을 읽어 브라우저(localStorage)에 넣어 둔다 → 다음부터 주소 없이 쓴다 · 같은 이름의 파일은 바꿔 넣는다
+    const keepFiles = () => { merge(); setStatus(status); return Object.keys(files).length ? aioPref.set(FILE_KEY, JSON.stringify({ files })) : (aioPref.del(FILE_KEY), true); };
     const setFile = async f => {
-        let text;
-        try { text = await f.text(); window.NIRE_RULEDATA = parseData(text); }
-        catch (e) { console.warn("[자동완성] 데이터 파일이 아님:", e); setStatus("fail"); return false; }
-        if (!aioPref.set(FILE_KEY, JSON.stringify({ name: f.name, text }))) console.warn("[자동완성] 데이터가 너무 커서 브라우저에 못 넣음 — 이번 접속에만 씀");
-        aioPref.del(URL_KEY);
-        normCache.clear();
-        setStatus("ok");
-        return true;
+        let d;
+        try { d = parseData(await f.text()); }
+        catch (e) { console.warn("[자동완성] 데이터 파일이 아님:", e); return aioToast(`${f.name} — 자동완성 데이터 파일이 아니에요`, { kind: "err" }); }
+        files = { ...files, [f.name]: d };
+        if (keepFiles()) aioToast(`${f.name} — ${count(d)}개를 넣었어요`, { kind: "ok" });
+        else aioToast("데이터가 너무 커서 브라우저에 남겨 두지 못했어요 — 이번 접속에만 써요", { kind: "err" });
     };
-    const clearData = () => { aioPref.del(URL_KEY); aioPref.del(FILE_KEY); delete window.NIRE_RULEDATA; normCache.clear(); setStatus("none"); };
-    if (!window.NIRE_RULEDATA) load();
+    const dropFile = name => { files = Object.fromEntries(Object.entries(files).filter(([n]) => n !== name)); keepFiles(); };
+    const fileList = () => Object.entries(files).map(([n, d]) => [n, count(d)]);
+    {
+        const f = aioPref.json(FILE_KEY);
+        try { files = f?.files || (f?.text ? { [f.name]: parseData(f.text) } : {}); }       // { name, text } = 1.157 까지 (하나만)
+        catch (e) { console.warn("[자동완성] 넣어 둔 데이터 파일을 못 읽음:", e); }
+        const given = !!window.NIRE_RULEDATA;
+        if (Object.keys(files).length) merge();
+        if (!given) load();
+    }
 
     let box = null, input = null, items = [], sel = 0, filling = false, curSys = "";
 
@@ -18792,9 +18837,22 @@ const autofill = (() => {
         const row = sys && el.closest(".repitem");
         return row ? { base: m[1] || "", row, sys } : null;
     };
+    // 더블크로스 공식 시트의 뿌리 (그 시트에만 있는 칸으로 알아본다)
+    const dxRoot = el => el.ownerDocument.querySelector('[name="attr_chk_syndrome_type"]') && (el.closest(".charsheet") || el.ownerDocument.body);
+    const dxCtx = el => {
+        const n = (el.name || "").replace(/^attr_/, ""), row = n.endsWith("tit") && DX_ROW[n.slice(0, -3)];
+        if (row) { const r = el.closest(".repitem"); return r ? { base: n.slice(0, -3), row: r, sys: "doublecross_" + row } : null; }
+        const m = n.match(/^(lois\d_)emot_(good|bad)$/), one = m ? m[2] : Object.hasOwn(DX_ONE, n) && DX_ONE[n], root = one && dxRoot(el);
+        return root ? { base: m ? m[1] : "", row: root, sys: "doublecross_" + one } : null;
+    };
     const ctx = el => {
-        // 시트 이름 칸: NPC 보관소에서 골라 시트 통째로 불러오기 (홈페이지 주소 · 열쇠가 있는 GM 만 · homeExport)
-        if (el.name === "attr_character_name") return !el.disabled && !el.closest(".repitem") && FEAT.homeExport?.npcReady?.() ? { sys: "npc" } : null;
+        // 시트 이름 칸: NPC 보관소에서 골라 시트 통째로 불러오기 (홈페이지 주소 · 열쇠가 있는 GM 만 · homeExport) · 더블크로스 시트면 에너미도
+        if (el.name === "attr_character_name") {
+            if (el.disabled || el.closest(".repitem")) return null;
+            const npc = !!FEAT.homeExport?.npcReady?.(), dx = window.is_gm && getList("doublecross_enemy") && dxRoot(el);
+            return npc || dx ? { sys: "npc", npc, dx } : null;
+        }
+        if (!el.disabled && window.NIRE_RULEDATA?.doublecross_effect) { const dx = dxCtx(el); if (dx) return dx; }
         const ft = !el.disabled && el.closest?.(".futari");
         if (ft) {
             if (el.name === "attr_name") { const row = el.closest(FT_ROWS); return row ? { base: "", row, sys: "futari_action" } : null; }
@@ -18862,7 +18920,7 @@ const autofill = (() => {
             b.textContent = r.name;
             if (r.logo && /^https?:\/\//i.test(r.logo)) it.append(Object.assign(document.createElement("img"), { className: "lg", src: r.logo, alt: "", loading: "lazy" }));      // 유파 로고 미리보기
             const s = document.createElement("small");
-            s.textContent = r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [r.enemy && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.boot, r.type, r.skill, r.kind, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc)].filter(Boolean).join(" · ");
+            s.textContent = r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [r.enemy && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.boot, r.type, r.skill, r.kind, r.note, r.inf && "침식치 " + r.inf, r.roll, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc), r.src].filter(x => x && x !== "-").join(" · ");
             it.append(b, s);
             box.appendChild(it);
         });
@@ -18982,7 +19040,66 @@ const autofill = (() => {
         ftAddActs(c.row, all.filter(a => !have.has(norm(a.name))));
     };
 
+    // ── 더블크로스: 기능 "〈지각〉 2 〈정보: 소문〉" → 정해진 칸 · 반복 줄(운전 · 예술 · 지식 · 정보). exact 가 아니면 낮은 칸만 올린다
+    const DX_SKILL = { 백병: "spec01_01", 회피: "spec01_02", 사격: "spec02_01", 지각: "spec02_02", RC: "spec03_01", 의지: "spec03_02", 교섭: "spec04_01", 조달: "spec04_02" }, DX_REP = { 운전: 1, 예술: 2, 지식: 3, 정보: 4 };
+    const quiet = f => { filling = true; try { f(); } finally { filling = false; } };         // 채우는 동안 우리 목록이 뜨지 않게
+    const dxSet = (root, n, v) => { const f = fieldIn(root, n); if (f) quiet(() => setField(f, String(v))); };
+    const dxNum = (root, n) => parseInt(fieldIn(root, n)?.value, 10) || 0;
+    const dxSkills = async (root, text, exact) => {
+        const got = [...String(text).matchAll(/〈([^〉:]+)(?::\s*([^〉]*))?〉\s*(\d+)?/g)].map(m => [m[1].trim(), (m[2] || "").trim(), +(m[3] || 1)]);
+        if (exact) Object.entries(DX_SKILL).forEach(([k, f]) => dxSet(root, f, got.find(g => g[0] === k)?.[2] || 0));
+        for (const [k, sub, lv] of got) {
+            if (DX_SKILL[k]) { if (!exact && dxNum(root, DX_SKILL[k]) < lv) dxSet(root, DX_SKILL[k], lv); continue; }
+            const i = DX_REP[k], f = `spec0${i}_repeat`;
+            if (!i) continue;
+            const row = [...root.querySelectorAll(`.repcontainer[data-groupname="repeating_skill0${i}"] > .repitem`)].find(r => norm(fieldIn(r, f + "_txt")?.value) === norm(sub)) || await addRep(root, "repeating_skill0" + i);
+            if (!row) return false;
+            dxSet(row, f + "_txt", sub);
+            if (exact || dxNum(row, f) < lv) dxSet(row, f, lv);
+        }
+        return true;
+    };
+    const dxWorks = async (root, d) => {
+        const ok = await dxSkills(root, d.skills);
+        aioToast(ok ? `워크스 「${d.name}」의 기능을 넣었어요 — 능력치 ${d.group} 보너스는 직접 더해 주세요` : "기능 줄을 더하지 못했어요 — 나머지는 직접 적어 주세요", { kind: ok ? "ok" : "err", id: "af-dx" });
+    };
+    // 기본 침식치 = 각성 + 충동 (둘 다 데이터에 있을 때)
+    const dxInf = root => {
+        const of = (sys, n) => { const v = norm(fieldIn(root, n)?.value); return parseInt((getList(sys) || []).find(r => v && norm(r.name) === v)?.inf, 10) || 0; }, a = of("doublecross_awaken", "awaken"), b = of("doublecross_urge", "compulsion");
+        if (a && b) dxSet(root, "base_reduction", a + b);
+    };
+    // 에너미: 이름 칸에서 고르면 시트 통째로. HP · 행동치는 시트가 능력치로 셈하므로(육체×2+정신+20 · 감각×2+정신) 책 값과의 차이를 보정 칸에
+    const dxEnemy = async (inp, root, rec) => {
+        const r = rec.raw;
+        if (!await aioAsk({ title: "에너미 불러오기", msg: `「${rec.name}」 (${rec.src}) 데이터로 이 시트를 채울까요?`, warn: "능력치 · 기능 · HP · 행동치 · 침식치는 바뀌고, 이펙트는 줄을 더하고, 장비 · 콤보 · 해설은 메모 끝에 적어요.", ok: "채우기" })) return;
+        const st = aioToast(`「${rec.name}」 불러오는 중…`, { kind: "busy", id: "af-dx" }), fail = () => aioToast("시트에 줄을 더하지 못해 중간에 멈췄어요 — 나머지는 직접 적어 주세요", { kind: "err", id: "af-dx" });
+        const set = (n, v) => dxSet(root, n, v), ab = ["【육체】", "【감각】", "【정신】", "【사회】"].map(k => parseInt(r[k], 10) || 0);
+        quiet(() => setField(inp, rec.name));
+        String(r.신드롬 || "").split("/").concat("", "").slice(0, 3).forEach((x, i) => { const f = fieldIn(root, `syndrome_0${i + 1}`), n = x.trim(); if (f) quiet(() => { if (n && n !== "-") setField(f, n); else if (f.value !== "0") { f.value = "0"; f.dispatchEvent(new (f.ownerDocument.defaultView || window).Event("change", { bubbles: true })); } }); });
+        ab.forEach((v, i) => { set(`spec0${i + 1}_base`, v); set(`spec0${i + 1}_modify`, 0); });
+        const hp = parseInt(r.HP, 10), act = parseInt(r.행동치, 10), inf = parseInt(r.침식률, 10);
+        if (hp) { set("hp_mod", hp - (ab[0] * 2 + ab[2] + 20)); set("hp", hp); }
+        if (!Number.isNaN(act)) set("move_modify", act - (ab[1] * 2 + ab[2]));
+        if (inf) set("base_reduction", inf);
+        if (!await dxSkills(root, ["【육체】", "【감각】", "【정신】", "【사회】"].map(k => r[k]).join(" "), true)) return fail();
+        // 이펙트 "《올 레인지》 2, …" → 줄마다 데이터 + 레벨 ('컨센트레이트: 신드롬' 은 앞 이름으로 찾는다 · 데이터에 없으면 이름 · 레벨만)
+        const B = "effect_repeeat_", map = FIELDS.doublecross_effect, list = getList("doublecross_effect") || [], rows = () => [...root.querySelectorAll('.repcontainer[data-groupname="repeating_effect"] > .repitem')], miss = [];
+        for (const [, n, lv] of String(r.이펙트 || "").matchAll(/《([^》]+)》\s*(\d+)?/g)) {
+            const e = list.find(x => norm(x.name) === norm(n)) || list.find(x => norm(x.name) === norm(n.split(":")[0]));
+            const has = v => rows().find(x => norm(fieldIn(x, B + "tit")?.value) === v), row = has(norm(n)) || has("") || await addRep(root, "repeating_effect");
+            if (!row) return fail();
+            if (!e) miss.push(n);
+            Object.entries(map).forEach(([k, f]) => dxSet(row, B + f, k === "name" ? n : e?.[k] ?? ""));
+            dxSet(row, B + "lv", lv || 1);
+        }
+        const memo = fieldIn(root, "memo"), note = [`[${rec.name}] ${rec.src} · ${r.종별}`, `장갑치 ${r.장갑치} · 침식률 ${r.침식률}`, ...["장비", "콤보", "해설"].map(k => r[k] && r[k] !== "-" && `〔${k}〕 ${r[k]}`)].filter(Boolean).join("\n");
+        if (memo && !memo.value.includes(note)) set("memo", [memo.value.trim(), note].filter(Boolean).join("\n\n"));
+        st?.close?.();
+        aioToast(`「${rec.name}」을 불러왔어요` + (miss.length ? ` — 데이터에 없는 이펙트는 이름만 넣었어요: ${miss.join(", ")}` : ""), { kind: "ok", id: "af-dx" });
+    };
+
     const apply = rec => {
+        if (rec?._dx) { const inp = input; close(); if (inp) dxEnemy(inp, rec._dx, rec); return; }
         if (rec?._add) { const root = rec._add; close(); ftAddActs(root, [rec]); return; }
         if (rec?._npc) {            // 이름 칸에 이름을 넣고 시트 전체는 보관소에서 (homeExport.npcFill)
             const inp = input;
@@ -19011,7 +19128,7 @@ const autofill = (() => {
         if (c.sys === "bloodmoon_follower" && data.upper && (parseInt(el("lv")?.value, 10) || 0) >= 6) data.special = [data.special, "상위특수능력: " + data.upper].filter(Boolean).join("\n");
         filling = true;
         for (const [key, field] of Object.entries(map)) {
-            if (data[key] == null || data[key] === "") continue;
+            if (data[key] == null || (data[key] === "" && !c.sys.startsWith("doublecross"))) continue;        // 더블크로스의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
             // 같은 name 의 표시용 <span> 이 앞에 있는 시트가 있어 입력 요소만 고른다
             const f = el(field);
             if (!f) continue;
@@ -19021,9 +19138,12 @@ const autofill = (() => {
             setField(f, v);
         }
         if (c.sys === "redblack_lineage") rbLineage(c, data);
+        if ((c.sys === "doublecross_effect" || c.sys === "doublecross_easy") && !(parseInt(el("lv")?.value, 10) > 0)) setField(el("lv"), "1");       // 새로 얻은 이펙트는 1레벨부터
         filling = false;
         close();
         if (c.sys === "futari_class") ftClass(c, data, inp);
+        if (c.sys === "doublecross_works") dxWorks(c.row, data);
+        if (c.sys === "doublecross_awaken" || c.sys === "doublecross_urge") dxInf(c.row);
     };
 
     const onInput = e => {
@@ -19034,13 +19154,16 @@ const autofill = (() => {
             const t = e.target, q = norm(t.value);
             if (!q) return close();
             if (!e.isComposing && t.getAttribute("autocomplete") !== "off") t.setAttribute("autocomplete", "off");
-            FEAT.homeExport.npcList().then(list => {
+            const mine = c.dx ? search("doublecross_enemy", q).map(r => ({ ...r, enemy: 1, kind: r.raw.종별, group: r.raw.신드롬, _dx: c.dx })) : [];
+            const show = list => {
                 if (norm(t.value) !== q || t.ownerDocument.activeElement !== t) return;
-                const found = npcFind(list, q);
+                const found = [...npcFind(list, q), ...mine].slice(0, MAX);
                 if (!found.length) return close();
                 input = t; items = found; sel = 0; curSys = "npc";
                 render();
-            }).catch(() => { /* 알림은 npcList 가 */ });
+            };
+            if (c.npc) FEAT.homeExport.npcList().then(show).catch(() => show([]));        // 알림은 npcList 가
+            else show([]);
             return;
         }
         const cls = c.sys === "futari_background" && norm(fieldIn(c.row, "cls")?.value);
@@ -19111,7 +19234,7 @@ const autofill = (() => {
     document.addEventListener("focusin", e => { if (e.target.tagName === "IFRAME") hookFrame(e.target); });
 
     const setEnabled = on => { if (!on) close(); };
-    return { close, inject, getUrl, setUrl, setFile, clearData, fileName, statusText, setEnabled, ctx, FIELDS, watch: "iframe" };
+    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe" };
 })();
 
 addCss(`
@@ -19141,26 +19264,28 @@ addBundle({ place: "main", order: 5, group: "prep", label: "기본시트 데이�
         rdInp.placeholder = "데이터 주소 붙여넣기";
         rdInp.setAttribute("aria-label", "자동완성 데이터 주소");
         rdInp.value = autofill.getUrl();
-        rdInp.addEventListener("change", () => { if (rdInp.value.trim()) rdInp.value = autofill.setUrl(rdInp.value); else autofill.clearData(); });
-        // 홈페이지가 없으면 데이터 파일을 골라 브라우저에 넣어 둔다 (주소 칸은 비운다)
+        rdInp.addEventListener("change", () => { rdInp.value = autofill.setUrl(rdInp.value); });
+        // 데이터 파일을 골라 브라우저에 넣어 둔다 (여러 개 · 주소와 같이 쓴다)
         const fileBtn = document.createElement("button");
         fileBtn.type = "button";
         fileBtn.className = "cs-rd-file aio-btn sm";
         fileBtn.textContent = "파일";
-        fileBtn.title = "데이터 파일(.js · .json)을 골라 이 브라우저에 넣어 두기";
+        fileBtn.title = "데이터 파일(.js · .json)을 골라 이 브라우저에 넣어 두기 — 주소의 데이터와 같이 써요";
         const fileInp = Object.assign(document.createElement("input"), { type: "file", accept: ".js,.json,text/javascript,application/json" });
         fileInp.style.cssText = "display:none !important";
         fileBtn.addEventListener("click", () => fileInp.click());
         fileInp.addEventListener("change", async () => {
             const f = fileInp.files[0];
             fileInp.value = "";
-            if (f && await autofill.setFile(f)) rdInp.value = "";
+            if (f) await autofill.setFile(f);
         });
-        const showFile = () => { const n = autofill.fileName(); rdInp.placeholder = n ? `파일: ${n}` : "데이터 주소 붙여넣기"; };
+        const list = aioEl("div", { class: "cs-rd-list" });
+        const showFile = () => list.replaceChildren(...autofill.fileList().map(([n, c]) => aioEl("div", { class: "cs-row cs-rd" }, aioEl("small", { title: n }, `📄 ${n} · ${c}개`),
+            aioEl("button", { type: "button", class: "aio-ib", title: "이 파일 빼기", "aria-label": `${n} 빼기`, onclick: () => autofill.dropFile(n) }, "✕"))));
         showFile();
         document.addEventListener("r20-ruledata", showFile);
         rdRow.append(rdInp, fileBtn, fileInp);
-        return [rdRow];
+        return [rdRow, list];
     } });
 
 // ───────── 시트 어빌리티 → 토큰 연결 (GM): 시트의 어빌리티 이름 칸에 마우스를 올리면 칸 끝에 🎯 ─────────
@@ -19189,7 +19314,7 @@ const abTok = (() => {
     const hide = () => { chip?.remove(); chip = null; };
     const over = e => {
         if (!btnVisible.abtok || !isGM() || pop) return;
-        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc", "futari_class", "futari_background", "redblack_lineage"].includes(x0?.sys) ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
+        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc", "futari_class", "futari_background", "redblack_lineage"].includes(x0?.sys) || x0?.sys?.startsWith("doublecross") ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
         if (!x) { if (chip && !hideT) hideT = setTimeout(() => { hideT = 0; hide(); }, 350); return; }
         clearTimeout(hideT); hideT = 0;
         const c = charOf(inp), nm = String(inp.value || "").trim();
