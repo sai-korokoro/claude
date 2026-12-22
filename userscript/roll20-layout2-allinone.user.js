@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.152.5
+// @version      1.153.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.152.5";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.153.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -19139,22 +19139,40 @@ const abTok = (() => {
         // 막대 최대값: 최대값이 있어야 Roll20 이 막대를 그린다 (없으면 고를 때 숫자만). 시트에 최대값이 없으면 여기서 적은 값을 넣는다
         let show = aioPref.on("r20_abt_show"), max = aioPref.get("r20_abt_max") ?? "10";
         let bar = aioPref.get("r20_abt_bar") === "none" ? "" : bars[0] || "", pl = aioPref.on("r20_abt_pl"), act = aioPref.on("r20_abt_act");
-        const ORD = { on: 0, same: 1, "": 2, other: 3 };
         // 겹친 순서: 페이지의 zorder 에서 뒤에 있을수록 위 (가장 나중에 올린 것)
         const zs = String(pg.get("zorder") || "").split(","), zAt = g => { const i = zs.indexOf(g.id); return i < 0 ? zs.length + toks().indexOf(g) : i; };
-        const picked = new Map();       // 토큰 → 체크 (처음: 이미 연결된 것 · 이름이 같은 것)
         pop = document.createElement("div");
         pop.id = "r20-abt"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", `${x.nm} 을 토큰에 연결`);
         aioPreviewFallback(pop);      // 안 열린 미리보기는 다음 크기 · 주소로
         const state = g => g.get("represents") === x.c.id && g.get("name") === x.nm ? "on" : g.get("represents") && g.get("represents") !== x.c.id ? "other" : g.get("name") === x.nm ? "same" : "";
-        // 탭: 맵의 토큰(고르기) · 복사해서 새로 · 덱에서 꺼내기 · 그림 파일 — 새로 만든 토큰은 바로 연결한다
-        const TABS = [["map", "맵의 토큰"], ["copy", "복사해서 새로"], ["deck", "덱에서 꺼내기"], ["file", "그림 파일"]];
+        // 탭: 맵의 토큰(그 토큰에 바로 · 복사해서) · 덱에서 꺼내기 · 그림 파일 — 새로 만든 토큰은 바로 연결한다
+        const TABS = [["map", "맵의 토큰"], ["deck", "덱에서 꺼내기"], ["file", "그림 파일"]];
         const decks = () => (window.Campaign?.decks?.models || []).filter(d => (d.cards?.models || []).some(m => m.get("avatar")));
-        const TIP = { map: "지금 페이지 토큰 층의 연결 안 된 토큰에서 고르기", copy: "맵의 토큰과 똑같은 토큰을 그 옆에 하나 더 만들어 연결 (원래 토큰은 그대로)", deck: "카드 그림으로 맵 가운데에 보통 토큰을 만들어 연결 (덱의 카드는 줄지 않아요)", file: "그림 파일 · 캐릭터 그림으로 맵 가운데에 새 토큰을 만들어 연결" };
-        // 마지막에 쓴 탭 · 복사 원본(그림 주소)을 기억 → 다음 줄은 🎯 → [복사해서 연결] 두 번이면 끝
-        let tab = TABS.some(([k]) => k === aioPref.get("r20_abt_tab")) ? aioPref.get("r20_abt_tab") : "map", q = "", src = -1, card = -1, deckId = aioPref.get("r20_abt_deck") || "", optOpen = false;
+        const TIP = { map: "지금 페이지 토큰 층의 토큰에서 고르기 — 그 토큰에 바로 연결하거나, 옆에 하나 더 복사해서 연결", deck: "카드 그림으로 맵 가운데에 보통 토큰을 만들어 연결 (덱의 카드는 줄지 않아요)", file: "그림 파일 · 캐릭터 그림으로 맵 가운데에 새 토큰을 만들어 연결" };
+        // 마지막에 쓴 탭 · 고른 그림 · 단추(바로 / 복사해서)를 기억 → 다음 줄은 🎯 → Enter 면 끝
+        let tab = TABS.some(([k]) => k === aioPref.get("r20_abt_tab")) ? aioPref.get("r20_abt_tab") : "map", q = "", card = -1, deckId = aioPref.get("r20_abt_deck") || "", optOpen = false;
+        let how = aioPref.get("r20_abt_how") === "copy" ? "copy" : "link";
         const srcKey = g => String(g?.get("imgsrc") || "").replace(/\?.*$/, "");
-        let lastSrc = aioPref.get("r20_abt_src") || "";
+        // 맵의 토큰 칸: 이 줄에 연결된 것(on) · 이름이 같은 것(same)은 하나씩, 연결 안 된 것("")은 같은 그림끼리 한 칸(맨 위 것부터 씀),
+        // 모두 다른 데 연결된 그림(other)은 복사만 → { k, st, gs(위에 있는 것부터) }
+        const keyOf = g => ["on", "same"].includes(state(g)) ? g.id : srcKey(g);
+        const cells = () => {
+            const all = toks().sort((a, b) => zAt(b) - zAt(a)), n = new Map(), m = new Map();
+            all.forEach(g => n.set(srcKey(g), (n.get(srcKey(g)) || 0) + 1));
+            const free = g => !g.get("represents");
+            all.filter(g => state(g) === "on").concat(all.filter(g => free(g) && state(g) === "same")).forEach(g => m.set(g.id, { k: g.id, st: state(g), gs: [g] }));
+            const put = (g, st) => { const k = srcKey(g), c = m.get(k); if (!c) m.set(k, { k, st, gs: [g] }); else if (c.st === st) c.gs.push(g); };
+            all.filter(g => free(g) && !state(g)).forEach(g => put(g, ""));
+            all.filter(g => !free(g) && state(g) !== "on").forEach(g => put(g, "other"));
+            const top = [...m.values()].filter(c => c.st === "on" || c.st === "same");
+            return top.concat([...m.values()].filter(c => !top.includes(c)).sort((a, b) => n.get(b.k) - n.get(a.k)));        // 많은 그림부터
+        };
+        const where = g => `${Math.floor((Number(g.get("left")) || 0) / 70) + 1}열 ${Math.floor((Number(g.get("top")) || 0) / 70) + 1}행`;
+        let list = [], sel = null, last = "";       // 칸들 · 고른 칸(k) · 마지막에 누른 칸
+        const spot = new Map();         // 같은 그림이 여러 자리에 있을 때 고른 토큰
+        const tokOf = c => c && (c.gs.includes(spot.get(c.k)) ? spot.get(c.k) : c.gs[0]);
+        const linkTo = () => list.filter(c => sel.has(c.k) && c.st !== "other").map(tokOf);
+        const copyOf = () => tokOf(list.find(c => c.k === last && sel.has(c.k)) || list.find(c => sel.has(c.k)));
         // 이 시트 전부: 같은 시트 · 같은 종류의 이름 칸 중 이름이 있는 줄 (이름이 같은 줄은 하나로) — 아직 연결 안 된 줄을 미리 체크
         let bulk = false;
         const rowsAll = (() => {
@@ -19169,33 +19187,29 @@ const abTok = (() => {
         const bpick = new Map(rowsAll.map(r => [r.nm, !linked(x.c, r.nm).length]));
         const thumb = (u, nm) => `${previewHtml(u || "")}<span>${escAttr(nm)}</span>`;
         const draw = () => {
-            const list = toks().map(g => ({ g, st: state(g) })).filter(t => t.st === "on" || !t.g.get("represents")).sort((a, b) => ORD[a.st] - ORD[b.st] || zAt(b.g) - zAt(a.g));
-            // 이름이 같은 토큰이 없으면 맨 위 토큰 하나를 미리 고른다 (쌓아 둔 토큰 더미에서 맨 위 것부터 쓰게)
-            const first = !list.some(t => picked.has(t.g)) && !list.some(t => t.st) && list[0];
-            list.forEach(t => { if (!picked.has(t.g)) picked.set(t.g, t.st === "on" || t.st === "same" || t === first); });
-            // 복사 원본: 같은 그림은 한 칸으로 (수백 장 복사해 둔 것도 종류별로 하나씩 · 많은 것부터)
-            const kinds = new Map();
-            toks().forEach(g => { const k = String(g.get("imgsrc") || "").replace(/\?.*$/, ""), v = kinds.get(k) || { g, n: 0 }; v.n++; if (zAt(g) > zAt(v.g)) v.g = g; kinds.set(k, v); });       // 원본은 그 종류의 맨 위 것
-            const n = list.filter(t => picked.get(t.g)).length, all = [...kinds.values()].sort((a, b) => b.n - a.n), ds = decks(), dk = ds.find(d => d.id === deckId) || ds[0], cards = (dk?.cards?.models || []).filter(m => m.get("avatar"));
-            if (src < 0 && lastSrc) src = all.findIndex(k => srcKey(k.g) === lastSrc);
+            const ds = decks(), dk = ds.find(d => d.id === deckId) || ds[0], cards = (dk?.cards?.models || []).filter(m => m.get("avatar")), top0 = pop.querySelector(".grid")?.scrollTop || 0;
+            list = cells();
+            // 처음 고르는 칸: 이 줄에 연결된 것 → 이름이 같은 것 → 지난번에 쓴 그림 → 맨 위 토큰 (쌓아 둔 더미에서 맨 위 것부터 쓰게)
+            sel = new Set([...(sel || [])].filter(k => list.some(c => c.k === k)));
+            if (!sel.size && list.length) {
+                const st = s2 => list.filter(c => c.st === s2), t = toks().filter(g => !g.get("represents")).sort((a, b) => zAt(b) - zAt(a))[0], mem = list.find(c => c.k === aioPref.get("r20_abt_src"));
+                [st("on"), st("same"), mem ? [mem] : [], t ? list.filter(c => c.k === keyOf(t)) : [], list.slice(0, 1)].find(x2 => x2.length).forEach(c => sel.add(c.k));
+            }
             let body = "", go = "";
-            const tiles = () => all.length ? `<div class="grid">${all.map((k, i) => `<button type="button" class="tile cp aio-card${i === src ? " sel" : ""}" data-i="${i}" aria-pressed="${i === src}">${thumb(k.g.get("imgsrc"), k.n > 1 ? `${k.n}개` : k.g.get("name") || "이름 없음")}</button>`).join("")}</div>` : `<p>이 페이지 토큰 층에 토큰이 없어요.</p>`;
+            const tiles = () => list.length ? (list.length > 15 ? `<input type="search" class="q aio-in sm" placeholder="토큰 찾기 — 이름" aria-label="토큰 찾기" value="${escAttr(q)}">` : "")
+                + `<div class="grid">${list.map((c, i) => { const g = tokOf(c), nm = g.get("name") || "이름 없음";
+                    return `<div class="tw"><button type="button" class="tile cp aio-card" data-i="${i}" title="${escAttr(`${nm} · ${where(g)}`)}${c.st === "other" ? " · 모두 다른 데 연결돼 있어 복사만 할 수 있어요" : c.gs.length > 1 ? ` · 연결 안 된 것 ${c.gs.length}개` : ""}">${previewHtml(g.get("imgsrc") || "")}<span class="${c.st}">${{ on: "연결됨", same: "이름 같음", other: "복사만" }[c.st] || (c.gs.length > 1 ? `${c.gs.length}개` : escAttr(nm))}</span></button>`
+                        + (bulk ? "" : `<button type="button" class="im aio-ib ov" data-i="${i}" title="이 토큰의 그림 바꾸기 (파일 고르기)" aria-label="${escAttr(nm)} 그림 바꾸기">🖼</button>`
+                        + (c.st === "on" ? `<button type="button" class="un aio-ib ov" data-i="${i}" title="이 토큰의 연결 풀기" aria-label="${escAttr(nm)} 연결 풀기">✕</button>` : "")) + `</div>`; }).join("")}</div>`
+                : `<p>이 페이지 토큰 층에 토큰이 없어요${bulk ? "" : " — 위 탭에서 새로 만들 수 있어요"}.</p>`;
             if (bulk) {
                 const k = rowsAll.filter(r => bpick.get(r.nm)).length;
                 body = `<p>연결할 줄 — 아직 연결 안 된 줄을 미리 골랐어요</p><div class="bl">${rowsAll.map((r, i) => { const ln = linked(x.c, r.nm).length; return `<label class="aio-chip lg${bpick.get(r.nm) ? " on" : ""}"><input type="checkbox" data-b="${i}"${bpick.get(r.nm) ? " checked" : ""}>${escAttr(r.nm)}${ln ? `<small class="on">연결됨</small>` : ""}</label>`; }).join("")}</div>`
                     + `<p>복사할 토큰 — 원본 오른쪽으로 나란히 (6개마다 줄 바꿈)</p>` + tiles();
-                go = `<button type="button" class="aio-btn pri mk" data-mk="bulk"${src < 0 || !k ? " disabled" : ""}>${k}개 복사해서 연결</button>`;
+                go = `<button type="button" class="aio-btn pri mk" data-mk="bulk"${!list.length || !k ? " disabled" : ""}>${k}개 복사해서 연결</button>`;
             } else if (tab === "map") {
-                body = (list.length > 5 ? `<input type="search" class="q aio-in sm" placeholder="토큰 찾기 — 이름" aria-label="토큰 찾기" value="${escAttr(q)}">` : "")
-                    + `<div class="list">` + (list.length ? list.map((t, i) => `<label class="row"><input type="checkbox" data-i="${i}"${picked.get(t.g) ? " checked" : ""}>`
-                    + `${previewHtml(t.g.get("imgsrc") || "", "aio-th")}<span>${escAttr(t.g.get("name") || "이름 없는 토큰")}<i>${Math.floor((Number(t.g.get("left")) || 0) / 70) + 1}열 ${Math.floor((Number(t.g.get("top")) || 0) / 70) + 1}행</i></span>`
-                    + `<small class="${t.st}">${{ on: "연결됨", same: "이름 같음" }[t.st] || ""}</small>`
-                    + `<button type="button" class="im aio-ib" data-i="${i}" title="이 토큰의 그림 바꾸기 (파일 고르기)" aria-label="${escAttr(t.g.get("name") || "토큰")} 그림 바꾸기">🖼</button></label>`).join("")
-                    : `<p>이 페이지의 토큰 층에 연결 안 된 토큰이 없어요 — 위 탭에서 새로 만들 수 있어요.</p>`) + `</div>`;
-                go = `<button type="button" class="aio-btn pri go">${n ? `토큰 ${n}개에 연결` : "연결 풀기"}</button>`;
-            } else if (tab === "copy") {
-                body = tiles();
-                go = `<button type="button" class="aio-btn pri mk" data-mk="copy"${src < 0 ? " disabled" : ""}>복사해서 연결</button>`;
+                body = tiles() + `<label class="opt which" hidden>어느 토큰 <select class="at aio-in sm"></select></label>`;
+                go = `<button type="button" class="aio-btn go"></button><button type="button" class="aio-btn mk" data-mk="copy" title="고른 토큰과 똑같은 토큰을 그 옆에 하나 더 만들어 연결 (원래 토큰은 그대로)">복사해서 연결</button>`;
             } else if (tab === "deck") {
                 body = ds.length ? `<label class="opt">덱 <select class="deck aio-in sm">${ds.map(d => `<option value="${escAttr(d.id)}"${d === dk ? " selected" : ""}>${escAttr(d.get("name") || "이름 없는 덱")}</option>`).join("")}</select></label>`
                     + `<div class="grid">${cards.map((m, i) => `<button type="button" class="tile cd aio-card${i === card ? " sel" : ""}" data-i="${i}" aria-pressed="${i === card}">${thumb(m.get("avatar"), m.get("name") || "이름 없음")}</button>`).join("")}</div>`
@@ -19215,11 +19229,28 @@ const abTok = (() => {
                 + `<label class="opt"><input type="checkbox" class="show"${show ? " checked" : ""}> 이름표 · 막대 숫자를 늘 보이게</label>`
                 + `<label class="opt" title="누르면 효과를 채팅에 올리는 토큰 액션 — 이 캐릭터의 토큰 전부에 보여요"><input type="checkbox" class="act"${act ? " checked" : ""}> 토큰 액션 '${escAttr(ACT + x.nm)}' 만들기</label></div>`
                 + `<div class="ft"><button type="button" class="aio-btn gear" aria-expanded="${optOpen}" aria-label="연결 옵션" title="연결 옵션 — 막대 · 이름표 · 토큰 액션">⚙</button><span></span><button type="button" class="aio-btn no">취소</button>${go}</div>`;
-            pop._list = list; pop._all = all; pop._cards = cards;
-            filter();
+            pop._cards = cards;
+            filter(); paint(); if (pop.isConnected) fit();
+            const grid = pop.querySelector(".grid");
+            if (grid) grid.scrollTop = top0;
+        };
+        // 고른 칸 표시 · 아래 단추 (칸을 누를 때는 다시 그리지 않고 이것만)
+        const paint = () => {
+            pop.querySelectorAll(".tile.cp").forEach(b => { const on = sel.has(list[+b.dataset.i].k); b.classList.toggle("sel", on); b.setAttribute("aria-pressed", String(on)); });
+            const L = pop.querySelector(".go"), M = pop.querySelector('[data-mk="copy"]'), W = pop.querySelector(".which");
+            if (!L) return;          // 덱 · 파일 탭 · 시트 전부
+            const n = linkTo().length;
+            L.textContent = `토큰 ${n}개에 연결`; L.disabled = !n; M.disabled = !copyOf();
+            L.title = n ? "고른 토큰에 바로 연결 — 여러 개는 Ctrl+클릭" : "이미 다른 데 연결된 토큰이에요 — 복사해서 연결해 주세요";
+            [[L, "link"], [M, "copy"]].forEach(([b, k]) => b.classList.toggle("pri", k === (n ? how : "copy")));        // 지난번에 쓴 단추를 분홍 · Enter 로
+            // 같은 그림이 여러 자리에 있으면 어느 토큰인지 (겹쳐 쌓은 것은 맨 위 것 하나로)
+            const c = sel.size === 1 && list.find(v => sel.has(v.k)), spots = new Map();
+            if (c && c.st === "") c.gs.forEach(g => { const w = where(g), v = spots.get(w); v ? v.n++ : spots.set(w, { g, n: 1 }); });
+            W.hidden = spots.size < 2;
+            if (!W.hidden) W.lastElementChild.replaceChildren(...[...spots].map(([w, v]) => { const o = new Option(w + (v.n > 1 ? ` — ${v.n}개 겹침` : ""), c.gs.indexOf(v.g)); o.selected = v.g === tokOf(c); return o; }));
             if (pop.isConnected) fit();
         };
-        const filter = () => { const k = q.replace(/\s+/g, "").toLowerCase(); pop.querySelectorAll(".row").forEach((r, i) => { r.hidden = !!k && !String(pop._list[i].g.get("name") || "").replace(/\s+/g, "").toLowerCase().includes(k); }); };
+        const filter = () => { const f = v => String(v || "").replace(/\s+/g, "").toLowerCase(), k = f(q); pop.querySelectorAll(".tw").forEach((t, i) => { t.hidden = !!k && !list[i].gs.some(g => f(g.get("name")).includes(k)); }); };
         // 탭을 바꾸면 높이가 달라진다 → 화면 아래로 넘치지 않게 다시 맞춘다
         const fit = () => { const r = pop.getBoundingClientRect(); if (r.bottom > innerHeight - 4) pop.style.top = zpx(Math.max(4, innerHeight - r.height - 4)); };
         // 막대에 연결할 속성 (없으면 만든다 · 시트에 최대값이 없을 때만 채운다)
@@ -19235,30 +19266,26 @@ const abTok = (() => {
             ...(a ? { bar1_value: a.get("current") ?? "", bar1_max: a.get("max") ?? "", showplayers_bar1: pl, playersedit_bar1: pl, ...(show && numOk ? { bar1_num_permission: pl ? "everyone" : "editors" } : {}) } : {}),
             ...(show ? { showname: true, showplayers_name: true } : {}) });
         const numOk = g => typeof g?.get("bar1_num_permission") === "string";
-        const done = (on, offN, back, made) => {
+        // on: 연결한 수 · back: 되돌릴 토큰 값 · made: 새로 만든 토큰 — on 이 0 이면 푼 것 (남은 연결이 없으면 토큰 액션도 지움)
+        const done = (on, back, made) => {
             const hadAct = !!x.c.abilities?.models?.some(m => m.get("name") === ACT + x.nm);
-            try { setAct(x, act && on > 0); } catch (e) { aioErr("어빌리티 토큰 액션", e); }
+            try { if (on) setAct(x, act); else if (!linked(x.c, x.nm).length) setAct(x, false); } catch (e) { aioErr("어빌리티 토큰 액션", e); }
             close();
-            aioToast(made ? `'${x.nm}' — 새 토큰을 만들어 연결했어요` : on ? `'${x.nm}' — 토큰 ${on}개에 연결했어요` + (offN ? ` · ${offN}개는 풀었어요` : "") : offN ? `'${x.nm}' — 토큰 ${offN}개의 연결을 풀었어요` : "바꾼 것이 없어요",
-                { kind: "ok", id: "abt", undo: back.length || made ? () => {
+            aioToast(made ? `'${x.nm}' — 새 토큰을 만들어 연결했어요` : on ? `'${x.nm}' — 토큰 ${on}개에 연결했어요` : `'${x.nm}' — 토큰의 연결을 풀었어요`,
+                { kind: "ok", id: "abt", undo: () => {
                     back.forEach(([g, o]) => g.save(o));
                     if (made) { try { made.destroy(); } catch (e) { /* 새 토큰은 그대로 둠 */ } }
-                    if (!hadAct) { try { setAct(x, false); } catch (e) { /* 액션은 그대로 둠 */ } }
+                    try { setAct(x, hadAct); } catch (e) { /* 액션은 그대로 둠 */ }
                     setTimeout(() => aioToast(made ? "새 토큰을 지웠어요" : "토큰 연결을 되돌렸어요", { kind: "ok", id: "abt" }), 0);
-                } : undefined });
+                } });
         };
+        const keepOf = g => [g, Object.fromEntries(KEYS.map(k => [k, g.get(k) ?? ""]))];
         const apply = () => {
-            const a = barAttr(), back = [];
-            let on = 0, offN = 0;
-            pop._list.forEach(t => {
-                const want = !!picked.get(t.g) && t.st !== "other", was = t.st === "on";
-                if (!want && !was) return;
-                back.push([t.g, Object.fromEntries(KEYS.map(k => [k, t.g.get(k) ?? ""]))]);
-                if (want) { on++; t.g.save(linkAttrs(a, numOk(t.g))); }
-                else { offN++; t.g.save({ represents: "", bar1_link: "" }); }
-            });
-            done(on, offN, back, null);
+            const a = barAttr(), gs = linkTo(), back = gs.map(keepOf);
+            gs.forEach(g => g.save(linkAttrs(a, numOk(g))));
+            if (gs.length) done(gs.length, back);
         };
+        const unlink = g => { const back = [keepOf(g)]; g.save({ represents: "", bar1_link: "" }); done(0, back); };
         // 새 토큰 만들기: 연결 값(대표 캐릭터 · 이름 · 막대 · 이름표)을 만들 때 한 번에 넣는다. 그림은 가로세로 비율대로 한 칸 안에, 맵 가운데에
         const dims = url => new Promise(ok => {
             const im = new Image();
@@ -19273,7 +19300,7 @@ const abTok = (() => {
         };
         const makers = {
             copy: async link => {
-                const g = pop._all[src]?.g, a = { ...(g?.attributes || {}) };
+                const g = copyOf(), a = { ...(g?.attributes || {}) };
                 if (!g) return null;
                 ["id", "_id", "_type", "_pageid", "lastmove", "bar2_link", "bar3_link"].forEach(k => delete a[k]);
                 return pg.thegraphics.create({ ...a, page_id: pg.id, left: (Number(a.left) || 0) + (Number(a.width) || 70), ...link(numOk(g)) });
@@ -19294,14 +19321,14 @@ const abTok = (() => {
                 return g;
             }
         };
-        const make = async how => {
-            if (how === "bulk") return makeBulk();
-            const a = barAttr(), g = await makers[how](ok => linkAttrs(a, ok));
-            if (g && pop) done(1, 0, [], g);
+        const make = async by => {
+            if (by === "bulk") return makeBulk();
+            const a = barAttr(), g = await makers[by](ok => linkAttrs(a, ok));
+            if (g && pop) done(1, [], g);
         };
         // 시트 전부: 고른 원본을 줄마다 하나씩 복사해 원본 오른쪽으로 나란히 (6개마다 다음 줄) · 되돌리기 = 새 토큰 모두 지우기
         const makeBulk = async () => {
-            const g = pop._all[src]?.g, rows = rowsAll.filter(r => bpick.get(r.nm));
+            const g = copyOf(), rows = rowsAll.filter(r => bpick.get(r.nm));
             if (!g || !rows.length) return;
             const base = { ...(g.attributes || {}) };
             ["id", "_id", "_type", "_pageid", "lastmove", "bar2_link", "bar3_link"].forEach(k => delete base[k]);
@@ -19330,34 +19357,40 @@ const abTok = (() => {
             g.save({ imgsrc: src });
             try { t.destroy(); } catch (e) { /* 올리느라 생긴 그림은 그대로 둠 */ }
             aioToast("토큰 그림을 바꿨어요", { kind: "ok", id: "abt", undo: () => g.save({ imgsrc: was }) });
-            if (pop) draw();
+            if (pop) { sel = new Set([keyOf(g)]); draw(); }
         };
         pop.addEventListener("click", e => {
             const b = e.target.closest("button");
             if (!b) return;
             e.preventDefault();
             if (b.classList.contains("x") || b.classList.contains("no")) return close();
+            if (b.classList.contains("go") || b.dataset.mk === "copy") { how = b.dataset.mk || "link"; aioPref.set("r20_abt_how", how); }
             if (b.classList.contains("go")) return apply();
             if (b.classList.contains("gear")) { optOpen = !optOpen; return draw(); }
-            if (b.dataset.bulk) { bulk = b.dataset.bulk === "1"; return draw(); }
+            if (b.dataset.bulk) { bulk = b.dataset.bulk === "1"; if (bulk) sel = new Set(list.filter(c => tokOf(c) === copyOf()).map(c => c.k)); return draw(); }
             if (b.dataset.tab) { tab = b.dataset.tab; aioPref.set("r20_abt_tab", tab); return draw(); }
-            if (b.classList.contains("cp")) { src = +b.dataset.i; lastSrc = srcKey(pop._all[src]?.g); aioPref.set("r20_abt_src", lastSrc); return draw(); }
+            // 칸: 누르면 그것만 · Ctrl · Shift 면 더하고 빼기 (복사는 마지막에 누른 것)
+            if (b.classList.contains("cp")) {
+                const c = list[+b.dataset.i], more = !bulk && (e.ctrlKey || e.metaKey || e.shiftKey);
+                if (!more) sel = new Set([c.k]); else if (!sel.has(c.k)) sel.add(c.k); else if (sel.size > 1) sel.delete(c.k);
+                last = c.k; aioPref.set("r20_abt_src", srcKey(tokOf(c)));
+                return paint();
+            }
+            if (b.classList.contains("un")) return unlink(list[+b.dataset.i].gs[0]);
             if (b.classList.contains("cd")) { card = +b.dataset.i; return draw(); }
             if (b.dataset.mk) return make(b.dataset.mk).catch(err => aioErr("어빌리티 토큰 만들기", err));
-            if (b.classList.contains("im")) return swap(pop._list[+b.dataset.i].g).catch(err => aioErr("토큰 그림 바꾸기", err));
+            if (b.classList.contains("im")) return swap(tokOf(list[+b.dataset.i])).catch(err => aioErr("토큰 그림 바꾸기", err));
         });
         pop.addEventListener("change", e => {
             const t = e.target;
             if (t.classList.contains("deck")) { deckId = t.value; card = -1; aioPref.set("r20_abt_deck", deckId); return draw(); }
             if (t.dataset.b) { bpick.set(rowsAll[+t.dataset.b].nm, t.checked); return draw(); }
-            if (t.dataset.i) picked.set(pop._list[+t.dataset.i].g, t.checked);
+            if (t.classList.contains("at")) { const c = list.find(v => sel.has(v.k)); if (c) spot.set(c.k, c.gs[+t.value]); }
             else if (t.classList.contains("bar")) { bar = t.value; aioPref.set("r20_abt_bar", bar || "none"); }
             else if (t.classList.contains("pl")) { pl = t.checked; aioPref.set("r20_abt_pl", String(pl)); }
             else if (t.classList.contains("act")) { act = t.checked; aioPref.set("r20_abt_act", String(act)); }
             else if (t.classList.contains("show")) { show = t.checked; aioPref.set("r20_abt_show", String(show)); }
             else if (t.classList.contains("max")) { max = t.value.trim(); aioPref.set("r20_abt_max", max); }
-            const k = [...pop.querySelectorAll(".row input")].filter(i => i.checked).length, go = pop.querySelector(".go");
-            if (go) go.textContent = k ? `토큰 ${k}개에 연결` : "연결 풀기";
         });
         pop.addEventListener("input", e => { if (e.target.classList.contains("q")) { q = e.target.value; filter(); } });
         pop.addEventListener("keydown", e => e.stopPropagation());       // 창 안에서 누른 글쇠가 Roll20 단축키로 가지 않게
@@ -19366,7 +19399,8 @@ const abTok = (() => {
         const { width: w, height: h } = pop.getBoundingClientRect();
         pop.style.left = zpx(Math.max(4, Math.min(at.right + 6, innerWidth - w - 4)));
         pop.style.top = zpx(Math.max(4, Math.min(at.top - 20, innerHeight - h - 4)));
-        pop.querySelector(".go, .mk[data-mk=copy]:not(:disabled)")?.focus();
+        pop.querySelector(".tile.sel")?.scrollIntoView({ block: "nearest" });
+        pop.querySelector(".ft .pri:not(:disabled)")?.focus({ preventScroll: true });
     };
     document.addEventListener("pointerdown", e => { if (pop && !pop.contains(e.target)) close(); }, true);   // audit-ok: popover 로 안 바꿈 — 열린 채 진행 · 되돌리기 알림을 띄우는데 맨 위 층이 알림을 가림
     document.addEventListener("keydown", e => { if (pop && e.key === "Escape") { e.stopPropagation(); close(); } }, true);
@@ -19379,24 +19413,24 @@ addCss(`
             & .hd { display:flex; align-items:center; gap:6px; }
             & .hd b { flex:1; font-size:var(--aio-fs-lg); }
             & p { margin:0; color:var(--aio-ink-4); font-size:var(--aio-fs-sm); }
-            & .list { display:flex; flex-direction:column; flex:none; min-height:40px; max-height:236px; overflow-y:auto; border-top:1px solid var(--aio-line-4); }
             & .opts { display:flex; flex-direction:column; gap:6px; padding-top:6px; border-top:1px solid var(--aio-line-4); }
             & .gear { padding:0 8px; }
             & .gear[aria-expanded=true] { border-color:var(--aio-accent); background:var(--aio-accent-bg); }
-            & .grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; flex:none; max-height:236px; overflow-y:auto; }
-            & .tile { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; padding:3px; }
+            & .grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; flex:0 1 auto; min-height:100px; max-height:320px; overflow-y:auto; }
+            & .tw { position:relative; min-width:0; }
+            & .tw[hidden] { display:none; }
+            & .tile { display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; min-width:0; padding:3px; }
             & .tile :is(img, video) { width:100%; aspect-ratio:1; object-fit:contain; }
             & .tile span { max-width:100%; overflow:hidden; color:var(--aio-ink-3); font-size:var(--aio-fs-xs); white-space:nowrap; text-overflow:ellipsis; }
-            & .row::before, & .row::after { content:none; }       /* Roll20(Bootstrap) .row 의 가짜 칸을 없앤다 — 줄 배치가 밀리지 않게 */
-            & .row i { margin-left:6px; color:var(--aio-ink-5); font-size:var(--aio-fs-sm); font-style:normal; }
-            & .row { display:grid; grid-template-columns:16px 32px minmax(0, 1fr) auto 22px; gap:8px; align-items:center; flex:none; margin:0; padding:3px 2px; border-bottom:1px solid var(--aio-line-4); font-weight:400; cursor:pointer; }
-            & .row.off { opacity:.6; cursor:default; }
-            & .row input, & .opt input { margin:0; }
-            & .row span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+            & .tile span:is(.on, .same) { color:var(--aio-ok); font-weight:700; }
+            /* 그림 모서리 단추: 🖼 그림 바꾸기(올리면 보임) · ✕ 연결 풀기(연결된 토큰에 늘) */
+            & .tw > .ov { position:absolute; top:3px; right:3px; }
+            & .tw > .un { right:auto; left:3px; }
+            & .tw:not(:hover, :focus-within) > .im { opacity:0; }
+            & .opt input { margin:0; }
             & small { color:var(--aio-ink-4); font-size:var(--aio-fs-sm); }
-            & small.on, & small.same { color:var(--aio-ok); font-weight:700; }
-            & .im { font-size:var(--aio-fs-md); }
-            & .im:hover { background:var(--aio-bg-3); }
+            & small.on { color:var(--aio-ok); font-weight:700; }
+            & .which[hidden] { display:none; }
             & .opt { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0; font-weight:400; }
             & select { flex:1; min-width:0; }
             & .max { width:56px; }

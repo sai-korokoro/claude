@@ -40,17 +40,17 @@ const SHOT = process.env.SHOT;
   console.log('고르기:', await p.$eval('#r20-abt .aio-seg', s => [...s.children].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '✓' : '')).join(' / ')));
   await p.click('#r20-abt [data-bulk="1"]'); await p.waitForTimeout(100);
   console.log('시트 전부:', await p.$eval('#r20-abt .hd b', e => e.textContent), '| 탭 숨김:', !(await p.$('#r20-abt .tabs')), '| 줄:', await p.$$eval('#r20-abt .bl label', ls => ls.map(l => (l.querySelector('input').checked ? '☑' : '☐') + l.textContent).join(' ')), '| 단추:', await p.$eval('#r20-abt [data-mk="bulk"]', b => b.textContent + (b.disabled ? ' (꺼짐)' : '')));
-  await p.click('#r20-abt .tile.cp >> nth=1'); await p.waitForTimeout(80);
+  await p.click('#r20-abt .tile.cp >> nth=0'); await p.waitForTimeout(80);
   const src = await p.evaluate(() => { const g = __pg.thegraphics.models.find(x => x.get('imgsrc').includes('fire')); return g.get('left') + ',' + g.get('top'); });
   console.log('원본(화염 그림) 자리', src, '| 단추:', await p.$eval('#r20-abt [data-mk="bulk"]', b => b.textContent + (b.disabled ? ' (꺼짐)' : '')));
   await p.click('#r20-abt [data-mk="bulk"]'); await p.waitForTimeout(300);
-  console.log('만든 뒤 연결된 토큰:', await toks());
+  const made = await toks(); console.log(/^긴급소환@245,105·막대 \| 화염@315,105·막대 \| 치유@385,105·막대$/.test(made) ? '✓' : '✗', '만든 뒤 연결된 토큰:', made);
   console.log('토큰 액션:', await p.evaluate(() => __c1.abilities.models.map(a => a.get('name')).join(', ')) || '(없음)');
   await p.click('#aio-toasts button:has-text("되돌리기")'); await p.waitForTimeout(200);
   console.log('되돌리기 →', await toks() || '(새 토큰 없음)', '| 토큰 액션:', await p.evaluate(() => __c1.abilities.models.map(a => a.get('name')).join(', ')) || '(없음)');
-  // 하나씩: 마지막 탭 · 원본 기억 → 🎯 → [복사해서 연결]
+  // 하나씩: 고른 그림 · 단추 기억 → 🎯 → [복사해서 연결]
   await hover('[name="attr_Magic_01_Name"]'); await p.click('#r20-abt-chip'); await p.waitForSelector('#r20-abt');
-  await p.click('#r20-abt [data-tab="copy"]'); await p.click('#r20-abt .tile.cp >> nth=1'); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  await p.click('#r20-abt .tile.cp >> nth=2'); await p.evaluate(() => localStorage.setItem('r20_abt_how', 'copy')); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
   await hover('.repitem [name="attr_Magic_Name"]'); await p.click('#r20-abt-chip'); await p.waitForSelector('#r20-abt');
   console.log('다시 열면 → 탭:', await p.$eval('#r20-abt .tabs [aria-selected="true"]', b => b.textContent), '| 원본 고름:', await p.$eval('#r20-abt .tile.cp.sel span', s => s.textContent).catch(() => '(없음)'), '| 초점:', await p.evaluate(() => document.activeElement?.textContent));
   await p.keyboard.press('Enter'); await p.waitForTimeout(300);
