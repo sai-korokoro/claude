@@ -51,7 +51,7 @@
   --red:#c0392b;--blue:#2f6fb3;--green:#2f8a4b;--white:#f4f4f4;--black:#222222;
   --serif:'Nanum Myeongjo','Noto Serif KR',serif;--sans:'Noto Sans KR','Malgun Gothic',sans-serif}
 .sheet-darkmode .amadeus{--paper:#1b1b1b;--ink:#e8e8e8;--sub:#a0a0a0;--line:#444444;--cell:#262626;--bar:#333333;--bar2:#444444;--bar-ink:#f0f0f0;--accent:#cfa962;--white:#dddddd;--black:#000000}
-.amadeus{max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding-bottom:14px;border:1px solid var(--line);box-sizing:border-box;text-align:left}
+.amadeus{min-width:680px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding-bottom:14px;border:1px solid var(--line);box-sizing:border-box;text-align:left}
 .amadeus *{box-sizing:border-box}
 
 /* Roll20 base css resets (bootstrap inputs, buttons, labels) */

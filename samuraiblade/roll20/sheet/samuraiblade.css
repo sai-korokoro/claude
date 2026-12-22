@@ -51,7 +51,7 @@
 .sbd{--paper:#ffffff;--ink:#221a26;--sub:#625a66;--line:#cfc6cc;--cell:#f4f2f5;--bar:#261825;--accent:#b01226;--soft:#f8e4e6;--navy:#503d68;--green:#2f6b3a;
   --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--head:'Song Myung','Noto Serif KR',serif}
 .sheet-darkmode .sbd{--paper:#1c181d;--ink:#ece6ee;--sub:#b3a9b6;--line:#4a4150;--cell:#2a252b;--bar:#120c12;--soft:#3a1d22;--navy:#b7a3d6;--green:#7cc58a}
-.sbd{position:relative;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
+.sbd{position:relative;min-width:640px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
 .sbd *{box-sizing:border-box}
 
 /* Roll20 base css resets (bootstrap inputs, buttons, labels) */

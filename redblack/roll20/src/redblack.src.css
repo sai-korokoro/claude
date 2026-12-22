@@ -48,7 +48,7 @@
 .rb{--paper:#ffffff;--ink:#141414;--sub:#5e5e5e;--line:#c8c8c8;--cell:#f4f4f4;--bar:#141414;--red:#b3122e;--soft:#f8e7ea;--rule:#d8d8d8;
   --chk:repeating-linear-gradient(90deg,#e4e4e4 0 7px,#f6f6f6 7px 14px);--sans:'Noto Sans KR','Malgun Gothic',sans-serif;--head:'Noto Serif KR',serif}
 .sheet-darkmode .rb{--paper:#1b1b1d;--ink:#ececec;--sub:#a8a8a8;--line:#454545;--cell:#26262a;--bar:#0b0b0c;--soft:#3a1c22;--rule:#3a3a3a;--chk:repeating-linear-gradient(90deg,#2b2b2b 0 7px,#232323 7px 14px)}
-.rb{position:relative;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:10px}
+.rb{position:relative;min-width:700px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:10px}
 .rb *{box-sizing:border-box}
 
 /* Roll20 base css resets (bootstrap inputs, buttons, labels) */

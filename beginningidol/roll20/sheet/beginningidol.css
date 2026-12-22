@@ -64,7 +64,7 @@
 .t-route[value="crown"] ~ .bi{--accent:#2a4fa8;--soft:#e2e9f8}
 .sheet-darkmode .bi{--paper:#1c1c1c;--ink:#ececec;--sub:#a5a5a5;--line:#474747;--cell:#262626;--bar:#0f0f0f;--soft:#3a2230;--navy:#9fb8e0;--green:#6cc04a}
 .sheet-darkmode .t-route[value="crown"] ~ .bi{--accent:#7f9fe8;--soft:#222c42}
-.bi{position:relative;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
+.bi{position:relative;min-width:680px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
 .bi *{box-sizing:border-box}
 /* sheet type and PC role (hidden mirrors before .bi): route unit = unit sheet, role side / center / support, mental cap 80 */
 .t-route[value="unit"] ~ .bi .pc-only,.t-route:not([value="unit"]) ~ .bi .unit-only{display:none}

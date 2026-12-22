@@ -68,7 +68,7 @@
 .t-type:not([value="sp"]) ~ .pk{--bar:#e3cc4c;--bartx:#2b1d1a;--accent:#d6b23a;--acctx:#2b1d1a;--acct:#7d5c00;--soft:#f8efc8}
 .sheet-darkmode .pk{--paper:#1c1c1e;--ink:#ececec;--sub:#a5a5a5;--line:#474747;--cell:#2a2a2a;--navy:#9fb8e0;--green:#6cc04a;--hatch:rgba(255,255,255,.12);--acct:#b78ef0;--soft:#2e2440}
 .sheet-darkmode .t-type:not([value="sp"]) ~ .pk{--acct:#e3cc4c;--soft:#3a331a}
-.pk{position:relative;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
+.pk{position:relative;min-width:720px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
 .pk *{box-sizing:border-box}
 
 /* Roll20 base css resets (bootstrap inputs, buttons, labels) */

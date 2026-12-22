@@ -63,7 +63,7 @@
 .sg{--paper:#ffffff;--ink:#141414;--sub:#5e5e5e;--line:#bdbdbd;--cell:#f0f0f0;--bar:#161616;--band:#1d1d1d;--panel:#f3f3f3;--accent:#be202e;--navy:#182c4a;--green:#247305;
   --serif:'Nanum Myeongjo','Noto Serif KR',serif;--sans:'Noto Sans KR','Malgun Gothic',sans-serif;--brush:'Nanum Brush Script','Nanum Myeongjo',serif}
 .sheet-darkmode .sg{--paper:#1b1b1b;--ink:#e8e8e8;--sub:#a0a0a0;--line:#4a4a4a;--cell:#262626;--bar:#2e2e2e;--band:#111111;--panel:#242424;--navy:#9fb8e0;--green:#6cc04a}
-.sg{position:relative;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left}
+.sg{position:relative;min-width:800px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left}
 .sg *{box-sizing:border-box}
 
 /* Roll20 base css resets (bootstrap inputs, buttons, labels) */
