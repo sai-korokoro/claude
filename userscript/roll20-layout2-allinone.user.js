@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.158.0
+// @version      1.159.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.158.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.159.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1256,7 +1256,7 @@ const aioGrip = (el, mv, done, reset) => {
     if (reset) el.addEventListener("dblclick", e => { e.preventDefault(); reset(); });
 };
 // 올인원의 큰 창 (창 순서 · 창 자석)
-const AIO_WINS = ["r20be", "r20-sn", "r20-ccf", "r20-fit", "r20-mscn", "custom-journal-popup"];
+const AIO_WINS = ["r20be", "r20-sn", "r20-ccf", "r20-fit", "r20-mscn", "r20-dp", "custom-journal-popup"];
 const aioWins = () => AIO_WINS.map(id => document.getElementById(id)).filter(Boolean);        // 아이디로 바로 — querySelectorAll 묶음은 문서 전체를 훑는다
 // 창 자석: 끄는 창이 화면 끝 · 왼쪽 도구 줄 · 단추줄 · 서랍 끝 · 채팅 판 끝 · 다른 창의 가장자리에 12px 안으로 다가오면 딱 붙는다 (Alt 를 누르고 끌면 안 붙음 · 설정 '창 자석')
 // aioMagnet(끄는 창) → 끌기 시작할 때 붙을 자리를 모아 두고 (left, top, Alt) → [left, top] 을 돌려주는 함수 (화면 좌표)
@@ -1298,7 +1298,7 @@ const aioDragFrom = (win, e, onEnd, onStart) => {
     addEventListener("pointermove", mv); addEventListener("pointerup", up);
 };
 // 작은 창들(로그 백업 · 코코포리아 맵 가져오기 · 맵 맞추기)은 머리줄을 끌어 옮긴다 — ⠿ 는 CSS 로
-const AIO_DRAG_HEADS = "#r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd";
+const AIO_DRAG_HEADS = "#r20-logbak > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-dp > .hd";
 document.addEventListener("pointerdown", e => { const h = e.target.closest?.(AIO_DRAG_HEADS); if (h) aioDragFrom(h.parentElement, e); });
 // 이 스크립트 파일 주소 (오류 스택에 이 주소가 있으면 올인원 오류) — 오류가 났을 때 처음 한 번만 알아낸다
 // (불러올 때 스택을 만들면 스크립트 전체를 다시 읽어 40ms 가 든다 · 이벤트 처리 안에서는 작은 함수만)
@@ -1377,7 +1377,7 @@ const DIRTY = { all: true, set: new Set() };
 // ── 글자 크기: 올인원이 띄우는 창을 CSS zoom 으로 한꺼번에 키운다 (설정 ⚙ 맨 위 · 일괄 편집기 머리줄) ──
 // 확대된 창은 left · top 같은 길이도 같이 커지므로, 화면 좌표(getBoundingClientRect · clientX)를 넣을 땐 zpx() 로 넣는다.
 // vw · vh 는 확대되지 않으므로 이 창들의 CSS 에선 var(--aio-z) 로 나눠 쓴다. (Roll20 창 안에 붙는 것 · 맵 위 단추줄은 제외)
-const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-keys, #r20-fmt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .aio-tip, #custom-journal-popup, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, .r20so, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
+const AIO_ZOOMED = "#r20-abt, #aio-ask, #aio-keys, #r20-fmt, #aio-toasts, #custom-settings-popup, #cs-side-panel, .aio-tip, #custom-journal-popup, .r20jb-menu, #r20ss, #r20ss-bar, #r20-ccf, #r20-fit, #r20-mscn, #r20-dp, .r20so, .r20ta-pop, #r20be, #r20-ac-box, #r20-emoji, #r20-qf, #r20-pz-pop, #r20-sn";
 // 올인원이 만든 요소의 뿌리 (확대 안 받는 것 포함) — 숨김 · 체크박스 등 공용 규칙의 범위
 const AIO_ROOTS = AIO_ZOOMED + ", #r20-jbd-res, #r20-jbm, #r20-scb, #r20-scd, #r20-scq, #r20-av, .aio-pm, .aio-gd-menu, .r20-dockbtn";
 // 설정 줄 하나: 이름(말풍선 · 화면 읽기 설명) + 조작 요소들
@@ -1618,11 +1618,11 @@ const CORE_CSS = `
         /* 누구나 읽고 쓸 수 있게 (UX 원칙 5): 키보드로 옮길 때 어디인지 늘 보이게 · '움직임 줄이기'면 미끄러짐 끔 */
         :is(${AIO_ZOOMED}) :where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="option"]):focus-visible { outline:2px solid var(--aio-accent); outline-offset:1px; }
         /* 창 틀 하나 — 테두리 · 모서리 8px · 바탕 · 큰 그림자. 창마다 다시 쓰지 않는다 (붙임 · 접힘 등 상태 규칙만 창에서) */
-        :is(#r20be, #r20-abt, #aio-ask, #aio-keys, #r20ss, #r20-sn, #r20-emoji, #r20-mscn, #r20-fit, #r20-ccf, #r20ss-bar, #r20-pz-pop, #r20-scd, #custom-settings-popup, #cs-side-panel), #r20-qf .qf-box { border:1px solid var(--aio-line-3); border-radius:var(--aio-r-lg); background:var(--aio-bg); box-shadow:var(--aio-shadow-lg); }
+        :is(#r20be, #r20-abt, #aio-ask, #aio-keys, #r20ss, #r20-sn, #r20-emoji, #r20-mscn, #r20-dp, #r20-fit, #r20-ccf, #r20ss-bar, #r20-pz-pop, #r20-scd, #custom-settings-popup, #cs-side-panel), #r20-qf .qf-box { border:1px solid var(--aio-line-3); border-radius:var(--aio-r-lg); background:var(--aio-bg); box-shadow:var(--aio-shadow-lg); }
         /* 펼침 창 하나 — 창 안 · 단추 옆에 잠깐 뜨는 것: 모서리 6px · 중간 그림자 */
         :is(.aio-gd-menu, .aio-menu, #r20-ac-box), #r20be :is(.r20be-bk, .r20be-tlink), #r20-sn .pp, #imagedialog .r20ri-pop { border:1px solid var(--aio-line-3); border-radius:var(--aio-r); background:var(--aio-bg); box-shadow:var(--aio-shadow-md); }
         /* 창 머리줄 하나 — 32px · 아래 줄 (⠿ 끌기 · 제목 · 동작 · 자리 · 📌 · ✕ 순서는 창마다) */
-        :is(#r20be > .r20be-head, #aio-ask > .hd, #aio-keys > .hd, #r20ss > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
+        :is(#r20be > .r20be-head, #aio-ask > .hd, #aio-keys > .hd, #r20ss > .hd, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-dp > .hd, #r20-pz-pop > .hd, #r20-sn > .hd, #r20-qf .qf-head, #custom-journal-popup .cj-hd) { display:flex; align-items:center; gap:4px; flex-shrink:0; height:32px; padding:0 4px 0 8px; border-bottom:1px solid var(--aio-line-4); background:none; }
         /* 공용 모달 틀 (aioModal) — Chrome <dialog> 모달: 맨 위 겹침 · 배경 막기 · Esc · Tab 가두기는 브라우저가. 확인 · 입력 창(aioAsk) · 시트 · 맵 미리보기 */
         :is(#aio-ask, #aio-keys, #r20ss) {
             max-width:none; max-height:calc((100vh - 32px) / var(--aio-z, 1)); padding:0; color:var(--aio-ink);
@@ -1634,11 +1634,14 @@ const CORE_CSS = `
             width:min(460px, calc((100vw - 32px) / var(--aio-z, 1))); font:var(--aio-fs-md)/1.5 sans-serif;
             &[open] { display:flex; flex-direction:column; }
             & > .bd { min-height:0; overflow-y:auto; padding:4px 0 10px; }
-            & table { width:100%; border-collapse:collapse; }
-            & th { padding:6px 12px 3px; background:var(--aio-bg-3); color:var(--aio-ink-3); font-size:var(--aio-fs-sm); text-align:left; }
-            & td { padding:3px 12px; border-bottom:1px solid var(--aio-line-4); vertical-align:top; }
             & td.k { width:42%; white-space:nowrap; color:var(--aio-ink-3); }
             & kbd { display:inline-block; min-width:16px; padding:0 4px; border:1px solid var(--aio-line); border-bottom-width:2px; border-radius:var(--aio-r-sm); background:var(--aio-bg-2); font:var(--aio-fs-sm)/16px monospace; text-align:center; }
+        }
+        /* 표 — 단축키 모음 · 데이터 고르기 (머리칸은 내려도 위에 남고, 줄은 낱말 사이에서만 바뀐다) */
+        :is(#aio-keys, #r20-dp) {
+            & table { width:100%; border-collapse:collapse; word-break:keep-all; }
+            & th { position:sticky; top:0; padding:6px 12px 3px; background:var(--aio-bg-3); color:var(--aio-ink-3); font-size:var(--aio-fs-sm); text-align:left; }
+            & td { padding:3px 12px; border-bottom:1px solid var(--aio-line-4); vertical-align:top; }
         }
         #aio-ask {
             width:min(360px, calc((100vw - 32px) / var(--aio-z, 1))); font-size:var(--aio-fs-md); line-height:1.5;
@@ -1685,7 +1688,7 @@ const CORE_CSS = `
         ${AIO_PARTS_CSS}
         /* 공용 창 틀 — ⠿ 끌기 손잡이 · 자리 고르기 (aioDockSeg) */
         .aio-drag { flex:none; width:14px; color:var(--aio-ink-5); font-size:var(--aio-fs-lg); line-height:1; text-align:center; cursor:move; user-select:none; touch-action:none; }
-        :is(#r20-ccf, #r20-fit, #r20-mscn) {
+        :is(#r20-ccf, #r20-fit, #r20-mscn, #r20-dp) {
             & > .hd { cursor:move; justify-content:flex-start !important; }
             & > .hd > .x { margin-left:auto; }
             & > .hd::before { content:"⠿"; flex:none; width:14px; margin-right:2px; color:var(--aio-ink-5); font-size:var(--aio-fs-lg); line-height:1; text-align:center; }
@@ -11474,7 +11477,7 @@ const winMemory = (() => {
     bindJq();
     // ── 제목줄을 두 번 누르면 접기(제목줄만 남김) · 다시 두 번 누르면 펴기 ──
     // 올인원 창 + 시트 · 핸드아웃 말고 Roll20 창(덱 선택창 등). 시트 · 핸드아웃은 Roll20 이 원래 해 주므로 건드리지 않는다
-    const HEADS = "#r20be > .r20be-head, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-sn > .hd, #r20-qf:is(.pin, .dock) .qf-box > .qf-head, .ui-dialog > .ui-dialog-titlebar";
+    const HEADS = "#r20be > .r20be-head, #r20-ccf > .hd, #r20-fit > .hd, #r20-mscn > .hd, #r20-dp > .hd, #r20-sn > .hd, #r20-qf:is(.pin, .dock) .qf-box > .qf-head, .ui-dialog > .ui-dialog-titlebar";
     document.addEventListener("dblclick", e => {
         if (!btnVisible.winmem) return;
         const head = e.target.closest?.(HEADS);
@@ -11704,7 +11707,7 @@ addCss(`
             & > .ui-dialog-title > .r20tb-name { order:0; flex:0 1 auto; min-width:0; padding-right:4px; overflow:hidden; text-overflow:ellipsis; }
             & > .ui-dialog-title > .btn { position:static !important; flex:none; margin:0 !important; }
             & > :is(.r20tb-tabs, .r20cs-bar, .r20qp-bar) { order:1; }
-            & > :is(.r20shot, .r20wm-fav, .r20home) { order:3; }
+            & > :is(.r20shot, .r20wm-fav, .r20home, .r20dp-btn) { order:3; }
             & > :is(.r20cs-bar, .r20qp-bar) { flex:1 1 auto; min-width:0; }
             &:has(> :is(.r20cs-bar, .r20qp-bar))::after { display:none !important; }
             & > .r20wm-win { order:5; display:inline-flex; align-items:center; gap:2px; }
@@ -11732,8 +11735,8 @@ addCss(`
         #r20home-menu { position:fixed; inset:auto; margin:0; }
         @keyframes r20sn-in { from { transform:translateX(-100%); } }
         /* 제목줄 두 번 누르면 접기 (올인원 창 · Roll20 창) */
-        :is(#r20be, #custom-journal-popup, #r20-ccf, #r20-fit, #r20-mscn, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min { height:auto !important; min-height:0 !important; resize:none !important; }
-        :is(#r20be, #custom-journal-popup, #r20-ccf, #r20-fit, #r20-mscn, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min > :not(.r20be-head, .cj-hd, .hd, .qf-head, .qf-qrow, .ui-dialog-titlebar) { display:none !important; }
+        :is(#r20be, #custom-journal-popup, #r20-ccf, #r20-fit, #r20-mscn, #r20-dp, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min { height:auto !important; min-height:0 !important; resize:none !important; }
+        :is(#r20be, #custom-journal-popup, #r20-ccf, #r20-fit, #r20-mscn, #r20-dp, #r20-sn, #r20-qf .qf-box, .ui-dialog).aio-min > :not(.r20be-head, .cj-hd, .hd, .qf-head, .qf-qrow, .ui-dialog-titlebar) { display:none !important; }
 `);
 
 addFeature("quickFind", quickFind);
@@ -12642,8 +12645,8 @@ addBundle({ place: "main", order: 3.15, group: "play", label: "시나리오 내�
     members: [["scen", "scenNav"]] });
 addCss(`
         /* 시나리오 내비게이터: 14인치에서도 방해되지 않게 — 목차 112px | 본문 268px */
-        #r20-sn { position:fixed; z-index:calc(var(--aio-z-win) + 1); display:flex; flex-direction:column; min-width:200px; min-height:140px; color:var(--aio-ink-2); font:var(--aio-fs-md)/1.6 sans-serif; overflow:hidden; resize:both; box-sizing:border-box; }
-        #r20-sn {
+        :is(#r20-sn, #r20-dp) { position:fixed; z-index:calc(var(--aio-z-win) + 1); display:flex; flex-direction:column; min-width:200px; min-height:140px; color:var(--aio-ink-2); font:var(--aio-fs-md)/1.6 sans-serif; overflow:hidden; resize:both; box-sizing:border-box; }
+        :is(#r20-sn, #r20-dp) {
             & > *, & .hd *, & .tb *, & .toc *, & .pk *, & .fl * { box-sizing:border-box; }
             /* 클릭 넣기: 문단에 마우스를 올리면 옅게 · 넣은 문단은 흐리게 + ✓ · 장 제목 옆 ↺ (넣은 것이 있을 때만) */
             &.clk .bd :is(.cb, .gm) :is(p, blockquote, li) { cursor:pointer; border-radius:var(--aio-r-sm); }
@@ -18691,6 +18694,7 @@ const autofill = (() => {
     };
     const DX_ROW = { effect_repeeat_: "effect", easy_effect_repeat_: "easy", elois_: "elois", dlois_: "dlois", weapon_repeat_: "weapon", defen_repeat_: "armor", vehicle_repeat_: "vehicle", item_repeat_: "item" };
     const DX_ONE = { works: "works", birth_txt: "birth", experience_txt: "past", reunion: "meet", awaken: "awaken", compulsion: "urge" };
+    const MG_KO = { name: "name", type: "type", skill: "skill", target: "target", cost: "cost", effect: "eff", recite: "jg" };       // 한국어 마기카로기아 시트(.mg)의 장서 줄 (충전은 지금 채운 수라 안 건드림)
     const RB_SYS = { au: "redblack_magic", bc: "redblack_basic", nc: "redblack_noble", crest: "redblack_crest" };
     const RB_RE = /^attr_((au|bc|nc|crest)\d+_)name$/;
     const FT_ROWS = ["repeating_acts", "repeating_exdet", "repeating_exasi"].map(g => `.repcontainer[data-groupname="${g}"] > .repitem`).join(", ");
@@ -18741,7 +18745,7 @@ const autofill = (() => {
         // 표는 줄마다 하나씩 (이름 = 항목): 출생 · 경험 · 해후 · 각성 · 충동 · 감정(좋은 · 나쁜)
         (Array.isArray(d.표) ? d.표 : []).forEach(t => {
             const sys = [[/출생/, "birth"], [/경험/, "past"], [/해후/, "meet"], [/각성/, "awaken"], [/충동/, "urge"], [/감정표\s*1/, "good"], [/감정표\s*2/, "bad"]].find(([re]) => re.test(t.이름))?.[1];
-            if (sys) (t.줄 || []).forEach(x => (out["doublecross_" + sys] ||= []).push({ name: x.항목 || x.포지티브 || x.네거티브 || "", group: t.이름.replace(/표/, "").trim(), roll: x[t.칸?.[0]] || "", inf: x.침식치 || "", desc: x.해설 || "" }));
+            if (sys) (t.줄 || []).forEach(x => (out["doublecross_" + sys] ||= []).push({ name: x.항목 || x.포지티브 || x.네거티브 || "", group: t.이름.replace(/표/, "").trim(), roll: x[t.칸?.[0]] || "", die: +(String(t.칸?.[0]).match(/1D(\d+)/)?.[1] || 0), inf: x.침식치 || "", desc: x.해설 || "" }));
         });
         return out;
     };
@@ -18868,6 +18872,8 @@ const autofill = (() => {
         }
         const sg = !el.disabled && (el.name === "attr_clan" || el.name === "attr_crest_url") && el.closest?.(".sg");
         if (sg) return { base: "", row: sg, sys: "shinobigami_clan", urlOnly: el.name === "attr_crest_url" };
+        const mg = !el.disabled && el.name === "attr_name" && el.closest?.(".mg") && el.closest('.repcontainer:is([data-groupname="repeating_spells"], [data-groupname="repeating_yspells"]) > .repitem');
+        if (mg) return { base: "", row: mg, sys: "magicalogia", map: MG_KO };
         if (BM_RE.test(el.name || "")) return el.disabled ? null : bmCtx(el);
         if (el.name === "attr_kind") { const row = !el.disabled && el.closest(".bm") && el.closest('.repcontainer[data-groupname="repeating_followers"] .repitem'); return row ? { base: "", row, sys: "bloodmoon_follower" } : null; }
         const m = el.name?.match(NAME_RE);
@@ -19107,9 +19113,13 @@ const autofill = (() => {
             if (inp) { setField(inp, rec.name); FEAT.homeExport?.npcFill?.(inp, rec); }
             return;
         }
-        const c = rec && input && ctx(input), inp = input;      // inp: 채우는 동안 focusout 신호로 input 이 비워진다
+        const c = rec && input && ctx(input);
         if (!c) return close();
-        const map = c.urlOnly ? { logo: FIELDS[c.sys].logo } : FIELDS[c.sys];      // 문장 주소 칸에서 고르면 주소만
+        fill(c, rec, input);        // 채우는 동안 focusout 신호로 input 이 비워진다
+    };
+    // 줄(ctx) 하나를 레코드로 채우기 — 이름 칸 목록에서 고를 때 · 데이터 고르기 창(dataPick)에서. 뒤이어 하는 일(기능 · 자동 습득 액션 줄)이 있으면 그 약속을 돌려준다
+    const fill = (c, rec, inp) => {
+        const map = c.urlOnly ? { logo: FIELDS[c.sys].logo } : c.map || FIELDS[c.sys];      // 문장 주소 칸에서 고르면 주소만
         const data = { ...rec };
         const el = field => fieldIn(c.row, c.base + field) || c.row.querySelector(`:is(input,textarea,select)[name="attr_${c.base}${field}"]`);
         if (c.sys.startsWith("redblack")) rbPrep(c, data);
@@ -19141,8 +19151,8 @@ const autofill = (() => {
         if ((c.sys === "doublecross_effect" || c.sys === "doublecross_easy") && !(parseInt(el("lv")?.value, 10) > 0)) setField(el("lv"), "1");       // 새로 얻은 이펙트는 1레벨부터
         filling = false;
         close();
-        if (c.sys === "futari_class") ftClass(c, data, inp);
-        if (c.sys === "doublecross_works") dxWorks(c.row, data);
+        if (c.sys === "futari_class") return ftClass(c, data, inp);
+        if (c.sys === "doublecross_works") return dxWorks(c.row, data);
         if (c.sys === "doublecross_awaken" || c.sys === "doublecross_urge") dxInf(c.row);
     };
 
@@ -19234,7 +19244,7 @@ const autofill = (() => {
     document.addEventListener("focusin", e => { if (e.target.tagName === "IFRAME") hookFrame(e.target); });
 
     const setEnabled = on => { if (!on) close(); };
-    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe" };
+    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, norm, fieldIn, addRep, fill, put: dxSet };
 })();
 
 addCss(`
@@ -19251,7 +19261,7 @@ addCss(`
 addFeature("autofill", autofill);
 // 자동완성 줄: 이름 옆에 데이터 상태(개수 · 불러오는 중 · 실패), 아래 칸에 데이터 주소
 addBundle({ place: "main", order: 5, group: "prep", label: "기본시트 데이터 자동완성", sub: "",
-    members: [["autofill", "autofill"]],
+    members: [["autofill", "autofill"], ["autofill", "dataPick"]],
     extra: row => {
         const name = row.querySelector(".cs-name");
         const show = () => { name.textContent = `기본시트 데이터 자동완성 (${autofill.statusText()})`; };
@@ -19288,6 +19298,272 @@ addBundle({ place: "main", order: 5, group: "prep", label: "기본시트 데이�
         return [rdRow, list];
     } });
 
+// ───────── 데이터 고르기 (캐릭터 메이킹): 시트 머리줄 📖 → 자동완성 데이터를 거르고 찾아 담아 두었다가 [시트에 넣기] 로 한 번에 ─────────
+// 넣는 일은 자동완성 그대로 (autofill.fill · addRep) · 시트 줄은 autofill.ctx 가 알아보는 것 그대로 → 시트를 더하려면 자동완성부터
+// 창 모양도 새로 쓰지 않는다: 틀 · 거르기 줄(.cfg) · 목차(.toc) · 본문(.lg) = 시나리오 내비게이터(#r20-sn), 표 = 단축키 모음(#aio-keys)
+const dataPick = (() => {
+    const ID = "r20-dp", SIZE = "r20_dp_size";
+    // 표에 쓸 값: "이름표" 또는 ["이름표", 레코드 → 글]
+    const label = d => Array.isArray(d) ? d[0] : d, val = (r, k, d) => Array.isArray(d) ? d[1](r) : r[k];
+    const join = (...ks) => r => ks.map(k => r[k]).filter(v => v && v !== "-").join(" · ");
+    const nums = o => r => Object.entries(o).filter(([k]) => r[k] && r[k] !== "-").map(([k, l]) => `${l} ${r[k]}`).join(" · ");
+    const BOOK = ["책", r => String(r.src || "").replace(/\s*\d+쪽$/, "")];
+    // 시트 → 탭. in: 목록 키 → { at: 줄을 더할 반복 묶음, nm: 갈래 이름, one: 시트에 한 칸뿐(하나만 담음), split: 표 이름마다 목차 줄 } · col: 표의 칸 · by: 거르는 칸
+    //   lv: 레벨을 정해 넣음 · many: 같은 것을 여러 줄 두어도 됨 · mine: '내 것만' 칩 [이름, 시트 → [적힌 이름들, 누구나 쓰는 묶음]] · sum: 담은 것의 합
+    const DX_EFF = { col: { group: "신드롬", type: "타이밍", skill: "기능", target: ["대상 · 사정거리", join("target", "range")], cost: "침식", lv_max: "최대" }, by: { group: "신드롬", type: "타이밍", skill: "기능", limit: "제한", book: BOOK }, lv: true,
+        mine: ["내 신드롬만", d => { const n = [1, 2, 3].map(i => autofill.fieldIn(d, `syndrome_0${i}`)?.selectedOptions?.[0]?.textContent.trim()).filter(x => x && x !== "-"); return [n, "일반"]; }] };
+    const TABS = {
+        doublecross: {
+            "이펙트": { in: { doublecross_effect: { at: "repeating_effect" } }, ...DX_EFF },
+            "이지": { in: { doublecross_easy: { at: "repeating_easyeffect" } }, ...DX_EFF },
+            "아이템": { in: { doublecross_weapon: { at: "repeating_weapon", nm: "무기" }, doublecross_armor: { at: "repeating_defen", nm: "방어구" }, doublecross_vehicle: { at: "repeating_vehicle", nm: "비클" }, doublecross_item: { at: "repeating_item", nm: "그 밖" } },
+                col: { kind: "종별", skill: "기능", num: ["수치", nums({ hit: "명중", dmg: "공격", guard: "가드", dodge: "닷지", act: "행동", armor: "장갑", move: "이동", range: "사정" })], cost: "상비화", exp: "경험점" }, by: { kind: "종별", note: "구분", book: BOOK }, many: true, sum: { cost: "상비화", exp: "경험점" } },
+            "로이스": { in: { doublecross_dlois: { at: "repeating_dlois", nm: "D 로이스" }, doublecross_elois: { at: "repeating_elois", nm: "E 로이스" } }, col: { no: "번호", type: "타이밍", impulse: "충동", note: "구분" }, by: { note: "구분", book: BOOK }, keep: true },
+            "라이프패스": { in: { doublecross_works: { nm: "워크스", one: true }, doublecross_birth: { one: true, split: true }, doublecross_past: { one: true, split: true }, doublecross_meet: { one: true, split: true }, doublecross_awaken: { one: true, split: true }, doublecross_urge: { one: true, split: true } },
+                col: { roll: "주사위", skills: "기능", inf: "침식치" }, by: {} }
+        },
+        bloodmoon: {
+            "어빌리티": { in: { bloodmoon: { at: "repeating_abilities" } }, col: { group: "그룹", type: "타입", skill: "지정특기", cost: "코스트", lv: ["Lv", r => r.lv || r.level] }, by: { group: "그룹", type: "타입" } },
+            "아이템": { in: { bloodmoon_item: { at: "repeating_items" } }, col: { kind: "분류" }, by: { kind: "분류" }, many: true },
+            "팔로워": { in: { bloodmoon_follower: { at: "repeating_followers" } }, col: {}, by: {}, many: true }
+        },
+        shinobigami: {
+            "인법": { in: { shinobigami: { at: "repeating_acitems" } }, col: { group: "유파", type: "타입", range: "간격", cost: "코스트", skill: "지정특기" }, by: { group: "유파", type: "타입", skill: "지정특기" },
+                mine: ["내 유파만", d => {      // 시트의 유파 + 그 상위 유파 + 범용 인법
+                    const f = autofill.fieldIn(d, "clan"), c = (f?.selectedOptions ? f.selectedOptions[0]?.textContent : f?.value)?.trim(), up = c && (autofill.getList("shinobigami_clan") || []).find(r => autofill.norm(r.name) === autofill.norm(c))?.group;
+                    return [[c, up].filter(Boolean), "범용"];
+                }] },
+            "유파": { in: { shinobigami_clan: { one: true } }, col: { group: "상위 유파" }, by: { group: "상위 유파" } }
+        },
+        magicalogia: {
+            "장서": { in: { magicalogia: { at: d => d.querySelector(".mg") ? (d.querySelector('[name="attr_sheet_type"]')?.value === "apprentice" ? "repeating_yspells" : "repeating_spells") : "repeating_acitems" } },
+                col: { type: "타입", skill: "지정특기", cost: "코스트", target: "목표", charge: "충전" }, by: { type: "타입", skill: "지정특기" } }
+        }
+    };
+    const SHEET = { doublecross: '[name="attr_chk_syndrome_type"]', bloodmoon: ".bm", shinobigami: '.sg, [name="attr_Ninpo_01_Clan"]', magicalogia: '.mg, [name="attr_Magic_01_Name"]' };       // 그 시트에만 있는 것
+    const TEXT = [["effect", ""], ["special", "특수능력"], ["upper", "상위특수능력"], ["recite", "주구"], ["flavor", "개요"], ["desc", "개요"], ["skills", "기능"], ["limit", "제한"], ["diff", "난이도"]];
+
+    let win = null, id = "", busy = false;
+    const bags = new Map();         // 캐릭터 id → { tab, q, by, mine, own, foe, sys, open, sort, roll, picks: Map(열쇠 → { tab, sys, rec, lv }) } — 시트를 바꿔 열어도 담은 것이 남게
+    const $ = q => win.querySelector(q);
+    const docOf = i => document.querySelector(`.characterdialog[data-characterid="${CSS.escape(i)}"] iframe`)?.contentDocument;
+    const sheetOf = d => d && Object.keys(SHEET).find(k => d.querySelector(SHEET[k]));
+    // 그 목록이 들어갈 이름 칸들 (반복 줄이면 그 묶음 안의 것만 — 블러드문 팔로워의 어빌리티 칸 등은 빼고 · 줄 틀(fieldset)은 빼고)
+    const at = (d, o) => typeof o.at === "function" ? o.at(d) : o.at;
+    const slots = (root, sys, grp) => [...root.querySelectorAll(':is(input, textarea)[name^="attr_"]:not([type=hidden])')].filter(e => {
+        if (e.closest('fieldset[class*="repeating_"]')) return false;
+        const c = autofill.ctx(e), g = c?.sys === sys && !c.urlOnly && (e.closest(".repcontainer")?.dataset.groupname || "");
+        return c?.sys === sys && !c.urlOnly && (!g || g === grp);
+    });
+    const hasPlace = (d, sys, o) => { const g = at(d, o); return !!(g && d.querySelector(`.repcontrol[data-groupname="${g}"] .repcontrol_add`)) || slots(d, sys, g).length > 0; };
+    // 이 시트에서 데이터가 있고 넣을 자리도 있는 탭만
+    const tabsOf = d => {
+        const out = {};
+        for (const [name, t] of Object.entries(TABS[sheetOf(d)] || {})) {
+            const lists = Object.fromEntries(Object.entries(t.in).filter(([sys, o]) => autofill.getList(sys)?.length && hasPlace(d, sys, o)));
+            if (Object.keys(lists).length) out[name] = { ...t, in: lists };
+        }
+        return out;
+    };
+    let tabs = {}, B = null;        // 지금 시트의 탭 · 지금 시트의 담은 것과 보는 상태
+    const T = () => tabs[B.tab], keyOf = (sys, r) => [sys, r.name, r.group || ""].join("|");
+    const tokens = v => String(v ?? "").split(/\s*[/,、]\s*|(?<=[〉】])(?=[〈【])/).filter(x => x && x !== "-");
+    const own = r => /전용/.test(r.note || "");         // D 로이스 등을 얻어야 쓰는 것
+    const has = new Map();          // 목록 키 → 시트에 있는 이름 → 레벨
+
+    // 지금 탭의 레코드 [목록 키, 레코드] — 갈래 · 칩 · 고르기 · 찾기로 거르고 줄 세운다
+    const pool = () => Object.keys(T().in).filter(sys => !B.sys || B.sys.split("|")[0] === sys)
+        .flatMap(sys => autofill.getList(sys).filter(r => !B.sys?.includes("|") || (r.group || "") === B.sys.split("|")[1]).map(r => [sys, r]))
+        .filter(([, r]) => !r.enemy || (window.is_gm && B.foe));
+    // 내 것만 (시트에 적힌 이름이 데이터에 있을 때만 — 없으면 null)
+    const mineOf = () => {
+        if (!T().mine) return null;
+        const [ns, all] = T().mine[1](docOf(id)), n = new Set(ns.map(autofill.norm)), g = r => autofill.norm(r.group);
+        return pool().some(([, r]) => n.has(g(r))) ? r => n.has(g(r)) || g(r).startsWith(all) : null;
+    };
+    const rows = () => {
+        const t = T(), q = autofill.norm(B.q), mine = B.mine && mineOf(), by = Object.entries(B.by).filter(([, v]) => v);
+        const list = pool().filter(([, r]) => (!mine || mine(r)) && (t.keep || !B.own || !own(r)) && by.every(([k, v]) => tokens(val(r, k, t.by[k])).includes(v))
+            && (!q || autofill.norm(r.name).includes(q) || autofill.norm([r.effect, r.desc, r.flavor, r.special].join(" ")).includes(q)));
+        if (B.sort) {
+            const [k, dir] = B.sort, d = t.col[k], v = ([, r]) => k === "name" ? r.name : val(r, k, d) ?? "";
+            list.sort((a, b) => dir * String(v(a)).localeCompare(String(v(b)), "ko", { numeric: true }));
+        }
+        return list;
+    };
+
+    const seg = (k, l, on) => `<button type="button" role="radio" data-sys="${escAttr(k)}" aria-checked="${on}">${escAttr(l)}</button>`;
+    const chip = (a, l, on, tip) => `<button type="button" class="aio-chip" data-a="${a}" aria-pressed="${on}" title="${tip}">${escAttr(l)}</button>`;
+    // 라이프패스처럼 표가 여럿이면 왼쪽 목차로: [열쇠, 이름, 담은 것]
+    const heads = () => Object.entries(T().in).flatMap(([sys, o]) => (o.split ? [...new Set(autofill.getList(sys).map(r => r.group || ""))] : [null]).map(g => [g == null ? sys : sys + "|" + g, o.nm || g]))
+        .map(([k, l]) => [k, l, [...B.picks.values()].find(p => p.sys === k.split("|")[0] && (!k.includes("|") || (p.rec.group || "") === k.split("|")[1]))?.rec.name]);
+    const drawTab = () => {
+        const t = T(), d = docOf(id), lists = Object.entries(t.in), toc = lists.some(([, o]) => o.split);
+        has.clear();
+        lists.forEach(([sys, o]) => { if (!o.one) has.set(sys, new Map(slots(d, sys, at(d, o)).filter(e => e.value.trim()).map(e => { const c = autofill.ctx(e); return [autofill.norm(e.value), t.lv ? autofill.fieldIn(c.row, c.base + "lv")?.value : ""]; }))); });
+        if (toc && !B.sys) B.sys = heads()[0][0];
+        $(".aio-tabs").innerHTML = Object.entries(tabs).map(([n, x]) => `<button type="button" role="tab" data-tab="${n}" aria-selected="${n === B.tab}">${n} <small>${Object.keys(x.in).reduce((a, s) => a + autofill.getList(s).length, 0)}</small></button>`).join("");
+        const all = pool().map(([, r]) => r), die = toc && all.find(r => r.die)?.die, foes = window.is_gm && lists.some(([s]) => autofill.getList(s).some(r => r.enemy));
+        $(".cfg").innerHTML = (lists.length > 1 && !toc ? `<div class="aio-seg" role="radiogroup" aria-label="갈래">${seg("", "전체", !B.sys)}${lists.map(([s, o]) => seg(s, o.nm, B.sys === s)).join("")}</div>` : "")
+            + (die ? `<span class="ph"><button type="button" class="aio-btn sm" data-a="roll">🎲 1D${die} 굴리기</button><span class="rl" role="status"></span></span>` : "")
+            + (mineOf() ? chip("mine", T().mine[0], B.mine, "시트에 적힌 것과 누구나 쓰는 것만") : "")
+            + (!t.keep && all.some(own) ? chip("own", "전용 빼기", B.own, "다른 것을 얻어야 쓸 수 있는 전용 데이터를 빼고 보기") : "")
+            + (foes ? chip("foe", "에너미 전용도", B.foe, "에너미 전용 데이터도 보기 (GM 만)") : "")
+            + Object.entries(t.by).map(([k, l]) => {
+                const vs = [...new Set(all.flatMap(r => tokens(val(r, k, l))))];
+                return vs.length < 2 ? "" : `<select class="aio-in sm" data-by="${k}" aria-label="${label(l)}"><option value="">${label(l)} 전체</option>${vs.map(v => `<option${v === B.by[k] ? " selected" : ""}>${escAttr(v)}</option>`).join("")}</select>`;
+            }).join("");
+        $(".cfg").hidden = !$(".cfg").childElementCount;
+        $(".toc").hidden = !toc;
+        if (toc) $(".pane").innerHTML = heads().map(([k, l, now]) => `<button type="button" class="${k === B.sys ? "on" : ""}" data-sys="${escAttr(k)}"><span>${escAttr(l)}${now ? ` — ${escAttr(now)}` : ""}</span></button>`).join("");
+        drawList();
+    };
+    const detail = r => TEXT.filter(([k]) => r[k] && r[k] !== "-" && !(k === "desc" && r.flavor)).map(([k, l]) => (l && (k !== "desc" || r.effect) ? `${l} : ` : "") + r[k]).join("\n");
+    const drawList = keep => {
+        const t = T(), list = rows(), col = Object.entries(t.col).filter(([k, d]) => list.some(([, r]) => val(r, k, d))), n = col.length + 2, top = $(".lg").scrollTop;
+        const th = (k, l) => `<th class="aio-row" tabindex="0" data-sort="${k}" aria-sort="${B.sort?.[0] === k ? (B.sort[1] > 0 ? "ascending" : "descending") : "none"}">${escAttr(l)}${B.sort?.[0] === k ? (B.sort[1] > 0 ? " ▴" : " ▾") : ""}</th>`;
+        win._rows = list;
+        $(".qn").textContent = list.length + "개";
+        $(".lg").innerHTML = !list.length ? '<p class="aio-empty">맞는 데이터가 없어요 — 거르기를 풀어 보세요</p>' : `<table><thead><tr><th></th>${th("name", "이름")}${col.map(([k, d]) => th(k, label(d))).join("")}</tr></thead><tbody>`
+            + list.map(([sys, r], i) => {
+                const key = keyOf(sys, r), on = B.picks.has(key), lv = has.get(sys)?.get(autofill.norm(r.name)), dup = lv != null && !t.many;
+                const now = B.open === key, cls = on || now ? " act" : "";
+                return `<tr class="aio-row${cls}" data-i="${i}" aria-expanded="${now}"><td><input type="checkbox" aria-label="${escAttr(r.name)} 담기"${on ? " checked" : ""}${dup ? " disabled" : ""}></td>`
+                    + `<td><b>${escAttr(r.name)}</b>${lv != null ? ` <i class="aio-tag ok">시트에 있음${lv ? " Lv " + escAttr(lv) : ""}</i>` : ""}${r.enemy ? ' <i class="aio-tag bad">에너미 전용</i>' : ""}${own(r) && !t.col.note ? ` <i class="aio-tag warn">${escAttr(r.note)}</i>` : ""}${t.lv && r.limit && r.limit !== "-" ? ` <i class="aio-tag warn">${escAttr(r.limit)}</i>` : ""}</td>`
+                    + col.map(([k, d]) => `<td>${escAttr(val(r, k, d) || "-")}</td>`).join("") + "</tr>"
+                    + (now ? `<tr class="aio-row${cls}"><td></td><td colspan="${n - 1}"><div class="t">${escAttr(detail(r) || "적힌 글이 없어요")}</div>${r.src ? `<div class="te">${escAttr(r.src)}</div>` : ""}</td></tr>` : "");
+            }).join("") + "</tbody></table>";
+        $(".lg").scrollTop = keep ? top : 0;
+        drawTray();
+    };
+    const drawTray = () => {
+        const ps = [...B.picks.entries()], cnt = {}, sum = {};
+        ps.forEach(([, p]) => { cnt[p.tab] = (cnt[p.tab] || 0) + 1; Object.entries(TABS[B.kind][p.tab].sum || {}).forEach(([k, l]) => { sum[l] = (sum[l] || 0) + (parseInt(p.rec[k], 10) || 0); }); });
+        const inf = ps.map(([, p]) => parseInt(p.rec.inf, 10)).filter(Boolean);
+        $(".bag").hidden = !ps.length;
+        $(".bag").innerHTML = ps.map(([k, p]) => `<span class="ph"><button type="button" class="aio-chip on" data-out="${escAttr(k)}" title="눌러서 빼기">${escAttr(p.rec.name)}${p.lv ? ` Lv ${p.lv}` : ""} ✕</button>`
+            + (p.lv ? `<span class="aio-pm sm" role="group" aria-label="${escAttr(p.rec.name)} 레벨"><button type="button" data-lv="-1" data-k="${escAttr(k)}" aria-label="레벨 낮추기">−</button><button type="button" data-lv="1" data-k="${escAttr(k)}" aria-label="레벨 올리기">+</button></span>` : "") + "</span>").join("");
+        $(".mt.nt").textContent = !ps.length ? "체크해서 담은 뒤 한 번에 넣어요 · 줄을 누르면 자세히" : [Object.entries(cnt).map(([n, c]) => `${n} ${c}`).join(" · "), ...Object.entries(sum).filter(([, v]) => v).map(([l, v]) => `${l} 합 ${v}`), inf.length === 2 && `기본 침식치 ${inf[0] + inf[1]}`].filter(Boolean).join(" — ");
+        const go = $('[data-a="put"]');
+        go.textContent = `시트에 넣기 (${ps.length})`; go.disabled = busy || !ps.length; $('[data-a="none"]').disabled = busy || !ps.length;
+    };
+    const pick = ([sys, rec], on = !B.picks.has(keyOf(sys, rec))) => {
+        const o = T().in[sys];
+        if (on && o.one) [...B.picks].forEach(([k, p]) => { if (p.sys === sys) B.picks.delete(k); });      // 시트에 한 칸뿐 → 바꿔 담는다
+        if (on) B.picks.set(keyOf(sys, rec), { tab: B.tab, sys, rec, lv: T().lv ? 1 : 0 }); else B.picks.delete(keyOf(sys, rec));
+    };
+    // 담은 차례대로: 빈 줄부터 쓰고, 없으면 시트의 +Add 로 줄을 더한다. 넣은 것은 담은 데서 빠지므로 중간에 멈춰도 나머지가 남는다
+    const put = async () => {
+        const d = docOf(id), b = B, all = b.picks.size;
+        if (!d?.body || sheetOf(d) !== b.kind) return aioToast("시트 창을 다시 열어 주세요", { kind: "err", id: "dp" });
+        busy = true; drawTray();
+        try {
+            for (const [k, p] of [...b.picks]) {
+                const o = TABS[b.kind][p.tab].in[p.sys], g = at(d, o), have = slots(d, p.sys, g);
+                let el = o.one ? have[0] : have.find(e => !e.disabled && !e.value.trim());
+                if (!el && !o.one && g) { const row = await autofill.addRep(d, g); el = row && slots(row, p.sys, g)[0]; }
+                if (!el) return aioToast(`「${p.rec.name}」을 넣을 줄을 만들지 못했어요 — ${b.picks.size}개는 담은 채로 뒀어요`, { kind: "err", id: "dp" });
+                const c = autofill.ctx(el);
+                await autofill.fill(c, p.rec, el);
+                if (p.lv) autofill.put(c.row, c.base + "lv", p.lv);
+                b.picks.delete(k);
+            }
+            aioToast(`${all}개를 시트에 넣었어요`, { kind: "ok", id: "dp" });
+        } finally { busy = false; if (B === b && win && !win.hidden) drawTab(); }
+    };
+    const roll = () => {
+        const list = pool(), die = list.find(([, r]) => r.die)?.[1].die || 10, n = 1 + Math.floor(Math.random() * die);
+        const hit = list.find(([, r]) => { const [a, z] = String(r.roll).split(/[~～-]/).map(x => parseInt(x, 10)); return n >= a && n <= (z || a); });
+        if (hit) { pick(hit, true); B.open = keyOf(...hit); B.q = $(".q").value = ""; }
+        drawTab();
+        $(".rl").textContent = `→ ${n}${hit ? ` 「${hit[1].name}」` : ""}`;
+        $('tr[aria-expanded="true"]')?.scrollIntoView({ block: "nearest" });
+    };
+
+    let size0 = "";         // 열 때 준 크기 — 모서리로 바꿨을 때만 기억 (자리에 맞춰 줄인 폭은 기억 안 함)
+    const sizeNow = () => JSON.stringify([win.offsetWidth, win.offsetHeight]);
+    const close = () => { if (win && !win.hidden) { if (sizeNow() !== size0 && !win.classList.contains("aio-min")) aioPref.set(SIZE, sizeNow()); win.hidden = true; } };
+    const build = () => {
+        win = aioPopWin(ID, "데이터 고르기", "데이터 고르기", '<span class="mt to"></span>', '<div class="tb"><div class="aio-tabs" role="tablist" aria-label="데이터 종류"></div></div>'
+            + '<div class="tb"><input type="search" class="q aio-in sm" placeholder="찾기 — 이름 · 효과" aria-label="데이터 찾기" spellcheck="false" autocomplete="off"><span class="qn" role="status"></span></div><div class="cfg"></div>'
+            + '<div class="sp"><div class="toc" hidden><div class="pane aio-nav"></div></div><div class="lg" tabindex="-1"></div></div><div class="cfg bag" role="group" aria-label="담은 것" hidden></div>'
+            + '<div class="tb"><span class="mt nt"></span><button type="button" class="aio-btn sm" data-a="none">비우기</button><button type="button" class="aio-btn sm pri" data-a="put"></button></div>');
+        win.style.setProperty("--sn-tw", "190px");
+        win.hidden = true;
+        const act = b => {
+            const x = b.dataset, tr = b.closest("tr[data-i]");
+            if (b.matches("[type=checkbox]")) { pick(win._rows[+tr.dataset.i], b.checked); return drawList(true); }
+            if (x.i != null) { const k = keyOf(...win._rows[+x.i]); B.open = B.open === k ? "" : k; return drawList(true); }
+            if (x.tab) { Object.assign(B, { tab: x.tab, by: {}, sys: "", open: "", sort: null }); return drawTab(); }
+            if (x.sys != null) { B.sys = x.sys; B.open = ""; return drawTab(); }
+            if (x.sort) { B.sort = B.sort?.[0] !== x.sort ? [x.sort, 1] : B.sort[1] > 0 ? [x.sort, -1] : null; return drawList(); }
+            if (x.out) { B.picks.delete(x.out); return drawList(true); }
+            if (x.lv) { const p = B.picks.get(x.k), max = parseInt(p.rec.lv_max, 10) || 99; p.lv = Math.max(1, Math.min(max, p.lv + +x.lv)); return drawTray(); }
+            if (x.a === "mine" || x.a === "own" || x.a === "foe") { B[x.a] = !B[x.a]; return drawTab(); }
+            if (x.a === "roll") return roll();
+            if (x.a === "none") { B.picks.clear(); return drawTab(); }
+            if (x.a === "put") put();
+        };
+        win.addEventListener("click", e => {
+            const b = e.target.closest("button, th[data-sort], tr[data-i], select, input");
+            if (!b || b.matches("select, .q")) return;
+            if (b.classList.contains("x")) return close();
+            if (busy) return;
+            // 다시 그려도 누르던 것에 초점이 남게 (없어졌으면 목록에)
+            const tr = b.closest("tr[data-i]"), at = tr ? `tr[data-i="${tr.dataset.i}"] input` : Object.entries(b.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join("");
+            act(b);
+            [at && $(at), $(".lg")].forEach(el => win.contains(document.activeElement) || el?.focus({ preventScroll: true }));
+        });
+        win.addEventListener("input", e => { if (e.target.matches(".q")) { B.q = e.target.value; drawList(); } });
+        win.addEventListener("change", e => { if (e.target.dataset.by) { B.by[e.target.dataset.by] = e.target.value; drawList(); } });
+        win.addEventListener("keydown", e => {
+            if (e.key === "Escape") { e.stopPropagation(); return close(); }
+            if (e.key === "Enter" && e.target.matches("th[data-sort], [type=checkbox]")) (e.target.closest("tr[data-i]") || e.target).click();      // 체크 칸에서 Enter = 자세히
+        });
+        document.body.appendChild(win);
+    };
+    // 시트 창 옆 빈 쪽에 (오른쪽 먼저) · 조금 모자라면 폭을 줄여서, 많이 모자라면 시트에 겹쳐서 — 크기는 지난번 그대로
+    const open = dlg => {
+        const i = dlg.querySelector(".characterdialog")?.dataset.characterid || "", d = i && docOf(i), kind = sheetOf(d);
+        if (!kind) return;
+        if (win && !win.hidden && id === i) return close();
+        win || build();
+        id = i; tabs = tabsOf(d);
+        if (!Object.keys(tabs).length) return aioToast("이 시트에 넣을 데이터가 없어요", { kind: "info", id: "dp" });
+        B = bags.get(i);
+        if (B?.kind !== kind) bags.set(i, B = { kind, tab: "", q: "", by: {}, mine: true, own: true, foe: false, sys: "", open: "", sort: null, picks: new Map() });
+        if (!tabs[B.tab]) Object.assign(B, { tab: Object.keys(tabs)[0], by: {}, sys: "", sort: null });
+        $(".mt.to").textContent = "→ " + (window.Campaign?.characters?.get(i)?.get("name") || "캐릭터");
+        $(".q").value = B.q;
+        const z = aioZoom.get(), r = dlg.getBoundingClientRect(), edge = document.getElementById("rightsidebar")?.getBoundingClientRect().left || innerWidth, m = aioPref.json(SIZE);
+        const room = Math.max(edge - r.right - 8, r.left - 8), w = Math.min((m?.[0] || 720) * z, room >= 480 * z ? room : innerWidth - 16), h = Math.min((m?.[1] || 620) * z, innerHeight - 16);
+        const x = r.right + w + 4 <= edge ? r.right + 4 : r.left - w - 4 >= 0 ? r.left - w - 4 : Math.max(8, edge - w - 4);
+        Object.assign(win.style, { width: w / z + "px", height: h / z + "px", left: x / z + "px", top: Math.max(8, Math.min(r.top, innerHeight - h - 8)) / z + "px" });
+        win.hidden = false;
+        size0 = sizeNow();
+        drawTab();
+        $(".q").focus({ preventScroll: true });
+    };
+    // 시트 머리줄 단추: 넣을 데이터가 있는 시트에만. 시트는 늦게 그려지므로 불러올 때마다 잠깐 기다려 본다
+    const paint = f => {
+        const bar = f.closest(".ui-dialog")?.querySelector(":scope > .ui-dialog-titlebar"), k = bar && sheetOf(f.contentDocument), old = bar?.querySelector(".r20dp-btn");
+        const on = !!k && btnVisible.autofill && Object.values(TABS[k]).some(t => Object.keys(t.in).some(s => autofill.getList(s)?.length));
+        if (old && !on) old.remove();
+        if (!old && on) (bar.querySelector(".r20home") || bar.querySelector(".r20wm-fav") || bar.querySelector(".r20shot") || bar.querySelector(".ui-dialog-title")).after(aioEl("button", { type: "button", class: "r20dp-btn aio-ib g-md", "aria-label": "데이터 고르기",
+            title: "데이터 고르기 — 자동완성 데이터를 골라 이 시트에 한 번에 넣기", onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); open(bar.parentElement); } }, "📖"));
+        return !!k;
+    };
+    const frames = () => [...document.querySelectorAll(".ui-dialog .characterdialog iframe")];
+    const look = async f => { for (let i = 0; i < 24 && f.isConnected; i++) { let k = false; try { k = f.closest(".characterdialog") && paint(f); } catch (e) { return; /* 다른 출처 */ } if (k) return; await aioSleep(500); } };
+    const seen = new WeakSet();
+    const inject = () => frames().forEach(f => { if (seen.has(f)) return; seen.add(f); f.addEventListener("load", () => look(f)); look(f); });
+    const again = () => frames().forEach(paint);
+    document.addEventListener("r20-ruledata", () => { again(); if (win && !win.hidden && !busy) { const d = docOf(id); tabs = d ? tabsOf(d) : {}; tabs[B.tab] ? drawTab() : close(); } });
+    const setEnabled = on => { again(); if (!on) close(); };
+    return { inject, setEnabled, close, watch: ".ui-dialog" };
+})();
+addFeature("dataPick", dataPick);
+
 // ───────── 시트 어빌리티 → 토큰 연결 (GM): 시트의 어빌리티 이름 칸에 마우스를 올리면 칸 끝에 🎯 ─────────
 // 누르면 지금 페이지 · 토큰 층의 토큰을 골라 Roll20 기본 연결을 건다: 대표 캐릭터 + 토큰 이름 + (숫자 칸이 있으면) 막대 1 ↔ 그 칸
 // → 건 뒤에는 Roll20 이 직접 맞춘다 (GM 브라우저가 꺼져 있어도 · 올인원이 없어도). 효과는 캐릭터의 토큰 액션 '📜 이름' 으로 채팅에
@@ -19314,7 +19590,7 @@ const abTok = (() => {
     const hide = () => { chip?.remove(); chip = null; };
     const over = e => {
         if (!btnVisible.abtok || !isGM() || pop) return;
-        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc", "futari_class", "futari_background", "redblack_lineage"].includes(x0?.sys) || x0?.sys?.startsWith("doublecross") ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
+        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc", "futari_class", "futari_background", "redblack_lineage"].includes(x0?.sys) || x0?.map || x0?.sys?.startsWith("doublecross") ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
         if (!x) { if (chip && !hideT) hideT = setTimeout(() => { hideT = 0; hide(); }, 350); return; }
         clearTimeout(hideT); hideT = 0;
         const c = charOf(inp), nm = String(inp.value || "").trim();
