@@ -48,7 +48,7 @@ const SHOT = process.env.SHOT;
   // ── 1) 켬 · 지금 '사용' ──
   const p = await boot('on');
   ok('tabs: chat · journal · jukebox · collection, then art · settings at the end, announcements hidden (DOM order unchanged)', [await order(p), await p.$$eval('#rightsidebar ul.tabmenu > li', ls => ls.map(l => l.id).join(','))],
-    [['textchattab', 'journaltab', 'jukeboxtab', 'collectionstab', 'arttab', 'tab_settings_categories', 'r20st-closeall', 'r20st-clear', 'r20st-exit'], 'textchattab,arttab,journaltab,jukeboxtab,collectionstab,announcement_tab,tab_settings_categories,r20st-closeall,r20st-clear,r20st-exit']);
+    [['textchattab', 'journaltab', 'jukeboxtab', 'collectionstab', 'arttab', 'tab_settings_categories', 'r20st-closeall', 'r20st-exit'], 'textchattab,arttab,journaltab,jukeboxtab,collectionstab,announcement_tab,tab_settings_categories,r20st-closeall,r20st-exit']);
   ok('end tabs smaller (15px icon)', await p.$$eval('#rightsidebar ul.tabmenu .Roll20Icon', as => as.map(a => getComputedStyle(a).fontSize)), ['20px', '15px', '20px', '20px', '20px', '20px', '15px']);
   ok('settings: slim rows (26px · 12px · no gap) · open section in accent', await p.evaluate(() => { const h = document.getElementById('panel_heading_personalization'), t = document.querySelector('#panel_heading_av .panel-title');
     return [Math.round(h.getBoundingClientRect().height), getComputedStyle(h.querySelector('.panel-title')).fontSize, getComputedStyle(h.closest('.panel').nextElementSibling).marginTop, getComputedStyle(t).fontWeight]; }), [26, '12px', '0px', '700']);
@@ -61,8 +61,8 @@ const SHOT = process.env.SHOT;
   ok('늘 끄기 checkbox saved', await p.evaluate(() => localStorage.getItem('r20_av_autooff')), '1');
   if (SHOT) await p.screenshot({ path: SHOT + '/sidetab.png', clip: { x: 880, y: 0, width: 320, height: 260 } });
   // ── 1-2) 창 모두 닫기 · 게임 나가기 ──
-  ok('the three buttons fit in the row · Roll20 still sees 7 tabs', await p.evaluate(() => { const u = document.querySelector('#rightsidebar ul.tabmenu'), r = u.getBoundingClientRect(), L = [...u.children].filter(l => l.getClientRects().length).map(l => l.getBoundingClientRect()).sort((a, b) => a.left - b.left);
-    $('#rightsidebar').tabs('refresh'); return [L.at(-1).right <= r.right, L.every((x, i) => !i || x.left >= L[i - 1].right - 1), u.querySelectorAll('.ui-tabs-anchor').length, [...u.querySelectorAll('.r20st-act button')].map(b => b.getAttribute('aria-label'))]; }), [true, true, 7, ['떠 있는 창 모두 닫기', '채팅 기록 삭제', '게임 나가기']]);
+  ok('the two buttons fit in the row · Roll20 still sees 7 tabs', await p.evaluate(() => { const u = document.querySelector('#rightsidebar ul.tabmenu'), r = u.getBoundingClientRect(), L = [...u.children].filter(l => l.getClientRects().length).map(l => l.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+    $('#rightsidebar').tabs('refresh'); return [L.at(-1).right <= r.right, L.every((x, i) => !i || x.left >= L[i - 1].right - 1), u.querySelectorAll('.ui-tabs-anchor').length, [...u.querySelectorAll('.r20st-act button')].map(b => b.getAttribute('aria-label'))]; }), [true, true, 7, ['떠 있는 창 모두 닫기', '게임 나가기']]);
   const X = '#r20st-closeall button', wins = () => p.evaluate(() => [...document.querySelectorAll('body > .ui-dialog')].filter(d => d.getClientRects().length).map(d => d.querySelector('.ui-dialog-title').textContent)
     .concat(['r20be', 'r20-sn', 'custom-journal-popup'].filter(i => document.getElementById(i)?.getClientRects().length)).sort());
   await p.click(X); await p.waitForTimeout(150); ok('nothing open → toast only', [await p.$eval('#aio-toasts', t => t.textContent.includes('열려 있는 창이 없어요')), !!(await p.$('dialog[open]'))], [true, false]);
@@ -81,11 +81,6 @@ const SHOT = process.env.SHOT;
   await p.$eval(X, e => e.click()); await p.waitForTimeout(100); await ask('편집 창은 두기'); await p.waitForTimeout(200); ok('keep the edit window', await wins(), ['편집 중']);
   await p.$eval(X, e => e.click()); await p.waitForTimeout(100); ok('only edit windows → no "keep" choice', await p.locator('dialog[open] button', { hasText: '편집 창은 두기' }).count(), 0);
   await ask('모두 닫기'); await p.waitForTimeout(200); ok('close all · nothing saved or deleted by it', [await wins(), await p.evaluate(() => window.__gone.filter(x => /저장됨|지워짐/.test(x)))], [[], []]);
-  // v1.157.0 채팅 기록 삭제: 묻고 세부 정보 페이지를 새 탭으로 (지우는 것은 그 페이지의 Roll20 메뉴)
-  await p.evaluate(() => { window.__open = []; window.open = (...a) => { window.__open.push(a.slice(0, 2)); return null; }; window.campaign_id = 123; }); const note = () => p.evaluate(() => { const v = JSON.parse(localStorage.getItem('r20_clearchat_pending')); return v && [v.cid, Date.now() - v.at < 5000]; });
-  await p.click('#r20st-clear button'); await p.waitForTimeout(100); if (SHOT) await p.screenshot({ path: SHOT + '/clearask.png', clip: { x: 300, y: 250, width: 600, height: 300 } });
-  await ask('취소'); ok('clear chat → asks · cancel does nothing', [await p.evaluate(() => window.__open), await note()], [[], null]);
-  await p.click('#r20st-clear button'); await p.waitForTimeout(100); await ask('삭제'); await p.waitForTimeout(100); ok('→ details page of this game in a new tab', [await p.evaluate(() => window.__open), await note()], [[['/campaigns/details/123', '_blank']], ['123', true]]);
   await p.click('#r20st-exit button'); await p.waitForTimeout(100); await ask('취소'); ok('exit → asks · cancel does nothing', await p.evaluate(() => window.__exit), 0);
   await p.click('#r20st-exit button'); await p.waitForTimeout(100); await ask('나가기'); await p.waitForTimeout(100); ok('exit → Roll20 button pressed once', await p.evaluate(() => window.__exit), 1);
   // 설정 탭 단추가 없으면 Roll20 과 같은 주소로
@@ -106,14 +101,6 @@ const SHOT = process.env.SHOT;
   ok('off → no buttons', await s.$$eval('.r20st-act', l => l.length), 0);
   ok('off → tab order as Roll20 · no row · full-size rows', [(await order(s)).slice(0, 2), !!(await s.$('#r20-av')), await s.evaluate(() => Math.round(document.getElementById('panel_heading_personalization').getBoundingClientRect().height) > 30)], [['textchattab', 'arttab'], false, true]);
   await s.close();
-  // ── 4) 세부 정보 페이지: 에디터에서 넘어온 때만 Roll20 '채팅 기록 삭제' 줄을 한 번 누름 ──
-  const det = async (cid, note, item = true, wait = 2600) => { const d = await b.newPage(); d.on('pageerror', e => errs.push(e.message)); let al = ''; d.on('dialog', x => { al = x.message(); x.dismiss(); });
-    await d.route('**/campaigns/details/*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><meta charset="utf-8"><body><button>설정</button><ul id="menu" style="display:none"><li><a>게임 설정</a></li></ul></body>' }));
-    await d.goto('http://127.0.0.1:8766/campaigns/details/' + cid); const run = async () => { await d.evaluate(item => { window.__hit = []; if (item) setTimeout(() => { const li = document.createElement('li'); li.innerHTML = '<a> 채팅 기록 삭제 </a>'; document.getElementById('menu').append(li); setTimeout(() => li.firstChild.addEventListener('click', () => window.__hit.push('지움')), 200); }, 700); document.getElementById('menu').addEventListener('click', e => window.__hit.push(e.target.tagName)); }, item); await d.addScriptTag({ content: us }); await d.waitForTimeout(wait); return d.evaluate(() => window.__hit.join()); };
-    await d.evaluate(n => { localStorage.clear(); if (n) localStorage.setItem('r20_clearchat_pending', JSON.stringify(n)); }, note); const first = await run(), left = await d.evaluate(() => !!localStorage.getItem('r20_clearchat_pending')); let again = null; if (first) { await d.reload(); again = await run(); } await d.close(); return [first, again, left, al ? 'alert' : '']; };
-  const now = Date.now(), D = await Promise.all([det(123, { cid: '123', at: now }), det(123, null), det(456, { cid: '123', at: now }), det(123, { cid: '123', at: now - 200000 }), det(123, { cid: '123', at: now }, false, 11500)].map(x => x.catch(e => String(e))));
-  ok('details: handed over → pressed once (late menu, inner link) · not again after reload', D[0], ['지움,A', '', false, '']); ok('details: opened normally → nothing', D[1], ['', null, false, '']);
-  ok('details: another game → nothing', D[2], ['', null, true, '']); ok('details: too old → nothing', D[3], ['', null, false, '']); ok('details: menu item missing → says so', D[4], ['', null, false, 'alert']);
   console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();
 })();
