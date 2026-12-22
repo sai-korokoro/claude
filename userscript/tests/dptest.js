@@ -115,6 +115,14 @@ const mock = ([ids, sheets]) => {
   await open('bloodmoon'); ok('시트마다 따로 담음', await txt('.bag .aio-chip'), []); await open('doublecross'); ok('돌아와도 남음', await txt('.bag .aio-chip'), ['별 등불 Lv 1 ✕', '숨 고르기 Lv 1 ✕']);
   await p.click(W + '[data-a="none"]'); await p.evaluate(() => { window.is_gm = false; }); await tab('이펙트'); ok('플레이어: 에너미 전용 없음', [await txt('[data-a="foe"]'), (await names()).includes('도깨비 별')], [[], false]);
   await p.focus(W + 'tbody input'); await p.keyboard.press('Space'); ok('키보드: 스페이스 = 담기 · 초점은 그 줄에', [(await txt('.bag .aio-chip')).length, await p.evaluate(() => document.activeElement === document.querySelector('#r20-dp tbody input'))], [1, true]);
+  // ── 진단 복사: 받은 목록 · 열린 시트 · 마지막에 친 칸 (친 글 · 적힌 내용은 안 들어감)
+  { const f = await frame(); await p.evaluate(() => { window.is_gm = true; }); await f.$eval('.repcontrol[data-groupname="repeating_effect"] button', b => b.click()); await p.waitForTimeout(80); const e = await f.$(R('effect') + ' [name="attr_effect_repeeat_tit"]'); await e.focus(); await p.waitForTimeout(60); await e.evaluate(x => { x.value = '물마'; x.dispatchEvent(new Event('input', { bubbles: true })); });
+    await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__rep = t; } } }); }); await p.waitForTimeout(60);
+  await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(200); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('#custom-settings-popup .cs-check [data-a="copy"]').click()); await p.waitForTimeout(80);
+    const rep = (await p.evaluate(() => window.__rep || '')).split('\n'), line = k => rep.find(l => l.includes(k))?.trim() || '(없음)';
+    ok('진단: 파일에서 받은 목록 · 열린 시트 · 마지막 칸', [/doublecross_effect 7/.test(line('파일 2개')), line('열린 시트'), line('마지막에 친 칸'), rep.join().includes('물마')], [true, '열린 시트: doublecross', '마지막에 친 칸: attr_effect_repeeat_tit → doublecross_effect · 1개 찾음', false]);
+    await p.evaluate(() => document.querySelector('#r20be [aria-label="닫기"], #r20be .r20be-x')?.click()); await p.focus(W + '.q'); }
   await p.keyboard.press('Escape'); ok('Esc 로 닫힘', await p.$eval('#r20-dp', e => e.hidden), true);
   ok('다른 시트에는 단추 없음', await open('etc'), false);
   console.log('errors:', errs); await b.close();

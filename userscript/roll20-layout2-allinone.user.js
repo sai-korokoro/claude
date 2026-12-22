@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.160.0
+// @version      1.160.1
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.160.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.160.1";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -19173,9 +19173,16 @@ const autofill = (() => {
         if (c.sys === "doublecross_awaken" || c.sys === "doublecross_urge") dxInf(c.row);
     };
 
+    let last = "";          // 마지막에 친 시트 칸 → 알아본 목록 · 찾은 개수 (진단용 — 친 글은 안 적음)
+    // 진단 글: 주소 · 파일에서 받은 목록마다 몇 개인지 (안 되는 룰이 데이터 탓인지 시트 탓인지 가르려고)
+    const diag = () => {
+        const n = d => Object.entries(d).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => `${k} ${v.length}`).join(" · ") || "없음";
+        return `주소(${getUrl() ? status : "안 넣음"}): ${n(fromUrl)}\n  파일 ${Object.keys(files).length}개: ${n(Object.assign({}, ...Object.values(files)))}\n  마지막에 친 칸: ${last || "없음"}`;
+    };
     const onInput = e => {
         if (!btnVisible.autofill || filling) return;
         const c = ctx(e.target);
+        if (/^attr_/.test(e.target.name || "")) last = `${e.target.name} → ${c ? c.sys : "모르는 칸"}`;
         if (!c) return;
         if (c.sys === "npc") {          // 보관소 목록은 받아 와야 한다 — 받는 사이 글이 바뀌었거나 칸을 떠났으면 버린다
             const t = e.target, q = norm(t.value);
@@ -19196,6 +19203,7 @@ const autofill = (() => {
         const cls = c.sys === "futari_background" && norm(fieldIn(c.row, "cls")?.value);
         const known = cls && (getList("futari_class") || []).some(r => norm(r.name) === cls);
         const found = search(c.sys, norm(e.target.value), known ? r => norm(r.class) === cls : null);
+        last += ` · ${found.length}개 찾음`;
         if (!found.length) return close();
         input = e.target; curSys = c.sys;
         // 브라우저 자동완성 끄기는 칸에 들어갈 때(onFocusIn) 붙인다 — 한글을 조합하는 중에 속성을 바꾸면 크롬이 조합을 끊는다 ('완' → '와ㄴ')
@@ -19261,7 +19269,7 @@ const autofill = (() => {
     document.addEventListener("focusin", e => { if (e.target.tagName === "IFRAME") hookFrame(e.target); });
 
     const setEnabled = on => { if (!on) close(); };
-    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, norm, fieldIn, addRep, fill, put: dxSet };
+    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, norm, fieldIn, addRep, fill, put: dxSet, diag };
 })();
 
 addCss(`
@@ -19593,7 +19601,9 @@ const dataPick = (() => {
     const again = () => frames().forEach(paint);
     document.addEventListener("r20-ruledata", () => { again(); if (win && !win.hidden && !busy) { const d = docOf(id); tabs = d ? tabsOf(d) : {}; tabs[B.tab] ? drawTab() : close(); } });
     const setEnabled = on => { again(); if (!on) close(); };
-    return { inject, setEnabled, close, watch: ".ui-dialog" };
+    // 진단 글: 열린 시트를 알아봤는지 (모르면 칸 이름 몇 개 — 적힌 내용은 안 적음)
+    const diag = () => frames().map(f => { const d = f.contentDocument, k = sheetOf(d); return k ? k + (Object.keys(tabsOf(d)).length ? "" : " (데이터 없음)") : `모르는 시트 [${[...new Set([...(d?.querySelectorAll('[name^="attr_"]') || [])].map(e => e.name.slice(5)))].slice(0, 12).join(", ")}]`; }).join(" · ") || "없음";
+    return { inject, setEnabled, close, watch: ".ui-dialog", diag };
 })();
 addFeature("dataPick", dataPick);
 
@@ -20275,6 +20285,7 @@ const selfCheck = (() => {
             `켠 기능 ${on.length}/${all}: ${on.join(", ")}`,
             res ? `점검 ${res.total} 중 ${res.total - res.fail.length} 정상${res.fail.map(([a, b]) => `\n  ✗ ${a} — ${b}`).join("")}` : "점검 전",
             `최근 오류 (${AIO_ERRS.length})${AIO_ERRS.map(e => `\n  ${hm(e.t)} ${e.w}: ${e.m}${e.n > 1 ? ` (×${e.n})` : ""}`).join("") || ": 없음"}`,
+            `자동완성 — ${FEAT.autofill?.diag() || "없음"}\n  열린 시트: ${FEAT.dataPick?.diag() || "없음"}`,
             `캐릭터 속성 시험: ${attrProbe}`
         ].join("\n");
     };
