@@ -44,13 +44,14 @@ const SHOT = process.env.SHOT;
   const g0 = await g('리버트'), w0 = g0[2] - g0[0];
   const mx = t => p.$eval(dlg(t), d => d.querySelector('.r20wm-max')?.getAttribute('aria-pressed') ?? 'none');
   const pref = () => p.evaluate(() => localStorage.getItem('r20_win_max'));
-  // 단추줄 왼쪽 끝 — 위 끝까지 올라간 시트는 단추줄과 겹치지 않게 그 왼쪽 (2px 틈)
+  // v1.154.0: ↕ 최대 시트도 채팅 판 끝에 붙는다 (전에는 단추줄 왼쪽 — 핸드아웃과 자리가 달랐음)
   const col = await p.evaluate(() => Math.round(Math.min(...[...document.querySelectorAll('#r20-mapshot, #r20-bebtn, #r20-snbtn, #r20-mscnbtn, #r20-qfbtn')].filter(e => !e.hidden && e.getClientRects().length).map(e => e.getBoundingClientRect().left))));
-  const M = h => [col - 2 - w0, 0, col - 2, h];
+  const edge = await p.evaluate(() => Math.round(document.getElementById('rightsidebar').getBoundingClientRect().left)), M = h => [edge - w0, 0, edge, h];
   ok('char: seg · ↕ off · no ↺ · ◨ opens at the Roll20 size (not down to the bottom)', [await seg('리버트'), await mx('리버트'), !!(await p.$(dlg('리버트') + ' .r20wm-rs')), g0[3] - g0[1]], ['◨✓', 'false', false, 320]);
   ok('settings row gone (↕ is the only switch)', us.includes('캐릭터 시트 여는 크기'), false);
   await p.click(dlg('리버트') + ' .r20wm-max'); await W(300);
-  ok('↕ on → top to bottom, same width, left of the button row · saved', [await g('리버트'), await mx('리버트'), await pref()], [M(H), 'true', '1']);
+  ok('buttons sit left of the panel edge', col < edge, true);
+  ok('↕ on → top to bottom, same width, at the chat panel edge · saved', [await g('리버트'), await mx('리버트'), await pref()], [M(H), 'true', '1']);
   if (SHOT) await p.screenshot({ path: SHOT + '-max.png' });
   // 렉 방지: Roll20 창이 목표 크기에 못 맞아도(여기선 max-height) 화면이 바뀔 때마다 창 크기를 다시 쓰지 않는다
   await p.addStyleTag({ content: '.ui-dialog { max-height: 700px; }' });
@@ -99,6 +100,18 @@ const SHOT = process.env.SHOT;
   ok('remembered (setting) + ↕: at the remembered left, top to bottom', await p2.$eval('.ui-dialog:has(.characterdialog)', d => { const r = d.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.bottom)]; }), [200, 0, H]);
   await p2.close();
   await p.evaluate(() => localStorage.setItem('r20_win_max', '0'));
+  // v1.154.0 서랍을 열면 끝에 붙어 있던 시트 · 핸드아웃이 서랍 왼쪽으로 비키고(↕ 전 자리도), 서랍 폭을 끌면 따라가고, 닫을 때는 그대로 · 옮긴 창은 안 움직임
+  const p3 = await b.newPage({ viewport: { width: 1366, height: 768 } }); p3.on('pageerror', e => errs.push(e.message)); await boot(p3, { r20_win_max: '1', r20_jnd_pin: 'true' });
+  const g3 = t => p3.$eval(dlg(t), d => { const r = d.getBoundingClientRect(); return [r.left, r.right].map(Math.round); }), D3 = () => p3.evaluate(() => Math.round(document.getElementById('journal').getBoundingClientRect().left));
+  await p3.evaluate(() => { __open('char', 'c1', '리버트'); __open('handout', 'h1', '마녀의 편지'); }); await p3.waitForTimeout(500);
+  const panel = await p3.evaluate(() => Math.round(document.getElementById('rightsidebar').getBoundingClientRect().left));
+  ok('sheet (↕) and handout open at the same edge (chat panel)', [(await g3('리버트'))[1], (await g3('마녀의 편지'))[1]], [panel, panel]);
+  await p3.click('a[href="#journal"]'); await p3.waitForTimeout(300); const d1 = await D3();
+  ok('drawer opens → both move beside it', [d1 < panel, (await g3('리버트'))[1] === d1, (await g3('마녀의 편지'))[1] === d1], [true, true, true]);
+  const gr = await (await p3.$('#r20-jnd-grip')).boundingBox(); await p3.mouse.move(gr.x + 3, 700); await p3.mouse.down(); await p3.mouse.move(gr.x - 57, 700, { steps: 6 }); await p3.mouse.move(gr.x - 37, 700, { steps: 3 }); await p3.mouse.up(); await p3.waitForTimeout(150); const d2 = await D3();
+  ok('dragging the drawer width → they follow both ways', [d2, (await g3('리버트'))[1], (await g3('마녀의 편지'))[1]], [d1 - 40, d1 - 40, d1 - 40]);
+  await p3.evaluate(() => document.querySelector('.r20wm-max').click()); await p3.waitForTimeout(200); ok('↕ off → still at the drawer edge', (await g3('리버트'))[1], d2);
+  await p3.click('#r20-jnd-hd [data-a="x"]'); await p3.waitForTimeout(300); ok('closing the drawer leaves them', [(await g3('리버트'))[1], (await g3('마녀의 편지'))[1]], [d2, d2]);
   // 핸드아웃: ↕ 없음 · ↺ 없음(설정 · Ctrl+F 에서 한 번에) · ◨ 붙임 하나 · 창 단추는 × 바로 왼쪽
   await p.evaluate(() => __open('handout', 'h1', '마녀의 편지')); await W(500);
   ok('handout: ◨ only · no ↕ · no ↺ · no 📌', [await seg('마녀의 편지'), await mx('마녀의 편지'), !!(await p.$(dlg('마녀의 편지') + ' :is(.r20wm-rs, .r20wm-pin)'))], ['◨✓', 'none', false]);

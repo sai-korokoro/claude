@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.153.0
+// @version      1.154.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.153.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.154.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -2360,8 +2360,8 @@ addCss(`
             & .r20jb-hid { display:none !important; }
             & .r20jb-mbtn { float:right; width:24px; margin:0 0 0 4px !important; }
             & :is(h1, h2, h3):not(.dd-list *) { margin:0 !important; line-height:24px !important; }
-            & #jukeboxwhatsplaying { margin:2px 0 4px !important; }
-            & #jukeboxwhatsplaying h4 { margin:0 0 2px !important; }
+            & #jukeboxwhatsplaying { min-height:0 !important; margin:2px 0 4px !important; padding:0 !important; border:0 !important; }
+            & #jukeboxwhatsplaying > h4 { display:none !important; }
             & .secondarycontrols:not(:has(> :not(.r20jb-hid))) { display:none !important; }
         }
         .r20jb-menu { position:fixed; z-index:var(--aio-z-pop); font:var(--aio-fs-md)/1.4 sans-serif; }
@@ -2675,11 +2675,11 @@ const drawerCss = (P, pane, hh) => `
         .r20${P}-on > a { background:var(--aio-accent) !important; color:var(--aio-ink-inv) !important; border-radius:var(--aio-r-sm); }`;
 const DRAWERS = [];
 const makeDrawer = cfg => {
-    const P = cfg.p, W_KEY = `r20_${P}_w`, PIN_KEY = `r20_${P}_pin`;
+    const P = cfg.p, W_KEY = "r20_drawer_w", PIN_KEY = `r20_${P}_pin`;        // 폭은 모든 서랍이 같이 (2026-12-22 사용자)
     let on = false, hd = null, grip = null, res = null, pass = false, ro = null, hits = [], at = 0;
     const tab = cfg.tab;
     const pane = () => document.getElementById(cfg.pane);
-    const width = () => Math.max(240, Math.min(600, parseInt(aioPref.get(W_KEY) || "300", 10) || 300));
+    const width = () => Math.max(240, Math.min(600, parseInt(aioPref.get(W_KEY) || aioPref.get("r20_jnd_w") || "300", 10) || 300));       // r20_jnd_w: 따로 기억하던 때의 저널 폭
     const pinned = () => aioPref.get(PIN_KEY) === "true";
     const sideRect = () => { const r = document.getElementById("rightsidebar")?.getBoundingClientRect(); return r && r.width > 0 && r.left < innerWidth - 1 ? r : null; };
     // 단추줄 맨 아래 (말하는 사람 고르기 창이 그 밑에서 연다)
@@ -7327,7 +7327,7 @@ const screenUI = (() => {
             y += b.height + 4; col = Math.min(col, b.left);
         });
         FEAT.quickFind?.dockAt?.(y, edge);         // ▶ 로 붙인 빠른 찾기는 단추줄 바로 밑
-        FEAT.winMemory?.dockAt?.(y, edge, col);    // 시트 · 핸드아웃을 여는 자리도 같은 곳 (↕ 최대 시트는 단추줄 왼쪽에)
+        FEAT.winMemory?.dockAt?.(y, edge, col);    // 시트 · 핸드아웃을 여는 자리도 같은 곳
         FEAT.edgeDock?.place?.(y, edge);           // 그 밑에 덱 · 매크로 (왼쪽 끝 모드)
         FEAT.quickJournal?.place?.();               // 열린 말하는 사람 고르기 창도 (주크박스 서랍을 열고 닫으면 자리가 바뀜)
     };
@@ -11243,10 +11243,7 @@ const winMemory = (() => {
     const setMax = (dlg, on, g) => {
         if (on) {
             if (!dlg.r20wmMax) dlg.r20wmPre = g || geom(dlg);
-            const w = g?.w ?? dlg.offsetWidth;
-            let l = g?.l ?? dlg.offsetLeft;
-            if (dockCol != null && l < dockEdge && l + w > dockCol) l = dockCol - 2 - w;       // 위 끝까지 올라가므로 단추줄과 겹치면 그 왼쪽에
-            put(dlg, { l, t: 0, w, h: innerHeight, full: true });
+            put(dlg, { l: g?.l ?? dlg.offsetLeft, t: 0, w: g?.w ?? dlg.offsetWidth, h: innerHeight, full: true });
         } else if (dlg.r20wmMax && dlg.r20wmPre) put(dlg, dlg.r20wmPre);
         dlg.r20wmMax = on;
     };
@@ -11259,8 +11256,15 @@ const winMemory = (() => {
     };
     let dockY = null, dockEdge = null, dockCol = null;
     const dockAt = (y, edge, col) => {         // 화면 배치(screenUI)가 단추줄을 쌓을 때마다
-        const moved = dockCol != null && dockCol !== col;
+        const moved = dockCol != null && dockCol !== col, old = dockEdge;
         dockY = y; dockEdge = edge; dockCol = col;
+        // 서랍을 열거나 폭을 바꾸면 그 끝에 붙어 있던 시트 · 핸드아웃도 따라간다 (서랍이 창 밑에 깔리지 않게).
+        // 서랍이 닫힐 때는 그대로 — 창을 누르는 순간 닫히기도 해서, 움직이면 엉뚱한 데가 눌린다
+        if (btnVisible.winmem && old != null && old !== edge && aioDrawerEdge() != null) document.querySelectorAll(".ui-dialog").forEach(d => {
+            if (!d.getClientRects().length || Math.abs(d.offsetLeft + d.offsetWidth - old) > 2 || !dockable(info(d))) return;
+            d.style.left = Math.max(0, edge - d.offsetWidth) + "px";
+            if (d.r20wmPre) d.r20wmPre.l += edge - old;
+        });
         if (moved) document.querySelectorAll(".ui-dialog.r20cs").forEach(d => { if (isCard(d) && d.getClientRects().length) put(d, clear(geom(d))); });       // 서랍을 열어 단추줄이 왼쪽으로 옴
     };
     // 카드 고르기 창(sidePicker): 맵 위 빈 자리 가운데서 열고, 단추줄 · 덱 · 매크로(Roll20 창보다 위 층) 밑에 깔리지 않게 그 왼쪽으로
@@ -11447,9 +11451,10 @@ const winMemory = (() => {
     };
     return { inject, setEnabled, modeRow, info, dockAt, opened, resetHandouts, favIds: favs, toggleMax, maxOpen, watch: ".ui-dialog" };
 })();
-// ───────── Roll20 창 머리줄 (2026-12-21 사용자 — B안): 모양은 CSS 한 곳(.ui-dialog > .ui-dialog-titlebar), 여기서는 셋만 ─────────
+// ───────── Roll20 창 머리줄 (2026-12-21 사용자 — B안): 모양은 CSS 한 곳(.ui-dialog > .ui-dialog-titlebar), 여기서는 넷만 ─────────
 // · 시트 · 핸드아웃은 Roll20 이 제목 칸(span.ui-dialog-title) 안에 단추(⧉ · Show to Players · Edit · 🔍)를 넣는다 → 이름 글만 span 으로 감싸 줄임표가 되게 (단추는 그 자리 그대로 — CSS 가 제목 칸을 풀어 한 줄에)
 // · Roll20 글 단추 Show to Players → 👁 · Edit → ✎ (글이 바뀌면 — 편집 ↔ 저장 — 다시 보고 안 맞으면 글 칩으로)
+// · 캐릭터 시트 배율(Roll20 확대 · 축소) 기억
 // · 캐릭터 시트 탭 줄(ul.nav-tabs — Roll20 은 시트 iframe 안에 그림)을 제목 옆 알약(.aio-seg)으로 — 누르면 Roll20 탭을 대신 누름 · 탭 줄은 감춤 (못 찾으면 그대로 둠)
 const dlgBar = (() => {
     const ICONS = [[/^show to players$/i, "👁"], [/^edit$/i, "✎"]];        // Roll20 은 한국어 화면에서도 이 두 단추는 영어 (2026-12-21 사용자 진단)
@@ -11481,8 +11486,26 @@ const dlgBar = (() => {
         new MutationObserver(paint).observe(ul, { attributes: true, subtree: true, attributeFilter: ["class"] });
         paint();
         bar.querySelector(":scope > .ui-dialog-title")?.after(s);
+        zoomTo(bar);
         return true;
     };
+    // 시트 배율: Roll20 확대 · 축소(+ 90% −)로 바꾸면 적어 두고, 다음에 여는 시트는 시트가 다 뜬 때(탭 줄이 생김) 그 단추를 대신 눌러 맞춘다 — 모든 시트가 같은 배율 · 100% 로 되돌리면 그만
+    const ZOOM = "r20_sheet_zoom";
+    const pct = bar => parseInt(bar.querySelector(".zoomoptionsmenu .zoomdisplay")?.textContent, 10) || 0;
+    const zoomTo = async bar => {
+        const want = parseInt(aioPref.get(ZOOM), 10) || 0;
+        for (let i = 0, now = pct(bar); want && now && now !== want && i < 20; i++) {
+            bar.querySelector(`.zoomoptionsmenu ${now > want ? ".zoomout" : ".zoomin"}`)?.click();
+            await aioSleep(30);
+            const v = pct(bar);
+            if (v === now || (v > want) !== (now > want)) return;        // 안 먹음 · 지나침 → 거기서 그만
+            now = v;
+        }
+    };
+    document.addEventListener("click", e => {
+        const bar = e.isTrusted ? e.target.closest?.(".zoomoptionsmenu button")?.closest(".ui-dialog-titlebar") : null;
+        if (bar?.parentElement.querySelector(".characterdialog")) setTimeout(() => { const v = pct(bar); if (v) aioPref.set(ZOOM, String(v)); }, 100);
+    }, true);
     // 시트 iframe 은 늦게 불러오고 그 안의 변화는 이 문서 감시에 안 걸린다 → 불러올 때마다 탭 줄이 생길 때까지 잠깐(0.5초씩 6초) 본다
     const hook = (dlg, bar) => {
         const f = dlg.querySelector(".characterdialog iframe");

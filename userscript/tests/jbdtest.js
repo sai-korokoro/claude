@@ -42,7 +42,7 @@ const SHOT = process.env.SHOT;
   await p.click('#jukeboxtab a'); await p.waitForTimeout(80);
   const g = await (await p.$('#r20-jbd-grip')).boundingBox();
   await p.mouse.move(g.x + 3, g.y + 200); await p.mouse.down(); await p.mouse.move(g.x - 97, g.y + 200, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(80);
-  console.log('폭 끌기 →', await state(), '| 기억:', await p.evaluate(() => localStorage.getItem('r20_jbd_w')));
+  console.log('폭 끌기 →', await state(), '| 기억:', await p.evaluate(() => localStorage.getItem('r20_drawer_w')));
   await p.click('#r20-jbd-hd [data-a="x"]'); await p.waitForTimeout(80); console.log('✕ →', await state());
   // 다른 데 누르기 · 📌 · Esc
   await p.click('#jukeboxtab a'); await p.mouse.click(200, 500); await p.waitForTimeout(80); console.log('맵 누름 →', await state());
