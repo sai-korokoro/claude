@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.152.2
+// @version      1.152.3
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.152.2";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.152.3";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -950,6 +950,8 @@ const nextPreview = m => {
     m.src = alts[0];
     return true;
 };
+// 그 칸 안의 안 열린 미리보기(previewHtml): 다음 후보로 → 더 없으면 fail(그 요소) — error 는 버블링되지 않아 캡처로 받는다 (이미지 창 · 일괄 편집기 · 토큰 연결)
+const aioPreviewFallback = (root, fail) => root.addEventListener("error", e => { const m = e.target; if ((m.tagName === "IMG" || m.tagName === "VIDEO") && !nextPreview(m)) fail?.(m); }, true);
 // 펼침 메뉴(popover="auto")는 바깥을 누르면 브라우저가 닫지만, 시트 · 핸드아웃 iframe 안을 누른 것은 모른다 → 이 문서가 포커스를 잃으면(= iframe 을 누름) 닫는다
 window.addEventListener("blur", () => document.querySelectorAll("[popover=auto]:popover-open").forEach(p => p.hidePopover()));
 // 움직이는 그림 미리보기는 마우스를 올린 동안만 재생 (여러 개가 한꺼번에 돌아 무거워지지 않게)
@@ -8985,10 +8987,7 @@ const roomImages = (() => {
         });
         list.addEventListener("mouseover", e => { const t = e.target.closest(".r20ri-tile"); if (t) initDrag(t); });
         // 안 열리는 그림: 다른 크기·원래 주소로 → 그래도 안 되면 빈 칸 (error 는 버블링되지 않아 캡처로 받는다 · 메뉴 그림도 함께)
-        r.addEventListener("error", e => {
-            const m = e.target;
-            if ((m.tagName === "IMG" || m.tagName === "VIDEO") && !nextPreview(m)) m.classList.add("r20ri-broken");
-        }, true);
+        aioPreviewFallback(r, m => m.classList.add("r20ri-broken"));
         return r;
     };
     // 탭이 보이게 될 때마다 새로 모은다 (다른 탭에서 토큰·카드를 바꿨을 수 있다)
@@ -11459,9 +11458,9 @@ const winMemory = (() => {
 // ───────── Roll20 창 머리줄 (2026-12-21 사용자 — B안): 모양은 CSS 한 곳(.ui-dialog > .ui-dialog-titlebar), 여기서는 셋만 ─────────
 // · 시트 · 핸드아웃은 Roll20 이 제목 칸(span.ui-dialog-title) 안에 단추(⧉ · Show to Players · Edit · 🔍)를 넣는다 → 이름 글만 span 으로 감싸 줄임표가 되게 (단추는 그 자리 그대로 — CSS 가 제목 칸을 풀어 한 줄에)
 // · Roll20 글 단추 Show to Players → 👁 · Edit → ✎ (글이 바뀌면 — 편집 ↔ 저장 — 다시 보고 안 맞으면 글 칩으로)
-// · 캐릭터 시트 탭 줄(ul.nav-tabs — 요즘 Roll20 은 시트 iframe 안에 그림)을 제목 옆 알약(.aio-seg)으로 — 누르면 Roll20 탭을 대신 누름 · 탭 줄은 감춤 (못 찾으면 그대로 둠)
+// · 캐릭터 시트 탭 줄(ul.nav-tabs — Roll20 은 시트 iframe 안에 그림)을 제목 옆 알약(.aio-seg)으로 — 누르면 Roll20 탭을 대신 누름 · 탭 줄은 감춤 (못 찾으면 그대로 둠)
 const dlgBar = (() => {
-    const ICONS = [[/^(show to players|플레이어에게\s*(보이기|공개|보여주기))$/i, "👁"], [/^(edit|편집|수정)$/i, "✎"]];
+    const ICONS = [[/^show to players$/i, "👁"], [/^edit$/i, "✎"]];        // Roll20 은 한국어 화면에서도 이 두 단추는 영어 (2026-12-21 사용자 진단)
     const SHORT = { "Character Sheet": "Sheet", "Bio & Info": "Bio", "Attributes & Abilities": "Attr", "캐릭터 시트": "시트", "개요 및 정보": "개요", "속성 및 능력": "속성" };
     const R20BTN = ":scope > :is(button, a, .btn):not(.ui-dialog-titlebar-close, [class*='aio-'], [class*='r20']), :scope > .ui-dialog-title > .btn";
     const name = bar => {
@@ -11475,7 +11474,7 @@ const dlgBar = (() => {
         if (ic) { if (b.dataset.r20tbIc !== ic || b.getAttribute("aria-label") !== t) { b.dataset.r20tbIc = ic; b.setAttribute("aria-label", t); if (!b.title || b.dataset.r20tbT) { b.title = t; b.dataset.r20tbT = "1"; } } }
         else if (b.dataset.r20tbIc) { delete b.dataset.r20tbIc; b.removeAttribute("aria-label"); if (b.dataset.r20tbT) { b.removeAttribute("title"); delete b.dataset.r20tbT; } }
     });
-    const tabList = dlg => dlg.querySelector(".characterdialog .nav-tabs") || (d => d && [...d.querySelectorAll(".nav-tabs")].find(u => !u.closest(".charsheet")))(dlg.querySelector(".characterdialog iframe")?.contentDocument) || null;
+    const tabList = dlg => (d => d && [...d.querySelectorAll(".nav-tabs")].find(u => !u.closest(".charsheet")))(dlg.querySelector(".characterdialog iframe")?.contentDocument) || null;
     const tabs = (dlg, bar) => {
         const ul = tabList(dlg), seg = bar.querySelector(":scope > .r20tb-tabs");
         if (seg && seg.r20tbUl === ul) return true;
@@ -13212,10 +13211,7 @@ const bulkEditor = (() => {
     };
     // 안 열리는 그림: 원래 주소로 한 번 더 → 그래도 안 되면 아이콘은 이름 첫 글자, 카드·항목은 빈 칸
     // (error 는 버블링되지 않아 창 전체에서 캡처로 받는다)
-    const onImgError = e => {
-        const img = e.target;
-        if (img.tagName !== "IMG" && img.tagName !== "VIDEO") return;
-        if (nextPreview(img)) return;
+    const onImgFail = img => {
         if (img.dataset.orig && !img.dataset.retried) { img.dataset.retried = "1"; img.src = img.dataset.orig; return; }
         if (img.matches(".r20be-pic")) {
             const name = img.closest(".r20be-tile")?.querySelector(".r20be-tn")?.textContent || "";
@@ -17217,7 +17213,7 @@ const bulkEditor = (() => {
     };
     const bindTree = () => {
         const tr = ui.tree;
-        ui.root.addEventListener("error", onImgError, true);
+        aioPreviewFallback(ui.root, onImgFail);
         tr.addEventListener("click", e => {
             if (cur().which === "images" || cur().which === "links") {
                 const r = e.target.closest(".r20be-row[data-g]");
@@ -19135,7 +19131,7 @@ const abTok = (() => {
         const picked = new Map();       // 토큰 → 체크 (처음: 이미 연결된 것 · 이름이 같은 것)
         pop = document.createElement("div");
         pop.id = "r20-abt"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", `${x.nm} 을 토큰에 연결`);
-        pop.addEventListener("error", e => { if (e.target.matches?.("img, video")) nextPreview(e.target); }, true);      // 안 열린 미리보기는 다음 크기 · 주소로
+        aioPreviewFallback(pop);      // 안 열린 미리보기는 다음 크기 · 주소로
         const state = g => g.get("represents") === x.c.id && g.get("name") === x.nm ? "on" : g.get("represents") && g.get("represents") !== x.c.id ? "other" : g.get("name") === x.nm ? "same" : "";
         // 탭: 맵의 토큰(고르기) · 복사해서 새로 · 덱에서 꺼내기 · 그림 파일 — 새로 만든 토큰은 바로 연결한다
         const TABS = [["map", "맵의 토큰"], ["copy", "복사해서 새로"], ["deck", "덱에서 꺼내기"], ["file", "그림 파일"]];
