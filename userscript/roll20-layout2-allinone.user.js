@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.152.4
+// @version      1.152.5
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.152.4";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.152.5";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1819,7 +1819,7 @@ const CORE_CSS = `
 // 받는 쪽: fn(곡 줄 목록, 재생목록 구조가 바뀌었을 수 있음)
 const jbWatch = (() => {
     const subs = new Set();
-    const OWN = ".r20jb-vol, .r20jb-loop, .r20-bgm-pv";       // 우리가 붙인 것은 무시
+    const OWN = ".r20jb-loop, .r20-bgm-pv";       // 우리가 붙인 것은 무시
     let watched = null;
     const all = () => [...document.querySelectorAll("#jukebox li.jukeboxitem")];
     const run = (lis, folders) => subs.forEach(fn => { try { fn(lis, folders); } catch (e) { aioErr("주크박스 처리", e); } });
@@ -1960,25 +1960,15 @@ const jukeboxRow = (() => {
     const trackOf = li => window.Jukebox?.playlist?.get(li.dataset.itemid);
     const volOf = li => Number(trackOf(li)?.get("volume") ?? li.querySelector(".volume input.slider")?.value ?? 0);
 
-    // ◂ ▸ 조절 단위(%)는 주크박스 위 칸에서 그때그때 바꾼다 (수동 페이드용)
-    let STEP = Math.max(1, Math.min(50, parseInt(aioPref.get("r20jb_step"), 10) || 5));
-    // 페이드 아웃: ◂ ▸ 와 같은 길(Roll20 볼륨 막대 + 저장)로 FADE 초 동안 0 까지 줄이기만 하고, 정지는 직접 누른다.
+    // 페이드 아웃: Roll20 볼륨 막대 + 저장으로 FADE 초 동안 0 까지 줄이기만 하고, 정지는 직접 누른다.
     // (예전 '정지 페이드'는 저장값만 줄이고 정지를 대신 눌러서, Roll20 이 막대에 남은 옛 볼륨으로 잠깐 크게 되살아났다)
-    // 줄이기 전 볼륨은 기억했다가 그 곡을 다음에 재생할 때 되돌린다. 멈춘 동안 ◂ ▸ 로 직접 바꾸면 그 값을 따른다
+    // 줄이기 전 볼륨은 기억했다가 그 곡을 다음에 재생할 때 되돌린다. 멈춘 동안 볼륨을 직접 바꾸면(setVol) 그 값을 따른다
     let FADE = Math.max(1, Math.min(30, parseInt(aioPref.get("r20jb_fade"), 10) || 3));
     const held = new Map(Object.entries(aioPref.json("r20jb_held", {})));
     const keepHeld = () => { aioPref.set("r20jb_held", JSON.stringify(Object.fromEntries(held))); };
     const fading = new Map();       // 곡 id → 페이드 멈추기
     const isPlaying = li => li?.querySelector("a.play")?.dataset.isplaying === "true";
     // Roll20 슬라이더 값을 바꿔 원래 처리기를 태우고, 안 먹으면 모델에 직접 저장
-    const step = (li, dir) => {
-        const now = volOf(li);
-        const v = Math.max(0, Math.min(100, dir > 0 ? Math.floor(now / STEP) * STEP + STEP : Math.ceil(now / STEP) * STEP - STEP));
-        const id = trackOf(li)?.id;
-        if (id && fading.has(id)) fading.get(id)();         // 줄이는 중에 직접 바꾸면 페이드는 멈춘다
-        else if (id && held.has(id)) { held.delete(id); keepHeld(); }
-        setVolTo(li, v);
-    };
     const setVolTo = (li, v) => {
         const slider = li.querySelector(".volume input.slider");
         if (slider) {
@@ -1988,8 +1978,6 @@ const jukeboxRow = (() => {
         }
         const m = trackOf(li);
         if (m && isGM() && Number(m.get("volume")) !== v) m.save({ volume: v });
-        const label = li.querySelector(".r20jb-vol span");
-        if (label) label.textContent = v;
     };
     const fadeOut = li => {
         const m = trackOf(li);
@@ -2022,16 +2010,8 @@ const jukeboxRow = (() => {
         return true;
     };
 
-    // 곡 줄 하나에 ◂ ▸ 볼륨 · ↻ 반복 · 태그 말풍선을 붙인다 (이미 있으면 건너뜀)
+    // 곡 줄 하나에 ↻ 반복 · ↘ 페이드 · 태그 말풍선을 붙인다 (이미 있으면 건너뜀)
     const decorate = li => {
-        li.querySelectorAll(".volume").forEach(vol => {
-            if (vol.querySelector(":scope > .r20jb-vol")) return;
-            const box = document.createElement("span");
-            box.className = "r20jb-vol";
-            box.innerHTML = '<button type="button" data-dir="-1" aria-label="볼륨 내리기">◂</button><span></span><button type="button" data-dir="1" aria-label="볼륨 올리기">▸</button>';
-            box.querySelector("span").textContent = Math.round(volOf(li));
-            vol.appendChild(box);
-        });
         const c = li.querySelector(":scope > .dd-content");
         if (c && !c.querySelector(":scope > .r20jb-loop")) {
             const b = document.createElement("button");
@@ -2141,7 +2121,7 @@ const jukeboxRow = (() => {
         return b;
     };
     // ☰ 주크박스 설정: Roll20 '오디오 관리' · '빈 재생목록 추가' 단추는 숨기고 메뉴에서 대신 누른다
-    // + 폴더 전체 닫기 · ◂ ▸ 볼륨 단위 · ↘ 페이드 시간. 잘못 누르기 쉬운 '알파벳순 음원 정렬' 단추는 숨김. 끄면 모두 제자리로
+    // + 폴더 전체 닫기 · ↘ 페이드 시간. 잘못 누르기 쉬운 '알파벳순 음원 정렬' 단추는 숨김. 끄면 모두 제자리로
     const ADD_RE = /재생목록\s*추가|add.*playlist|new playlist/i, AUD_RE = /^(오디오 관리|Audio Library|Manage Audio)$/i, SORT_RE = /알파벳|alphabet/i;
     let menu = null;       // { btn, hid: [숨긴 Roll20 단추] }
     let pop = null;
@@ -2164,7 +2144,6 @@ const jukeboxRow = (() => {
             pop.setAttribute("role", "menu");
             pop.innerHTML = '<button type="button" class="aio-mi" role="menuitem" data-a="aud">오디오 관리</button><button type="button" class="aio-mi" role="menuitem" data-a="add">빈 재생목록 추가</button>'
                 + '<button type="button" class="aio-mi" role="menuitem" data-a="fold">폴더 전체 닫기</button><div class="sep"></div>'
-                + '<label title="◂ ▸ 를 누를 때 바뀌는 볼륨 크기">볼륨 단위 ±<input type="number" class="aio-in sm" min="1" max="50" data-k="step" aria-label="볼륨 조절 단위(%)">%</label>'
                 + '<label title="↘ 페이드 아웃에 걸리는 시간">페이드 시간<input type="number" class="aio-in sm" min="1" max="30" data-k="fade" aria-label="페이드 아웃 시간(초)">초</label>';
             pop.addEventListener("click", e => {
                 const a = e.target.closest("button")?.dataset.a;
@@ -2175,12 +2154,10 @@ const jukeboxRow = (() => {
             });
             pop.addEventListener("input", e => {
                 const k = e.target.dataset.k, v = parseInt(e.target.value, 10);
-                if (k === "step" && v >= 1 && v <= 50) { STEP = v; aioPref.set("r20jb_step", v); }
                 if (k === "fade" && v >= 1 && v <= 30) { FADE = v; aioPref.set("r20jb_fade", v); }
             });
             pop.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") { closeMenu(); menu?.btn.focus(); } });       // Roll20 단축키로 새지 않게
         }
-        pop.querySelector('[data-k="step"]').value = STEP;
         pop.querySelector('[data-k="fade"]').value = FADE;
         pop.querySelector('[data-a="aud"]').disabled = !findBtn(AUD_RE);
         pop.querySelector('[data-a="add"]').disabled = !findBtn(ADD_RE);
@@ -2191,7 +2168,7 @@ const jukeboxRow = (() => {
         menu.btn.setAttribute("aria-expanded", "true");
     };
     document.addEventListener("pointerdown", e => { if (pop?.isConnected && !e.target.closest?.(".r20jb-menu, .r20jb-mbtn")) closeMenu(); }, true);
-    const addStepControl = () => {
+    const addMenuBtn = () => {
         // Roll20 이 위쪽을 다시 그렸을 때만 다시 붙인다 (평소엔 확인만)
         if (menu?.btn.isConnected && menu.hid.every(b => b.isConnected)) return;
         const btns = topBtns(), pick = re => btns.find(x => !x.classList.contains("r20jb-mbtn") && re.test(x.textContent.trim()));
@@ -2202,7 +2179,7 @@ const jukeboxRow = (() => {
             b.type = "button";
             b.className = "btn r20jb-mbtn";
             b.textContent = "☰";
-            b.title = "주크박스 설정 — 오디오 관리 · 빈 재생목록 추가 · 폴더 전체 닫기 · 볼륨 단위 · 페이드 시간";
+            b.title = "주크박스 설정 — 오디오 관리 · 빈 재생목록 추가 · 폴더 전체 닫기 · 페이드 시간";
             b.setAttribute("aria-label", "주크박스 설정");
             b.setAttribute("aria-haspopup", "menu");
             b.setAttribute("aria-expanded", "false");
@@ -2222,15 +2199,11 @@ const jukeboxRow = (() => {
     });
     const inject = () => {
         if (!btnVisible.jbrow) return;
-        addStepControl();
+        addMenuBtn();
         jbWatch.ensure();
-        // 다른 곳(일괄 편집기 등)에서 볼륨이 바뀌면 숫자도 맞춘다
+        // 다른 곳(일괄 편집기 등)에서 태그 · 반복이 바뀌면 줄도 맞춘다
         if (!bound && window.Jukebox?.playlist?.on) {
             bound = true;
-            window.Jukebox.playlist.on("change:volume", m => {
-                const label = document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(m.id)}"] .r20jb-vol span`);
-                if (label) label.textContent = Math.round(Number(m.get("volume")) || 0);
-            });
             window.Jukebox.playlist.on("change:tags", m => {
                 const li = document.querySelector(`#jukebox li.jukeboxitem[data-itemid="${CSS.escape(m.id)}"]`);
                 if (li) tagOne(li);
@@ -2246,24 +2219,21 @@ const jukeboxRow = (() => {
         journalTools(true);
         markJournalSeps();
     };
-    // 곡 줄을 0.4초 누르고 있으면 숨겨 둔 Roll20 끌기 손잡이에 mousedown 을 대신 보내 순서 바꾸기를 시작한다
-    // (그 뒤 움직임·놓기는 실제 마우스 그대로 Roll20 이 처리). 단추·볼륨·미리듣기 위에서는 시작하지 않는다
+    // 곡 줄을 누른 채 움직이면(5px) 숨겨 둔 Roll20 끌기 손잡이에 mousedown 을 대신 보내 순서 바꾸기를 시작한다
+    // (그 뒤 움직임·놓기는 실제 마우스 그대로 Roll20 이 처리). 안 움직이고 떼면 재생. 단추·미리듣기 위에서는 시작하지 않는다
     let lp = null, dropT = 0;
-    const endLp = () => { clearTimeout(lp?.t); document.querySelectorAll("#jukebox li.r20jb-lift").forEach(x => x.classList.remove("r20jb-lift")); };
+    const endLp = () => document.querySelectorAll("#jukebox li.r20jb-lift").forEach(x => x.classList.remove("r20jb-lift"));
     document.addEventListener("mousedown", e => {
         if (!btnVisible.jbrow || e.button !== 0 || !e.isTrusted) return;
-        const li = e.target.closest?.("#jukebox li.jukeboxitem");
-        const handle = li?.querySelector(":scope > .dd-handle");
-        if (!handle || e.target.closest("a, button, input, label, .r20-bgm-pv")) return;
-        endLp();
-        lp = { x: e.clientX, y: e.clientY, fired: false };
-        lp.t = setTimeout(() => {
-            lp.fired = true;
-            li.classList.add("r20jb-lift");
-            handle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: window, clientX: lp.x, clientY: lp.y, button: 0, buttons: 1 }));
-        }, 400);
+        const li = e.target.closest?.("#jukebox li.jukeboxitem"), handle = li?.querySelector(":scope > .dd-handle");
+        lp = handle && !e.target.closest("a, button, input, label, .r20-bgm-pv") ? { x: e.clientX, y: e.clientY, li, handle, fired: false } : null;
     }, true);
-    document.addEventListener("mousemove", e => { if (lp && !lp.fired && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 6) { endLp(); lp = null; } }, true);
+    document.addEventListener("mousemove", e => {
+        if (!lp || lp.fired || !(e.buttons & 1) || Math.hypot(e.clientX - lp.x, e.clientY - lp.y) < 5) return;
+        lp.fired = true;
+        lp.li.classList.add("r20jb-lift");
+        lp.handle.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: window, clientX: lp.x, clientY: lp.y, button: 0, buttons: 1 }));
+    }, true);
     document.addEventListener("mouseup", () => {
         if (!lp) return;
         endLp();
@@ -2313,10 +2283,6 @@ const jukeboxRow = (() => {
             setLoop(lb, on);
             return;
         }
-        const btn = e.target.closest?.(".r20jb-vol button");
-        if (!btn) return;
-        e.preventDefault(); e.stopPropagation();
-        step(btn.closest("li.jukeboxitem"), Number(btn.dataset.dir));
     }, true);
 
     // 저널 탭: '+ 캐릭터 · + 핸드아웃 · + 추가' 를 맨 윗줄(일괄 편집 · 태그 단추 왼쪽)로 올린다.
@@ -2367,7 +2333,15 @@ const jukeboxRow = (() => {
     };
     // 미니 재생 줄 · 서랍 곡 찾기에서 쓰는 길 (줄이 있어야 함 — 없으면 false)
     const fade = id => { const li = aioJbRow(id); if (li) fadeOut(li); return !!li; };
-    const setVol = (id, v) => { const li = aioJbRow(id); if (li) setVolTo(li, v); return !!li; };
+    // 볼륨을 손으로 바꿈 (미니 재생 줄): 줄이는 중이면 페이드는 멈추고, 페이드 전 볼륨으로 되돌리지 않는다
+    const setVol = (id, v) => {
+        const li = aioJbRow(id);
+        if (!li) return false;
+        fading.get(id)?.();
+        if (held.delete(id)) keepHeld();
+        setVolTo(li, v);
+        return true;
+    };
     return { inject, setEnabled, toggle, solo, playing: id => isPlaying(aioJbRow(id)), fade, setVol, unfoldFor };
 })();
 
@@ -2452,15 +2426,18 @@ addCss(`
                 & li.dd-item-dummy { min-height:0 !important; }
                 & li.dd-item-dummy > .dd-content { height:6px !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; }
             }
-            /* 곡 줄 */
-            & #jukebox {
+            /* 곡 줄 (끄는 중인 줄은 Roll20 이 #jukebox 밖 .dd-dragel 에 띄운다 — 같은 모양으로) */
+            & :is(#jukebox, .dd-dragel) {
                 & li.jukeboxitem { position:relative !important; min-height:0 !important; height:auto !important; margin:0 !important; padding:0 !important; content-visibility:auto; contain-intrinsic-size:auto calc(var(--aio-h) + 1px); }      /* 화면 밖 줄은 보일 때 그린다 (곡 수천 개) */
-                /* 끌기 손잡이(☰)는 안 보이게 두고, 곡 줄을 길게 누르면 jukeboxRow 가 대신 눌러 순서 바꾸기를 시작한다 */
+                /* 끌기 손잡이(☰)는 안 보이게 두고, 곡 줄을 누른 채 움직이면 jukeboxRow 가 대신 눌러 순서 바꾸기를 시작한다 */
                 & li.jukeboxitem > .dd-handle { position:absolute !important; left:0 !important; top:0 !important; bottom:0 !important; width:0 !important; opacity:0 !important; pointer-events:none !important; height:auto !important; margin:0 !important; padding:0 !important; border:0 !important; background:none !important; transform:none !important; overflow:hidden !important; text-indent:0 !important; font-size:0 !important; display:flex !important; align-items:center; justify-content:center; cursor:grab; }
                 & li.jukeboxitem > .dd-handle::before { content:"" !important; position:static !important; display:block !important; margin:0 !important; font-size:9px !important; line-height:1 !important; color:var(--aio-ink-5) !important; opacity:0; }
                 & li.jukeboxitem > .dd-handle::after { display:none !important; }
                 & li.jukeboxitem > .dd-content { user-select:none; display:flex !important; align-items:center !important; gap:0; float:none !important; position:relative !important; left:auto !important; width:auto !important; height:auto !important; min-height:var(--aio-h) !important; margin:0 !important; padding:0 !important; border:0 !important; border-bottom:1px solid var(--aio-line-4) !important; background:none; }
-                & li.jukeboxitem.r20jb-lift > .dd-content { background:color-mix(in srgb, var(--aio-accent) 10%, transparent) !important; }
+                & li.jukeboxitem.r20jb-lift { content-visibility:visible; }        /* 그림자가 잘리지 않게 */
+                & li.jukeboxitem.r20jb-lift > .dd-content { background:var(--aio-bg) !important; box-shadow:var(--aio-shadow-md) !important; }
+                /* 놓일 자리: 곡 줄과 같은 높이 · 폭 (목록이 출렁이지 않게) */
+                & .dd-placeholder { left:0 !important; width:100% !important; min-height:0 !important; margin:0 !important; border-color:var(--aio-accent) !important; background:var(--aio-accent-bg) !important; }
                 & li.jukeboxitem .playbackcontrol { display:contents !important; }
                 & li.jukeboxitem .playbackcontrol > * { float:none !important; position:static !important; margin:0 !important; flex-shrink:0; }
                 & li.jukeboxitem .title { order:2; flex:1 1 auto; min-width:0; float:none !important; width:auto !important; margin:0 !important; padding:0 2px 0 0 !important; overflow:hidden; white-space:nowrap !important; text-overflow:clip; font-size:var(--aio-fs-md) !important; font-weight:400 !important; line-height:26px !important; }
@@ -2470,12 +2447,11 @@ addCss(`
                 & li.jukeboxitem a.play { display:none !important; }
                 & li.jukeboxitem > .dd-content > .title { cursor:pointer; }
                 & li.jukeboxitem > .dd-content > .title:focus-visible { outline:2px solid var(--aio-accent); outline-offset:-2px; }
-                /* 볼륨: 슬라이더 대신 ◂ 값 ▸ */
-                & li.jukeboxitem .volume { order:4; display:inline-flex !important; align-items:center; width:auto !important; height:var(--aio-h); margin:0 !important; }
-                & li.jukeboxitem .volume input.slider { display:none !important; }
+                /* 볼륨은 곡 줄에 두지 않는다 (미니 재생 줄 · 일괄 편집기에서) — 막대는 페이드가 쓰므로 DOM 에는 남김 */
+                & li.jukeboxitem .volume { display:none !important; }
             }
         }
-        .r20jb-vol, .r20jb-loop, .r20jb-fade { display:none; }
+        .r20jb-loop, .r20jb-fade { display:none; }
         body.r20jb-on #jukebox li.jukeboxitem {
             & .r20jb-fade { order:0; align-items:center; justify-content:center; flex-shrink:0; width:14px; height:var(--aio-h-sm); margin:0 2px 0 0; padding:0; border:0; background:none; color:var(--aio-ink-5); font-size:var(--aio-fs-md); line-height:22px; cursor:pointer; }
             & .r20jb-fade:hover, & .r20jb-loop:hover { color:var(--aio-ink-4); }
@@ -2483,7 +2459,7 @@ addCss(`
             & .r20jb-fade.on { color:var(--aio-accent); font-weight:700; animation:r20jb-fade 1s ease-in-out infinite alternate; }
         }
         @keyframes r20jb-fade { to { opacity:0.35; } }
-        body.r20jb-on #jukebox li.jukeboxitem {
+        body.r20jb-on :is(#jukebox, .dd-dragel) li.jukeboxitem {
             & .loopcontainer { display:none !important; }
             & .r20jb-loop { order:0; align-items:center; justify-content:center; flex-shrink:0; width:12px; height:var(--aio-h-sm); margin:0 2px 0 0; padding:0; border:0; background:none; color:var(--aio-ink-5); font-size:var(--aio-fs-md); line-height:22px; cursor:pointer; }
         }
@@ -2495,11 +2471,7 @@ addCss(`
         /* 곡 제목에 마우스: 마젠타 핑크 글자 + 파스텔 민트 바탕 (Roll20 의 하늘색 글자 · 노란 바탕 대신, 재생 중인 곡도) */
         html body.r20jb-on #jukebox li.jukeboxitem > .dd-content > .title:hover { color:var(--aio-accent) !important; background:var(--aio-ok-bg) !important; }
         body.r20jb-on {
-            & #jukebox li.jukeboxitem {
-        & .r20jb-vol { display:inline-flex; align-items:center; }
-                & .r20jb-vol button { width:8px; height:var(--aio-h-sm); margin:0; padding:0; border:0; background:none; color:var(--aio-ink-5); font-size:9px; line-height:22px; cursor:pointer; }
-                & .r20jb-vol button:hover { color:var(--aio-ink); }
-                & .r20jb-vol span { width:16px; color:var(--aio-ink-4); font-size:var(--aio-fs-xs); text-align:center; font-variant-numeric:tabular-nums; }
+            & :is(#jukebox, .dd-dragel) li.jukeboxitem {
                 /* 메뉴(⋮)는 숨기고 그 자리를 제목이 쓴다 (삭제 등은 일괄 편집기에서) */
                 & .jukeboxitem-menu { display:none !important; }
     }
@@ -2703,7 +2675,7 @@ const drawerCss = (P, pane, hh) => `
         .r20${P}-on > a { background:var(--aio-accent) !important; color:var(--aio-ink-inv) !important; border-radius:var(--aio-r-sm); }`;
 const DRAWERS = [];
 const makeDrawer = cfg => {
-    const P = cfg.p, W_KEY = `r20_${P}_w`, PIN_KEY = `r20_${P}_pin`, HD_H = cfg.search ? 62 : 34;      // 머리줄 높이 (제목 줄 + 찾기 줄) — CSS 와 같게
+    const P = cfg.p, W_KEY = `r20_${P}_w`, PIN_KEY = `r20_${P}_pin`;
     let on = false, hd = null, grip = null, res = null, pass = false, ro = null, hits = [], at = 0;
     const tab = cfg.tab;
     const pane = () => document.getElementById(cfg.pane);
@@ -5409,7 +5381,7 @@ const ccfImport = (() => {
         document.body.appendChild(pop);
         return pop;
     };
-    const tray = aioTrayPop(build, refresh), { isOpen, close, toggle } = tray;
+    const tray = aioTrayPop(build, refresh), { close, toggle } = tray;
     return { toggle, close, upload: dropUpload };
 })();
 
@@ -5696,7 +5668,7 @@ const mapFit = (() => {
         document.body.appendChild(pop);
         return pop;
     };
-    const { isOpen, close, toggle } = aioTrayPop(build, () => { say(""); draw(); });
+    const { close, toggle } = aioTrayPop(build, () => { say(""); draw(); });
     return { toggle, close };
 })();
 // ───────── 맵 장면 (GM): 한 페이지 안에서 맵 그림 · 토큰을 저장해 둔 배치로 통째로 바꾼다 (코코포리아 장면 전환처럼) — 맵 단추 밑 ─────────
@@ -6186,6 +6158,7 @@ const sidePicker = (() => {
         card: { sel: ".deckpile .cardgroup > .cardinhand", size: aioSize("r20_cards_size", 64, 360, 140, 20) },
     };
     const choicesOf = (dlg, k = "side") => [...dlg.querySelectorAll(KIND[k].sel)];
+    const isCard = dlg => btnVisible.sidepick && !!dlg.querySelector(KIND.card.sel);
 
     const select = (dlg, idx) => {
         const list = choicesOf(dlg);
@@ -6309,13 +6282,9 @@ const sidePicker = (() => {
         const tt = dlg.querySelector(":scope > .ui-dialog-titlebar > .ui-dialog-title");
         tt ? tt.after(bar) : dlg.querySelector(".ui-dialog-titlebar")?.after(bar);
         if (side) addGroups(dlg, list, bar);
-        // 카드 창은 처음 한 번만 (나눠 줄 때마다 움직이지 않게) · 자리 · 크기를 기억했으면 그 자리 그대로
-        const first = !dlg._r20csAt, pinned = !!FEAT.winMemory?.remembered?.(dlg);
-        // 카드 창 높이가 정해져 있지 않으면 칸이 카드 수만큼 길어지므로 처음에 화면 높이에 맞춰 둔다
-        if (!side && first && !pinned && !/px$/.test(dlg.style.height)) dlg.style.height = Math.min(innerHeight - 40, 640) + "px";
-        if (side || (first && !pinned)) aioCenterDlg(dlg, 760);
-        dlg._r20csAt = true;
-        if (side) list[cur]?.scrollIntoView({ block: "center" });
+        // 카드 창 자리는 winMemory 가 열릴 때마다 (나눠 줘서 장수만 바뀌면 그대로) — 창이 뜬 뒤에 카드가 채워졌으면 여기서
+        if (side) { aioCenterDlg(dlg, 760); list[cur]?.scrollIntoView({ block: "center" }); }
+        else if (!dlg.r20wmPut && dlg.getClientRects().length) FEAT.winMemory.opened(dlg);
     };
 
     // 토큰 메뉴에서 이전·다음·처음·마지막 면을 고르면: Roll20 의 면 선택 창이 뜨는 대로 보이지 않게 골라 적용한다
@@ -6364,7 +6333,7 @@ const sidePicker = (() => {
     document.addEventListener("click", e => pick(e, false), true);
     document.addEventListener("dblclick", e => pick(e, true), true);
     // 면 자동 고르기 중에는 매번 (창이 다시 보이기만 할 수도 있어서)
-    return { inject, startAuto, get watch() { return auto ? null : ".ui-dialog"; } };
+    return { inject, startAuto, isCard, get watch() { return auto ? null : ".ui-dialog"; } };
 })();
 
 // ───────── 면 순서 창: 여러 면 토큰의 면 · 굴림표 항목 순서를 끌어서(또는 단추로) 바꾼다 — 토큰 메뉴 · 일괄 편집기가 같이 쓴다 ─────────
@@ -11289,7 +11258,16 @@ const winMemory = (() => {
         paintMax();
     };
     let dockY = null, dockEdge = null, dockCol = null;
-    const dockAt = (y, edge, col) => { dockY = y; dockEdge = edge; dockCol = col; };        // 화면 배치(screenUI)가 단추줄을 쌓을 때마다
+    const dockAt = (y, edge, col) => {         // 화면 배치(screenUI)가 단추줄을 쌓을 때마다
+        const moved = dockCol != null && dockCol !== col;
+        dockY = y; dockEdge = edge; dockCol = col;
+        if (moved) document.querySelectorAll(".ui-dialog.r20cs").forEach(d => { if (isCard(d) && d.getClientRects().length) put(d, clear(geom(d))); });       // 서랍을 열어 단추줄이 왼쪽으로 옴
+    };
+    // 카드 고르기 창(sidePicker): 맵 위 빈 자리 가운데서 열고, 단추줄 · 덱 · 매크로(Roll20 창보다 위 층) 밑에 깔리지 않게 그 왼쪽으로
+    const isCard = dlg => !!FEAT.sidePicker?.isCard(dlg);
+    const freeR = () => FEAT.screenUI?.freeRight?.() ?? innerWidth;
+    const clear = g => { const w = Math.min(g.w, freeR() - 20); return { ...g, w, l: Math.max(10, Math.min(g.l, freeR() - 10 - w)) }; };
+    const cardGeom = () => { const w = Math.min(760, freeR() - 40), h = Math.min(640, innerHeight - 40); return { w, h, l: (freeR() - w) / 2, t: (innerHeight - h) / 2 }; };
     const dockGeom = (f, dlg) => {
         const b = document.getElementById("r20-qfbtn")?.getBoundingClientRect(), side = document.getElementById("rightsidebar")?.getBoundingClientRect();
         const y = dockY ?? (b ? b.bottom + 4 : 60), edge = dockEdge ?? (side?.width ? side.left : innerWidth);
@@ -11307,9 +11285,10 @@ const winMemory = (() => {
     };
     // 기억한 자리 · 크기로: jQuery UI 창이면 그 옵션으로(안쪽 높이까지 같이 맞춰진다), 아니면 직접
     const apply = dlg => {
-        const f = info(dlg), g = f && ((remOn() && mem[keyOf(f)]?.g) || (opensDocked(f) ? dockGeom(f, dlg) : null));
+        const f = info(dlg), card = isCard(dlg), g = f && ((btnVisible.winmem && remOn() && mem[keyOf(f)]?.g) || (opensDocked(f) ? dockGeom(f, dlg) : null) || (card ? cardGeom() : null));
         if (f?.kind === "char" && (dlg.r20wmMax || maxOpen())) return setMax(dlg, true, g);
-        if (g) put(dlg, g);
+        dlg.r20wmPut = !!g;
+        if (g) put(dlg, card ? clear(g) : g);
     };
     const put = (dlg, g) => {
         const W = innerWidth, H = innerHeight, pad = g.full ? 0 : 8;      // ↕ 최대는 틈 없이
@@ -11324,6 +11303,7 @@ const winMemory = (() => {
             dlg.style.height = h + "px";
             if (c) c.style.height = Math.max(40, h - inner) + "px";
         }
+        if (isCard(dlg)) dlg.style.height = h - (dlg.offsetHeight - (window.jQuery?.(dlg).height() ?? dlg.offsetHeight)) + "px";       // 카드 칸은 창 높이를 따른다 (jQuery UI 는 바깥 높이를 auto 로 두어 카드 수만큼 길어짐)
         dlg.style.left = l + "px";
         dlg.style.top = t + "px";
     };
@@ -11351,7 +11331,8 @@ const winMemory = (() => {
     };
     // 창이 (다시) 열릴 때: 바로 한 번, Roll20 이 자리를 늦게 잡는 경우를 위해 조금 뒤 한 번 더 (그사이 손대면 그만)
     const opened = dlg => {
-        if (!btnVisible.winmem) return;
+        const card = isCard(dlg);
+        if (!btnVisible.winmem && !card) return;
         dlg.r20wmTouched = false;
         dlg.r20wmMax = false;           // 다시 연 창은 설정대로 (apply)
         apply(dlg);
@@ -11361,7 +11342,7 @@ const winMemory = (() => {
         let n = 0;          // 크기를 못 맞추는 창(최소 높이 등)에서 되돌리기가 끝없이 돌지 않게
         const mo = dlg.r20wmGuard = new MutationObserver(() => { if (dlg.r20wmTouched || ++n > 20) mo.disconnect(); else apply(dlg); });
         [dlg, content(dlg)].forEach(el => el && mo.observe(el, { attributes: true, attributeFilter: ["style"] }));
-        setTimeout(() => mo.disconnect(), 2500);
+        if (!card) setTimeout(() => mo.disconnect(), 2500);        // 카드 창은 손으로 옮길 때까지 (Roll20 이 나중에 다시 가운데로 보내기도)
     };
     // ── 즐겨찾기 시트: 제목줄 ☆ (방마다 · 이 브라우저) → 말하는 사람 고르기 창에서 맨 앞에 (채팅 입력칸 위 바로가기 줄은 걷음 — 2026-12-21 사용자)
     const FAV = () => "r20_sheet_fav_" + (window.campaign_id || "");
@@ -11409,11 +11390,12 @@ const winMemory = (() => {
     // 제목줄의 단추(Roll20 Edit · Show to Players · ◨ 등)를 누른 것은 옮기기가 아니다 — Edit 로 넓어진 폭이 적히던 원인
     let moving = null, resized = false;
     document.addEventListener("pointerdown", e => {
-        const dlg = btnVisible.winmem && e.target.closest?.(".ui-dialog");
+        const dlg = e.target.closest?.(".ui-dialog");
         if (!dlg || !info(dlg)) return;
-        dlg.r20wmTouched = true;
         resized = !!e.target.closest(".ui-resizable-handle");
-        if (resized || (e.target.closest(".ui-dialog-titlebar") && !e.target.closest("button, a, input, select, label"))) moving = dlg;
+        const grab = resized || (e.target.closest(".ui-dialog-titlebar") && !e.target.closest("button, a, input, select, label"));
+        if (grab || !isCard(dlg)) dlg.r20wmTouched = true;         // 카드를 누르거나 끌어 나눠 준 것은 창을 옮긴 게 아니다
+        if (grab && btnVisible.winmem) moving = dlg;
     }, true);
     document.addEventListener("pointerup", () => { const d = moving, rz = resized; moving = null; if (d) setTimeout(() => save(d, rz), 60); }, true);
     let bound = false;
@@ -11431,7 +11413,8 @@ const winMemory = (() => {
                 d.r20wmBase = geom(d);
                 if (dockable(f0)) { op.b[f0.kind] = { w: d.r20wmBase.w, h: d.r20wmBase.h }; keepOp(); }
             }
-            if (btnVisible.winmem && info(d)) { d.r20wmSeen = true; opened(d); } else d.r20wmSeen = false;
+            d.r20wmSeen = btnVisible.winmem && !!info(d);
+            if (info(d)) opened(d);
             setTimeout(inject, 0);          // ☆ · ◨ · ↕ 단추
         });
         // 브라우저 창 높이가 바뀌면 ↕ 최대인 시트도 따라감
@@ -11457,13 +11440,12 @@ const winMemory = (() => {
         [["off", "끔"], ["item", "창마다"], ["kind", "종류마다"]], () => rem, setRem),
         aioRow("핸드아웃 원래 크기", "열린 핸드아웃 창을 Roll20 기본 크기로 · 기억한 폭 · 자리도 지워 다음에 열 때도 원래 크기", aioEl("button", { type: "button", class: "aio-btn sm", onclick: e => { e.stopPropagation(); resetHandouts(); } }, "모두 원래 크기로"))];
     // 덱 카드 창 등: 기억한 자리 · 크기로 여는 창인지 (그러면 가운데로 옮기지 않음)
-    const remembered = dlg => { const f = remOn() && info(dlg); return !!(f && mem[keyOf(f)]?.g); };
     const setEnabled = on => {
         if (on) { bindJq(); inject(); return; }
         document.querySelectorAll(".r20wm-fav, .r20wm-win").forEach(b => b.remove());
         document.querySelectorAll(".ui-dialog-titlebar").forEach(b => { b.r20wmDone = false; });
     };
-    return { inject, setEnabled, modeRow, info, dockAt, resetHandouts, remembered, favIds: favs, toggleMax, maxOpen, watch: ".ui-dialog" };
+    return { inject, setEnabled, modeRow, info, dockAt, opened, resetHandouts, favIds: favs, toggleMax, maxOpen, watch: ".ui-dialog" };
 })();
 // ───────── Roll20 창 머리줄 (2026-12-21 사용자 — B안): 모양은 CSS 한 곳(.ui-dialog > .ui-dialog-titlebar), 여기서는 셋만 ─────────
 // · 시트 · 핸드아웃은 Roll20 이 제목 칸(span.ui-dialog-title) 안에 단추(⧉ · Show to Players · Edit · 🔍)를 넣는다 → 이름 글만 span 으로 감싸 줄임표가 되게 (단추는 그 자리 그대로 — CSS 가 제목 칸을 풀어 한 줄에)
@@ -18432,7 +18414,7 @@ const attrWatch = (() => {
         });
         const inPat = new Set(groups.flatMap(g => g.items.map(it => lc(it.n))));
         const base = [...new Set([...(all.some(a => /^magic_|^repeating_acitems_/i.test(a.n)) ? Object.keys(BASIC) : []), ...all.filter(a => a.x !== "" && !inPat.has(lc(a.n))).map(a => a.n)].map(n => by.get(lc(n))?.n || n))].slice(0, 30);
-        return { all, by, groups, inPat, base };
+        return { all, by, groups, base };
     };
     // 지켜보기를 켜면 기본값은 따로 누르지 않아도 알린다 (빼고 싶은 것만 🔔 를 끈다)
     const addDefaults = c => {
@@ -18469,7 +18451,7 @@ const attrWatch = (() => {
                 sw(watched, "이 캐릭터 지켜보기", () => follow(c, !watched).then(() => { redraw(); onChange?.(); }))),
             list);
         const fill = () => {
-            const board = VB ? VB.list(c) : [], { all, by, groups, inPat, base } = scan(c);
+            const board = VB ? VB.list(c) : [], { all, by, groups, base } = scan(c);
             const exact = n => cfg.rows.find(r => lc(r.a) === lc(n));
             const nameOf = n => cfg.names[lc(n)] || (exact(n)?.l && exact(n).l !== n ? exact(n).l : "") || board.find(b => lc(b[0]) === lc(n) && b[1] !== b[0])?.[1] || BASIC[lc(n)] || n;
             const cut = (v, k = 22) => v.length > k ? v.slice(0, k) + "…" : v;

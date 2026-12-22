@@ -76,7 +76,7 @@ const SHOT = process.env.SHOT;
   ok('status says handed to Roll20', await d.$eval(`${D} .st`, s => s.textContent.startsWith('Roll20 에 넘겼어요')), true);
   await d.keyboard.press('Escape'); await d.waitForTimeout(100);
   ok('buttons next to 📚: this sheet’s card · 만들기', await d.$$eval('.r20gc-pick button', bs => bs.map(x => x.textContent)), ['📚 내 라이브러리에서 고르기', '🎴 Blood Moon (Korean) 카드로', '🎴 만들기']);
-  await d.click('.r20gc-pick button:nth-child(2)'); await d.waitForTimeout(1200);
+  await d.click('.r20gc-pick button:nth-child(2)'); await d.waitForFunction(() => window.__got.length >= 2, null, { timeout: 8000 }).catch(() => {});       // 바쁠 때 1.2초로는 모자랐다
   ok('「카드로」 → uploads again', (await d.evaluate(() => window.__got)).length, 2);
   await d.close();
 

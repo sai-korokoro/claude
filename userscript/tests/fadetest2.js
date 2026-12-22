@@ -27,7 +27,11 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
     const rerender = () => { const li = document.querySelector('li.jukeboxitem'); const n = li.cloneNode(true); n.querySelector('.slider').value = a.volume; li.replaceWith(n); window.__log.push('rerender'); };
     m.save = o => { Object.assign(a, o); window.__log.push('save ' + JSON.stringify(o)); if ('volume' in o && !document.querySelector('a.play[data-isplaying="true"]')) rerender(); };
   });
+  await p.evaluate(() => document.querySelector('.dd-handle').addEventListener('mousedown', () => window.__log.push('GRAB')));
   await p.addScriptTag({ content: us }); await p.waitForTimeout(600);
+  // v1.152.5: 0.4초 기다리지 않고 누른 채 움직이면 바로 끌기 (한 번만) · 놓을 때 재생되지 않음 · 3px 떨림은 그냥 누르기
+  const tb = await (await p.$('#jukebox .title')).boundingBox(), X = tb.x + tb.width / 2, Y = tb.y + tb.height / 2, took = async d => { await p.evaluate(() => { window.__log.length = 0; }); await p.mouse.move(X, Y); await p.mouse.down(); await p.mouse.move(X, Y + d, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(350); return p.evaluate(() => window.__log.filter(x => /GRAB|PLAY|STOP/.test(x)).map(x => x.split(' ')[0]).join()); };
+  const g1 = await took(12), g2 = await took(3), g3 = await took(0); console.log((g1 === 'GRAB' && g2 === 'PLAY' && g3 === 'STOP') ? '✓' : '✗', '끌기 / 떨림 / 누르기:', g1, '/', g2, '/', g3); await p.evaluate(() => { window.__log.length = 0; });
   const fadeBtn = () => p.$('#jukebox .r20jb-fade');
   console.log('step controls:', await p.$$eval('#jukebox .r20jb-step', ls => ls.map(l => l.textContent.trim()).join(' / ')), '| fade btn:', !!(await fadeBtn()));
   await p.click('#jukebox .title'); await p.waitForTimeout(100);                 // 재생
