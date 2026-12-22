@@ -26,14 +26,19 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   ok('보통 때 Roll20 왼쪽 도구 줄 보임', await tbar(), 'visible');
   await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);
   ok('최대화 → 여백 없이 꽉', await rect(), [0, 0, 1366, 768]);
+  const mark = () => p.evaluate(() => document.documentElement.classList.contains('r20be-full'));        // v1.152.4: CSS html:has(…) 대신 표식
+  ok('최대화 동안 <html> 표식', await mark(), true);
   ok('v1.139.1 최대화 동안 Roll20 왼쪽 도구 줄은 숨김 (창 밑으로)', await tbar(), 'hidden');
   ok('최대화 때 단추 ❐ 이전 크기', await btn(), ['❐', '이전 크기', 'true']);
   // 닫았다 열어도 최대화
-  await p.click('#r20be .r20be-head [aria-label="닫기"]'); await p.waitForTimeout(100); await p.click('#r20-bebtn'); await p.waitForTimeout(200);
+  await p.click('#r20be .r20be-head [aria-label="닫기"]'); await p.waitForTimeout(100);
+  ok('최대화한 채 닫으면 표식 없음 · 도구 줄 보임', [await mark(), await tbar()], [false, 'visible']);
+  await p.click('#r20-bebtn'); await p.waitForTimeout(200);
+  ok('다시 열면 표식 · 도구 줄 숨김', [await mark(), await tbar()], [true, 'hidden']);
   ok('닫았다 열어도 최대화', await rect(), [0, 0, 1366, 768]);
   await p.click('#r20be .r20be-max'); await p.waitForTimeout(150);
   ok('❐ → 최대화 전 자리 · 크기', await rect(), before);
-  ok('이전 크기면 도구 줄 다시 보임', await tbar(), 'visible');
+  ok('이전 크기면 도구 줄 다시 보임', [await mark(), await tbar()], [false, 'visible']);
   // v1.139.1 글자 크기 150% 에서 최대화한 채 탭을 바꿔도 최대화 그대로 (너비 글자 반올림을 손으로 바꾼 것으로 보던 버그)
   await p.evaluate(() => { localStorage.setItem('r20_aio_zoom', '1.5'); });
   await p.click('#r20be .aio-zv').catch(() => {});

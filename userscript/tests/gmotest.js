@@ -23,5 +23,12 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
   await p.click('.r20-gmo >> nth=0'); await p.click('.r20-gmo >> nth=1'); console.log('둘 다 켬:', await st(), '| 슬라이더:', await p.$eval('#gl', e => e.value), await p.$eval('#gd', e => e.value));
   await p.$eval('#gl', e => { e.value = 80; e.dispatchEvent(new Event('input', { bubbles: true })); }); console.log('슬라이더를 끌면 따라감:', await st());
   console.log('포트레이트 묶음 왼쪽 (도구 줄 24px 옆):', await p.$eval('#playerzone', e => e.style.left + ' ' + e.style.getPropertyPriority('left')));
+  // v1.152.4: 나중에 뜬 창에도 바로 · 곡 음량(.slider)은 곡 이름에 'GM 레이어'가 있어도 건드리지 않음
+  const late = await p.evaluate(async () => {
+    document.getElementById('jukebox').insertAdjacentHTML('beforeend', '<li class="jukeboxitem"><span class="title">GM 레이어 테마</span><div class="volume"><input class="slider" type="range" value="30"><input type="text" id="sv"></div></li>');
+    document.body.insertAdjacentHTML('beforeend', '<div id="pop2"><div class="blk"><div class="lbl">GM 어둠 불투명도</div><div class="ctl"><input type="range" min="0" max="100" value="40"><div class="nb"><input type="number" value="40"></div></div></div></div>');
+    await new Promise(r => setTimeout(r, 300)); return [document.querySelectorAll('#pop2 .r20-gmo').length, document.querySelectorAll('#jukebox .r20-gmo').length];
+  });
+  console.log((late.join() === '1,0' ? '✓ ' : '✗ ') + '나중에 뜬 창 1 · 곡 줄 0:', late.join());
   console.log('errors:', errs); await b.close();
 })();

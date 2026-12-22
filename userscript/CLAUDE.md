@@ -232,7 +232,7 @@
     → 두 번 누르기의 둘째 누름(`e.detail > 1`)은 닫기로 보지 않음 — 첫 누름에 막 열린(아직 불러오는) 창을 닫던 것 (`wotest` — 옛 판에서 실패 확인). 원인은 짐작이라 실제 방에서 다시 나오는지 볼 것
   - [x] (v1.152.0) Roll20 창 머리줄 얇게 (2026-12-21 사용자 — B안 목업 승인 · '팝업으로 뜨는 창 전부'): 모든 Roll20 jQuery UI 창(`.ui-dialog > .ui-dialog-titlebar`)을 28px 한 줄 flex · 옅은 회색(`--aio-bg-3`) · 제목 12px 굵게
     - 차례(order): 제목 · [시트 탭 알약 · 면 선택 / 카드 / 매크로 그림 고르기 줄] | (빈칸) | 📷 ☆ 🏠▾ · Roll20 단추 · [◨ ↕] · ✕ — Roll20 의 float · absolute 단추는 static 으로 흘림 (!important)
-    - 평소엔 단추 흐리게(.35) · 머리줄에 올리거나 포커스면 진하게 · 제목 · 알약 · ✕ 는 늘 또렷
+    - 평소엔 단추 흐리게(.4 — v1.152.4) · 머리줄에 올리거나 포커스면 진하게 · 제목 · 알약 · ✕ 는 늘 또렷
     - `dlgBar`: Roll20 글 단추 Show to Players → 👁 · Edit → ✎ (원래 이름은 aria-label · 툴팁, 글이 바뀌면 다시 보고 안 맞으면 22px 글 칩)
       · 캐릭터 시트 탭 줄(`.characterdialog .nav-tabs`)은 제목 옆 `.aio-seg` 알약(Sheet · Bio · Attr) — 누르면 Roll20 탭 `a` 를 대신 누름 · 탭 줄은 `.r20tb-src` 로 감춤 · 못 찾으면 그대로
     - 면 선택 · 카드 창 위 줄(`.r20cs-bar` — 장수 · 번호 · −/+ · 굴림표 묶음)과 매크로 그림 고르기 줄(`.r20qp-bar` — 묶음 · 찾기 · −/+)을 머리줄 안으로 (따로 위 줄 · 12px 띠 머리줄 걷음)
@@ -251,6 +251,14 @@
   - [x] (v1.152.3) 1.152.x 덧댄 곳 점검 (2026-12-22 사용자 — '기존거 냅두고 새로 덧댄 건 아니지?')
     - 안 열린 미리보기를 다음 후보로 바꾸는 손이 이미지 창 · 일괄 편집기 · 토큰 연결(1.152.2 에 셋째로 덧댐) 세 벌 → 공용 `aioPreviewFallback(칸, 끝내 안 되면)` 하나
     - `dlgBar` 의 짐작 걷음: iframe 밖 시트 탭 줄 길(1.152.0 짐작 — 실제는 iframe 안) · 한국어 단추 이름(실제 Roll20 은 한국어 화면에서도 Show to Players · Edit)
+  - [x] (v1.152.4) 큰 방에서 느린 곳 · 폴더 덮어쓰기 (2026-12-22 사용자 — '기존코드 개선방안' → '다 고쳐서'). 저장본(곡 2,631 · 요소 9만 개)에서 잼
+    - 채팅 한 줄(= 화면에 뭔가 새로 뜰 때마다) 전체 100ms → 15ms (올인원 없이 6~7ms). 원래 줄을 고침:
+      `html:has(#r20be…maxed)` 2줄 → `<html class="r20be-full">`(`markFull`) · 페이지 설정 창 `.block-submenu:has([data-testid^="pageSettings-"])` → `[data-r20pg-set]`(`pageSetMark` · 뜬 순간 바로)
+      · `gmOpacity` 는 곡 음량(`.slider`)을 안 고르고 `watch` 로 · `winOrder` 는 창을 아이디로 바로(`wins()` — querySelectorAll 묶음은 문서 전체를 훑음)
+    - 일괄 편집기 저장이 그사이 바뀐 폴더(다른 GM · 다른 창)를 통째로 덮어쓰던 것 → 읽은 때의 구조(`t.base`)와 다르면 묻기: 취소 · 바뀐 폴더 남기기(`t.theirs` — 내 폴더 정리만 빠짐) · 덮어쓰기
+      (`bestructtest` · `aioAsk` 에 `alt` 단추 · 폴더 경로는 빠른 찾기 것을 공용 `aioFolderPaths` 로 옮겨 같이 씀)
+    - 주크박스 화면 밖 곡 줄은 보일 때 그림(`content-visibility:auto`): 재생목록을 다 펼친 방에서 서랍 여는 데 1.1초 → 0.23초 (접어 둔 방은 0.14초 그대로)
+    - 머리줄 단추 흐리게 .35 → .4 (흐림 값 규칙)
   - [x] 남은 색 중 쓰임새가 분명한 것 (v1.89.4): 강조색 옅게 14곳 → `color-mix(in srgb, var(--aio-accent) n%, transparent)`, 검은 덮개 3곳 → `--aio-scrim`
   - 일부러 두는 색: 어두운 바탕 위 반투명 흰색(알림 · 배지), 여러 바탕 위에 얹는 스크롤 막대 회색, 한 번 쓰는 표시색(노랑 강조 · 보라 등)
 - [~] 3단계 `!important`: 1,109개 중 약 918개가 Roll20 요소(주크박스 · 채팅 입력칸 · 페이지 메뉴 등)를 덮어쓰는 것 — Roll20 의 인라인 스타일 · 자체 !important 를 이기려면 필요해서 둔다.
@@ -360,6 +368,10 @@
 - MutationObserver는 좁은 범위만, 몰아서 처리.
 - 그림은 `loading="lazy"`, 썸네일 우선.
 - 큰 목록은 보일 때만 그린다.
+- `html:has(…)` · `body:has(…)` 는 쓰지 않는다. 조상에 `:has(…)` 를 두고 끝이 `*` · 태그 이름뿐인 선택자도 — 화면이 조금만 바뀌어도 페이지 전체 스타일을 다시 계산한다
+  (실제 방에서 한 번에 75ms, v1.152.4). JS 가 붙이는 표식(class · `data-…`)으로. `cssaudit` 의 'has' 가 막는다.
+- 화면이 바뀔 때마다 도는 `inject` 는 `watch` 를 주고, 문서 전체 `querySelectorAll` 대신 아이디 · 좁은 칸에서 찾는다.
+- 성능은 빈 가짜 방이 아니라 실제 방 크기로 잰다: `node tests/perfaudit.js` (곡 2,600 · 저널 1,700줄, 작은 방은 `SMALL=1`).
 - 옆 서랍(v1.113.0 `makeDrawer`): 주크박스(`jbDrawer`, p=jbd) · 저널(`jnDrawer`, p=jnd)이 같은 틀 — 저장 키 `r20_<p>_*`, 요소 `r20-<p>-*`,
   `body.r20<p>-open`, CSS 는 `drawerCss(p, pane, 머리줄 높이)`. 같은 자리라 한 번에 하나만(`DRAWERS`). 단추줄 · 매크로 · 말하는 사람 고르기는
   `aioDrawerEdge()` 로 열린 서랍을 따른다.

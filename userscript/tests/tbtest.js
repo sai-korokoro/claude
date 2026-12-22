@@ -61,7 +61,7 @@ const SHOT = process.env.SHOT;
   // 평소엔 흐리게 · 올리면 진하게 (이름 · 알약 · ✕ 는 늘 또렷)
   const op = () => p.$eval(tb('마녀의 편지'), bar => ['.r20tb-name', '.edithandout', '.r20wm-win', '.ui-dialog-titlebar-close'].map(s => getComputedStyle(bar.querySelector(s)).opacity));
   await p.mouse.move(5, 790);
-  ok('평소: 단추 흐리게 · 이름 · ✕ 또렷', await op(), ['1', '0.35', '0.35', '0.6']);
+  ok('평소: 단추 흐리게 · 이름 · ✕ 또렷', await op(), ['1', '0.4', '0.4', '0.6']);
   await p.hover(tb('마녀의 편지') + ' .r20tb-name');
   ok('머리줄에 올리면 모두 진하게', await op(), ['1', '1', '1', '0.6']);
   if (SHOT) { await p.mouse.move(5, 790); await p.screenshot({ path: SHOT + '/tb.png', clip: { x: 0, y: 0, width: 1100, height: 540 } }); }

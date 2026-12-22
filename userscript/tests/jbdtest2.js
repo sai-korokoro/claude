@@ -87,6 +87,15 @@ const SHOT = process.env.SHOT;
   console.log('미니 줄 ■ 눌러도 서랍:', await p.evaluate(() => document.body.classList.contains('r20jbd-open')));
   await p.mouse.click(200, 300); await p.waitForTimeout(80);
   console.log('맵 누름 → 서랍:', await p.evaluate(() => document.body.classList.contains('r20jbd-open')));
+  // v1.152.4: 화면 밖 곡 줄은 보일 때 그린다 (content-visibility) — 줄 높이 · 목록 길이는 그대로, 끝 곡까지 내려도 보임
+  await p.click('#jukeboxtab a'); await p.waitForTimeout(200);
+  const cv = await p.evaluate(async () => {
+    const lis = [...document.querySelectorAll('#jukebox li.jukeboxitem')], jb = document.getElementById('jukebox'), hs = () => [...new Set(lis.map(l => Math.round(l.getBoundingClientRect().height)))];
+    const a = [hs(), jb.scrollHeight]; lis.at(-1).scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 200));
+    const r = lis.at(-1).querySelector('.title').getBoundingClientRect(), el = document.elementFromPoint(r.left + 10, r.top + r.height / 2);
+    return { auto: getComputedStyle(lis[5]).contentVisibility, same: JSON.stringify(a) === JSON.stringify([hs(), jb.scrollHeight]), one: a[0].length === 1, h: a[0], seen: el === lis.at(-1).querySelector('.title') };
+  });
+  console.log((cv.auto === 'auto' && cv.same && cv.one && cv.seen ? '✓ ' : '✗ ') + '화면 밖 곡 줄:', JSON.stringify(cv));
   // 플레이어에게는 줄 없음
   console.log('errors:', errs); await b.close();
 })();

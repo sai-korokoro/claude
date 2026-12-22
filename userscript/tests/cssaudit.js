@@ -41,8 +41,9 @@ const inlineColors = f => fs.readFileSync(f, 'utf8').split('\n').map((l, i) => [
   //   단추 6 — 목차 접기 손잡이(.tsw) · 장면 고르기 안내 띠(#r20-scb) · 일괄 편집기 체크 칸(.r20be-cb · cb2 한 규칙)
   //            · 카드 그림 칸(.r20be-thumb) · 파트 목록(넓을 때 목록 줄 · 좁을 때 칩 — 규칙 2개)
   //   입력칸 — 토큰 설정 창(.r20ts)은 Roll20 이 만든 입력칸이라 뺀다 (숫자만 맞춤)
+  //   :has 1 — 페이지 설정 창 '이름 옆 칸 줄' 다음 것의 clear (앞이 표식이라 재 보니 1ms 아래)
   //   높이 밖 25 — 글 줄 · 머리줄 · 썸네일 · 글칸(textarea) · 이모지 칸 · 구분선처럼 내용 높이를 따르는 것 (단추 · 입력칸은 0)
-  const LIMIT = { fs: 0, hoff: 25, hraw: 0, radius: 0, color: 0, ring: 0, btn: 0, inline: 0, nostyle: 0, input: 0 };
+  const LIMIT = { fs: 0, hoff: 25, hraw: 0, radius: 0, color: 0, ring: 0, btn: 0, inline: 0, nostyle: 0, input: 0, has: 1 };
   const bad = [];
   const show = (key, title, list, f) => {
     if (CHECK) { if (list.length > LIMIT[key]) bad.push(`✗ ${title}: ${list.length} > ${LIMIT[key]}\n` + list.map(r => '    ' + (r.ctx || '') + r.sel + '  →  ' + f(r)).join('\n')); else console.log(`${title}: ${list.length}`); return; }
@@ -52,6 +53,11 @@ const inlineColors = f => fs.readFileSync(f, 'utf8').split('\n').map((l, i) => [
   // 1) 단계 밖 값 (변수를 안 쓴 숫자)
   const FS_OK = [8, 9, 20, 21];
   show('fs', '글자 크기 숫자 (변수 아님 · 8 9 20 21 제외 · 0 은 글 숨기기)', fresh.filter(r => { const v = get(r, 'font-size'); return v && !v.includes('var(') && px(v).some(x => x && !FS_OK.includes(x)); }), r => get(r, 'font-size'));
+  // 큰 방에서 느려지는 선택자 (v1.152.4 — 채팅 한 줄마다 75ms): 페이지 전체가 다시 계산되는 html · body :has(…) 와,
+  // 조상에 :has(…) 를 두고 끝이 * 나 태그 이름뿐인 것 → JS 가 붙이는 표식(class · data-…)으로
+  const LAST = q => { let d = 0, k = q.length; for (let i = q.length - 1; i >= 0; i--) { const c = q[i]; if (c === ')' || c === ']') d++; if (c === '(' || c === '[') d--; if (!d && /[ >+~]/.test(c)) { k = i; return [q.slice(0, i), q.slice(i + 1)]; } } return ['', q]; };
+  const splitSel = s => { const o = []; let d = 0, c = ''; for (const ch of s) { if ('(['.includes(ch)) d++; if (')]'.includes(ch)) d--; if (ch === ',' && !d) { o.push(c.trim()); c = ''; } else c += ch; } o.push(c.trim()); return o; };
+  show('has', '큰 방에서 느려지는 :has', fresh.filter(r => splitSel(r.sel).some(q => { const [up, last] = LAST(q); return /(^|[\s(,])(html|body|:root)[\w.#-]*:has\(/.test(q) || /:has\(/.test(up) && last === '*'; })), r => r.decl.slice(0, 60));
   const H = ['height', 'min-height'];
   // 단추 · 줄만 본다: 공용 부품 정의(.aio-*) · 그림(svg · img · video · 썸네일) · 체크 · 슬라이더 · Roll20 덮어쓰기(body.r20xx-on …)는 빼고
   const NOT_CTRL = r => /\.aio-|^(html )?body\.|\b(svg|img|video)\b|input\[type="?(range|checkbox|radio)|\.th\b|-av\b|-thumb|\.cs-switch|:is\(x\)/.test(r.sel);
