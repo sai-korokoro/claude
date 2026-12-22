@@ -48,6 +48,10 @@ const D12 = (...first) => [...first, ...Array(12 - first.length).fill(1)];
   eq('noir full → thirst +1, cleared', g(s, 'thirst', 'b3_n1', 'b3_n5'), ['2', '', '']);
   s.click('bfn4'); await s.settle();
   eq('not full → nothing', g(s, 'thirst'), ['2']);
+  // 가득 단추 한 번에 갈증 표시 · 가득 표시까지 (연쇄로 다시 쓰지 않음)
+  ['멸', '질', '욕', '노', '살'].forEach((x, j) => s.set(`b3_n${j + 1}`, x)); await s.settle();
+  s.click('bfn3'); await s.settle();
+  eq('noir full → thirst 3 also marks the box', g(s, 'thirst', 'thirst_hi', 'b3_nf', 'b3_n1'), ['3', '1', '0', '']);
   s.set('thirst', '1'); await s.settle();
 
   // ── 행위 판정: 갈채점 1 사용 → 5D6. 6 · 6 · 3 · 2 · 5 → 영광의 눈 1, 갈증 1 은 가장 큰 눈(6 → 7)

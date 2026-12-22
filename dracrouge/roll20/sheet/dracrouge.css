@@ -37,7 +37,7 @@
 .dr{--paper:#ffffff;--ink:#161214;--sub:#625a5e;--line:#cbc5c7;--cell:#f4f1f2;--bar:#161214;--rouge:#9e1b32;--rsoft:#f6e4e7;--gold:#b08a3e;--hatch1:#f3f0f1;--hatch2:#faf9f9;
   --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--serif:'Nanum Myeongjo','Noto Serif KR',serif}
 .sheet-darkmode .dr{--paper:#1b1718;--ink:#ede6e8;--sub:#b8adb1;--line:#4a4145;--cell:#2a2326;--bar:#0b0809;--rsoft:#3e1d24;--hatch1:#262022;--hatch2:#2c2528}
-.dr{position:relative;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);border:1px solid var(--line);text-align:left}
+.dr{position:relative;min-width:620px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);border:1px solid var(--line);text-align:left}
 .dr *{box-sizing:border-box}
 .dr .main{display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
 
