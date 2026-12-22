@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.155.0
+// @version      1.156.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.155.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.156.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1258,13 +1258,13 @@ const aioGrip = (el, mv, done, reset) => {
 // 올인원의 큰 창 (창 순서 · 창 자석)
 const AIO_WINS = ["r20be", "r20-sn", "r20-ccf", "r20-fit", "r20-mscn", "custom-journal-popup"];
 const aioWins = () => AIO_WINS.map(id => document.getElementById(id)).filter(Boolean);        // 아이디로 바로 — querySelectorAll 묶음은 문서 전체를 훑는다
-// 창 자석: 끄는 창이 화면 끝 · 왼쪽 도구 줄 · 단추줄 · 서랍(채팅 판) 끝 · 다른 창의 가장자리에 12px 안으로 다가오면 딱 붙는다 (Alt 를 누르고 끌면 안 붙음 · 설정 '창 자석')
+// 창 자석: 끄는 창이 화면 끝 · 왼쪽 도구 줄 · 단추줄 · 서랍 끝 · 채팅 판 끝 · 다른 창의 가장자리에 12px 안으로 다가오면 딱 붙는다 (Alt 를 누르고 끌면 안 붙음 · 설정 '창 자석')
 // aioMagnet(끄는 창) → 끌기 시작할 때 붙을 자리를 모아 두고 (left, top, Alt) → [left, top] 을 돌려주는 함수 (화면 좌표)
 const aioMagnet = win => {
     if (!btnVisible.winmem || aioPref.get("r20_win_snap") === "off") return (l, t) => [l, t];
     const { width: w, height: h } = win.getBoundingClientRect(), side = document.getElementById("rightsidebar")?.getBoundingClientRect();
-    const right = aioDrawerEdge() ?? (side?.width && side.left < innerWidth - 1 ? side.left : innerWidth);
-    const xs = [0, FEAT.leftBar?.edge?.() || 0, FEAT.screenUI?.freeRight?.() ?? right, right], ys = [0, innerHeight];
+    // 채팅 판 왼쪽은 서랍이 열려 있어도 붙는다 (서랍을 덮고 채팅 옆에 둘 수 있게)
+    const xs = [0, FEAT.leftBar?.edge?.(), FEAT.screenUI?.freeRight?.(), aioDrawerEdge(), side?.width ? side.left : null, innerWidth].filter(v => v != null), ys = [0, innerHeight];
     const rs = [...document.querySelectorAll("body > .ui-dialog"), ...aioWins()].filter(e => e !== win && e.getClientRects().length).map(e => e.getBoundingClientRect());
     // a ~ a+size 의 두 끝 가운데 붙을 자리에 가장 가까운 쪽으로
     const pull = (a, size, to) => { let d = 13; to.forEach(v => [v - a, v - a - size].forEach(x => { if (Math.abs(x) < Math.abs(d)) d = x; })); return Math.abs(d) < 13 ? a + d : a; };
@@ -7278,6 +7278,7 @@ const deckView = (() => {
 
 // ───────── 오른쪽 탭 줄 · 내 설정 탭 (body.r20st-on — 모양은 CSS) ─────────
 // 탭 줄: 그림 라이브러리 · 공지사항 · 내 설정은 오른쪽 끝에 작게 (보이는 차례만 order — jQuery UI 탭 DOM 은 그대로)
+// + 그 옆에 단추 둘: 떠 있는 창 모두 닫기(winOrder.closeAll) · 게임 나가기 (a[href] 없는 li 라 jQuery UI 는 탭으로 안 본다)
 // 내 설정 탭: 갈래 줄을 얇게 + 맨 위 '영상 · 음성 채팅' 한 줄 — Roll20 '채팅 기술' 고르기(Element Plus)의 항목을 대신 누른다.
 // 방을 복사하면 다시 켜져 있어서 '방에 들어오면 늘 끔'(r20_av_autooff)을 켜 두면 들어올 때 한 번 끈다
 const sideTabs = (() => {
@@ -7304,8 +7305,22 @@ const sideTabs = (() => {
         cb.onchange = () => aioPref.set(AUTO, cb.checked ? "1" : "0");
         return aioEl("div", { id: "r20-av" }, seg, aioEl("label", { class: "cs-row" }, cb, "방에 들어오면 늘 「사용 안 함」으로 (복사한 방도)"));
     };
+    // 내 설정 맨 아래 '게임 나가기' 를 대신 누른다 (그 단추가 없으면 Roll20 이 가는 주소로). Roll20 은 안 묻고 바로 나가므로 한 번 묻는다
+    const exit = async () => {
+        if (!await aioAsk({ title: "게임 나가기", msg: "이 게임에서 나갈까요?", ok: "나가기" })) return;
+        const b = document.querySelector("#rejoin-exit button.quaternary");
+        b ? b.click() : location.assign(`/campaigns/exit_landing/${window.campaign_id}`);
+    };
+    const act = (id, label, path, onclick) => aioEl("li", { id, class: "r20st-act" }, aioEl("button", { type: "button", class: "aio-ib", title: label, "aria-label": label, onclick,
+        html: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>` }));
+    let acts = null;
     const inject = () => {
         document.body.classList.toggle("r20st-on", !!btnVisible.sidetabs);
+        const tabs = document.querySelector("#rightsidebar ul.tabmenu");
+        if (!btnVisible.sidetabs) acts?.forEach(l => l.remove());
+        else if (tabs && !acts?.[0].isConnected) tabs.append(...acts ||= [
+            act("r20st-closeall", "떠 있는 창 모두 닫기", '<path d="M8 7V4h12v12h-3"/><rect x="4" y="8" width="12" height="12" rx="1"/><path d="M7.5 11.5l5 5M12.5 11.5l-5 5"/>', () => FEAT.winOrder.closeAll()),
+            act("r20st-exit", "게임 나가기", '<path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/>', exit)]);
         const box = document.getElementById("settings-categories");
         if (!btnVisible.sidetabs || !box || !tech()) return;
         if (!row?.isConnected) box.prepend(row ||= build());
@@ -8299,7 +8314,8 @@ addCss(`
         /* 오른쪽 탭 줄 · 내 설정 탭 (sideTabs) — Roll20 탭 줄(flex · space-between) · Bootstrap 판넬 · Vue 갈래 글씨를 덮어쓰므로 !important */
         body.r20st-on #rightsidebar ul.tabmenu {
             & > li { order:1; }
-            & > :is(#arttab, #announcement_tab, #tab_settings_categories) { order:2; }
+            & > :is(#arttab, #announcement_tab, #tab_settings_categories, .r20st-act) { order:2; }
+            & > .r20st-act { display:flex; align-items:center; }
             & > #arttab { margin-left:auto !important; padding-left:4px; border-left:1px solid var(--aio-line-3); }
             & > :is(#arttab, #announcement_tab, #tab_settings_categories) a { padding:0 2px !important; }
             & > :is(#arttab, #announcement_tab, #tab_settings_categories) .Roll20Icon { padding:0 3px !important; font-size:var(--aio-fs-xl) !important; }
@@ -8604,7 +8620,7 @@ addFeature("tokenSet", tokenSet);
 addBundle({ place: "main", order: 2, group: "view", label: "토큰 · 클릭 메뉴 · 화면 간소화", sub: "토큰 메뉴(면 선택 · 면 순서 · 롤러블로 합치기 · 가운데 정렬) · 면 고르기 창 · 토큰 액션 클릭 메뉴 · 토큰 설정 창 · 덱 창 · 화면 제어 · 페이지 창 · 매크로 줄 (덱 · 매크로는 오른쪽 판 왼쪽 끝 / 원래 자리) · 왼쪽 도구 줄 가늘게",
     members: [["tokmenu", "tokenMenu"], ["sidepick", "sidePicker"], ["tokact", "tokenActs"], ["deckview", "deckView"], ["screenui", "screenUI"], ["pageslim", "pagePanel"], ["macrobar", "macroBar"], ["tokset", "tokenSet"]],
     extra: () => [edgeDock.modeRow(), leftBar.modeRow()] });
-addBundle({ place: "main", order: 2.06, group: "view", label: "오른쪽 탭 줄 · 내 설정 탭 간소화", sub: "그림 라이브러리 · 공지사항 · 내 설정 탭은 오른쪽 끝에 작게 · 내 설정 갈래 줄 얇게 · 맨 위에서 영상 · 음성 채팅 바로 끄고 켜기 (방에 들어오면 늘 끄기)",
+addBundle({ place: "main", order: 2.06, group: "view", label: "오른쪽 탭 줄 · 내 설정 탭 간소화", sub: "그림 라이브러리 · 공지사항 · 내 설정 탭은 오른쪽 끝에 작게 · 그 옆에 떠 있는 창 모두 닫기 · 게임 나가기 단추 · 내 설정 갈래 줄 얇게 · 맨 위에서 영상 · 음성 채팅 바로 끄고 켜기 (방에 들어오면 늘 끄기)",
     members: [["sidetabs", "sideTabs"]] });
 addBundle({ place: "main", order: 2.05, group: "view", label: "움직이는 그림 멈춤 단추", sub: "맵 · 토큰의 움직이는 그림(webm)이 있으면 확대 · 축소 단추 밑에 ⏸ — 누르면 내 화면에서만 멈춰 브라우저가 가벼워져요 (다른 사람 화면은 그대로 움직임) · 멈춘 상태는 새로고침해도 기억",
     members: [["mapanim", "mapAnim"]] });
@@ -11764,8 +11780,19 @@ const winOrder = (() => {
         e.preventDefault(); e.stopImmediatePropagation();
         x.click();
     }, true);
+    // 떠 있는 창 모두 닫기 (탭 줄 끝 단추) — 창마다 제 ✕ 를 누른다 (Roll20 · 올인원의 뒷정리 그대로), 맨 앞 창(지우기 확인 등)부터.
+    // Roll20 편집 창은 ✕ 로 닫으면 저장하지 않으므로, 저장 단추가 있는 창이 있으면 먼저 묻는다 (일괄 편집기는 닫아도 변경이 남는다)
+    const SAVE = /저장|만들기|save|create/i;
+    const closeAll = async () => {
+        const all = [...dialogs(), ...aioWins().filter(shown)].sort((a, b) => zOf(b) - zOf(a));
+        if (!all.length) return aioToast("열려 있는 창이 없어요");
+        const edit = all.filter(d => [...d.querySelectorAll(":scope > .ui-dialog-buttonpane button")].some(b => SAVE.test(b.textContent)));
+        const go = !edit.length || await aioAsk({ title: "모든 창 닫기", msg: "편집하던 창은 저장하지 않고 닫혀요.", list: edit.map(d => d.querySelector(".ui-dialog-title")?.textContent.trim() || "편집 창"),
+            ok: "모두 닫기", danger: true, alt: edit.length < all.length ? "편집 창은 두기" : "" });
+        if (go) all.forEach(d => { if (d.isConnected && shown(d) && (go !== "alt" || !edit.includes(d))) d.querySelector('.ui-dialog-titlebar-close, [aria-label="닫기"]')?.click(); });
+    };
     return {
-        front,
+        front, closeAll,
         // 새로 연 창도 맨 앞으로 (보이기 시작한 때)
         inject() { aioWins().forEach(w => { const on = shown(w); if (on && !w._aioShown) raise(w); w._aioShown = on; }); }
     };

@@ -8,7 +8,7 @@ const us = fs.readFileSync(process.env.US || path.join(__dirname, '..', 'roll20-
   const boot = async (pre = {}) => {
     const p = await b.newPage({ viewport: { width: 1366, height: 768 } }); p.setDefaultTimeout(6000); p.on('pageerror', e => errs.push(e.message));
     await p.goto('http://127.0.0.1:8766/blank.html'); await p.addStyleTag({ url: '/sn/jquery-ui.min.css' });
-    if (J) { await p.addScriptTag({ path: J + '/j/package/jquery.js' }); await p.evaluate(() => { $.browser = { webkit: true }; });        /* Roll20 은 jquery.migrate 로 */ for (const f of ['core', 'widget', 'mouse', 'position', 'draggable', 'resizable', 'button', 'dialog']) await p.addScriptTag({ path: `${J}/ui.${f}.js` }); }
+    if (J) { await p.addScriptTag({ path: J + '/j/package/jquery.js' }); await p.evaluate(() => { $.browser = { webkit: true }; });        /* Roll20 은 jquery.migrate 로 */ for (const f of ['core', 'widget', 'mouse', 'position', 'draggable', 'resizable', 'button', 'dialog', 'tabs']) await p.addScriptTag({ path: `${J}/ui.${f}.js` }); }
     else { await p.addScriptTag({ url: '/sn/jquery.min.js' }); await p.addScriptTag({ url: '/sn/jquery-ui.min.js' }); }
     await p.addStyleTag({ content: 'body{margin:0;height:100vh;overflow:hidden}.ui-dialog{position:fixed;padding:0;border:0}.ui-dialog .ui-dialog-title{width:auto}' });
     await p.evaluate(pre => {
@@ -41,6 +41,15 @@ const us = fs.readFileSync(process.env.US || path.join(__dirname, '..', 'roll20-
   [g] = await to(p, '#r20be', '.r20be-head strong', 7, 100); ok('all-in-one window: screen edge', g.slice(0, 2), [0, 100]);
   [g] = await to(p, '#r20be', '.r20be-head strong', 203, 425); ok('all-in-one window beside a Roll20 window', [g[2], g[1]], [650, 420]);
   await p.close();
+  // v1.155.1 서랍이 열려 있어도 채팅 판 왼쪽 · 서랍 왼쪽 둘 다 붙음 · 닫으면 채팅 판만
+  p = await boot({ r20_jnd_pin: 'true' }); await p.evaluate(() => { document.getElementById('journal').remove(); document.getElementById('rightsidebar').innerHTML = '<ul class="tabmenu"><li><a href="#textchat">c</a></li><li id="journaltab"><a href="#journal">j</a></li></ul><div id="textchat"><div class="content"></div></div><div id="journal"><div class="content">저널</div></div>'; $('#rightsidebar').tabs(); mk('A', 100, 200, 230, 200); });       // 폭 230: 서랍 폭과 달라야 왼쪽 끝이 서랍에 우연히 맞지 않는다
+  await p.waitForTimeout(300); await p.click('a[href="#journal"]'); await p.waitForTimeout(300);
+  const [DL, CL] = await p.evaluate(() => ['journal', 'rightsidebar'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().left))); ok('drawer is open left of the chat', DL < CL - 200, true);
+  [g] = await to(p, '#wA', T, CL - 230 - 9, 300); ok('drawer open: chat panel edge', g[2], CL);
+  [g] = await to(p, '#wA', T, DL - 230 + 8, 300); ok('drawer open: drawer edge', g[2], DL);
+  await p.click('#r20-jnd-hd [data-a="x"]'); await p.waitForTimeout(200);
+  [g] = await to(p, '#wA', T, CL - 230 + 9, 300); ok('drawer closed: chat panel edge', g[2], CL);
+  [g] = await to(p, '#wA', T, DL - 230 + 8, 420); ok('drawer closed: its old edge does not pull', Math.abs(g[0] - (DL - 230 + 8)) <= 1, true); await p.close();
   p = await boot({ r20_win_snap: 'off' }); await p.evaluate(() => mk('A', 300, 200, 300, 200)); [g] = await to(p, '#wA', T, 9, 8); ok('setting off → free', g.slice(0, 2), [9, 8]);
   console.log(`pass ${pass} · fail ${fail}`); console.log('errors:', errs); await b.close();
 })();

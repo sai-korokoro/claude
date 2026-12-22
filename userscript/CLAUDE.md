@@ -283,6 +283,12 @@
       · Alt = 안 붙음 · 설정 '창 자석' `r20_win_snap` · 큰 창 목록은 `AIO_WINS` 로 `winOrder` 와 같이 씀 (`snaptest` — `JQ19=폴더` 로 실제 판에서도)
     - Roll20 본체 코드에서 확인한 것 (저장본의 `vtt.bundle` — 짐작하기 전에 여기부터 볼 것): jQuery 1.9.1 + migrate + jQuery UI **1.9.0** · 시트 · 핸드아웃 창은 `zIndex:10500`(카드 창 등은 1000대라 단추줄 밑)
       · 시트 창은 닫으면 버리고 열 때마다 새로 만든다 · 배율은 시트 iframe 의 `.tab-content`(핸드아웃은 `.handoutviewer`)에 `data-zoom` + `transform:scale`, 단계 25·33·50·67·75·90·100·110·125… · `window.Campaign` = `d20.Campaign`
+  - [x] (v1.156.0) 탭 줄 단추 둘 · 자석에 채팅 판 끝 (2026-12-22 사용자)
+    - 내 설정 탭 옆 `li.r20st-act` 둘 (`sideTabs` — `a[href]` 가 없어 jQuery UI 는 탭으로 안 봄 · 기능을 끄면 사라짐 · 최소 폭 300px 에서도 들어감)
+      · 떠 있는 창 모두 닫기 = `winOrder.closeAll`: 창마다 제 ✕ 를 누름(맨 앞부터). Roll20 편집 창은 ✕ 로 닫으면 저장을 안 하므로 저장 단추가 있는 창이 있으면 먼저 물음(취소 · 편집 창은 두기 · 모두 닫기)
+        — 새 올인원 창은 `AIO_WINS` 에 넣고 머리줄 ✕ 에 `aria-label="닫기"` 를 줄 것 · 서랍은 창이 아니라 안 닫음
+      · 게임 나가기 = 내 설정 맨 아래 단추(`#rejoin-exit button.quaternary`)를 대신 누름. Roll20 은 안 묻고 `/campaigns/exit_landing/<campaign_id>` 로 가므로 한 번 물음 (`sidetabtest`)
+    - 창 자석: 서랍이 열려 있어도 채팅 판 왼쪽 끝에 붙음 (전에는 서랍 끝만) (`snaptest`)
   - [x] 남은 색 중 쓰임새가 분명한 것 (v1.89.4): 강조색 옅게 14곳 → `color-mix(in srgb, var(--aio-accent) n%, transparent)`, 검은 덮개 3곳 → `--aio-scrim`
   - 일부러 두는 색: 어두운 바탕 위 반투명 흰색(알림 · 배지), 여러 바탕 위에 얹는 스크롤 막대 회색, 한 번 쓰는 표시색(노랑 강조 · 보라 등)
 - [~] 3단계 `!important`: 1,109개 중 약 918개가 Roll20 요소(주크박스 · 채팅 입력칸 · 페이지 메뉴 등)를 덮어쓰는 것 — Roll20 의 인라인 스타일 · 자체 !important 를 이기려면 필요해서 둔다.

@@ -1,5 +1,6 @@
 // v1.149.0 오른쪽 탭 줄 · 내 설정 탭 (sideTabs): 그림 라이브러리 · 공지 · 내 설정은 오른쪽 끝에 작게 (order 만 — DOM 차례 그대로)
 // 내 설정 탭 맨 위 '영상 · 음성 채팅' 한 줄 → Roll20 '채팅 기술'(Element Plus 고르기, 목록은 body 밑 popper) 항목을 대신 누름 · 방에 들어오면 늘 끔 · 기능 끄면 원래대로
+// v1.156.0 내 설정 옆 단추 둘: 떠 있는 창 모두 닫기(저장 단추가 있는 편집 창이 있으면 먼저 물음) · 게임 나가기(한 번 묻고 Roll20 단추를 대신 누름)
 // 구조는 실제 Roll20 저장본(2026-12-21): 탭 id · #settings-categories > #categories > #settings-accordion · input#select_chat_tech[aria-controls] → ul > li[role=option]
 const { chromium } = require('playwright'); const fs = require('fs');
 const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
@@ -26,10 +27,13 @@ const SHOT = process.env.SHOT;
         ${['textchat', 'imagedialog', 'journal', 'jukebox', 'deckstables', 'vm_announcement_tab'].map(i => `<div id="${i}"></div>`).join('')}
         <div id="vm_settings_categories" style="padding-top:40px"><div id="settings-categories"><div id="categories"><div id="settings-accordion" class="panel-group">
           ${pan('panel_heading_personalization', '개인 맞춤 설정&화면 표시')}${pan('panel_heading_av', '음성&영상', '<label class="legacy-label">채팅 기술</label><div class="el-select"><div class="el-select__wrapper"><input id="select_chat_tech" aria-controls="el-53" readonly></div></div>')}${pan('x3', '기타')}
-        </div></div></div></div></div>
+        </div></div><div id="rejoin-exit"><button id="btn-copy-game-link" class="el-button">링크 복사</button><button class="el-button quaternary">게임 나가기</button></div></div></div></div>
+        <div id="sidebarcontrol" style="position:fixed;right:310px;top:0;width:28px;height:28px"></div>
         <div class="el-popper" style="display:none"><ul id="el-53" role="listbox"><li role="option" aria-selected="${cur === 'on'}">Integrated Voice &amp; Video</li><li role="option" aria-selected="${cur === 'off'}">영상/음성 채팅 사용 안 함</li></ul></div>`);
       // Vue 처럼: 항목을 누르면 그것만 골라짐
       document.getElementById('el-53').addEventListener('click', e => { const li = e.target.closest('li'); if (!li) return; li.parentElement.querySelectorAll('li').forEach(x => x.setAttribute('aria-selected', String(x === li))); window.__tech.push(li.textContent); });
+      window.__exit = 0; document.querySelector('#rejoin-exit .quaternary').addEventListener('click', () => window.__exit++);
+      document.getElementById('textchat').innerHTML = '<div class="content"></div><div id="textchat-input"><div><select id="speakingas"><option value="player|p1">나</option></select></div><textarea></textarea><button id="chatSendBtn">Send</button></div>';
       $('#rightsidebar').tabs({ active: 6 });
       const coll = arr => ({ models: arr, get: () => null, on() {}, off() {}, forEach: f => arr.forEach(f), filter: f => arr.filter(f), map: f => arr.map(f), length: arr.length });
       window.Campaign = { get: () => '', save() {}, on() {}, handouts: coll([]), characters: coll([]), rollabletables: coll([]), decks: coll([]), pages: coll([]) };
@@ -44,7 +48,7 @@ const SHOT = process.env.SHOT;
   // ── 1) 켬 · 지금 '사용' ──
   const p = await boot('on');
   ok('tabs: chat · journal · jukebox · collection, then art · announce · settings at the end (DOM order unchanged)', [await order(p), await p.$$eval('#rightsidebar ul.tabmenu > li', ls => ls.map(l => l.id).join(','))],
-    [['textchattab', 'journaltab', 'jukeboxtab', 'collectionstab', 'arttab', 'announcement_tab', 'tab_settings_categories'], 'textchattab,arttab,journaltab,jukeboxtab,collectionstab,announcement_tab,tab_settings_categories']);
+    [['textchattab', 'journaltab', 'jukeboxtab', 'collectionstab', 'arttab', 'announcement_tab', 'tab_settings_categories', 'r20st-closeall', 'r20st-exit'], 'textchattab,arttab,journaltab,jukeboxtab,collectionstab,announcement_tab,tab_settings_categories,r20st-closeall,r20st-exit']);
   ok('end tabs smaller (15px icon)', await p.$$eval('#rightsidebar ul.tabmenu .Roll20Icon', as => as.map(a => getComputedStyle(a).fontSize)), ['20px', '15px', '20px', '20px', '20px', '15px', '15px']);
   ok('settings: slim rows (26px · 12px · no gap) · open section in accent', await p.evaluate(() => { const h = document.getElementById('panel_heading_personalization'), t = document.querySelector('#panel_heading_av .panel-title');
     return [Math.round(h.getBoundingClientRect().height), getComputedStyle(h.querySelector('.panel-title')).fontSize, getComputedStyle(h.closest('.panel').nextElementSibling).marginTop, getComputedStyle(t).fontWeight]; }), [26, '12px', '0px', '700']);
@@ -56,8 +60,32 @@ const SHOT = process.env.SHOT;
   await p.check('#r20-av input[type=checkbox]');
   ok('늘 끄기 checkbox saved', await p.evaluate(() => localStorage.getItem('r20_av_autooff')), '1');
   if (SHOT) await p.screenshot({ path: SHOT + '/sidetab.png', clip: { x: 880, y: 0, width: 320, height: 260 } });
-  // 기능 끄기 → 원래대로
-  await p.evaluate(() => { localStorage.setItem('r20_show_sidetabs', 'false'); });
+  // ── 1-2) 창 모두 닫기 · 게임 나가기 ──
+  ok('the two buttons fit in the row · Roll20 still sees 7 tabs', await p.evaluate(() => { const u = document.querySelector('#rightsidebar ul.tabmenu'), r = u.getBoundingClientRect(), L = [...u.children].map(l => l.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+    $('#rightsidebar').tabs('refresh'); return [L.at(-1).right <= r.right, L.every((x, i) => !i || x.left >= L[i - 1].right - 1), u.querySelectorAll('.ui-tabs-anchor').length, [...u.querySelectorAll('.r20st-act button')].map(b => b.getAttribute('aria-label'))]; }), [true, true, 7, ['떠 있는 창 모두 닫기', '게임 나가기']]);
+  const X = '#r20st-closeall button', wins = () => p.evaluate(() => [...document.querySelectorAll('body > .ui-dialog')].filter(d => d.getClientRects().length).map(d => d.querySelector('.ui-dialog-title').textContent)
+    .concat(['r20be', 'r20-sn', 'custom-journal-popup'].filter(i => document.getElementById(i)?.getClientRects().length)).sort());
+  await p.click(X); await p.waitForTimeout(150); ok('nothing open → toast only', [await p.$eval('#aio-toasts', t => t.textContent.includes('열려 있는 창이 없어요')), !!(await p.$('dialog[open]'))], [true, false]);
+  const openAll = async edit => {
+    await p.evaluate(edit => { window.__gone = []; const D = (title, o = {}) => $('<div>').text(title).dialog({ title, width: 260, height: 160, close() { window.__gone.push(title); $(this).dialog('destroy').remove(); }, ...o });
+      D('시트'); D('핸드아웃'); if (edit) { D('편집 중', { buttons: { '변경사항 저장': () => { window.__gone.push('저장됨'); }, Cancel() {} } }); D('지우기 확인', { buttons: { Delete: () => { window.__gone.push('지워짐'); }, Cancel() {} } }); } }, edit);
+    for (const s of ['#custom-select-visual', '#r20-bebtn', '#r20-snbtn']) await p.$eval(s, e => e.click()); await p.waitForTimeout(400);
+  };
+  await openAll(false); ok('Roll20 windows and all-in-one windows are open', await wins(), ['custom-journal-popup', 'r20-sn', 'r20be', '시트', '핸드아웃']);
+  await p.$eval(X, e => e.click()); await p.waitForTimeout(250); ok('all closed without asking, each through its own ✕', [await wins(), await p.evaluate(() => window.__gone.sort())], [[], ['시트', '핸드아웃']]);
+  await openAll(true); await p.$eval(X, e => e.click()); await p.waitForTimeout(150);
+  const all = ['custom-journal-popup', 'r20-sn', 'r20be', '시트', '지우기 확인', '편집 중', '핸드아웃'], ask = t => p.locator('dialog[open] button', { hasText: t }).click();
+  ok('an edit window → asks first, naming only that one', [await p.$$eval('dialog[open] li', l => l.map(x => x.textContent)), await wins()], [['편집 중'], all]);
+  if (SHOT) await p.screenshot({ path: SHOT + '/closeask.png' });
+  await ask('취소'); await p.waitForTimeout(100); ok('cancel → all stay (the speaker list always closes on a click elsewhere)', await wins(), all.slice(1));
+  await p.$eval(X, e => e.click()); await p.waitForTimeout(100); await ask('편집 창은 두기'); await p.waitForTimeout(200); ok('keep the edit window', await wins(), ['편집 중']);
+  await p.$eval(X, e => e.click()); await p.waitForTimeout(100); ok('only edit windows → no "keep" choice', await p.locator('dialog[open] button', { hasText: '편집 창은 두기' }).count(), 0);
+  await ask('모두 닫기'); await p.waitForTimeout(200); ok('close all · nothing saved or deleted by it', [await wins(), await p.evaluate(() => window.__gone.filter(x => /저장됨|지워짐/.test(x)))], [[], []]);
+  await p.click('#r20st-exit button'); await p.waitForTimeout(100); await ask('취소'); ok('exit → asks · cancel does nothing', await p.evaluate(() => window.__exit), 0);
+  await p.click('#r20st-exit button'); await p.waitForTimeout(100); await ask('나가기'); await p.waitForTimeout(100); ok('exit → Roll20 button pressed once', await p.evaluate(() => window.__exit), 1);
+  // 설정 탭 단추가 없으면 Roll20 과 같은 주소로
+  await p.route('**/campaigns/exit_landing/*', r => r.fulfill({ contentType: 'text/html', body: 'bye' })); await p.evaluate(() => { document.getElementById('rejoin-exit').remove(); window.campaign_id = 77; });
+  await p.click('#r20st-exit button'); await p.waitForTimeout(100); await ask('나가기'); await p.waitForURL('**/exit_landing/77', { timeout: 3000 }).catch(() => {}); ok('no such button → same address as Roll20', new URL(p.url()).pathname, '/campaigns/exit_landing/77');
   await p.close();
 
   // ── 2) 방에 들어오면 늘 끔: 지금 '사용' 인 방 ──
@@ -70,6 +98,7 @@ const SHOT = process.env.SHOT;
 
   // ── 3) 기능 끔 → Roll20 그대로 ──
   const s = await boot('on', { r20_show_sidetabs: 'false' });
+  ok('off → no buttons', await s.$$eval('.r20st-act', l => l.length), 0);
   ok('off → tab order as Roll20 · no row · full-size rows', [(await order(s)).slice(0, 2), !!(await s.$('#r20-av')), await s.evaluate(() => Math.round(document.getElementById('panel_heading_personalization').getBoundingClientRect().height) > 30)], [['textchattab', 'arttab'], false, true]);
   await s.close();
   console.log(`pass ${pass} · fail ${fail}`);
