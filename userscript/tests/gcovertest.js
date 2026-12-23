@@ -48,7 +48,7 @@ const SHOT = process.env.SHOT;
       ${late ? '' : body}<input type="file" id="fu" accept="image/*" style="display:none"></div>
     <script>window.__got = []; document.getElementById('fu').addEventListener('change', e => { const f = e.target.files[0]; window.__got.push([f.name, f.type, f.size > 0]); });
       document.querySelector('.campaign-image').addEventListener('drop', e => { e.preventDefault(); window.__got.push(['drop', e.dataTransfer.files[0].name]); });
-      ${late ? `setTimeout(() => document.querySelector('.campaign-image').insertAdjacentHTML('afterbegin', ${JSON.stringify(body)}), 600);` : ''}</script>`;
+      ${late ? `window.__draw = () => document.querySelector('.campaign-image').insertAdjacentHTML('afterbegin', ${JSON.stringify(body)});` : ''}</script>`;
   const BOX = '<div class="up-box" style="position:absolute;left:170px;top:26px;width:300px;padding:12px;background:#fff;text-align:center;border-radius:6px"><b>파일 끌어다 놓기</b><div><small>권장 크기: 1600 x 800픽셀</small></div><div><small>(JPG, PNG, GIF)</small></div><div><small>또는</small></div><a href="#" class="up">이미지 업로드</a></div>';
   await ctx.route('http://127.0.0.1:8766/campaigns/details/**', r => { const u = r.request().url();
     const html = u.includes('/124') ? page(BOX).replace('<input type="file" id="fu" accept="image/*" style="display:none">', '').replace("document.getElementById('fu').addEventListener", "(document.getElementById('fu') || document.createElement('i')).addEventListener") : page(BOX, u.includes('/125'));
@@ -82,7 +82,7 @@ const SHOT = process.env.SHOT;
   ok('no file input → dropped on the image area', await d.evaluate(() => window.__got), [['drop', '숲 배경 3.png']]);
   // 그림 칸이 늦게 그려짐
   await d.goto('http://127.0.0.1:8766/campaigns/details/125'); await d.addScriptTag({ content: us }); await d.waitForTimeout(300);
-  const before = !!(await d.$('.r20gc-pick')); await d.waitForTimeout(600);
+  const before = !!(await d.$('.r20gc-pick')); await d.evaluate(() => window.__draw()); await d.waitForTimeout(600);
   ok('hint box drawn later → button added then', [before, !!(await d.$('.up-box .r20gc-pick'))], [false, true]);
   console.log(`pass ${pass} · fail ${fail}`);
   console.log('errors:', errs); await b.close();

@@ -21,3 +21,16 @@
 | `nc1`~`nc6` `_name` · `_boot` · `_lv` · `_text` | 상급 선언 | 글 |
 | `au1`~`au9` `_name` · `_boot` · `_black` · `_red` · `_text` · `_acc` · `_sup` | 권한 마법 (〔마력〕 조건 흑 · 적, 고발 · 원호) | 글 · `1` (`－` = 조건 없음) |
 | `roll_display_to` | 공개 범위 | `" "` 모두에게 · `"/w gm "` GM 에게 |
+
+## 올인원이 받는 목록 (홈페이지 데이터 주소)
+
+값이 없는 칸은 빈 글자(`""`)로 온다 → 올인원은 시트의 그 칸을 비운다. 룰북 글은 이 저장소에 두지 않는다.
+
+| 목록 | 넣는 칸 |
+|---|---|
+| `redblack_magic` · `redblack_basic` · `redblack_noble` · `redblack_crest` | `au1`~ · `bc1`~ · `nc1`~ · `crest1`~ |
+| `redblack_lineage` | `lineage` + HP · 마력 초기치 · 마법 체계 · 기본 선언 |
+| `redblack_ref` (표 — `group` 이 표 이름, `card` 가 카드) | 이름표 · 칭호 샘플표 → `character_name` (이름 · 칭호 순으로 이어 적음, 데이터 고르기에서만) · 성별／나이 → `gender_age` · 출신 → `origin` · 위장 → `disguise` · 원리표 → `principle` · 묘사 샘플표는 넣을 칸이 없음 |
+| `redblack_law` | 안 씀 (캐릭터 시트에 칸이 없음) |
+
+이름표 · 칭호 샘플표의 `name` 은 `값／값` 으로 여럿이 온다. `card` 는 `흑-7` · `흑-짝수` · `적-그림` · `7` · `JOKER` 꼴.

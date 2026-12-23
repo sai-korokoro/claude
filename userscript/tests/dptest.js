@@ -9,6 +9,7 @@ const DX = `<div><input type="checkbox" name="attr_chk_syndrome_type">${['charac
   ${rep('effect', 'tit lv lv_max tim spe har tar dis reu lim'.split(' ').map(x => 'effect_repeeat_' + x), 'effect_repeeat_eff')}${rep('weapon', 'tit cate spe mark dam def dist cost exp'.split(' ').map(x => 'weapon_repeat_' + x), 'weapon_repeat_com')}${rep('skill04', ['spec04_repeat_txt', 'spec04_repeat'])}</div>`;
 const MGR = b => `${['Name', 'Assigned_Skill', 'skillTarget', 'Cost', 'Charge'].map(x => inp(b + x)).join('')}<select name="attr_${b}Types"><option></option><option value="@{summon}">소환</option><option value="@{spell}">주문</option></select>${['Effect', 'Recite'].map(x => `<textarea name="attr_${b}${x}"></textarea>`).join('')}`;
 const MG = `<div><div>${MGR('Magic_01_')}</div><fieldset class="repeating_acitems"><div>${MGR('Magic_')}</div></fieldset></div>`;
+const T = (group, dice, name, effect = '', rel = '') => ({ name: name || `${group} ${dice}`, group, effect, dice, rel, src: '지어낸 책 5쪽' }), C = (group, card, name) => ({ name, group, card, rel: '', src: '지어낸 책 6쪽' });
 const act = (name, group, o) => ({ name, group, kind: '혈통', goal: '4', range: '0', target: '1체', effect: name + ' 효과', flavor: '가라사대.', src: '지어낸 책 7쪽', ...o });
 const S = { 책: '지어낸 책', 쪽: 7 }, eff = (이름, 신드롬, o) => ({ 이름, ...S, 구분: '이펙트', 신드롬, '최대 레벨': '3', 타이밍: '메이저 액션', 기능: '〈RC〉', 대상: '단일', 사정거리: '시야', 침식치: '2', 제한: '-', 효과: 이름 + ' 효과', ...o });
 const DATA = {
@@ -28,7 +29,13 @@ const FILE = {
   redblack_basic: [{ name: '서랍 열기', effect: '연다.', lv2: '두 칸', lv3: '세 칸' }], redblack_lineage: [{ name: '문방구', hp: '7', restore: '4', mana_b: '3', mana_r: '0', systems: '남색 1장 / 회색 1장', basic: '서랍 열기 흑：6' }],
   dracurouge_battle: [act('걸음마', '기본의 행위', { kind: '기본의 행위' }), act('솔방울', '소나무 · 가지'), act('송진', '소나무 · 뿌리', { goal: '3~' }), act('솔잎', '소나무 · 가지'), act('도토리', '참나무 · 가지'), act('나침반', '뱃길 · 닻', { kind: '길' }), act('이끼', '바위'), act('첫 이끼', '이단의 기본의 행위', { kind: '이단의 기본의 행위' }), act('고함 (산적)', '산적', { title: '고함', kind: '적 NPC', enemy: 1, flavor: '' })],
   dracurouge_daily: [act('차 한 잔', '기본의 행위', { kind: '기본의 행위' }), act('가지치기', '소나무 · 가지')],
-  dracurouge_episode: [{ name: '연못을 건넜노라', fame: '모험', content: '물이 찼다.', effect: '젖지 않는다.', crest: '', src: '지어낸 책 9쪽' }, { name: '빈 이야기', fame: '모험', content: '', effect: '없다.', crest: '돌', src: '지어낸 책 9쪽' }]
+  dracurouge_episode: [{ name: '연못을 건넜노라', fame: '모험', content: '물이 찼다.', effect: '젖지 않는다.', crest: '', src: '지어낸 책 9쪽' }, { name: '빈 이야기', fame: '모험', content: '', effect: '없다.', crest: '돌', src: '지어낸 책 9쪽' }],
+  dracurouge_heresy: [{ name: '바위', mark: '금', power: '단단함', base: '돌 피부', src: '지어낸 책 3쪽' }, { name: '물결', mark: '줄', power: '헤엄', base: '없음', src: '지어낸 책 3쪽' }],
+  dracurouge_ref: [T('이름표(남성)', '11', 0, '1 가람 · 2 나루'), T('이름표(남성)', '66', 0, '1 다온 · 2 라온'), T('이명표', '11', 0, '낮 번쩍이는 · 밤 잔잔한 물'), T('이명표', '66', 0, '낮 우렁찬 · 밤 하늘하늘한'), T('가문명표', '11', 0, '1 도랑 · 2 개울'), T('가문명표', '66', 0, '1 언덕 · 2 고개'),
+    T('외견표', '2', 0, '눈동자 색채 콩색 · 머리카락 색채 팥색 · 문장 색채 쑥색'), T('외견표', '12', 0, '눈동자 색채 깨색 · 머리카락 색채 밤색 · 문장 색채 감색'), T('특징표', '11', '점이 있음'), T('특징표', '12', '키가 큼'), T('특징표', '66', '목이 김'), T('원풍경표', '11', '장터', '시끄러웠다.'), T('원풍경표', '66', '나루터', '조용했다.'),
+    T('원죄표', '11', '거짓말', '했다.', '외견 연령 30'), T('원죄표', '66', '장터', '훔쳤다.', '외견 연령 40'), T('서훈표', '11', '종이 왕관', '썼다.', '서훈 연령 5+1D6×3'), T('서훈표', '66', '나무 칼', '받았다.', '서훈 연령 18'), T('서훈후표', '66', '여행', '떠났다.', '기사력 2D6×10'), T('수난표', '66', '비', '맞았다.'), T('근황표', '66', '낮잠', '잔다.', '활동 햇수 3'),
+    T('타락의 조짐표', '2', 0, '꼬리'), T('타락의 조짐표', '12', 0, '작은 뿔'), T('추가 이상표(바위)', '2', '이끼 냄새', '난다.'), T('추가 이상표(바위)', '12', '메아리', '울린다.'), T('추가 이상표(물결)', '2', '비늘', '돋는다.'), T('타락표', '1', 0, '넣을 칸이 없는 표'), { name: '돌멩이', group: '문장', dice: '', rel: '모험', effect: '둥글다.', src: '' }],
+  redblack_ref: [C('이름표', '흑-A', '가위／바위'), C('이름표', 'JOKER', '보／자'), C('칭호 샘플표', '흑-A', '동／서／남／북'), C('성별／나이 샘플표', '흑-짝수', '둘／열둘'), C('출신 샘플표', '적-7', '연필깎이'), C('위장 샘플표', '흑-A', '지우개'), C('원리표：심', 'A', '심지'), C('원리표：심', 'JOKER', '부러짐'), C('원리표：칼', 'A', '칼날'), C('묘사 샘플표', '흑-A', '넣을 칸이 없는 표')]
 };
 // 시트를 Roll20 창처럼: 반복 줄 틀(fieldset) 뒤에 줄 칸 · +Add 를 만들고, 누르면 조금 뒤에 줄이 하나 붙는다 (줄마다 라디오 묶음이 따로 — form)
 const mock = ([ids, sheets]) => {
@@ -106,17 +113,22 @@ const mock = ([ids, sheets]) => {
   ok('장서 줄', [await rows('.charsheet', ['Magic_01_Name', 'Magic_01_Types', 'Magic_01_Assigned_Skill', 'Magic_01_Cost', 'Magic_01_skillTarget', 'Magic_01_Charge', 'Magic_01_Effect', 'Magic_01_Recite']), await rows(R('acitems'), ['Magic_Name', 'Magic_Types'])], [['종이 새/소환/바람/1/7/2/부른다./날아라'], ['잉크 비/주문']]);
 
   // ── 적과 흑: 고정 줄 · 내 마법 체계만 · 【】 를 붙여 적은 것도 '시트에 있음' · 계보는 한 칸
-  ok('적과 흑 📖', await open('redblack'), true); ok('탭 (데이터가 있는 것만)', await txt('[role=tab]'), ['권한 마법 3', '선언 1', '계보 1']);
+  ok('적과 흑 📖', await open('redblack'), true); ok('탭 (데이터가 있는 것만)', await txt('[role=tab]'), ['권한 마법 3', '선언 1', '계보 1', '표 14']);
   await tab('계보'); await chk('문방구'); await tab('선언'); ok('LV 줄도 보임', (await txt('.lg .t'))[0], '연다.\nLV2 : 두 칸\nLV3 : 세 칸'); ok('계보 넣기', await put(), '1개를 시트에 넣었어요');
   ok('계보 → HP · 체계 · 기본 선언', await rows('.rb', ['lineage', 'hp_init', 'ms1', 'ms2', 'bc1_name', 'bc1_boot']), ['문방구/7/남색 1장/회색 1장/서랍 열기/흑：6']);
   await (await frame()).$eval('[name="attr_ms2"]', e => { e.value = ''; }); await tab('권한 마법'); ok('내 마법 체계만', await names(), ['연필 권한']); await p.click(W + '[data-a="mine"]'); await p.click(W + '[data-a="foe"]'); await chk('연필 권한'); await chk('연필 현현 (갑)');
   ok('권한 마법 넣기', await put(), '2개를 시트에 넣었어요'); ok('권한 마법 줄', await rows('.rb', ['au1_name', 'au1_black', 'au1_red', 'au2_name', 'au2_boot']), ['【연필 권한】/2/-/【연필 현현】/적：9']);
   ok('시트에 있음', await txt('.aio-tag.ok'), ['시트에 있음', '시트에 있음']);
+  { const rnd = v => p.evaluate(v => { Math.random = () => v; }, v), draw = async t => { await p.click(`${W}.toc button:has-text("${t}")`); await p.click(W + '[data-a="roll"]'); return (await txt('.rl'))[0]; };
+    await tab('표'); ok('적과 흑 표 → 칸이 있는 것만 목차에', await txt('.toc button'), ['이름', '칭호 샘플표', '성별／나이 샘플표', '출신 샘플표', '위장 샘플표', '원리표：심', '원리표：칼']); ok('／ 로 여럿이면 따로', await names(), ['가위', '바위', '보', '자']);
+    await rnd(0); const a = [await txt('[data-a="roll"]'), await draw('칭호'), await draw('이름'), await draw('원리표：심')]; await rnd(0.999); a.push(await draw('원리표：심')); await rnd(1.5 / 54); a.push(await draw('성별')); await rnd(0); a.push(await draw('원리표：칼'));
+    ok('카드 뽑기 (무늬-끗 · 끗 · 조커 · 짝수)', a, [['🃏 카드 뽑기'], '→ 흑-A 「동」', '→ 흑-A 「가위」', '→ 흑-A 「심지」', '→ JOKER 「부러짐」', '→ 흑-2 「둘／열둘」', '→ 흑-A 「칼날」']);
+    ok('원리는 한 칸이라 하나만', await txt('.bag .aio-chip'), ['동 ✕', '가위 ✕', '둘／열둘 ✕', '칼날 ✕']); await put(); ok('이름 · 칭호는 한 칸에 이어서', await rows('.rb', ['character_name', 'gender_age', 'principle']), ['가위 · 동/둘／열둘/칼날']); }
 
   // ── 드라크루쥬: 혈통 · 길 + 기본 · 숨은 줄은 시트의 + 로 · 이름이 겹치는 NPC 행위는 title · 이름 칸 자동완성
   { const f0 = async (o = {}) => { await p.evaluate(o => { const w = document.querySelector('#r20-dp'); if (!w.hidden) w.querySelector('.x').click(); window.sheetOpen('dracrouge'); const d = document.querySelector('.characterdialog iframe').contentDocument; ['a1', 'a2', 'ep'].forEach(n => d.querySelector(`[name="act_${n}add"]`).addEventListener('click', () => setTimeout(() => { const c = d.querySelector(`[name="attr_${n}_n"]`); c.value = +c.value + 1; }, 30))); Object.entries(o).forEach(([k, v]) => { d.querySelector(`[name="attr_${k}"]`).value = v; }); }, o); await p.waitForSelector('.r20dp-btn'); await p.click('.r20dp-btn'); await p.waitForTimeout(60); };
     const cnt = async () => (await frame()).evaluate(() => ['a1', 'a2', 'ep'].map(n => document.querySelector(`[name="attr_${n}_n"]`).value).join('/')), DR = (b, ...k) => rows('.dr', k.map(x => b + x));
-    await f0(); ok('드라크루쥬 탭', await txt('[role=tab]'), ['행위 11', '일화 2']); ok('혈통을 안 적었으면 모두', [await txt('[data-a="mine"]'), (await names()).length], [[], 10]);
+    await f0(); ok('드라크루쥬 탭', await txt('[role=tab]'), ['행위 11', '일화 2', '표 28']); ok('혈통을 안 적었으면 모두', [await txt('[data-a="mine"]'), (await names()).length], [[], 10]);
     await f0({ bloodline: '소나무', road: '뱃길' }); ok('내 혈통 · 길 + 기본', await names(), ['걸음마', '솔방울', '송진', '솔잎', '나침반', '차 한 잔', '가지치기']);
     await p.click(W + '[data-a="foe"]'); await p.click(W + '[data-a="mine"]'); for (const n of ['걸음마', '솔방울', '송진', '고함 (산적)', '차 한 잔']) await chk(n); await tab('일화'); await chk('연못을 건넜노라'); await chk('빈 이야기');
     ok('드라크루쥬 넣기', await put(), '7개를 시트에 넣었어요'); ok('모자란 만큼만 줄이 보임', await cnt(), '4/3/2');
@@ -127,7 +139,20 @@ const mock = ([ids, sheets]) => {
     const f = await frame(), type = async (n, t) => { const e = await f.$(`[name="attr_${n}"]:not([type=hidden])`); await e.focus(); await p.waitForTimeout(60); await e.evaluate((x, t) => { x.value = t; x.dispatchEvent(new Event('input', { bubbles: true })); }, t); await p.waitForTimeout(40); const l = await p.$$eval('#r20-ac-box.show .r20-ac-item', es => es.map(e => e.textContent)); await e.press('Enter'); await p.waitForTimeout(60); return l; };
     ok('이름 칸 자동완성: 행위', [await type('a1r2_name', '걸음'), await DR('a1r2_', 'name', 'goal', 'effect')], [['걸음마기본의 행위 · 목표치 4 · 지어낸 책 7쪽'], ['걸음마/4/걸음마 효과']]);
     ok('이름 칸 자동완성: 일화 · 빈 값이면 비움', [await type('ep1_name', '빈 이'), await DR('ep1_', 'name', 'content', 'effect')], [['빈 이야기모험 · 지어낸 책 9쪽'], ['빈 이야기//없다.']]); ok('일상 칸에는 일상의 행위만', await type('a2r2_name', '걸음'), []);
-    await f0({ sheet_type: 'h', bloodline: '바위' }); await p.click(W + '[data-a="mine"]'); await p.click(W + '[data-a="foe"]'); ok('이단 시트', await names(), ['이끼', '첫 이끼']); }
+    // 표: 기사 표만 · 굴려서 · 연령 · 햇수는 빈 칸에만 · 조짐은 이어 적기 · 특징은 두 칸
+    { const rnd = v => p.evaluate(v => { Math.random = () => v; }, v), draw = async t => { await p.click(`${W}.toc button:has-text("${t}")`); await p.click(W + '[data-a="roll"]'); return (await txt('.rl'))[0]; };
+      await f0({ years: '5' }); await tab('표'); ok('기사 표 목차', await txt('.toc button'), ['이름표(남성)', '이명표', '가문명표', '눈동자 색', '머리카락 색', '색채', '특징', '원풍경표', '서훈표', '서훈후표', '타락의 조짐표']);
+      await rnd(0); const a = []; for (const t of ['이름표', '이명표', '가문명표', '눈동자', '머리카락', '색채', '특징', '원풍경', '서훈표', '조짐']) a.push(await draw(t)); await rnd(0.99); for (const t of ['특징', '서훈후', '조짐']) a.push(await draw(t));
+      ok('굴리기 D66 · 2D6 · 여러 칸 표', a, ['→ 11 「가람」', '→ 11 「번쩍이는」', '→ 11 「도랑」', '→ 2 「콩색」', '→ 2 「팥색」', '→ 2 「쑥색」', '→ 11 「점이 있음」', '→ 11 「장터」', '→ 11 「종이 왕관」', '→ 2 「꼬리」', '→ 66 「목이 김」', '→ 66 「여행」', '→ 12 「작은 뿔」']);
+      await p.click(`${W}.toc button:has-text("이명표")`); await p.selectOption(W + '[data-by="kind"]', '밤'); ok('갈래로 거르기', await names(), ['잔잔한 물', '하늘하늘한']); await rnd(0); await p.evaluate(() => document.querySelectorAll('#aio-toasts > *').forEach(e => e.remove())); await put();
+      ok('표 → 칸', await rows('.dr', ['character_name', 'epithet', 'house', 'eye', 'hair', 'color', 'trait1', 'trait2', 'origin', 'dub', 'dub_age', 'after', 'years', 'sign']), ['가람/번쩍이는/도랑/콩색/팥색/쑥색/점이 있음/목이 김/장터/종이 왕관/8/여행/5/꼬리, 작은 뿔']);
+      await p.click(`${W}.toc button:has-text("특징")`); await chk('키가 큼'); ok('특징 두 칸이 차면', await put(), '「키가 큼」을 넣을 빈 칸이 없어요 — 1개는 담은 채로 뒀어요'); await p.click(W + '[data-a="none"]');
+      const f = await frame(), type = async (n, t) => { const e = await f.$(`[name="attr_${n}"]:not([type=hidden]):not(span)`); await e.focus(); await p.waitForTimeout(60); await e.evaluate((x, t) => { x.value = t; x.dispatchEvent(new Event('input', { bubbles: true })); }, t); await p.waitForTimeout(40); return p.$$eval('#r20-ac-box.show .r20-ac-item', es => es.map(e => e.textContent)); };
+      ok('칸에 쳐도 (기사 표만)', [await type('origin', '장'), await type('trait2', '키'), await type('bloodline', '바'), await type('character_name', '가')], [['장터원풍경표 · 11 · 시끄러웠다. · 지어낸 책 5쪽'], ['키가 큼특징표 · 12 · 지어낸 책 5쪽'], [], []]); }
+    { await f0({ sheet_type: 'h' }); await tab('표'); ok('이단 표 목차', await txt('.toc button'), ['이단의 혈통', '눈동자 색', '머리카락 색', '색채', '특징', '원죄표', '수난표', '근황표', '추가 이상표(바위)', '추가 이상표(물결)']);
+      await chk('바위'); await p.click(`${W}.toc button:has-text("원죄")`); await chk('장터'); await p.click(`${W}.toc button:has-text("추가 이상표(바위)")`); await chk('메아리'); await put(); ok('이단의 혈통 + 기본 이상 + 추가 이상 · 외견 연령', await rows('.dr', ['bloodline', 'sign', 'origin', 'dub_age']), ['바위/돌 피부, 메아리/장터/40']);
+      ok('혈통을 적으면 그 혈통의 추가 이상표만', (await txt('.toc button')).slice(-2), ['근황표', '추가 이상표(바위)']); }
+    await f0({ sheet_type: 'h', bloodline: '바위' }); await tab('행위'); await p.click(W + '[data-a="mine"]'); await p.click(W + '[data-a="foe"]'); ok('이단 시트', await names(), ['이끼', '첫 이끼']); }
 
   // ── 더블크로스: 파일로 넣은 책 모양 JSON · 내 신드롬만 · 전용 빼기 · 레벨 · 수치 · 굴리기
   { const h = await p.$('input[type=file][accept*="application/json"]'); if (h) await h.setInputFiles({ name: 'dx.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(DATA)) }); else console.log('✗ 파일 칸 없음'); await p.waitForTimeout(150); await p.evaluate(() => document.querySelectorAll('#aio-toasts > *').forEach(e => e.remove())); }

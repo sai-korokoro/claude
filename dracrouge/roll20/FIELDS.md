@@ -35,10 +35,29 @@
 | `dracurouge_battle` | `name` `title` `group` `kind` `goal` `range` `target` `effect` `flavor` `src` `enemy` | `a1r1`~`a1r6` |
 | `dracurouge_daily` | 위와 같음 | `a2r1`~`a2r6` |
 | `dracurouge_episode` | `name` `fame` `content` `effect` `crest` `src` | `ep1`~`ep5` |
-| `dracurouge_heresy` | `name` `mark` `power` `base` `src` | 아직 안 씀 |
-| `dracurouge_ref` | `name` `group` `dice` `rel` `effect` `src` | 아직 안 씀 |
+| `dracurouge_heresy` | `name` `mark` `power` `base` `src` | `bloodline` (이단 시트만) · `base` 는 `sign` 이 비어 있을 때 |
+| `dracurouge_ref` | `name` `group` `dice` `rel` `effect` `src` | 아래 '표' |
 
 - `title`: 이름이 겹치는 NPC 행위에만 있다 (`name` 은 `이름 (NPC)`). 있으면 시트에는 `title` 을 적는다.
 - `group`: `혈통 · 가문` 또는 `길 · 상징`, 적 NPC 는 NPC 이름. 데이터 고르기의 「내 혈통 · 길만」은 앞쪽을 시트의 `bloodline` · `road` 와 견준다.
 - `kind`: 기본의 행위 / 혈통 / 길 / 이단의 기본의 행위 / 이단의 혈통 / 이단의 길 / 적 NPC. `enemy: 1` = 적 NPC 전용.
 - `flavor`: 넣을 칸이 없어 시트에 안 적고, 데이터 고르기에서 「개요」로만 보인다.
+
+### 표 (`dracurouge_ref` — `group` 이 표 이름)
+
+| 표 | 칸 |
+|---|---|
+| 이름표(남성 · 여성) · 이단의 이름표 | `character_name` (데이터 고르기에서만 — 이름을 치는 동안 목록이 끼어들지 않게) |
+| 이명표 · 이단의 이명표 | `epithet` |
+| 가문명표 | `house` |
+| 외견표 | 눈동자 색채 → `eye` · 머리카락 색채 → `hair` · 문장 색채 → `color` |
+| 특징표 | `trait1` · `trait2` |
+| 원풍경표 · 까마득한 과거표 · 원죄표 | `origin` |
+| 서훈표 · 수난표 | `dub` |
+| 서훈후표 · 근황표 | `after` |
+| 타락의 조짐표 · 확장 타락의 조짐표 · 추가 이상표(혈통) | `sign` (데이터 고르기에서는 이어 적음) |
+| 타락표 · 단역 · 비장한 목적표 · 문장 | 넣을 칸이 없음 |
+
+- 기사 시트에는 기사 표만, 이단 시트에는 이단 표만 나온다 (외견표 · 특징표는 둘 다). 이단 시트에 혈통을 적으면 추가 이상표는 그 혈통 것만.
+- `rel` 의 「서훈 연령 · 외견 연령 …」 → `dub_age`, 「기사력 · 활동 햇수 …」 → `years`: 그 칸이 비어 있을 때만 식(`5+1D6×3`)을 굴려 넣는다.
+- 값이 여러 칸인 표는 `name` 이 `표 이름 + 눈` 이고 `effect` 가 `칸 이름 값 · 칸 이름 값 …` 이다. 올인원(`REF` · `refList`)이 모든 줄에 똑같이 붙은 앞 낱말을 칸 이름으로 보고 나눈다 → 이 꼴을 바꾸면 올인원도 바꿔야 한다.
