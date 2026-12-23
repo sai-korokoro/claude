@@ -1,4 +1,4 @@
-// v1.159.0 데이터 고르기 창(시트 머리줄 📖): 저장소의 실제 시트 HTML(블러드문 · 시노비가미 · 마기카로기아) + 더블크로스 모의 시트에
+// v1.159.0 데이터 고르기 창(시트 머리줄 📖): 저장소의 실제 시트 HTML(블러드문 · 시노비가미 · 적과 흑 · 드라크루쥬) + 더블크로스 · 마기카로기아(공식 시트) 모의 시트에
 // 거르고 · 담고 · 한 번에 넣기. 줄은 빈 줄부터, 없으면 +Add. 데이터는 모두 지어낸 것 (룰북 글을 넣지 말 것)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const us = fs.readFileSync(process.env.US || path.join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
@@ -7,6 +7,9 @@ const inp = n => `<input type="text" name="attr_${n}">`, rep = (g, ns, ta) => `<
 const DX = `<div><input type="checkbox" name="attr_chk_syndrome_type">${['character_name', 'works', 'birth_txt', 'experience_txt', 'reunion', 'awaken', 'compulsion', 'base_reduction', 'spec02_02'].map(inp).join('')}
   ${[1, 2, 3].map(i => `<select name="attr_syndrome_0${i}"><option value="0">-</option><option value="1">별 무리</option><option value="2">파도</option></select>`).join('')}
   ${rep('effect', 'tit lv lv_max tim spe har tar dis reu lim'.split(' ').map(x => 'effect_repeeat_' + x), 'effect_repeeat_eff')}${rep('weapon', 'tit cate spe mark dam def dist cost exp'.split(' ').map(x => 'weapon_repeat_' + x), 'weapon_repeat_com')}${rep('skill04', ['spec04_repeat_txt', 'spec04_repeat'])}</div>`;
+const MGR = b => `${['Name', 'Assigned_Skill', 'skillTarget', 'Cost', 'Charge'].map(x => inp(b + x)).join('')}<select name="attr_${b}Types"><option></option><option value="@{summon}">소환</option><option value="@{spell}">주문</option></select>${['Effect', 'Recite'].map(x => `<textarea name="attr_${b}${x}"></textarea>`).join('')}`;
+const MG = `<div><div>${MGR('Magic_01_')}</div><fieldset class="repeating_acitems"><div>${MGR('Magic_')}</div></fieldset></div>`;
+const act = (name, group, o) => ({ name, group, kind: '혈통', goal: '4', range: '0', target: '1체', effect: name + ' 효과', flavor: '가라사대.', src: '지어낸 책 7쪽', ...o });
 const S = { 책: '지어낸 책', 쪽: 7 }, eff = (이름, 신드롬, o) => ({ 이름, ...S, 구분: '이펙트', 신드롬, '최대 레벨': '3', 타이밍: '메이저 액션', 기능: '〈RC〉', 대상: '단일', 사정거리: '시야', 침식치: '2', 제한: '-', 효과: 이름 + ' 효과', ...o });
 const DATA = {
   이펙트: [eff('별빛 화살', '별무리'), eff('별 등불', '별무리', { 타이밍: '메이저 액션/리액션' }), eff('물마루', '파도'), eff('숨 고르기', '일반', { 타이밍: '항상' }), eff('이끼 걸음', '이끼'), eff('도깨비 별', '별무리', { 구분: '에너미 이펙트' }), eff('등대지기의 별', '별무리', { 구분: '등대지기 전용 이펙트' })],
@@ -20,7 +23,12 @@ const FILE = {
   bloodmoon_follower: [{ name: '이웃', desc: '옆집.', special: '도와준다.' }],
   shinobigami: [...'가나다라마바사아자'].map(c => ({ name: c + '의 술', group: '강 유파', type: '공격', skill: '화술', range: '1', cost: '2', effect: c, flavor: '강.' })).concat([{ name: '종이배', group: '범용 인법', type: '서포트', skill: '자유', range: '없음', cost: '없음', effect: '접는다.' }, { name: '바위 자세', group: '산 유파', type: '장비', effect: '버틴다.' }]),
   shinobigami_clan: [{ name: '강 유파', logo: 'https://logo.example/a.png' }, { name: '여울목', group: '강 유파', logo: 'https://logo.example/b.png' }],
-  magicalogia: [{ name: '종이 새', type: '소환', skill: '바람', target: '7', cost: '1', charge: '2', effect: '부른다.', recite: '날아라' }, { name: '잉크 비', type: '주문', skill: '비', cost: '2', effect: '적신다.' }]
+  magicalogia: [{ name: '종이 새', type: '소환', skill: '바람', target: '7', cost: '1', charge: '2', effect: '부른다.', recite: '날아라' }, { name: '잉크 비', type: '주문', skill: '비', cost: '2', effect: '적신다.' }],
+  redblack_magic: [{ name: '연필 권한', group: '남색 1장', boot: '？：1', black: '2', red: '-', acc: 1, sup: 0, flavor: '사각.', effect: '쓴다.' }, { name: '지우개 권한', group: '회색 1장', boot: '적：3', black: '', red: '4', acc: 0, sup: 1, effect: '지운다.' }, { name: '연필 현현 (갑)', title: '연필 현현', group: '현현', boot: '적：9', black: '', red: '', acc: 0, sup: 0, effect: '나온다.', enemy: 1 }],
+  redblack_basic: [{ name: '서랍 열기', effect: '연다.', lv2: '두 칸', lv3: '세 칸' }], redblack_lineage: [{ name: '문방구', hp: '7', restore: '4', mana_b: '3', mana_r: '0', systems: '남색 1장 / 회색 1장', basic: '서랍 열기 흑：6' }],
+  dracurouge_battle: [act('걸음마', '기본의 행위', { kind: '기본의 행위' }), act('솔방울', '소나무 · 가지'), act('송진', '소나무 · 뿌리', { goal: '3~' }), act('솔잎', '소나무 · 가지'), act('도토리', '참나무 · 가지'), act('나침반', '뱃길 · 닻', { kind: '길' }), act('이끼', '바위'), act('첫 이끼', '이단의 기본의 행위', { kind: '이단의 기본의 행위' }), act('고함 (산적)', '산적', { title: '고함', kind: '적 NPC', enemy: 1, flavor: '' })],
+  dracurouge_daily: [act('차 한 잔', '기본의 행위', { kind: '기본의 행위' }), act('가지치기', '소나무 · 가지')],
+  dracurouge_episode: [{ name: '연못을 건넜노라', fame: '모험', content: '물이 찼다.', effect: '젖지 않는다.', crest: '', src: '지어낸 책 9쪽' }, { name: '빈 이야기', fame: '모험', content: '', effect: '없다.', crest: '돌', src: '지어낸 책 9쪽' }]
 };
 // 시트를 Roll20 창처럼: 반복 줄 틀(fieldset) 뒤에 줄 칸 · +Add 를 만들고, 누르면 조금 뒤에 줄이 하나 붙는다 (줄마다 라디오 묶음이 따로 — form)
 const mock = ([ids, sheets]) => {
@@ -40,13 +48,13 @@ const mock = ([ids, sheets]) => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 768 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); p.setDefaultTimeout(6000);
   await p.route(/logo\.example/, r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }));
   await p.goto('http://127.0.0.1:8766/blank.html'); await p.evaluate(f => { localStorage.clear(); localStorage.setItem('r20_ruledata_file', JSON.stringify({ files: { 'a.json': f } })); }, FILE);
-  const sheets = { bloodmoon: sheet('bloodmoon'), shinobigami: sheet('shinobigami'), magicalogia: sheet('magicalogia'), doublecross: DX, etc: '<input type="text" name="attr_name">' };
+  const sheets = { bloodmoon: sheet('bloodmoon'), shinobigami: sheet('shinobigami'), magicalogia: MG, redblack: sheet('redblack'), dracrouge: sheet('dracrouge'), futari: sheet('futarisousa'), amadeus: sheet('amadeus'), doublecross: DX, etc: '<input type="text" name="attr_name">' };
   await p.evaluate(mock, [Object.keys(sheets), sheets]); await p.addScriptTag({ content: us }); await p.waitForTimeout(300);
   const ok = (label, got, want) => console.log((JSON.stringify(got) === JSON.stringify(want) ? '✓ ' : '✗ ') + label, JSON.stringify(got));
   const W = '#r20-dp ', txt = s => p.$$eval(W + s, es => es.map(e => e.textContent.trim())), names = () => txt('tbody td b'), frame = async () => (await p.$('.characterdialog iframe')).contentFrame();
   const open = async id => { await p.evaluate(id => window.sheetOpen(id), id); await p.waitForSelector('.r20dp-btn', { timeout: 1500 }).catch(() => {}); if (await p.$('.r20dp-btn')) { await p.click('.r20dp-btn'); await p.waitForTimeout(60); return true; } return false; };
   const tab = async t => { await p.click(`${W}[data-tab="${t}"]`); await p.waitForTimeout(30); }, chk = n => p.click(`${W}tbody:has(b:text-is("${n}")) input`);
-  const put = async () => { await p.click(W + '[data-a="put"]'); await p.waitForFunction(() => /넣었어요|못했어요/.test(document.querySelector('#aio-toasts')?.lastElementChild?.textContent || ''), null, { timeout: 5000 }); const t = await p.$eval('#aio-toasts', e => e.lastElementChild.textContent.replace(/[✓✕⚠]/g, '').trim()); await p.evaluate(() => document.querySelectorAll('#aio-toasts > *').forEach(e => e.remove())); return t; };
+  const put = async () => { await p.click(W + '[data-a="put"]'); await p.waitForFunction(() => /넣었어요|못했어요|없어요/.test(document.querySelector('#aio-toasts')?.lastElementChild?.textContent || ''), null, { timeout: 5000 }); const t = await p.$eval('#aio-toasts', e => e.lastElementChild.textContent.replace(/[✓✕⚠]/g, '').trim()); await p.evaluate(() => document.querySelectorAll('#aio-toasts > *').forEach(e => e.remove())); return t; };
   // 시트 줄 하나의 값 (고르기 단추는 고른 글자)
   const rows = async (g, ns) => (await frame()).$$eval(g, (rs, ns) => rs.map(r => ns.map(n => { const es = [...r.querySelectorAll(`[name="attr_${n}"]`)].filter(e => /INPUT|TEXTAREA|SELECT/.test(e.tagName) && e.type !== 'hidden'), c = es.find(e => e.type === 'radio' && e.checked); return es[0]?.type === 'radio' ? c?.closest('label')?.textContent || '' : es[0]?.tagName === 'SELECT' ? es[0].selectedOptions[0]?.textContent : es[0]?.value; }).join('/')), ns);
   const R = g => `.repcontainer[data-groupname="repeating_${g}"] > .repitem`;
@@ -58,7 +66,15 @@ const mock = ([ids, sheets]) => {
     await p.evaluate(() => { document.querySelector('#r20-dp').style.width = '600px'; document.querySelector('#r20-dp .x').click(); }); await p.click('.r20dp-btn'); ok('바꾼 폭은 기억', (await box())[2], 600);
     // 위 끝 · 높이는 시트를 따라감 — 열 때도, 연 채로 시트가 세로 최대가 돼도
     const tall = () => p.evaluate(() => ['.ui-dialog', '#r20-dp'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.height].map(Math.round).join('/'); }));
-    const t0 = await tall(); ok('시트와 같은 위 끝 · 높이', t0[0] === t0[1] || t0.join(' '), true); await p.evaluate(() => { document.querySelector('.r20tb-set').click(); document.querySelector('#r20tb-menu [data-a="max"]').click(); }); await p.waitForTimeout(150); ok('시트 세로 최대 → 이 창도', await tall(), ['0/768', '0/768']); await p.evaluate(() => { document.querySelector('.r20tb-set').click(); document.querySelector('#r20tb-menu [data-a="max"]').click(); }); await p.waitForTimeout(100); }
+    const t0 = await tall(); ok('시트와 같은 위 끝 · 높이', t0[0] === t0[1] || t0.join(' '), true); await p.evaluate(() => { document.querySelector('.r20tb-set').click(); document.querySelector('#r20tb-menu [data-a="max"]').click(); }); await p.waitForTimeout(150); ok('시트 세로 최대 → 이 창도', await tall(), ['0/768', '0/768']); await p.evaluate(() => { document.querySelector('.r20tb-set').click(); document.querySelector('#r20tb-menu [data-a="max"]').click(); }); await p.waitForTimeout(100);
+    // 네 변 · 모서리 어디서나 크기 조절 · 맞은편은 제자리 · 최소 크기에서 멈춤 · 높이를 직접 바꾸면 시트를 안 따라감
+    const bx = () => p.$eval('#r20-dp', e => { const r = e.getBoundingClientRect(); return ['left', 'top', 'right', 'bottom'].map(k => Math.round(r[k])); }), drag = async (x, y, dx, dy) => { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx / 2, y + dy / 2); await p.mouse.move(x + dx, y + dy); await p.mouse.up(); };
+    const D = async (fx, fy, dx, dy) => { const [l, t, R, B] = await bx(), q = fx !== 'm' && fy !== 'm' ? 6 : 2; await drag(fx === 'l' ? l + q : fx === 'r' ? R - q : (l + R) / 2, fy === 't' ? t + q : fy === 'b' ? B - q : (t + B) / 2, dx, dy); const n = await bx(); return [n[0] - l, n[1] - t, n[2] - R, n[3] - B]; };
+    ok('왼쪽 · 오른쪽 · 아래 · 위 변', [await D('l', 'm', 40, 0), await D('r', 'm', -30, 0), await D('m', 'b', 0, -100), await D('m', 't', 0, 50)], [[42, 0, 0, 0], [0, 0, -32, 0], [0, 0, 0, -102], [0, 52, 0, 0]]);
+    ok('왼쪽 위 · 오른쪽 위 · 왼쪽 아래 모서리', [await D('l', 't', -20, -20), await D('r', 't', 10, 10), await D('l', 'b', 10, 10)], [[-14, -14, 0, 0], [0, 16, 4, 0], [16, 0, 0, 4]]);
+    { const [l, , R] = await bx(); await drag(l + 2, 300, 2000, 0); const n = await bx(); ok('최소 폭에서 멈춤 · 오른쪽 끝은 그대로', [n[2] - n[0], n[2] - R], [200, 0]); }
+    { const h = (await tall())[1]; await p.evaluate(() => { document.querySelector('.ui-dialog').style.height = '640px'; }); await p.waitForTimeout(80); ok('직접 바꾼 높이는 그대로', (await tall())[1] === h, true); }
+    await p.evaluate(() => document.querySelector('#r20-dp .x').click()); await p.click('.r20dp-btn'); await p.waitForTimeout(60); { const t = await tall(); ok('다시 열면 시트 높이로', t[0] === t[1] || t.join(' '), true); } ok('폭은 기억 · ✕ 는 그대로 눌림', [(await box())[2], await p.evaluate(() => { const r = document.querySelector('#r20-dp .x').getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.x'); })], [200, true]); await p.evaluate(() => { document.querySelector('#r20-dp').style.width = '600px'; document.querySelector('#r20-dp .x').click(); }); await p.click('.r20dp-btn'); await p.waitForTimeout(60); }
   ok('탭', await txt('[role=tab]'), ['어빌리티 3', '아이템 1', '팔로워 1']);
   ok('에너미 전용은 숨김', await names(), ['달리기', '울음']); await p.click(W + '[data-a="foe"]'); ok('칩을 켜면 보임', await names(), ['달리기', '울음', '큰 울음']);
   await p.selectOption(W + '[data-by="group"]', '짐승'); ok('고르기로 거르기', [await names(), await txt('.tb .qn')], [['울음', '큰 울음'], ['2개']]);
@@ -85,13 +101,33 @@ const mock = ([ids, sheets]) => {
   ok('고정 줄 8 + 더한 줄 1', [await rows('.sg', ['Ninpo_01_Name', 'Ninpo_01_Types', 'Ninpo_01_Range', 'Ninpo_01_Cost', 'Ninpo_01_Assigned_Skill', 'Ninpo_01_Effect', 'Ninpo_01_Flavor']), await rows('.sg', ['Ninpo_08_Name']), await rows(R('acitems'), ['Ninpo_Name', 'Ninpo_Types'])], [['가의 술/공/1/2/화술/가/강.'], ['아의 술'], ['자의 술/공']]);
   ok('유파 · 문장', await rows('.sg', ['clan', 'crest_url']), ['강 유파/https://logo.example/a.png']);
 
-  // ── 마기카로기아(한국어): 장서 줄 — 이름 칸 자동완성도 같은 자리
+  // ── 마기카로기아(공식 시트): 고정 줄 다음에 +Add
   await open('magicalogia'); await chk('종이 새'); await chk('잉크 비'); ok('마기카로기아 넣기', await put(), '2개를 시트에 넣었어요');
-  ok('장서 줄', await rows(R('spells'), ['name', 'type', 'skill', 'cost', 'target', 'eff', 'jg']), ['종이 새/소환/바람/1/7/부른다./날아라', '잉크 비/주문/비/2//적신다./']);
-  { const f = await frame(); await f.$eval('.repcontrol[data-groupname="repeating_spells"] button', e => e.click()); await p.waitForTimeout(60); const e = await f.$(`${R('spells')}:last-child textarea[name="attr_name"]`); await e.focus(); await p.waitForTimeout(60); await e.evaluate(x => { x.value = '잉크'; x.dispatchEvent(new Event('input', { bubbles: true })); }); await e.press('Enter'); await p.waitForTimeout(60); }
-  ok('장서 이름 칸 자동완성', (await rows(R('spells') + ':last-child', ['name', 'type', 'eff'])), ['잉크 비/주문/적신다.']);
-  await (await frame()).$eval('[name="attr_sheet_type"]', e => { e.value = 'apprentice'; }).catch(() => {}); await p.evaluate(() => document.querySelector('#r20-dp .x').click()); await p.click('.r20dp-btn');
-  await chk('종이 새'); await put(); ok('예행자면 예행자 장서로', await rows(R('yspells'), ['name', 'type']), ['종이 새/소환']);
+  ok('장서 줄', [await rows('.charsheet', ['Magic_01_Name', 'Magic_01_Types', 'Magic_01_Assigned_Skill', 'Magic_01_Cost', 'Magic_01_skillTarget', 'Magic_01_Charge', 'Magic_01_Effect', 'Magic_01_Recite']), await rows(R('acitems'), ['Magic_Name', 'Magic_Types'])], [['종이 새/소환/바람/1/7/2/부른다./날아라'], ['잉크 비/주문']]);
+
+  // ── 적과 흑: 고정 줄 · 내 마법 체계만 · 【】 를 붙여 적은 것도 '시트에 있음' · 계보는 한 칸
+  ok('적과 흑 📖', await open('redblack'), true); ok('탭 (데이터가 있는 것만)', await txt('[role=tab]'), ['권한 마법 3', '선언 1', '계보 1']);
+  await tab('계보'); await chk('문방구'); await tab('선언'); ok('LV 줄도 보임', (await txt('.lg .t'))[0], '연다.\nLV2 : 두 칸\nLV3 : 세 칸'); ok('계보 넣기', await put(), '1개를 시트에 넣었어요');
+  ok('계보 → HP · 체계 · 기본 선언', await rows('.rb', ['lineage', 'hp_init', 'ms1', 'ms2', 'bc1_name', 'bc1_boot']), ['문방구/7/남색 1장/회색 1장/서랍 열기/흑：6']);
+  await (await frame()).$eval('[name="attr_ms2"]', e => { e.value = ''; }); await tab('권한 마법'); ok('내 마법 체계만', await names(), ['연필 권한']); await p.click(W + '[data-a="mine"]'); await p.click(W + '[data-a="foe"]'); await chk('연필 권한'); await chk('연필 현현 (갑)');
+  ok('권한 마법 넣기', await put(), '2개를 시트에 넣었어요'); ok('권한 마법 줄', await rows('.rb', ['au1_name', 'au1_black', 'au1_red', 'au2_name', 'au2_boot']), ['【연필 권한】/2/-/【연필 현현】/적：9']);
+  ok('시트에 있음', await txt('.aio-tag.ok'), ['시트에 있음', '시트에 있음']);
+
+  // ── 드라크루쥬: 혈통 · 길 + 기본 · 숨은 줄은 시트의 + 로 · 이름이 겹치는 NPC 행위는 title · 이름 칸 자동완성
+  { const f0 = async (o = {}) => { await p.evaluate(o => { const w = document.querySelector('#r20-dp'); if (!w.hidden) w.querySelector('.x').click(); window.sheetOpen('dracrouge'); const d = document.querySelector('.characterdialog iframe').contentDocument; ['a1', 'a2', 'ep'].forEach(n => d.querySelector(`[name="act_${n}add"]`).addEventListener('click', () => setTimeout(() => { const c = d.querySelector(`[name="attr_${n}_n"]`); c.value = +c.value + 1; }, 30))); Object.entries(o).forEach(([k, v]) => { d.querySelector(`[name="attr_${k}"]`).value = v; }); }, o); await p.waitForSelector('.r20dp-btn'); await p.click('.r20dp-btn'); await p.waitForTimeout(60); };
+    const cnt = async () => (await frame()).evaluate(() => ['a1', 'a2', 'ep'].map(n => document.querySelector(`[name="attr_${n}_n"]`).value).join('/')), DR = (b, ...k) => rows('.dr', k.map(x => b + x));
+    await f0(); ok('드라크루쥬 탭', await txt('[role=tab]'), ['행위 11', '일화 2']); ok('혈통을 안 적었으면 모두', [await txt('[data-a="mine"]'), (await names()).length], [[], 10]);
+    await f0({ bloodline: '소나무', road: '뱃길' }); ok('내 혈통 · 길 + 기본', await names(), ['걸음마', '솔방울', '송진', '솔잎', '나침반', '차 한 잔', '가지치기']);
+    await p.click(W + '[data-a="foe"]'); await p.click(W + '[data-a="mine"]'); for (const n of ['걸음마', '솔방울', '송진', '고함 (산적)', '차 한 잔']) await chk(n); await tab('일화'); await chk('연못을 건넜노라'); await chk('빈 이야기');
+    ok('드라크루쥬 넣기', await put(), '7개를 시트에 넣었어요'); ok('모자란 만큼만 줄이 보임', await cnt(), '4/3/2');
+    ok('행위 줄 (개요는 안 넣음 · title)', [await DR('a1r1_', 'name', 'goal', 'range', 'target', 'effect'), await DR('a1r4_', 'name', 'effect'), await DR('a2r1_', 'name', 'goal')], [['걸음마/4/0/1체/걸음마 효과'], ['고함/고함 (산적) 효과'], ['차 한 잔/4']]);
+    ok('일화 줄', [await DR('ep1_', 'name', 'content', 'effect'), await DR('ep2_', 'name', 'content')], [['연못을 건넜노라/물이 찼다./젖지 않는다.'], ['빈 이야기/']]);
+    await tab('행위'); ok('title 로 넣은 것도 시트에 있음', await txt('tbody:has(b:text-is("고함 (산적)")) .aio-tag.ok'), ['시트에 있음']);
+    for (const n of ['솔잎', '도토리', '나침반']) await chk(n); ok('여섯 줄이 다 차면', [await put(), await cnt()], ['「나침반」을 넣을 빈 줄이 없어요 — 1개는 담은 채로 뒀어요', '6/3/2']); await p.click(W + '[data-a="none"]');
+    const f = await frame(), type = async (n, t) => { const e = await f.$(`[name="attr_${n}"]:not([type=hidden])`); await e.focus(); await p.waitForTimeout(60); await e.evaluate((x, t) => { x.value = t; x.dispatchEvent(new Event('input', { bubbles: true })); }, t); await p.waitForTimeout(40); const l = await p.$$eval('#r20-ac-box.show .r20-ac-item', es => es.map(e => e.textContent)); await e.press('Enter'); await p.waitForTimeout(60); return l; };
+    ok('이름 칸 자동완성: 행위', [await type('a1r2_name', '걸음'), await DR('a1r2_', 'name', 'goal', 'effect')], [['걸음마기본의 행위 · 목표치 4 · 지어낸 책 7쪽'], ['걸음마/4/걸음마 효과']]);
+    ok('이름 칸 자동완성: 일화 · 빈 값이면 비움', [await type('ep1_name', '빈 이'), await DR('ep1_', 'name', 'content', 'effect')], [['빈 이야기모험 · 지어낸 책 9쪽'], ['빈 이야기//없다.']]); ok('일상 칸에는 일상의 행위만', await type('a2r2_name', '걸음'), []);
+    await f0({ sheet_type: 'h', bloodline: '바위' }); await p.click(W + '[data-a="mine"]'); await p.click(W + '[data-a="foe"]'); ok('이단 시트', await names(), ['이끼', '첫 이끼']); }
 
   // ── 더블크로스: 파일로 넣은 책 모양 JSON · 내 신드롬만 · 전용 빼기 · 레벨 · 수치 · 굴리기
   { const h = await p.$('input[type=file][accept*="application/json"]'); if (h) await h.setInputFiles({ name: 'dx.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(DATA)) }); else console.log('✗ 파일 칸 없음'); await p.waitForTimeout(150); await p.evaluate(() => document.querySelectorAll('#aio-toasts > *').forEach(e => e.remove())); }
@@ -121,9 +157,9 @@ const mock = ([ids, sheets]) => {
   await p.evaluate(() => { const r = document.querySelector('#r20be'); if (!r || !r.classList.contains('r20be-show') || !r.classList.contains('r20be-setmode')) (document.querySelector('#r20be.r20be-show') || document.querySelector('#r20-bebtn').click(), document.querySelector('#r20be .r20be-segS').click()); }); await p.waitForTimeout(200); await p.waitForTimeout(200);
     await p.evaluate(() => document.querySelector('#custom-settings-popup .cs-check [data-a="copy"]').click()); await p.waitForTimeout(80);
     const rep = (await p.evaluate(() => window.__rep || '')).split('\n'), line = k => rep.find(l => l.includes(k))?.trim() || '(없음)';
-    ok('진단: 파일에서 받은 목록 · 열린 시트 · 마지막 칸', [/doublecross_effect 7/.test(line('파일 2개')), line('열린 시트'), line('마지막에 친 칸'), rep.join().includes('물마')], [true, '열린 시트: doublecross', '마지막에 친 칸: attr_effect_repeeat_tit → doublecross_effect · 1개 찾음', false]);
+    ok('진단: 파일에서 받은 목록 · 열린 시트 · 마지막 칸', [/doublecross_effect 7/.test(line('파일 2개')), line('열린 시트'), line('마지막에 친 칸'), rep.join().includes('물마')], [true, '열린 시트: doublecross (📖 있음 · 이펙트, 아이템, 라이프패스)', '마지막에 친 칸: attr_effect_repeeat_tit → doublecross_effect · 1개 찾음', false]);
     await p.evaluate(() => document.querySelector('#r20be [aria-label="닫기"], #r20be .r20be-x')?.click()); await p.focus(W + '.q'); }
   await p.keyboard.press('Escape'); ok('Esc 로 닫힘', await p.$eval('#r20-dp', e => e.hidden), true);
-  ok('다른 시트에는 단추 없음', await open('etc'), false);
+  ok('다른 시트에는 단추 없음', [await open('etc'), await open('futari'), await open('amadeus')], [false, false, false]);
   console.log('errors:', errs); await b.close();
 })();

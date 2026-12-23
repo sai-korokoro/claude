@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.160.1
+// @version      1.161.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.160.1";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.161.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -1255,6 +1255,19 @@ const aioGrip = (el, mv, done, reset) => {
     });
     if (reset) el.addEventListener("dblclick", e => { e.preventDefault(); reset(); });
 };
+// 창(position:fixed)의 네 변 · 모서리 어디를 끌어도 크기가 바뀌게 — 브라우저 손잡이(resize:both)는 오른쪽 아래 모서리뿐이라 나머지를 채운다
+const aioEdges = win => Object.entries({ n: "top:0; left:0; right:0; height:5px; cursor:ns-resize", s: "bottom:0; left:0; right:16px; height:5px; cursor:ns-resize", w: "top:0; bottom:0; left:0; width:5px; cursor:ew-resize", e: "top:0; bottom:16px; right:0; width:4px; cursor:ew-resize",
+    nw: "top:0; left:0; width:14px; height:14px; cursor:nwse-resize", ne: "top:0; right:0; width:12px; height:12px; cursor:nesw-resize", sw: "bottom:0; left:0; width:14px; height:14px; cursor:nesw-resize" }).forEach(([k, css]) => {
+    const el = win.appendChild(aioEl("div", { style: `position:absolute; z-index:4; touch-action:none; ${css}` })), has = c => k.includes(c);
+    aioGrip(el, ev => {
+        const z = aioZoom.get(), r = win.getBoundingClientRect(), cs = getComputedStyle(win), x = Math.max(0, Math.min(innerWidth, ev.clientX)), y = Math.max(0, Math.min(innerHeight, ev.clientY));
+        const w = Math.max(parseFloat(cs.minWidth) * z || 0, has("w") ? r.right - x : x - r.left), h = Math.max(parseFloat(cs.minHeight) * z || 0, has("n") ? r.bottom - y : y - r.top);
+        if (has("w") || has("e")) win.style.width = w / z + "px";
+        if (has("n") || has("s")) win.style.height = h / z + "px";
+        if (has("w")) win.style.left = (r.right - w) / z + "px";
+        if (has("n")) win.style.top = (r.bottom - h) / z + "px";
+    });
+});
 // 올인원의 큰 창 (창 순서 · 창 자석)
 const AIO_WINS = ["r20be", "r20-sn", "r20-ccf", "r20-fit", "r20-mscn", "r20-dp", "custom-journal-popup"];
 const aioWins = () => AIO_WINS.map(id => document.getElementById(id)).filter(Boolean);        // 아이디로 바로 — querySelectorAll 묶음은 문서 전체를 훑는다
@@ -18665,7 +18678,8 @@ addFeature("attrWatch", attrWatch);
 // ───────── 자동완성: 시트 인법/마법 · 어빌리티 · 아이템 목록 이름칸에 데이터명을 입력하면 그 행을 채운다 ─────────
 // 데이터: window.NIRE_RULEDATA = { insane:[…], shinobigami:[…], magicalogia:[…], bloodmoon:[…], bloodmoon_item:[…], bloodmoon_follower:[…],
 //   futari_action · futari_class · futari_background (둘이서 수사) · redblack_magic · _basic · _noble · _crest · _lineage (적과 흑) ·
-//   shinobigami_clan (유파 로고 — 한국어 시노비가미 유파 칸 · 문장 주소 칸) · doublecross_… (더블크로스 — 책 그대로 적은 JSON 을 dxRules 가 바꿔 담는다) … }
+//   shinobigami_clan (유파 로고 — 한국어 시노비가미 유파 칸 · 문장 주소 칸) · doublecross_… (더블크로스 — 책 그대로 적은 JSON 을 dxRules 가 바꿔 담는다) ·
+//   dracurouge_battle · _daily · _episode (드라크루쥬 — 모양은 dracrouge/roll20/FIELDS.md) … }
 //   레코드에 enemy:1 이 있으면 에너미 전용 (같은 목록 · 같은 주소 — 고르는 목록에 표시만)
 //   (홈페이지 쪽 입력기 · 내보내는 주소는 homepage/PROMPT-ruledata-npc.md)
 //   — @require 로 들어오거나 설정의 '데이터 주소'에서 받아 오고, '파일'로 고른 데이터 파일(여러 개)은 브라우저에 넣어 둔다. 둘 다 있으면 합친다
@@ -18697,6 +18711,10 @@ const autofill = (() => {
         redblack_noble: { name: "name", boot: "boot", effect: "text" },
         redblack_crest: { name: "name", effect: "text" },
         redblack_lineage: { name: "lineage" },
+        // 드라크루쥬 (.dr): 전투의 행위 a1r1_ ~ · 일상의 행위 a2r1_ ~ · 일화 ep1_ ~ (플레이버는 넣을 칸이 없어 안 넣는다)
+        dracurouge_battle: { name: "name", goal: "goal", range: "range", target: "target", effect: "effect" },
+        dracurouge_daily: { name: "name", goal: "goal", range: "range", target: "target", effect: "effect" },
+        dracurouge_episode: { name: "name", content: "content", effect: "effect" },
         // 더블크로스 3rd (Roll20 공식 시트 DoubleCross3rd): 반복 줄 칸 이름은 앞머리(DX_ROW)가 붙는다 · 한 칸짜리(DX_ONE)는 이름만
         doublecross_effect:  { name: "tit", lv_max: "lv_max", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", cost: "reu", limit: "lim", effect: "eff" },
         doublecross_easy:    { name: "tit", lv_max: "lv_max", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", cost: "reu", limit: "lim", effect: "eff" },
@@ -18711,9 +18729,9 @@ const autofill = (() => {
     };
     const DX_ROW = { effect_repeeat_: "effect", easy_effect_repeat_: "easy", elois_: "elois", dlois_: "dlois", weapon_repeat_: "weapon", defen_repeat_: "armor", vehicle_repeat_: "vehicle", item_repeat_: "item" };
     const DX_ONE = { works: "works", birth_txt: "birth", experience_txt: "past", reunion: "meet", awaken: "awaken", compulsion: "urge" };
-    const MG_KO = { name: "name", type: "type", skill: "skill", target: "target", cost: "cost", effect: "eff", recite: "jg" };       // 한국어 마기카로기아 시트(.mg)의 장서 줄 (충전은 지금 채운 수라 안 건드림)
     const RB_SYS = { au: "redblack_magic", bc: "redblack_basic", nc: "redblack_noble", crest: "redblack_crest" };
     const RB_RE = /^attr_((au|bc|nc|crest)\d+_)name$/;
+    const DR_SYS = { a1r: "dracurouge_battle", a2r: "dracurouge_daily", ep: "dracurouge_episode" }, DR_RE = /^attr_((a1r|a2r|ep)\d_)name$/;
     const FT_ROWS = ["repeating_acts", "repeating_exdet", "repeating_exasi"].map(g => `.repcontainer[data-groupname="${g}"] > .repitem`).join(", ");
     // inSANe 고정 행(Ninpo_03_Name)과 반복 행(Ninpo_Name) 모두 대상
     const NAME_RE = /^attr_((?:Ninpo|Magic)_(?:\d+_)?)Name$/;
@@ -18887,10 +18905,10 @@ const autofill = (() => {
             if (m) return { base: m[1], row: rb, sys: RB_SYS[m[2]] };
             return el.name === "attr_lineage" ? { base: "", row: rb, sys: "redblack_lineage" } : null;
         }
+        const dr = !el.disabled && el.closest?.(".dr");
+        if (dr) { const m = el.name?.match(DR_RE); return m ? { base: m[1], row: dr, sys: DR_SYS[m[2]] } : null; }
         const sg = !el.disabled && (el.name === "attr_clan" || el.name === "attr_crest_url") && el.closest?.(".sg");
         if (sg) return { base: "", row: sg, sys: "shinobigami_clan", urlOnly: el.name === "attr_crest_url" };
-        const mg = !el.disabled && el.name === "attr_name" && el.closest?.(".mg") && el.closest('.repcontainer:is([data-groupname="repeating_spells"], [data-groupname="repeating_yspells"]) > .repitem');
-        if (mg) return { base: "", row: mg, sys: "magicalogia", map: MG_KO };
         if (BM_RE.test(el.name || "")) return el.disabled ? null : bmCtx(el);
         if (el.name === "attr_kind") { const row = !el.disabled && el.closest(".bm") && el.closest('.repcontainer[data-groupname="repeating_followers"] .repitem'); return row ? { base: "", row, sys: "bloodmoon_follower" } : null; }
         const m = el.name?.match(NAME_RE);
@@ -18943,7 +18961,7 @@ const autofill = (() => {
             b.textContent = r.name;
             if (r.logo && /^https?:\/\//i.test(r.logo)) it.append(Object.assign(document.createElement("img"), { className: "lg", src: r.logo, alt: "", loading: "lazy" }));      // 유파 로고 미리보기
             const s = document.createElement("small");
-            s.textContent = r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [r.enemy && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.boot, r.type, r.skill, r.kind, r.note, r.inf && "침식치 " + r.inf, r.roll, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc), r.src].filter(x => x && x !== "-").join(" · ");
+            s.textContent = r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [...new Set([r.enemy && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.fame, r.goal && "목표치 " + r.goal, r.boot, r.type, r.skill, r.kind, r.note, r.inf && "침식치 " + r.inf, r.roll, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc), r.src])].filter(x => x && x !== "-").join(" · ");
             it.append(b, s);
             box.appendChild(it);
         });
@@ -19136,10 +19154,11 @@ const autofill = (() => {
     };
     // 줄(ctx) 하나를 레코드로 채우기 — 이름 칸 목록에서 고를 때 · 데이터 고르기 창(dataPick)에서. 뒤이어 하는 일(기능 · 자동 습득 액션 줄)이 있으면 그 약속을 돌려준다
     const fill = (c, rec, inp) => {
-        const map = c.urlOnly ? { logo: FIELDS[c.sys].logo } : c.map || FIELDS[c.sys];      // 문장 주소 칸에서 고르면 주소만
+        const map = c.urlOnly ? { logo: FIELDS[c.sys].logo } : FIELDS[c.sys];      // 문장 주소 칸에서 고르면 주소만
         const data = { ...rec };
         const el = field => fieldIn(c.row, c.base + field) || c.row.querySelector(`:is(input,textarea,select)[name="attr_${c.base}${field}"]`);
         if (c.sys.startsWith("redblack")) rbPrep(c, data);
+        if (c.sys.startsWith("dracurouge")) Object.assign(data, { name: data.title || data.name, flavor: "" });        // 이름이 겹치는 NPC 행위: name 은 '이름 (NPC)' · title 이 시트에 적을 이름
         // 개요가 desc 로 오는 데이터: 블러드문(홈페이지 붙여 넣기 '개요' · '설명' 머리줄) · 시노비가미 인법(홈페이지가 개요를 따로 둔 뒤 — 틀 eff2 desc, 12-06)
         //   → flavor 가 없으면 desc 를 개요로 (시노비가미는 그러면 아래 ——— 나누기를 건너뛴다)
         if ((c.sys === "bloodmoon" || c.sys === "bloodmoon_item" || c.sys === "shinobigami") && !data.flavor && data.desc) data.flavor = data.desc;
@@ -19155,7 +19174,7 @@ const autofill = (() => {
         if (c.sys === "bloodmoon_follower" && data.upper && (parseInt(el("lv")?.value, 10) || 0) >= 6) data.special = [data.special, "상위특수능력: " + data.upper].filter(Boolean).join("\n");
         filling = true;
         for (const [key, field] of Object.entries(map)) {
-            if (data[key] == null || (data[key] === "" && !c.sys.startsWith("doublecross"))) continue;        // 더블크로스의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
+            if (data[key] == null || (data[key] === "" && !/^(doublecross|redblack|dracurouge)/.test(c.sys))) continue;        // 이 룰들의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
             // 같은 name 의 표시용 <span> 이 앞에 있는 시트가 있어 입력 요소만 고른다
             const f = el(field);
             if (!f) continue;
@@ -19334,7 +19353,7 @@ const dataPick = (() => {
     const nums = o => r => Object.entries(o).filter(([k]) => r[k] && r[k] !== "-").map(([k, l]) => `${l} ${r[k]}`).join(" · ");
     const BOOK = ["책", r => String(r.src || "").replace(/\s*\d+쪽$/, "")];
     // 시트 → 탭. in: 목록 키 → { at: 줄을 더할 반복 묶음, nm: 갈래 이름, one: 시트에 한 칸뿐(하나만 담음), split: 표 이름마다 목차 줄 } · col: 표의 칸 · by: 거르는 칸
-    //   lv: 레벨을 정해 넣음 · many: 같은 것을 여러 줄 두어도 됨 · mine: '내 것만' 칩 [이름, 시트 → [적힌 이름들, 누구나 쓰는 묶음]] · sum: 담은 것의 합
+    //   n: 줄 수가 정해진 시트의 줄 수 칸(n_n)과 + 단추(act_n+add) — 숨은 줄에 넣을 때 그 줄이 보이게 · lv: 레벨을 정해 넣음 · many: 같은 것을 여러 줄 두어도 됨 · mine: '내 것만' 칩 [이름, 시트 → [적힌 이름들, 누구나 쓰는 묶음]] · sum: 담은 것의 합
     const DX_EFF = { col: { group: "신드롬", type: "타이밍", skill: "기능", target: ["대상 · 사정거리", join("target", "range")], cost: "침식", lv_max: "최대" }, by: { group: "신드롬", type: "타이밍", skill: "기능", limit: "제한", book: BOOK }, lv: true,
         mine: ["내 신드롬만", d => { const n = [1, 2, 3].map(i => autofill.fieldIn(d, `syndrome_0${i}`)?.selectedOptions?.[0]?.textContent.trim()).filter(x => x && x !== "-"); return [n, "일반"]; }] };
     const TABS = {
@@ -19361,12 +19380,26 @@ const dataPick = (() => {
             "유파": { in: { shinobigami_clan: { one: true } }, col: { group: "상위 유파" }, by: { group: "상위 유파" } }
         },
         magicalogia: {
-            "장서": { in: { magicalogia: { at: d => d.querySelector(".mg") ? (d.querySelector('[name="attr_sheet_type"]')?.value === "apprentice" ? "repeating_yspells" : "repeating_spells") : "repeating_acitems" } },
-                col: { type: "타입", skill: "지정특기", cost: "코스트", target: "목표", charge: "충전" }, by: { type: "타입", skill: "지정특기" } }
+            "장서": { in: { magicalogia: { at: "repeating_acitems" } }, col: { type: "타입", skill: "지정특기", cost: "코스트", target: "목표", charge: "충전" }, by: { type: "타입", skill: "지정특기" } }
+        },
+        redblack: {
+            "권한 마법": { in: { redblack_magic: {} }, col: { group: "마법 체계", boot: "기동", black: "흑", red: "적", use: ["고발 · 원호", r => [r.acc && "고발", r.sup && "원호"].filter(Boolean).join(" · ")] }, by: { group: "마법 체계", book: BOOK },
+                mine: ["내 마법 체계만", d => [["lineage", "ms1", "ms2", "ms3"].map(k => autofill.fieldIn(d, k)?.value.trim()).filter(Boolean)]] },
+            "선언": { in: { redblack_basic: { nm: "기본" }, redblack_noble: { nm: "상급" } }, col: { group: "계보", boot: "기동" }, by: { group: "계보" } },
+            "문장": { in: { redblack_crest: {} }, col: {}, by: {} },
+            "계보": { in: { redblack_lineage: { one: true } }, col: { hp: "HP", restore: "복원", mana_b: "흑의 마력", mana_r: "적의 마력", systems: "마법 체계" }, by: {} }
+        },
+        dracurouge: {
+            "행위": { in: { dracurouge_battle: { nm: "전투", n: "a1" }, dracurouge_daily: { nm: "일상", n: "a2" } }, col: { group: "혈통 · 길", goal: "목표치", range: "간격", target: "대상" }, by: { kind: "구분", group: "혈통 · 길", book: BOOK },
+                mine: ["내 혈통 · 길만", d => {      // 묶음 '혈통 · 가문' · '길 · 상징' 의 앞쪽이 시트에 적은 혈통 · 길인 것 + 기본의 행위(이단 시트면 이단의 것)
+                    const me = ["bloodline", "road"].map(k => autofill.norm(autofill.fieldIn(d, k)?.value)).filter(Boolean), all = ["battle", "daily"].flatMap(k => autofill.getList("dracurouge_" + k) || []);
+                    return [all.map(r => r.group || "").filter(g => me.includes(autofill.norm(g.split(" · ")[0]))), d.querySelector('[name="attr_sheet_type"]')?.value === "h" ? "이단의기본의행위" : "기본의행위"];
+                }] },
+            "일화": { in: { dracurouge_episode: { n: "ep" } }, col: { fame: "명성", crest: "문장" }, by: { fame: "명성", book: BOOK } }
         }
     };
-    const SHEET = { doublecross: '[name="attr_chk_syndrome_type"]', bloodmoon: ".bm", shinobigami: '.sg, [name="attr_Ninpo_01_Clan"]', magicalogia: '.mg, [name="attr_Magic_01_Name"]' };       // 그 시트에만 있는 것
-    const TEXT = [["effect", ""], ["special", "특수능력 : "], ["upper", "상위특수능력 : "], ["recite", "주구 : "]];
+    const SHEET = { doublecross: '[name="attr_chk_syndrome_type"]', bloodmoon: ".bm", shinobigami: '.sg [name="attr_clan"], [name="attr_Ninpo_01_Clan"]', magicalogia: '[name="attr_Magic_01_Name"]', redblack: ".rb", dracurouge: '.dr [name="attr_a1r1_name"]' };       // 그 시트에만 있는 것 (.sg 만으로는 안 됨 — 드라크루쥬 · 둘이서 수사 · 아마데우스 시트의 고르기 단추도 .sg)
+    const TEXT = [["effect", ""], ["special", "특수능력 : "], ["upper", "상위특수능력 : "], ["recite", "주구 : "], ["lv2", "LV2 : "], ["lv3", "LV3 : "]];
 
     let win = null, id = "", busy = false;
     const bags = new Map();         // 캐릭터 id → { tab, q, by, mine, own, foe, sys, sort, picks: Map(열쇠 → { tab, sys, rec, lv }) } — 시트를 바꿔 열어도 담은 것이 남게
@@ -19374,13 +19407,12 @@ const dataPick = (() => {
     const docOf = i => document.querySelector(`.characterdialog[data-characterid="${CSS.escape(i)}"] iframe`)?.contentDocument;
     const sheetOf = d => d && Object.keys(SHEET).find(k => d.querySelector(SHEET[k]));
     // 그 목록이 들어갈 이름 칸들 (반복 줄이면 그 묶음 안의 것만 — 블러드문 팔로워의 어빌리티 칸 등은 빼고 · 줄 틀(fieldset)은 빼고)
-    const at = (d, o) => typeof o.at === "function" ? o.at(d) : o.at;
     const slots = (root, sys, grp) => [...root.querySelectorAll(':is(input, textarea)[name^="attr_"]:not([type=hidden])')].filter(e => {
         if (e.closest('fieldset[class*="repeating_"]')) return false;
         const c = autofill.ctx(e), g = c?.sys === sys && !c.urlOnly && (e.closest(".repcontainer")?.dataset.groupname || "");
         return c?.sys === sys && !c.urlOnly && (!g || g === grp);
     });
-    const hasPlace = (d, sys, o) => { const g = at(d, o); return !!(g && d.querySelector(`.repcontrol[data-groupname="${g}"] .repcontrol_add`)) || slots(d, sys, g).length > 0; };
+    const hasPlace = (d, sys, o) => { const g = o.at; return !!(g && d.querySelector(`.repcontrol[data-groupname="${g}"] .repcontrol_add`)) || slots(d, sys, g).length > 0; };
     // 이 시트에서 데이터가 있고 넣을 자리도 있는 탭만
     const tabsOf = d => {
         const out = {};
@@ -19393,6 +19425,7 @@ const dataPick = (() => {
     let tabs = {}, B = null;        // 지금 시트의 탭 · 지금 시트의 담은 것과 보는 상태
     const T = () => tabs[B.tab], keyOf = (sys, r) => [sys, r.name, r.group || ""].join("|");
     const tokens = v => String(v ?? "").split(/\s*[/,、]\s*|(?<=[〉】])(?=[〈【])/).filter(x => x && x !== "-");
+    const nameOf = s => autofill.norm(s).replace(/[【】]/g, "");         // 시트에 【이름】 으로 적는 룰(적과 흑)도 같은 이름으로
     const own = r => /전용/.test(r.note || "");         // D 로이스 등을 얻어야 쓰는 것
     const has = new Map();          // 목록 키 → 시트에 있는 이름 → 레벨
 
@@ -19404,7 +19437,7 @@ const dataPick = (() => {
     const mineOf = () => {
         if (!T().mine) return null;
         const [ns, all] = T().mine[1](docOf(id)), n = new Set(ns.map(autofill.norm)), g = r => autofill.norm(r.group);
-        return pool().some(([, r]) => n.has(g(r))) ? r => n.has(g(r)) || g(r).startsWith(all) : null;
+        return pool().some(([, r]) => n.has(g(r))) ? r => n.has(g(r)) || !!all && g(r).startsWith(all) : null;
     };
     const rows = () => {
         const t = T(), q = autofill.norm(B.q), mine = B.mine && mineOf(), by = Object.entries(B.by).filter(([, v]) => v);
@@ -19425,7 +19458,7 @@ const dataPick = (() => {
     const drawTab = () => {
         const t = T(), d = docOf(id), lists = Object.entries(t.in), toc = lists.some(([, o]) => o.split);
         has.clear();
-        lists.forEach(([sys, o]) => { if (!o.one) has.set(sys, new Map(slots(d, sys, at(d, o)).filter(e => e.value.trim()).map(e => { const c = autofill.ctx(e); return [autofill.norm(e.value), t.lv ? autofill.fieldIn(c.row, c.base + "lv")?.value : ""]; }))); });
+        lists.forEach(([sys, o]) => { if (!o.one) has.set(sys, new Map(slots(d, sys, o.at).filter(e => e.value.trim()).map(e => { const c = autofill.ctx(e); return [nameOf(e.value), t.lv ? autofill.fieldIn(c.row, c.base + "lv")?.value : ""]; }))); });
         if (toc && !B.sys) B.sys = heads()[0][0];
         $(".aio-tabs").innerHTML = Object.entries(tabs).map(([n, x]) => `<button type="button" role="tab" data-tab="${n}" aria-selected="${n === B.tab}">${n} <small>${Object.keys(x.in).reduce((a, s) => a + autofill.getList(s).length, 0)}</small></button>`).join("");
         const all = pool().map(([, r]) => r), die = toc && all.find(r => r.die)?.die, foes = window.is_gm && lists.some(([s]) => autofill.getList(s).some(r => r.enemy));
@@ -19448,7 +19481,7 @@ const dataPick = (() => {
         if (!$(".toc").hidden) $(".pane").innerHTML = heads().map(([k, l, now]) => `<button type="button" class="${k === B.sys ? "on" : ""}" data-sys="${escAttr(k)}"><span>${escAttr(l)}${now ? ` — ${escAttr(now)}` : ""}</span></button>`).join("");
     };
     // 줄마다 내용을 늘 보인다: 효과(없으면 해설) + 뒤에 난이도 · 책 쪽 / 개요는 칩으로 켜고 끔
-    const lore = r => TEXT.some(([k]) => r[k]) ? r.flavor || r.desc || "" : "";
+    const lore = r => TEXT.some(([k]) => r[k]) ? r.flavor || r.desc || r.content || "" : "";
     const body = r => TEXT.filter(([k]) => r[k] && r[k] !== "-").map(([k, l]) => l + r[k]).join("\n") || (lore(r) ? "" : r.flavor || r.desc || "");
     const drawList = () => {
         const t = T(), list = rows(), col = Object.entries(t.col).filter(([k, d]) => list.some(([, r]) => val(r, k, d))), more = aioPref.on(LORE);
@@ -19457,7 +19490,7 @@ const dataPick = (() => {
         $(".qn").textContent = list.length + "개";
         $(".lg").innerHTML = !list.length ? '<p class="aio-empty">맞는 데이터가 없어요 — 거르기를 풀어 보세요</p>' : `<table><thead><tr><th style="width:1%"></th>${th("name", "이름")}${col.map(([k, d]) => th(k, label(d))).join("")}</tr></thead>`
             + list.map(([sys, r], i) => {
-                const on = B.picks.has(keyOf(sys, r)), lv = has.get(sys)?.get(autofill.norm(r.name)), dup = lv != null && !t.many, tx = body(r), lo = more && lore(r), tail = [r.diff && r.diff !== "-" && "난이도 " + r.diff, r.src].filter(Boolean).join(" · ");
+                const on = B.picks.has(keyOf(sys, r)), lv = has.get(sys)?.get(nameOf(r.title || r.name)), dup = lv != null && !t.many, tx = body(r), lo = more && lore(r), tail = [r.diff && r.diff !== "-" && "난이도 " + r.diff, r.src].filter(Boolean).join(" · ");
                 return `<tbody class="aio-row${on ? " act" : ""}" data-i="${i}"><tr class="r1"><td><input type="checkbox" aria-label="${escAttr(r.name)} 담기"${on ? " checked" : ""}${dup ? " disabled" : ""}></td>`
                     + `<td><b>${escAttr(r.name)}</b>${lv != null ? ` <i class="aio-tag ok">시트에 있음${lv ? " Lv " + escAttr(lv) : ""}</i>` : ""}${r.enemy ? ' <i class="aio-tag bad">에너미 전용</i>' : ""}${own(r) && !t.col.note ? ` <i class="aio-tag warn">${escAttr(r.note)}</i>` : ""}${t.lv && r.limit && r.limit !== "-" ? ` <i class="aio-tag warn">${escAttr(r.limit)}</i>` : ""}</td>`
                     + col.map(([k, d]) => `<td>${escAttr(val(r, k, d) || "-")}</td>`).join("") + "</tr>"
@@ -19487,6 +19520,11 @@ const dataPick = (() => {
         if (on && o.one) [...B.picks].forEach(([k, p]) => { if (p.sys === sys) B.picks.delete(k); });      // 시트에 한 칸뿐 → 바꿔 담는다
         if (on) B.picks.set(keyOf(sys, rec), { tab: B.tab, sys, rec, lv: T().lv ? 1 : 0 }); else B.picks.delete(keyOf(sys, rec));
     };
+    // 숨은 줄이면 시트의 + 를 대신 눌러 그 줄까지 보이게 (시트 워커가 줄 수를 바꿀 때까지 기다렸다 다음)
+    const show = async (d, n, to) => {
+        const now = () => parseInt(d.querySelector(`[name="attr_${n}_n"]`)?.value, 10) || 0;
+        for (let k = now(); k && k < to && now() >= k; k++) { d.querySelector(`[name="act_${n}add"]`)?.click(); for (let i = 0; i < 40 && now() <= k; i++) await aioSleep(50); }
+    };
     // 담은 차례대로: 빈 줄부터 쓰고, 없으면 시트의 +Add 로 줄을 더한다. 넣은 것은 담은 데서 빠지므로 중간에 멈춰도 나머지가 남는다
     const put = async () => {
         const d = docOf(id), b = B, all = b.picks.size;
@@ -19494,10 +19532,11 @@ const dataPick = (() => {
         busy = true; drawTray();
         try {
             for (const [k, p] of [...b.picks]) {
-                const o = TABS[b.kind][p.tab].in[p.sys], g = at(d, o), have = slots(d, p.sys, g);
+                const o = TABS[b.kind][p.tab].in[p.sys], g = o.at, have = slots(d, p.sys, g);
                 let el = o.one ? have[0] : have.find(e => !e.disabled && !e.value.trim());
                 if (!el && !o.one && g) { const row = await autofill.addRep(d, g); el = row && slots(row, p.sys, g)[0]; }
-                if (!el) return aioToast(`「${p.rec.name}」을 넣을 줄을 만들지 못했어요 — ${b.picks.size}개는 담은 채로 뒀어요`, { kind: "err", id: "dp" });
+                if (!el) return aioToast(`「${p.rec.name}」을 넣을 ${g ? "줄을 만들지 못했어요" : "빈 줄이 없어요"} — ${b.picks.size}개는 담은 채로 뒀어요`, { kind: "err", id: "dp" });
+                if (o.n) await show(d, o.n, have.indexOf(el) + 1);
                 const c = autofill.ctx(el);
                 await autofill.fill(c, p.rec, el);
                 if (p.lv) autofill.put(c.row, c.base + "lv", p.lv);
@@ -19515,12 +19554,13 @@ const dataPick = (() => {
         $("tbody.act")?.scrollIntoView({ block: "nearest" });
     };
 
-    // 크기: 위 끝 · 높이는 시트 창을 따라간다(시트가 세로 최대면 이 창도) · 폭은 모서리로 바꾼 것만 기억 (자리에 맞춰 줄인 폭은 기억 안 함)
-    let w0 = 0;
-    const follow = new ResizeObserver(() => { const d = win && !win.hidden && docOf(id)?.defaultView.frameElement.closest(".ui-dialog"); if (d) tall(d); });
+    // 크기: 위 끝 · 높이는 시트 창을 따라간다(시트가 세로 최대면 이 창도 · 높이를 직접 바꿨으면 다시 열 때까지 그대로) · 폭은 직접 바꾼 것만 기억 (자리에 맞춰 줄인 폭은 기억 안 함)
+    let w0 = 0, h0 = 0;
+    const follow = new ResizeObserver(() => { const d = win && !win.hidden && docOf(id)?.defaultView.frameElement.closest(".ui-dialog"); if (d && win.offsetHeight === h0) tall(d); });
     const tall = dlg => {
         const z = aioZoom.get(), r = dlg.getBoundingClientRect(), h = Math.min(Math.max(r.height, 480 * z), innerHeight);
         Object.assign(win.style, { height: h / z + "px", top: Math.max(0, Math.min(r.top, innerHeight - h)) / z + "px" });
+        h0 = win.offsetHeight;
     };
     const close = () => { if (win && !win.hidden) { if (win.offsetWidth !== w0) aioPref.set(WIDE, win.offsetWidth); follow.disconnect(); win.hidden = true; } };
     const build = () => {
@@ -19529,6 +19569,7 @@ const dataPick = (() => {
             + '<div class="sp"><div class="toc" hidden><div class="pane aio-nav"></div></div><div class="lg" tabindex="-1" style="padding:0"></div></div><div class="cfg bag" role="group" aria-label="담은 것" hidden></div>'
             + '<div class="tb"><span class="mt nt"></span><button type="button" class="aio-btn sm" data-a="none">비우기</button><button type="button" class="aio-btn sm pri" data-a="put"></button></div>');
         win.style.setProperty("--sn-tw", "190px");
+        aioEdges(win);
         win.hidden = true;
         const act = b => {
             const x = b.dataset;
@@ -19591,7 +19632,10 @@ const dataPick = (() => {
         const on = !!k && btnVisible.autofill && Object.values(TABS[k]).some(t => Object.keys(t.in).some(s => autofill.getList(s)?.length));
         if (old && !on) old.remove();
         if (!old && on) (bar.querySelector(".r20home") || bar.querySelector(".r20wm-fav") || bar.querySelector(".r20shot") || bar.querySelector(".ui-dialog-title")).after(aioEl("button", { type: "button", class: "r20dp-btn aio-ib g-md", "aria-label": "데이터 고르기",
-            title: "데이터 고르기 — 자동완성 데이터를 골라 이 시트에 한 번에 넣기", onmousedown: e => e.stopPropagation(), onclick: e => { e.preventDefault(); e.stopPropagation(); open(bar.parentElement); } }, "📖"));
+            title: "데이터 고르기 — 자동완성 데이터를 골라 이 시트에 한 번에 넣기", onmousedown: e => e.stopPropagation(), onclick: e => {
+                e.preventDefault(); e.stopPropagation();
+                try { open(bar.parentElement); } catch (x) { aioErr("데이터 고르기", x); aioToast("데이터 고르기 창을 열지 못했어요 — 설정의 [진단 복사] 글을 보내 주세요", { kind: "err", id: "dp" }); }
+            } }, "📖"));
         return !!k;
     };
     const frames = () => [...document.querySelectorAll(".ui-dialog .characterdialog iframe")];
@@ -19602,7 +19646,7 @@ const dataPick = (() => {
     document.addEventListener("r20-ruledata", () => { again(); if (win && !win.hidden && !busy) { const d = docOf(id); tabs = d ? tabsOf(d) : {}; tabs[B.tab] ? drawTab() : close(); } });
     const setEnabled = on => { again(); if (!on) close(); };
     // 진단 글: 열린 시트를 알아봤는지 (모르면 칸 이름 몇 개 — 적힌 내용은 안 적음)
-    const diag = () => frames().map(f => { const d = f.contentDocument, k = sheetOf(d); return k ? k + (Object.keys(tabsOf(d)).length ? "" : " (데이터 없음)") : `모르는 시트 [${[...new Set([...(d?.querySelectorAll('[name^="attr_"]') || [])].map(e => e.name.slice(5)))].slice(0, 12).join(", ")}]`; }).join(" · ") || "없음";
+    const diag = () => frames().map(f => { const d = f.contentDocument, k = sheetOf(d); return k ? `${k} (📖 ${f.closest(".ui-dialog").querySelector(".r20dp-btn") ? "있음" : "없음"} · ${Object.keys(tabsOf(d)).join(", ") || "데이터 없음"})` : `모르는 시트 [${[...new Set([...(d?.querySelectorAll('[name^="attr_"]') || [])].map(e => e.name.slice(5)))].slice(0, 12).join(", ")}]`; }).join(" · ") || "없음";
     return { inject, setEnabled, close, watch: ".ui-dialog", diag };
 })();
 addFeature("dataPick", dataPick);
@@ -19633,7 +19677,7 @@ const abTok = (() => {
     const hide = () => { chip?.remove(); chip = null; };
     const over = e => {
         if (!btnVisible.abtok || !isGM() || pop) return;
-        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc", "futari_class", "futari_background", "redblack_lineage"].includes(x0?.sys) || x0?.map || x0?.sys?.startsWith("doublecross") ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
+        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc", "futari_class", "futari_background", "redblack_lineage"].includes(x0?.sys) || /^(doublecross|dracurouge)/.test(x0?.sys) ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
         if (!x) { if (chip && !hideT) hideT = setTimeout(() => { hideT = 0; hide(); }, 350); return; }
         clearTimeout(hideT); hideT = 0;
         const c = charOf(inp), nm = String(inp.value || "").trim();
