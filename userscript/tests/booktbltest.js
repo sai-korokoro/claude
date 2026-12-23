@@ -9,6 +9,8 @@ const DATA = {
     T('숲 이름 표1', 'D66', D66, k => '나무' + k), T('강 이름 표', '1D6', D6, k => '물' + k), T('같은 표', '1D6', D6, k => '가' + k), T('같은 표', '1D6', D6, k => '나' + k, { src: '다른 책' }),
     T('신분 표 : 마을', '1D6×2', D36, k => '일' + k), { name: '손님 표', dice: 'D66', effect: '11: 여우\n12: 너구리\n13~66: 아무도 안 온다', src: '다른 책' }, { name: '이 빠진 표', dice: '1D6', effect: '1: 하나\n3: 셋', src: '다른 책' }],
   dracurouge_ref: [...D36.map(k => R('산책표', k, '길' + k, '걷는다.')), R('바람표', 2, '', '동풍', { rel: '햇수 3' }), ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => R('바람표', k, '', '바람' + k)), R('넘침표', '0 이하', '아래'), R('넘침표', 1, '위')],
+  nechronica_ref: [['1~4', '적음'], ['5~10', '많음']].map(([dice, name]) => ({ name, group: '구간표', dice, effect: '', src: '지어낸 책 8쪽' })),
+  nechronica_memory: Array.from({ length: 100 }, (_, i) => ({ name: '조각' + (i + 1), group: '조각 모음', dice: String((i + 1) % 100).padStart(2, '0'), effect: i ? '반짝.' : '', src: '지어낸 책 7쪽' })), nechronica_fetter: [{ name: '졸림 (적)', title: '졸림', group: '졸음 표', burst: '하품', effect: '잔다.', dice: '1' }, { name: '배고픔', group: '졸음 표', burst: '', effect: '먹는다.', dice: '2' }],
   redblack_ref: [['흑-A', '검은 하나'], ['흑-그림', '검은 얼굴'], ['흑-짝수', '검은 짝'], ['흑-홀수', '검은 홀'], ['적-짝수', '붉은 짝'], ['적-홀수', '붉은 홀'], ['적-그림', '붉은 얼굴'], ['JOKER', '광대']].map(([card, name]) => ({ name, group: '카드표', card, effect: '', rel: '', src: '지어낸 책 9쪽' }))
 };
 (async () => {
@@ -49,10 +51,13 @@ const DATA = {
 
   // ── 룰북 표: 룰 · 책 · 찾기 · 있음 표시 · 읽지 못하는 표는 뺌
   await open(); await mode('룰북 표');
-  ok('룰마다 표', [await p.$$eval(D + 'select[aria-label="룰"] option', o => o.map(x => x.value)), await p.inputValue(D + 'select[aria-label="룰"]')], [['시노비가미', '드라크루쥬', '적과 흑'], '드라크루쥬']);
+  ok('룰마다 표', [await p.$$eval(D + 'select[aria-label="룰"] option', o => o.map(x => x.value)), await p.inputValue(D + 'select[aria-label="룰"]')], [['시노비가미', '드라크루쥬', '적과 흑', '네크로니카'], '드라크루쥬']);
   ok('마지막에 쓴 룰부터 · 눈이 이상한 표는 뺌', await txt('.r20be-mlist label > span'), ['산책표', '바람표']);
   await p.click(row('바람표') + ' input'); ok('미리보기 (딸린 값은 괄호로)', (await prev()).slice(0, 2), ['2 동풍 (햇수 3)|1', '3 바람3|2']);
   await p.selectOption(D + 'select[aria-label="룰"]', '적과 흑'); ok('카드 비중 (54장 · A 는 홀수)', await prev(), ['흑-A 검은 하나|2', '흑-그림 검은 얼굴|6', '흑-짝수 검은 짝|10', '흑-홀수 검은 홀|8', '적-짝수 붉은 짝|10', '적-홀수 붉은 홀|10', '적-그림 붉은 얼굴|6', 'JOKER 광대|2']);
+  await p.selectOption(D + 'select[aria-label="룰"]', '네크로니카'); await p.click(row('졸음 표') + ' input'); const nk = [await txt('.r20be-mlist label'), await prev()]; await p.click(row('졸음 표') + ' input'); await p.click(row('조각 모음') + ' input'); nk.push((await prev()).filter((x, i) => i < 2 || i > 98), (await prev()).length); await p.click(row('조각 모음') + ' input');
+  ok('1D10 · 1D100 (00 = 100) · 겹치는 이름은 본디 이름 · 발광도', nk, [['구간표1D10', '졸음 표1D2', '조각 모음1D100'], ['1 졸림 — 하품: 잔다.|1', '2 배고픔 — 먹는다.|1'], ['01 조각1|1', '02 조각2 — 반짝.|1', '00 조각100 — 반짝.|1'], 100]);
+  await p.click(row('구간표') + ' input'); ok('묶은 눈 (1D10)', await prev(), ['1~4 적음|4', '5~10 많음|6']); await p.click(row('구간표') + ' input');
   await p.selectOption(D + 'select[aria-label="룰"]', '시노비가미'); ok('시노비가미 표 · 있음 표시', [await txt('.r20be-mlist label > span'), await txt('.r20be-mlist label:has(.aio-tag) > span')], [['날씨 표', '이름 결정 표', '숲 이름 표1', '강 이름 표', '같은 표', '같은 표', '신분 표 : 마을', '손님 표'], ['강 이름 표']]);
   await p.selectOption(D + 'select[aria-label="책"]', '다른 책'); ok('책으로 거르기', await txt('.r20be-mlist label > span'), ['같은 표', '손님 표']); await p.click(row('손님 표') + ' input'); ok('묶은 눈의 비중', await prev(), ['11 여우|1', '12 너구리|2', '13~66 아무도 안 온다|33']);
   await p.selectOption(D + 'select[aria-label="책"]', ''); await p.fill(D + 'input[type=search]', '이름결'); ok('띄어쓰기 없이 찾기', await txt('.r20be-mlist label > span'), ['이름 결정 표']); await p.click(row('이름 결정 표') + ' input'); await p.fill(D + 'input[type=search]', '');
