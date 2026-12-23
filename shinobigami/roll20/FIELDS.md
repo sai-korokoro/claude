@@ -66,6 +66,17 @@
 | 병량환 · 신통환 · 둔갑부 | gear_01 · gear_02 · gear_03 | 개수 `0`~`6` |
 | 특수 닌자도구 | **repeating_gear**: name · count · effect | |
 
+## 올인원 자동완성 · 데이터 고르기(📖)가 넣는 것
+
+| 홈페이지 목록 | 칸 | 넣는 것 |
+|---|---|---|
+| shinobigami · shinobigami_etc 의 의식 인법 · 요마무기 · 카무나가라 | 인법 줄 (Ninpo_01_ ~ · repeating_acitems) | etc 는 `spec`(운도 n · 초기 염도 n)을 효과 첫 줄에, 빈 줄 뒤 마지막 문단을 Flavor 에. 타입 · 간격 · 코스트는 비움 |
+| shinobigami_background | background_name_NN · background_NN | 효과 첫 줄에 `장점 · 공적점 n` (중국어 시트에서는 background_types_NN · background_cost_NN 칸에) |
+| shinobigami_ogimod | repeating_ougia(오의 1) · repeating_ougib(오의 2) | `type` 강점 → sname · seff, 결점 → wname · weff |
+| shinobigami_etc 의 특수 닌자도구 | repeating_gear 의 name · effect | `spec`(타입 · 구매 · 강도 · 재료)을 효과 첫 줄에. 개수는 안 건드림 |
+| shinobigami_clan | clan · crest_url | |
+| shinobigami_table | 시트에는 안 넣음 | 일괄 편집기 › 새 굴림표 › 룰북 표 |
+
 ## 워커가 쓰는 숨은 칸
 
 fold_open (시트를 열 때 0) · sheet_version · hp_dim · hp_slots · cf_mahi 등 (누적 상태이상 표시) · relation_emo_NN (감정이 있는 줄) · Ninpo_NN_on · Ninpo_on (이름이 있는 인법 줄)

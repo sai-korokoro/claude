@@ -8,7 +8,7 @@ const DX = `<div><input type="checkbox" name="attr_chk_syndrome_type">${['charac
   ${[1, 2, 3].map(i => `<select name="attr_syndrome_0${i}"><option value="0">-</option><option value="1">별 무리</option><option value="2">파도</option></select>`).join('')}
   ${rep('effect', 'tit lv lv_max tim spe har tar dis reu lim'.split(' ').map(x => 'effect_repeeat_' + x), 'effect_repeeat_eff')}${rep('weapon', 'tit cate spe mark dam def dist cost exp'.split(' ').map(x => 'weapon_repeat_' + x), 'weapon_repeat_com')}${rep('skill04', ['spec04_repeat_txt', 'spec04_repeat'])}</div>`;
 const MGR = b => `${['Name', 'Assigned_Skill', 'skillTarget', 'Cost', 'Charge'].map(x => inp(b + x)).join('')}<select name="attr_${b}Types"><option></option><option value="@{summon}">소환</option><option value="@{spell}">주문</option></select>${['Effect', 'Recite'].map(x => `<textarea name="attr_${b}${x}"></textarea>`).join('')}`;
-const MG = `<div><div>${MGR('Magic_01_')}</div><fieldset class="repeating_acitems"><div>${MGR('Magic_')}</div></fieldset></div>`;
+const MG = `<div><div>${MGR('Magic_01_')}</div><fieldset class="repeating_acitems"><div>${MGR('Magic_')}</div></fieldset>${['01', '02'].map(n => `<div>${['name', 'fate', 'link'].map(x => inp(`relation_${x}_${n}`)).join('')}<span name="attr_relation_${n}"></span><textarea name="attr_relation_${n}"></textarea></div>`).join('')}</div>`;
 const T = (group, dice, name, effect = '', rel = '') => ({ name: name || `${group} ${dice}`, group, effect, dice, rel, src: '지어낸 책 5쪽' }), C = (group, card, name) => ({ name, group, card, rel: '', src: '지어낸 책 6쪽' });
 const act = (name, group, o) => ({ name, group, kind: '혈통', goal: '4', range: '0', target: '1체', effect: name + ' 효과', flavor: '가라사대.', src: '지어낸 책 7쪽', ...o });
 const S = { 책: '지어낸 책', 쪽: 7 }, eff = (이름, 신드롬, o) => ({ 이름, ...S, 구분: '이펙트', 신드롬, '최대 레벨': '3', 타이밍: '메이저 액션', 기능: '〈RC〉', 대상: '단일', 사정거리: '시야', 침식치: '2', 제한: '-', 효과: 이름 + ' 효과', ...o });
@@ -25,6 +25,12 @@ const FILE = {
   shinobigami: [...'가나다라마바사아자'].map(c => ({ name: c + '의 술', group: '강 유파', type: '공격', skill: '화술', range: '1', cost: '2', effect: c, flavor: '강.' })).concat([{ name: '종이배', group: '범용 인법', type: '서포트', skill: '자유', range: '없음', cost: '없음', effect: '접는다.' }, { name: '바위 자세', group: '산 유파', type: '장비', effect: '버틴다.' }]),
   shinobigami_clan: [{ name: '강 유파', logo: 'https://logo.example/a.png' }, { name: '여울목', group: '강 유파', logo: 'https://logo.example/b.png' }],
   magicalogia: [{ name: '종이 새', type: '소환', skill: '바람', target: '7', cost: '1', charge: '2', effect: '부른다.', recite: '날아라' }, { name: '잉크 비', type: '주문', skill: '비', cost: '2', effect: '적신다.' }],
+  shinobigami_background: [{ name: '마당 있는 집', kind: '장점', merit: '2', effect: '마당이 있다.', src: '지어낸 책' }, { name: '늦잠', kind: '단점', merit: '1', effect: '늦는다.', src: '다른 책' }],
+  shinobigami_ogimod: [{ name: '길게', group: '강점', type: '강점', target: '【첫째】\n【둘째】', effect: '길어진다.', src: '지어낸 책' }, { name: '짧게', group: '강점', type: '강점', target: '모든 오의', effect: '짧아진다.', src: '지어낸 책' }, { name: '느리게', group: '결점', type: '결점', target: '모든 오의', effect: '느려진다.', src: '지어낸 책' }],
+  shinobigami_etc: [['달맞이의 법', '의식 인법', '운도 9 · 초기 염도 8'], ['낡은 부채', '요마무기', '유지 공적점 7'], ['우물의 신', '카무나가라', '', '물구나무'], ['물통', '일반 닌자도구', '타입 유리 · 구매 됨 · 강도 1 · 재료 없음'], ['바람개비', '특수 닌자도구', '타입 나무 · 구매 안 됨 · 강도 9 · 재료 물통 1개, 종이 2장'], ['거꾸로 도는 해', '이계율', '장면 모든 장면']]
+    .map(([name, kind, spec, skill = '']) => ({ name, group: kind + ' (지어낸 책 3p)', kind, spec, skill, effect: name + ' 효과.\n둘째 줄.\n\n' + name + ' 이야기.', src: '지어낸 책' })),
+  magicalogia_item: [{ name: '구리 나침반', kind: '마법 아이템', own: '없음', merit: '1', count: '2개', hold: '양도', effect: '북쪽을 안다.', flavor: '녹슬었다.', src: '지어낸 책 4쪽' }], magicalogia_cook: [{ name: '구름 수프', own: '요리사', merit: '2', count: '1개', hold: '불가', mat: '구름 1개', skill: '《비》', effect: '배부르다.', flavor: '하얗다.', src: '지어낸 책 5쪽' }],
+  magicalogia_relic: [{ name: '유리 우산', keeper: '창고', own: '없음', merit: '3', count: '1개', hold: '대여', desire: '비 오는 날.', effect: '막아 준다.', flavor: '깨진다.', src: '지어낸 책 6쪽' }],
   redblack_magic: [{ name: '연필 권한', group: '남색 1장', boot: '？：1', black: '2', red: '-', acc: 1, sup: 0, flavor: '사각.', effect: '쓴다.' }, { name: '지우개 권한', group: '회색 1장', boot: '적：3', black: '', red: '4', acc: 0, sup: 1, effect: '지운다.' }, { name: '연필 현현 (갑)', title: '연필 현현', group: '현현', boot: '적：9', black: '', red: '', acc: 0, sup: 0, effect: '나온다.', enemy: 1 }],
   redblack_basic: [{ name: '서랍 열기', effect: '연다.', lv2: '두 칸', lv3: '세 칸' }], redblack_lineage: [{ name: '문방구', hp: '7', restore: '4', mana_b: '3', mana_r: '0', systems: '남색 1장 / 회색 1장', basic: '서랍 열기 흑：6' }],
   dracurouge_battle: [act('걸음마', '기본의 행위', { kind: '기본의 행위' }), act('솔방울', '소나무 · 가지'), act('송진', '소나무 · 뿌리', { goal: '3~' }), act('솔잎', '소나무 · 가지'), act('도토리', '참나무 · 가지'), act('나침반', '뱃길 · 닻', { kind: '길' }), act('이끼', '바위'), act('첫 이끼', '이단의 기본의 행위', { kind: '이단의 기본의 행위' }), act('고함 (산적)', '산적', { title: '고함', kind: '적 NPC', enemy: 1, flavor: '' })],
@@ -101,15 +107,36 @@ const mock = ([ids, sheets]) => {
   await p.evaluate(() => { window.sheetOpen('shinobigami'); document.querySelector('.characterdialog iframe').contentDocument.querySelector('[name="attr_clan"]').value = '여울목'; });
   await p.waitForSelector('.r20dp-btn'); await p.click('.r20dp-btn'); await p.waitForTimeout(60);
   ok('내 유파만', [await txt('[data-a="mine"]'), (await names()).length, (await names()).includes('바위 자세')], [['내 유파만'], 10, false]);
-  await p.click(W + '[data-a="mine"]'); ok('끄면 모두', (await names()).length, 11);
+  await p.click(W + '[data-a="mine"]'); ok('끄면 모두 (의식 인법 · 요마무기 · 카무나가라까지)', [(await names()).length, (await names()).slice(-3)], [14, ['달맞이의 법', '낡은 부채', '우물의 신']]);
   for (const c of '가나다라마바사아자') await chk(c + '의 술'); await tab('유파'); await chk('여울목'); await chk('강 유파');
   ok('한 칸짜리는 바꿔 담음', (await txt('.bag .aio-chip')).slice(-1).concat(await txt('.nt')), ['강 유파 ✕', '인법 9 · 유파 1']);
   ok('넣기 (10)', await put(), '10개를 시트에 넣었어요');
   ok('고정 줄 8 + 더한 줄 1', [await rows('.sg', ['Ninpo_01_Name', 'Ninpo_01_Types', 'Ninpo_01_Range', 'Ninpo_01_Cost', 'Ninpo_01_Assigned_Skill', 'Ninpo_01_Effect', 'Ninpo_01_Flavor']), await rows('.sg', ['Ninpo_08_Name']), await rows(R('acitems'), ['Ninpo_Name', 'Ninpo_Types'])], [['가의 술/공/1/2/화술/가/강.'], ['아의 술'], ['자의 술/공']]);
   ok('유파 · 문장', await rows('.sg', ['clan', 'crest_url']), ['강 유파/https://logo.example/a.png']);
 
+  // ── 시노비가미 새 목록: 배경 다섯 줄 · 오의마다 강점/결점이 한 줄에 · 특수 닌자도구 · 의식 인법은 인법 줄에(사양은 효과 첫 줄 · 끝 문단은 개요) · 칸에 쳐도
+  { await p.click(W + '.x'); await open('shinobigami'); ok('시노비가미 탭', await txt('[role=tab]'), ['인법 14', '배경 2', '오의1 개조 3', '오의2 개조 3', '닌자도구 1', '유파 2']);
+    await tab('인법'); await chk('달맞이의 법'); await chk('우물의 신'); await tab('배경'); ok('배경 책으로 거르기', [(await p.selectOption(W + '[data-by="book"]', '다른 책'), await names()), (await p.selectOption(W + '[data-by="book"]', ''), await names())], [['늦잠'], ['마당 있는 집', '늦잠']]); await chk('마당 있는 집'); await chk('늦잠');
+    await tab('오의1 개조'); await chk('길게'); await chk('느리게'); await tab('오의2 개조'); ok('다른 오의에는 따로 담음', [await p.$$eval(W + 'tbody input', es => es.map(e => e.checked)), await p.$$eval(W + '[data-by="target"] option', es => es.map(e => e.textContent))], [[false, false, false], ['추가 가능 오의 전체', '【첫째】', '【둘째】', '모든 오의']]); await chk('길게');
+    await tab('닌자도구'); ok('닌자도구 사양 칸', await txt('tbody:first-of-type .r1 td'), ['', '바람개비', '나무', '안 됨', '9', '물통 1개, 종이 2장']); await chk('바람개비');
+    ok('새 목록 넣기', await put(), '8개를 시트에 넣었어요');
+    ok('배경 줄 (장단 칸이 없으면 효과 첫 줄에)', await rows('.sg', ['background_name_01', 'background_01', 'background_name_02', 'background_02', 'background_name_03']), ['마당 있는 집/장점 · 공적점 2\n마당이 있다./늦잠/단점 · 공적점 1\n늦는다./']);
+    ok('강점 · 결점은 한 줄에', [await rows(R('ougia'), ['sname', 'seff', 'wname', 'weff']), await rows(R('ougib'), ['sname', 'wname'])], [['길게/길어진다./느리게/느려진다.'], ['길게/']]);
+    ok('닌자도구 줄', await rows(R('gear'), ['name', 'effect']), ['바람개비/타입 나무 · 구매 안 됨 · 강도 9 · 재료 물통 1개, 종이 2장\n바람개비 효과.\n둘째 줄.\n\n바람개비 이야기.']);
+    ok('의식 인법 · 카무나가라 줄', await rows('.sg', ['Ninpo_01_Name', 'Ninpo_01_Effect', 'Ninpo_01_Flavor', 'Ninpo_02_Name', 'Ninpo_02_Assigned_Skill', 'Ninpo_02_Effect']), ['달맞이의 법/운도 9 · 초기 염도 8\n달맞이의 법 효과.\n둘째 줄./달맞이의 법 이야기./우물의 신/물구나무/우물의 신 효과.\n둘째 줄.']);
+    const f = await frame(), type = async (sel, t) => { const e = await f.$(sel); await e.focus(); await p.waitForTimeout(60); await e.evaluate((x, t) => { x.value = t; x.dispatchEvent(new Event('input', { bubbles: true })); }, t); await p.waitForTimeout(40); const l = await p.$$eval('#r20-ac-box.show .r20-ac-item', es => es.map(x => x.textContent)); if (l.length) await e.press('Enter'); await p.waitForTimeout(40); return l; }, n = x => `input[name="attr_${x}"]`;
+    ok('칸에 쳐도: 배경 · 강점 · 결점 · 닌자도구 · 인법', [await type(n('background_name_03'), '늦'), await type(R('ougib') + ' ' + n('sname'), '짧'), await type(R('ougib') + ' ' + n('wname'), '짧'), await type(R('ougib') + ' ' + n('wname'), '느'), await type(R('gear') + ' ' + n('name'), '바람'), await type(n('Ninpo_02_Name'), '낡은')],
+      [['늦잠단점 · 공적점 1 · 다른 책'], ['짧게강점 · 지어낸 책'], [], ['느리게결점 · 지어낸 책'], ['바람개비특수 닌자도구 (지어낸 책 3p) · 특수 닌자도구 · 타입 나무 · 구매 안 됨 · 강도 9 · 재료 물통 1개, 종이 2장 · 지어낸 책'], ['낡은 부채요마무기 · 유지 공적점 7 · 지어낸 책']]);
+    ok('쳐서 넣은 값 · 전에 있던 특기는 비움', [await rows('.sg', ['background_03', 'Ninpo_02_Name', 'Ninpo_02_Assigned_Skill', 'Ninpo_02_Flavor']), await rows(R('ougib'), ['sname', 'seff', 'wname', 'weff'])], [['단점 · 공적점 1\n늦는다./낡은 부채//낡은 부채 이야기.'], ['짧게/짧아진다./느리게/느려진다.']]);
+    ok('인물 줄에는 안 뜸', await type(n('relation_name_01'), '구리'), []); }
+
+  // ── 마기카로기아 앵커: 아이템 · 마법 요리 · 유물 → 이름 + 효과 (유물은 욕구도 · 해설 · 운명 · 속성은 안 건드림)
+  { await open('magicalogia'); ok('마기카로기아 탭', await txt('[role=tab]'), ['장서 2', '앵커 3']); await tab('앵커'); await p.selectOption(W + '[data-by="kind"]', '유물'); ok('종류로 거르기', await names(), ['유리 우산']); await p.selectOption(W + '[data-by="kind"]', '');
+    const f = await frame(); await f.$eval('[name="attr_relation_fate_01"]', e => { e.value = '3'; }); await chk('구름 수프'); await chk('유리 우산'); ok('앵커 넣기', await put(), '2개를 시트에 넣었어요');
+    ok('앵커 줄', await rows('.charsheet', ['relation_name_01', 'relation_fate_01', 'relation_link_01', 'relation_01', 'relation_name_02', 'relation_02']), ['구름 수프/3//배부르다./유리 우산/막아 준다.\n욕구 : 비 오는 날.']); await chk('구리 나침반'); ok('앵커 칸이 다 차면', await put(), '「구리 나침반」을 넣을 빈 칸이 없어요 — 1개는 담은 채로 뒀어요'); await p.click(W + '[data-a="none"]'); }
+
   // ── 마기카로기아(공식 시트): 고정 줄 다음에 +Add
-  await open('magicalogia'); await chk('종이 새'); await chk('잉크 비'); ok('마기카로기아 넣기', await put(), '2개를 시트에 넣었어요');
+  await p.click(W + '.x'); await open('magicalogia'); await tab('장서'); await chk('종이 새'); await chk('잉크 비'); ok('마기카로기아 넣기', await put(), '2개를 시트에 넣었어요');
   ok('장서 줄', [await rows('.charsheet', ['Magic_01_Name', 'Magic_01_Types', 'Magic_01_Assigned_Skill', 'Magic_01_Cost', 'Magic_01_skillTarget', 'Magic_01_Charge', 'Magic_01_Effect', 'Magic_01_Recite']), await rows(R('acitems'), ['Magic_Name', 'Magic_Types'])], [['종이 새/소환/바람/1/7/2/부른다./날아라'], ['잉크 비/주문']]);
 
   // ── 적과 흑: 고정 줄 · 내 마법 체계만 · 【】 를 붙여 적은 것도 '시트에 있음' · 계보는 한 칸

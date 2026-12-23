@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.162.0
+// @version      1.163.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.162.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.163.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -16662,54 +16662,135 @@ const bulkEditor = (() => {
                 dlgActs(close, note, applyBtn)];
         });
     };
+    // 표 글 속의 다른 표 ("○○ 표로 결정" · "□□ 표 + △△ 표") → 그 표를 굴리는 글. key = 그 표의 Roll20 이름(부르면 만들 표에 더해진다). 표 이름 말고 이음말뿐이면 '표 [[굴림]] + 표 [[굴림]]' 으로, 문장이면 "○○ 표에서 … 결정한다" 만 뒤에 붙인다 ("실패하면 ○○ 표를 사용한다" 는 늘 굴리는 것이 아니라 그대로)
+    const linkTables = (text, books, key) => {
+        const roll = b => `[[1t[${key(b)}]]]`, flat = v => v.replace(/[\s·・/]/g, "");
+        if (!books.re) books.re = new RegExp("(?<![가-힣A-Za-z0-9])(?:" + [...new Set(books.map(b => flat(b.name)))].filter(n => n.length > 2).sort((x, y) => y.length - x.length).map(n => [...n].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s·・/]*")).join("|") + ")(?![A-Z0-9])", "g");
+        const find = m => books.find(b => flat(b.name) === flat(m)), hits = [...text.matchAll(books.re)];
+        if (!hits.length) return text;
+        if (/^(?:[\s+·,「」『』【】()（）]|기본|p\d+|무작위로|에서|으로|로|을|를|결정(?:한다)?)*$/.test(text.replace(books.re, ""))) return hits.map(h => `${h[0]} ${roll(find(h[0]))}`).join(" + ");
+        const used = hits.filter(h => /^[」』】]?\s*(?:\([^)]*\))?\s*(?:에서|로)\s[^.]{0,14}결정/.test(text.slice(h.index + h[0].length)) && /(?:^|[.,:;+」』】)은는을를이가게서「『【])$/.test(text.slice(0, h.index).trim()));
+        return used.length ? `${text} → ${used.map(h => roll(find(h[0]))).join(" ")}` : text;
+    };
+    const RULE_KEY = "r20_be_tbrule_";
     const openTableTemplate = () => {
-        const t = cur();
-        let tpl = "2d6";
-        const nameIn = el("input", { class: "aio-in r20be-in", value: "새굴림표", "aria-label": "굴림표 이름" });
+        const t = cur(), all = autofill.tables(), ruleKey = RULE_KEY + (window.campaign_id || "");
+        let tpl = "2d6", own = true, book = null;       // book = 이름 칸에서 고른 룰북 표 (눈 · 비중이 템플릿에 없는 꼴일 때 쓴다)
+        const nameIn = el("input", { class: "aio-in r20be-in", value: "새굴림표", "aria-label": "굴림표 이름", "data-ac": "tables" });
         const chips = el("div", { class: "r20be-chips" }), desc = el("span", { class: "r20be-note" });
         const prev = el("div", { class: "r20be-tprev" }), count = el("span", {});
         const ta = el("textarea", { class: "aio-in r20be-in", "aria-label": "항목 내용", placeholder: "한 줄에 하나씩 — 위에서부터 번호 순서대로 채웁니다. 비우면 번호만." });
         const numCb = el("input", { type: "checkbox", checked: true });
+        const tpls = () => book && tpl === "book" ? [...TABLE_TPL, ["book", book.kind, "룰북 표의 눈 그대로", () => book.rows]] : TABLE_TPL;
         // 템플릿 + 붙여 넣은 내용 → [이름, 비중] 목록
+        const named = (label, line) => line ? (numCb.checked ? `${label} ${line}` : line) : label;
         const rows = () => {
             const lines = ta.value.split("\n").map(l => l.trim());
             while (lines.length && !lines[lines.length - 1]) lines.pop();
-            const base = TABLE_TPL.find(x => x[0] === tpl)[3]();
+            const base = tpls().find(x => x[0] === tpl)[3]();
             const list = tpl === "blank" ? lines.filter(Boolean).map((_, i) => [String(i + 1), 1]) : base;
             const filled = tpl === "blank" ? lines.filter(Boolean) : lines;
-            return list.map(([label, w], i) => {
-                const line = filled[i] || "";
-                return [line ? (numCb.checked ? `${label} ${line}` : line) : label, w, label];
-            });
+            return list.map(([label, w], i) => [named(label, filled[i] || ""), w]);
+        };
+        const paint = (box, list) => {
+            const total = list.reduce((a, r) => a + r[1], 0) || 1;
+            box.replaceChildren(...list.map(([name, w]) => el("div", {}, el("span", { title: name }, name), el("span", {}, `비중 ${w}`), el("span", {}, `${(w / total * 100).toFixed(1)}%`))));
+            if (!list.length) box.append(el("p", { class: "r20be-empty aio-empty" }, "항목 없음"));
         };
         const draw = () => {
-            chipRow(chips, TABLE_TPL, tpl, k => { tpl = k; draw(); });
-            desc.textContent = TABLE_TPL.find(x => x[0] === tpl)[2];
-            const list = rows(), total = list.reduce((a, r) => a + r[1], 0) || 1;
+            chipRow(chips, tpls(), tpl, k => { tpl = k; draw(); });
+            desc.textContent = tpls().find(x => x[0] === tpl)[2];
+            const list = rows();
             count.textContent = `항목 ${list.length}칸`;
-            prev.textContent = "";
-            list.forEach(([name, w]) => prev.append(el("div", {}, el("span", {}, name), el("span", {}, `비중 ${w}`), el("span", {}, `${(w / total * 100).toFixed(1)}%`))));
-            if (!list.length) prev.append(el("p", { class: "r20be-empty aio-empty" }, "항목 없음"));
+            paint(prev, list);
         };
         ta.addEventListener("input", draw);
-        numCb.addEventListener("change", draw);
-        openDialog("새 굴림표", close => [
-            field("이름 (공백 불가)", nameIn),
-            el("div", { class: "r20be-fld" }, el("span", { class: "r20be-lb" }, "템플릿"), chips, desc),
-            el("div", { class: "r20be-tsplit" },
-                el("div", { class: "r20be-fld" }, el("span", { class: "r20be-lb" }, "미리보기 · ", count), prev),
-                el("div", { class: "r20be-fld" }, el("span", { class: "r20be-lb" }, "항목 내용 (선택)"), ta,
-                    el("label", { class: "r20be-chk" }, numCb, "앞에 번호 붙이기 (예: 2 ○○○)"))),
-            dlgActs(close, el("span", { class: "r20be-note" }, "만든 뒤에도 편집칸에서 고칠 수 있어요 · 저장해야 Roll20에 반영"),
-                el("button", { type: "button", class: "aio-btn pri r20be-pri", onclick: () => {
-                    const n = newNode("rtable", { name: nameIn.value.replace(/\s+/g, "") || "새굴림표", show: false }, null, rows().map(([name, weight]) => itemNode(null, { name, weight, avatar: "" })));
-                    t.roots.push(n);
-                    t.sel = n.id; t.q = "";
-                    close(); render();
-                    rowEl(n.id)?.scrollIntoView({ block: "nearest" });
-                    setStatus(`굴림표 '${n.cur.name}'(${n.items.length}칸)을 만들었습니다 (저장해야 Roll20에 반영)`, "ok");
-                } }, "만들기"))]);
-        draw();
+        // 이름 칸 자동완성에서 룰북 표를 고르면 템플릿 · 항목까지
+        nameIn.addEventListener("r20-ac-pick", e => {
+            book = e.detail;
+            nameIn.value = book.key;
+            tpl = TABLE_TPL.find(x => { const l = x[3](); return l.length === book.rows.length && l.every(([k, w], i) => k === book.rows[i][0] && w === book.rows[i][1]); })?.[0] || "book";
+            ta.value = book.rows.map(r => r[2]).join("\n");
+            aioPref.set(ruleKey, book.rule);
+            draw();
+        });
+
+        // ── 룰북 표: 여러 개 골라 한 번에
+        const picks = new Set(), rules = [...new Set(all.map(b => b.rule))];
+        let rule = aioPref.get(ruleKey), now = null;
+        if (!rules.includes(rule)) rule = rules[0];
+        const opt = v => el("option", { value: v }, v), bookOf = b => b.src.replace(/\s*\d+쪽$/, "") || b.group;
+        const ruleSel = el("select", { class: "aio-in r20be-in", "aria-label": "룰", onchange: () => { rule = ruleSel.value; aioPref.set(ruleKey, rule); now = null; fillBooks(); drawBook(); } }, ...rules.map(opt));
+        const bookSel = el("select", { class: "aio-in r20be-in", "aria-label": "책", onchange: () => drawBook() });
+        const q = el("input", { class: "aio-in r20be-in", type: "search", placeholder: "표 이름 찾기", "aria-label": "표 이름 찾기", oninput: () => drawBook() });
+        const list = el("div", { class: "r20be-mlist" }), pv = el("div", { class: "r20be-tprev" }), cnt = el("span", {}), pvName = el("span", { class: "r20be-lb" });
+        const linkCb = el("input", { type: "checkbox" }), macroCb = el("input", { type: "checkbox" }), linkRow = el("label", { class: "r20be-chk" }, linkCb, "「○○ 표로 결정」은 그 표까지 굴리기 (이어지는 표도 만듦)");
+        const mine = () => all.filter(b => b.rule === rule), have = () => new Set(t.roots.filter(n => !n.deleted).map(n => n.cur.name));
+        const fillBooks = () => { ruleSel.value = rule; bookSel.replaceChildren(el("option", { value: "" }, "모든 책"), ...[...new Set(mine().map(bookOf))].filter(Boolean).map(opt)); };
+        // 고른 표 → 만들 표 [표, 항목들, 이름]. 이어 굴리기를 켜면 글 속의 표를 따라가며 더한다
+        const made = () => {
+            const old = have(), keys = new Map(), todo = new Set(all.filter(b => picks.has(b))), out = [], byRule = {};
+            todo.forEach(b => { let k = b.key; for (let i = 2; old.has(k); i++) k = `${b.key}-${i}`; old.add(k); keys.set(b, k); });          // 같은 이름의 표가 있으면 -2, -3 …
+            const key = b => { if (!keys.has(b)) { keys.set(b, b.key); if (!old.has(b.key)) todo.add(b); } return keys.get(b); };           // 이어지는 표는 이미 있으면 그것을 쓴다
+            for (const b of todo) out.push([b, b.rows.map(([k, w, v]) => [named(k, linkCb.checked ? linkTables(v, byRule[b.rule] ||= all.filter(x => x.rule === b.rule), key) : v), w]), keys.get(b)]);
+            return out;
+        };
+        const peek = () => {          // 가리킨 표 미리보기
+            if (now) paint(pv, now.rows.map(([k, w, v]) => [named(k, v), w])); else pv.replaceChildren();
+            pvName.textContent = now ? `${now.name} · ${now.kind}` : "미리보기";
+            list.querySelectorAll("label").forEach(l => l.classList.toggle("act", l._b === now));
+        };
+        const mark = () => {
+            const n = made().length;
+            peek();
+            note.textContent = own ? "만든 뒤에도 편집칸에서 고칠 수 있어요 · 저장해야 Roll20에 반영" : picks.size ? `${picks.size}개 고름${n > picks.size ? ` + 이어지는 표 ${n - picks.size}개` : ""} · 저장해야 Roll20에 반영` : "저장해야 Roll20에 반영";
+            go.textContent = own ? "만들기" : `${n}개 만들기`; go.disabled = !own && !n;
+        };
+        const drawBook = () => {
+            const word = q.value.replace(/\s+/g, "").toLowerCase(), old = have(), shown = mine().filter(b => (!bookSel.value || bookOf(b) === bookSel.value) && (!word || b.name.replace(/\s+/g, "").toLowerCase().includes(word)));
+            cnt.textContent = `표 · ${shown.length}개`;
+            if (!shown.includes(now)) now = shown[0] || null;
+            list.replaceChildren(...shown.map(b => {
+                const see = () => { if (now !== b) { now = b; peek(); } };
+                const cb = el("input", { type: "checkbox", checked: picks.has(b), onfocus: see, onchange: () => { picks[cb.checked ? "add" : "delete"](b); now = b; mark(); } });
+                return Object.assign(el("label", { class: "aio-row r20be-mrow", onmouseenter: see }, cb, el("span", { title: b.name }, b.name), old.has(b.key) ? el("i", { class: "aio-tag ok" }, "있음") : null, el("small", {}, b.kind)), { _b: b });
+            }));
+            if (!shown.length) list.append(el("p", { class: "r20be-empty aio-empty" }, "맞는 표가 없어요"));
+            mark();
+        };
+        [linkCb, numCb].forEach(x => x.addEventListener("change", () => { draw(); mark(); }));
+
+        const note = el("span", { class: "r20be-note" }), go = el("button", { type: "button", class: "aio-btn pri r20be-pri" }, "만들기");
+        const numRow = el("label", { class: "r20be-chk" }, numCb, "앞에 번호 붙이기 (예: 2 ○○○)"), numAt = el("div", { class: "r20be-fld" }, el("span", { class: "r20be-lb" }, "항목 내용 (선택)"), ta);
+        const ownBox = [field("이름 (공백 불가)", nameIn), el("div", { class: "r20be-fld" }, el("span", { class: "r20be-lb" }, "템플릿"), chips, desc),
+            el("div", { class: "r20be-tsplit" }, el("div", { class: "r20be-fld" }, el("span", { class: "r20be-lb" }, "미리보기 · ", count), prev), numAt)];
+        const bookBox = [el("div", { class: "r20be-tsplit" }, el("div", { class: "r20be-grid" }, ruleSel, bookSel), q),
+            el("div", { class: "r20be-tsplit" }, el("div", { class: "r20be-fld" }, el("span", { class: "r20be-lb" }, cnt), list), el("div", { class: "r20be-fld" }, pvName, pv)),
+            linkRow, el("label", { class: "r20be-chk" }, macroCb, "고른 표로 굴림 매크로도 만들기")];
+        const segBtns = [[true, "직접 쓰기"], [false, "룰북 표"]].map(([v, l]) => el("button", { type: "button", role: "radio", onclick: () => { own = v; swap(); } }, l));
+        const swap = () => {
+            segBtns.forEach((b, i) => { const on = !i === own; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+            ownBox.forEach(x => { x.hidden = !own; }); bookBox.forEach(x => { x.hidden = own; });
+            if (own) numAt.append(numRow); else linkRow.before(numRow);
+            if (!own) drawBook(); else mark();
+        };
+        openDialog("새 굴림표", close => {
+            const push = (name, items) => {
+                const n = newNode("rtable", { name, show: false }, null, items.map(([nm, weight]) => itemNode(null, { name: nm, weight, avatar: "" })));
+                t.roots.push(n);
+                return n;
+            };
+            go.addEventListener("click", () => {
+                const titles = new Map(), ns = own ? [push(nameIn.value.replace(/\s+/g, "") || "새굴림표", rows())] : made().map(([b, items, key]) => { const n = push(key, items); if (picks.has(b)) titles.set(n, b.name); return n; });
+                t.sel = ns[0].id; t.q = "";
+                close(); render();
+                rowEl(ns[0].id)?.scrollIntoView({ block: "nearest" });
+                setStatus(ns.length > 1 ? `굴림표 ${ns.length}개를 만들었습니다 (저장해야 Roll20에 반영)` : `굴림표 '${ns[0].cur.name}'(${ns[0].items.length}칸)을 만들었습니다 (저장해야 Roll20에 반영)`, "ok");
+                if (titles.size && macroCb.checked) openRollMacro([...titles.keys()], titles);
+            });
+            return [...rules.length ? [el("div", { class: "qe-mode" }, el("div", { class: "aio-seg", role: "radiogroup", "aria-label": "만드는 방법" }, ...segBtns))] : [], ...ownBox, ...bookBox, dlgActs(close, note, go)];
+        });
+        fillBooks(); draw(); swap();
     };
 
     // ── 굴림표 → 굴림 매크로: [[1t[?{질문|보이는 이름,표 이름|…}]]] ──
@@ -16738,11 +16819,11 @@ const bulkEditor = (() => {
     // 채팅 카드 틀 미리 채움 [틀, 보일 이름, 제목 칸, 결과 칸] · 고른 값은 이 방에 기억
     const CARD_PRE = [["default", "Roll20 기본", "name", "결과"], ["bloodmoon", "블러드문", "title", "effect"]];
     const cardKey = () => "r20_be_rmcard_" + (window.campaign_id || "");
-    const openRollMacro = list => {
+    const openRollMacro = (list, titles) => {          // titles: 표 → 메뉴에 보일 이름 (없으면 표 이름)
         const t = cur(), tables = t.roots.filter(x => list.includes(x) && !x.deleted);       // 목록 순서대로
         const nameIn = el("input", { class: "aio-in r20be-in", value: "표굴림", "aria-label": "매크로 이름" });
         const qIn = el("input", { class: "aio-in r20be-in", value: "표 선택", "aria-label": "질문 문구" });
-        const ta = el("textarea", { class: "aio-in r20be-in mono", rows: 9, "aria-label": "목록", value: tables.map(x => `${x.cur.name}, ${x.cur.name}`).join("\n") });
+        const ta = el("textarea", { class: "aio-in r20be-in mono", rows: 9, "aria-label": "목록", value: tables.map(x => `${titles?.get(x) || x.cur.name}, ${x.cur.name}`).join("\n") });
         const tokCb = el("input", { type: "checkbox" });
         const prev = el("div", { class: "r20be-mprev" });
         // 모양: 굴림만 · 채팅 카드
@@ -18297,7 +18378,8 @@ addCss(`
             & .r20be-st-pvh { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; }
             & .r20be-st-pv { flex:none; height:260px; }
             & .r20be-tsplit { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:12px; }
-            & .r20be-tprev { height:220px; overflow-y:auto; border:1px solid var(--aio-line-3); border-radius:var(--aio-r-sm); }
+            & .r20be-tprev, & .r20be-tsplit .r20be-mlist { box-sizing:border-box; height:220px; overflow-y:auto; border:1px solid var(--aio-line-3); border-radius:var(--aio-r-sm); }
+            & .r20be-tsplit .r20be-mlist { gap:0; }
             & .r20be-tprev > div { display:grid; grid-template-columns:minmax(0, 1fr) 52px 48px; gap:6px; align-items:center; height:var(--aio-h-sm); padding:0 8px; border-bottom:1px solid var(--aio-line-4); font-size:var(--aio-fs-sm); }
             & .r20be-tprev > div > span:not(:first-child) { color:var(--aio-ink-3); text-align:right; }
             & .r20be-tsplit textarea { height:196px; padding:6px 8px; resize:none; }
@@ -18679,7 +18761,8 @@ addFeature("attrWatch", attrWatch);
 // 데이터: window.NIRE_RULEDATA = { insane:[…], shinobigami:[…], magicalogia:[…], bloodmoon:[…], bloodmoon_item:[…], bloodmoon_follower:[…],
 //   futari_action · futari_class · futari_background (둘이서 수사) · redblack_magic · _basic · _noble · _crest · _lineage (적과 흑) ·
 //   shinobigami_clan (유파 로고 — 한국어 시노비가미 유파 칸 · 문장 주소 칸) · doublecross_… (더블크로스 — 책 그대로 적은 JSON 을 dxRules 가 바꿔 담는다) ·
-//   dracurouge_battle · _daily · _episode · _heresy (드라크루쥬) · 표 dracurouge_ref · redblack_ref (REF 가 칸마다 편다) — 모양은 룰 폴더의 roll20/FIELDS.md … }
+//   dracurouge_battle · _daily · _episode · _heresy (드라크루쥬) · 표 dracurouge_ref · redblack_ref (REF 가 칸마다 편다) — 모양은 룰 폴더의 roll20/FIELDS.md ·
+//   shinobigami_background · _ogimod · _etc · magicalogia_item · _cook · _relic (shape 가 시트 줄에 맞춰 나눠 담는다) · 표 shinobigami_table · magicalogia_table (일괄 편집기의 새 굴림표) … }
 //   레코드에 enemy:1 이 있으면 에너미 전용 (같은 목록 · 같은 주소 — 고르는 목록에 표시만)
 //   (홈페이지 쪽 입력기 · 내보내는 주소는 homepage/PROMPT-ruledata-npc.md)
 //   — @require 로 들어오거나 설정의 '데이터 주소'에서 받아 오고, '파일'로 고른 데이터 파일(여러 개)은 브라우저에 넣어 둔다. 둘 다 있으면 합친다
@@ -18694,7 +18777,11 @@ const autofill = (() => {
         shinobigami: { name: "Name", group: "Clan", type: "Types", skill: "Assigned_Skill", range: "Range", cost: "Cost", effect: "Effect", flavor: "Flavor" },   // Flavor: 한국어 시트의 개요 칸 (없는 시트는 효과 뒤에)
         // 시노비가미 유파 로고 (한국어 시트 .sg): 유파 칸에 치면 유파 + 문장 그림 주소 · 문장 주소 칸에 치면 주소만 — 레코드 name · group(상위 유파) · logo · aka(다른 이름, 쉼표로)
         shinobigami_clan: { name: "clan", logo: "crest_url" },
+        // 배경 줄(background_name_01 …) · 한국어 시트의 오의 강점 · 결점 줄 · 특수 닌자도구 줄. 배경의 장단 · 공적점 칸은 중국어 번체 시트에만 있다 (없으면 효과 첫 줄에)
+        shinobigami_background: { name: "_name", kind: "_types", merit: "_cost", effect: "" },
+        shinobigami_strong: { name: "sname", effect: "seff" }, shinobigami_weak: { name: "wname", effect: "weff" }, shinobigami_gear: { name: "name", effect: "effect" },
         magicalogia: { name: "Name", type: "Types", skill: "Assigned_Skill", target: "skillTarget", cost: "Cost", charge: "Charge", effect: "Effect", recite: "Recite" },
+        magicalogia_anchor: { name: "_name", effect: "" },        // 앵커 줄(relation_name_01 …) ← 아이템 · 마법 요리 · 유물. 해설은 안 넣고 운명 · 속성은 그대로 둔다
         // 블러드문 시트: 반복 줄의 칸 이름이 그대로(name …), 팔로워 어빌리티는 ab1_ ~ ab3_ 이 앞에 붙는다
         // 레벨(lv · level)은 데이터에 있을 때만 — 시트에 Lv 칸이 생긴 판부터 채워진다
         bloodmoon:      { name: "name", group: "group", type: "type", lv: "lv", level: "lv", skill: "skill", cost: "cost", effect: "effect", flavor: "flavor" },
@@ -18742,6 +18829,10 @@ const autofill = (() => {
     // inSANe 고정 행(Ninpo_03_Name)과 반복 행(Ninpo_Name) 모두 대상
     const NAME_RE = /^attr_((?:Ninpo|Magic)_(?:\d+_)?)Name$/;
     const BM_RE = /^attr_(ab[1-3]_)?name$/;
+    // 번호가 뒤에 붙는 줄: 시노비가미 배경 · 마기카로기아 앵커 (시노비가미의 인물 줄도 relation_name 이라 마기카로기아 시트인지 본다)
+    const TAIL_RE = /^attr_(background|relation)_name(_\d+)$/;
+    const SG_REP = { repeating_ougia: { attr_sname: "strong", attr_wname: "weak" }, repeating_gear: { attr_name: "gear" } };
+    SG_REP.repeating_ougib = SG_REP.repeating_ougia;
 
     const norm = s => String(s ?? "").replace(/^\s*\d+\.\s*/, "").replace(/\s+/g, "").toLowerCase();
     const normCache = new Map();
@@ -18753,6 +18844,7 @@ const autofill = (() => {
         dracurouge_origin: [DRF, /^(원풍경|까마득한 과거|원죄)표$/], dracurouge_dub: [DRF, /^(서훈|수난)표$/], dracurouge_after: [DRF, /^(서훈후|근황)표$/], dracurouge_sign: [DRF, /조짐표$|^추가 이상표/],
         redblack_name: [RBF, /^이름표$/, { split: true }], redblack_title: [RBF, /^칭호/, { split: true }], redblack_gender: [RBF, /^성별/], redblack_from: [RBF, /^출신/], redblack_disguise: [RBF, /^위장/], redblack_principle: [RBF, /^원리표/]
     };
+    const dieOf = rs => rs[0].card ? "card" : Math.max(...rs.map(r => parseInt(r.dice, 10) || 0)) > 12 ? "D66" : "2D6";
     const refCache = new WeakMap();
     const refList = sys => {
         const [from, re, o = {}] = REF[sys], all = window.NIRE_RULEDATA?.[from], by = {};
@@ -18763,7 +18855,7 @@ const autofill = (() => {
         all.filter(r => re.test(r.group || "")).forEach(r => (by[r.group] ||= []).push(r));
         return memo[sys] = Object.entries(by).flatMap(([group, rs]) => {
             const side = from === RBF || /^(외견|특징)/.test(group) ? "" : /^(이단|원죄|수난|근황|추가 이상)/.test(group) ? "h" : "k";       // 드라크루쥬: 기사 표 · 이단 표
-            const die = rs[0].card ? "card" : Math.max(...rs.map(r => parseInt(r.dice, 10) || 0)) > 12 ? "D66" : "2D6";
+            const die = dieOf(rs);
             const rec = (r, name, kind) => ({ name: name.trim(), group, side, die, roll: r.dice || r.card, rel: r.rel || "", desc: name === r.name ? r.effect || "" : "", src: r.src, ...(kind ? { kind } : {}) });
             if (o.col == null) return rs.flatMap(r => (o.split ? r.name.split("／") : [r.name === `${group} ${r.dice}` ? r.effect : r.name]).map(n => rec(r, n)));
             // 칸 이름 = 그 칸의 모든 줄이 똑같이 시작하는 앞 낱말 (숫자면 이름 없음)
@@ -18777,8 +18869,53 @@ const autofill = (() => {
             });
         }).filter(r => r.name);
     };
+    // 굴리는 표 (일괄 편집기의 새 굴림표): 모든 룰의 표를 한 꼴로 { name, rule, group, kind: 주사위, src, key: Roll20 표 이름, rows: [[눈, 비중, 글]…] }
+    //   시노비가미 · 마기카로기아는 한 줄이 표 하나(effect 가 '눈: 글' 줄들), 드라크루쥬 · 적과 흑의 참고 자료는 한 줄이 한 눈
+    const TB_RULE = { shinobigami_table: "시노비가미", magicalogia_table: "마기카로기아", dracurouge_ref: "드라크루쥬", redblack_ref: "적과 흑" };
+    const tbKey = n => n.replace(/\s*[:：]\s*/g, "-").replace(/[[\]{}|,]/g, "").replace(/\s+/g, "");
+    // 조커 2장을 넣은 54장 중 c 번째 → 표에 적힌 꼴로, 먼저 볼 것부터: 흑-7 · 7 · 흑-홀수 (A 는 1 이라 홀수)
+    const cardOf = c => {
+        if (c > 51) return ["JOKER"];
+        const k = "A 2 3 4 5 6 7 8 9 10 J Q K".split(" ")[c % 13], s = c < 26 ? "흑" : "적";
+        return [`${s}-${k}`, k, `${s}-${/[JQK]/.test(k) ? "그림" : k === "A" || k % 2 ? "홀수" : "짝수"}`];
+    };
+    // 눈마다 비중 = 나올 수 있는 결과 중 몇 가지인지 (D66 은 작은 눈이 앞이면 11 · 12 …, 21 처럼 큰 눈이 앞인 줄도 있으면 36칸). 못 읽는 눈이 있으면 null
+    const tbWeights = (die, ks) => {
+        const two = [1, 2, 3, 4, 5, 6].flatMap(a => [1, 2, 3, 4, 5, 6].map(b => [a, b])), n = +die.match(/^1D(\d+)$/)?.[1];
+        if (die === "card") {
+            const w = ks.map(() => 0);
+            for (let c = 0; c < 54; c++) { const i = cardOf(c).map(x => ks.indexOf(x)).find(x => x >= 0); if (i >= 0) w[i]++; }
+            return w.every(Boolean) ? w : null;
+        }
+        const wide = die !== "D66" || ks.some(k => /^\d\d$/.test(k) && k[0] > k[1]);
+        const out = die === "2D6" ? two.map(([a, b]) => a + b) : n ? Array.from({ length: n }, (_, i) => i + 1) : two.map(([a, b]) => wide || a <= b ? a * 10 + b : b * 10 + a);
+        const w = ks.map(k => { const m = k.match(/^(\d+)(?:[~～-](\d+))?$/); return m ? out.filter(x => x >= +m[1] && x <= +(m[2] || m[1])).length : 0; });
+        return w.every(Boolean) && w.reduce((a, b) => a + b, 0) === out.length ? w : null;
+    };
+    let tbMemo = [];
+    const tables = () => {
+        const all = window.NIRE_RULEDATA;
+        if (tbMemo[0] === all && all) return tbMemo[1];
+        const line = v => String(v || "").replace(/\s*\n\s*/g, " ").trim(), list = Object.entries(TB_RULE).flatMap(([sys, rule]) => {
+            const src = Array.isArray(all?.[sys]) ? all[sys] : [], made = [];
+            const add = (r, name, die, cells) => { const w = cells.length > 1 && tbWeights(die, cells.map(c => c[0])); if (w) made.push({ name, rule, group: r.group === name ? "" : r.group || "", kind: die === "card" ? "카드" : die, src: r.src || "", rows: cells.map(([k, v], i) => [k, w[i], v]) }); };
+            if (sys.endsWith("_table")) src.forEach(r => add(r, r.name, r.dice || "", String(r.effect || "").split("\n").map(l => l.match(/^([\d~]+): (.*)$/)).filter(Boolean).map(m => [m[1], m[2].trim()])));
+            else {
+                const by = {};
+                src.filter(r => r.dice || r.card).forEach(r => (by[r.group] ||= []).push(r));
+                Object.entries(by).forEach(([g, rs]) => add(rs[0], g, dieOf(rs), rs.map(r => [String(r.dice || r.card), [line(r.name === `${g} ${r.dice || r.card}` ? r.effect : [r.name, line(r.effect)].filter(Boolean).join(" — ")), r.rel && `(${r.rel})`].filter(Boolean).join(" ")])));
+            }
+            // 같은 룰에 이름이 같은 표가 있으면 뒤에 책 · 쪽
+            const same = {};
+            made.forEach(t => { t.key = tbKey(t.name); same[t.key] = (same[t.key] || 0) + 1; });
+            made.forEach(t => { if (same[t.key] > 1) t.key += "-" + tbKey(t.src); });
+            return made;
+        });
+        tbMemo = [all, list];
+        return list;
+    };
     const getList = sys => {
-        const list = REF[sys] ? refList(sys) : window.NIRE_RULEDATA?.[sys];
+        const list = sys === "tables" ? tables() : REF[sys] ? refList(sys) : window.NIRE_RULEDATA?.[sys];
         if (!Array.isArray(list)) return null;
         if (!normCache.has(list)) normCache.set(list, list.map(r => norm(r.name)));
         return list;
@@ -18790,8 +18927,26 @@ const autofill = (() => {
     let fromUrl = window.NIRE_RULEDATA || {}, files = {};
     let status = window.NIRE_RULEDATA ? "ok" : "none";     // 주소 쪽: none · loading · ok · badkey · fail
     const getUrl = () => aioPref.get(URL_KEY) || "";
+    // 홈페이지의 목록 → 시트 줄에 맞춘 목록. 넣을 칸이 없는 값(운도 · 유지 공적점 · 강도 …)은 효과 첫 줄에, 빈 줄 뒤의 마지막 문단은 개요로
+    const shape = d => {
+        const { shinobigami_etc: etc, shinobigami_ogimod: mod } = d;
+        const part = r => { const [, eff, flavor = ""] = String(r.effect || "").match(/^([^]*?)(?:\n\n((?:(?!\n\n)[^])*))?$/); return { ...r, effect: [r.spec, eff].filter(Boolean).join("\n"), flavor }; };
+        if (etc) {          // 의식 인법 · 요마무기 · 카무나가라는 인법 줄에 · 특수 닌자도구 (일반 닌자도구는 시트에 이미 적혀 있고 이계율은 넣을 칸이 없다)
+            d.shinobigami = [...d.shinobigami || [], ...etc.filter(r => /^(의식 인법|요마무기|카무나가라)$/.test(r.kind)).map(r => ({ type: "", skill: "", range: "", cost: "", ...part(r), group: r.kind }))];
+            d.shinobigami_gear = etc.filter(r => r.kind === "특수 닌자도구").map(part);
+            delete d.shinobigami_etc;
+        }
+        if (mod) { d.shinobigami_strong = mod.filter(r => r.type === "강점"); d.shinobigami_weak = mod.filter(r => r.type === "결점"); delete d.shinobigami_ogimod; }
+        const anchor = Object.entries({ item: "아이템", cook: "마법 요리", relic: "유물" }).flatMap(([k, kind]) => {
+            const l = d["magicalogia_" + k] || [];
+            delete d["magicalogia_" + k];
+            return l.map(r => ({ ...r, kind, effect: [r.effect, r.desire && "욕구 : " + r.desire].filter(Boolean).join("\n") }));
+        });
+        if (anchor.length) d.magicalogia_anchor = anchor;
+        return d;
+    };
     const merge = () => {
-        const d = Object.assign({}, fromUrl, ...Object.values(files));
+        const d = shape(Object.assign({}, fromUrl, ...Object.values(files)));
         if (Object.keys(d).length) window.NIRE_RULEDATA = d; else delete window.NIRE_RULEDATA;
         normCache.clear();
     };
@@ -18879,7 +19034,7 @@ const autofill = (() => {
         try { files = f?.files || (f?.text ? { [f.name]: parseData(f.text) } : {}); }       // { name, text } = 1.157 까지 (하나만)
         catch (e) { console.warn("[자동완성] 넣어 둔 데이터 파일을 못 읽음:", e); }
         const given = !!window.NIRE_RULEDATA;
-        if (Object.keys(files).length) merge();
+        if (given || Object.keys(files).length) merge();
         if (!given) load();
     }
 
@@ -18923,6 +19078,7 @@ const autofill = (() => {
         return root ? { base: m ? m[1] : "", row: root, sys: "doublecross_" + one } : null;
     };
     const ctx = el => {
+        if (el.dataset?.ac === "tables") return { sys: "tables" };          // 일괄 편집기의 새 굴림표 — 이름 칸
         // 시트 이름 칸: NPC 보관소에서 골라 시트 통째로 불러오기 (홈페이지 주소 · 열쇠가 있는 GM 만 · homeExport) · 더블크로스 시트면 에너미도
         if (el.name === "attr_character_name") {
             if (el.disabled || el.closest(".repitem")) return null;
@@ -18949,8 +19105,17 @@ const autofill = (() => {
             const m = el.name?.match(DR_RE), n = el.name?.slice(5), one = !m && el.name?.startsWith("attr_") && Object.hasOwn(DR_ONE, n) && DR_ONE[n];
             return m ? { base: m[1], row: dr, sys: DR_SYS[m[2]] } : one ? { base: one === "trait" ? n : "", row: dr, sys: "dracurouge_" + one } : null;
         }
-        const sg = !el.disabled && (el.name === "attr_clan" || el.name === "attr_crest_url") && el.closest?.(".sg");
-        if (sg) return { base: "", row: sg, sys: "shinobigami_clan", urlOnly: el.name === "attr_crest_url" };
+        const sg = !el.disabled && el.closest?.(".sg");
+        if (sg) {
+            if (el.name === "attr_clan" || el.name === "attr_crest_url") return { base: "", row: sg, sys: "shinobigami_clan", urlOnly: el.name === "attr_crest_url" };
+            const row = el.closest(".repitem"), sys = row && SG_REP[row.closest(".repcontainer")?.dataset.groupname]?.[el.name];
+            if (sys) return { base: "", row, sys: "shinobigami_" + sys };
+        }
+        const tail = !el.disabled && el.name?.match(TAIL_RE);
+        if (tail) {
+            const sys = tail[1] === "background" ? "shinobigami_background" : el.ownerDocument.querySelector('[name="attr_Magic_01_Name"]') && "magicalogia_anchor";
+            return sys ? { base: tail[1], tail: tail[2], row: el.closest(".charsheet") || el.ownerDocument.body, sys } : null;
+        }
         if (BM_RE.test(el.name || "")) return el.disabled ? null : bmCtx(el);
         if (el.name === "attr_kind") { const row = !el.disabled && el.closest(".bm") && el.closest('.repcontainer[data-groupname="repeating_followers"] .repitem'); return row ? { base: "", row, sys: "bloodmoon_follower" } : null; }
         const m = el.name?.match(NAME_RE);
@@ -19003,7 +19168,7 @@ const autofill = (() => {
             b.textContent = r.name;
             if (r.logo && /^https?:\/\//i.test(r.logo)) it.append(Object.assign(document.createElement("img"), { className: "lg", src: r.logo, alt: "", loading: "lazy" }));      // 유파 로고 미리보기
             const s = document.createElement("small");
-            s.textContent = r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [...new Set([r.enemy && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.fame, r.goal && "목표치 " + r.goal, r.boot, r.type, r.skill, r.kind, r.note, r.inf && "침식치 " + r.inf, r.rel, r.roll, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc), r.src])].filter(x => x && x !== "-").join(" · ");
+            s.textContent = curSys === "tables" ? [r.rule, r.kind, r.src].filter(Boolean).join(" · ") : r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [...new Set([r.enemy && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.fame, r.goal && "목표치 " + r.goal, r.boot, r.type, r.skill, r.kind, r.merit && "공적점 " + r.merit, r.spec, r.note, r.inf && "침식치 " + r.inf, r.rel, r.roll, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc), r.src])].filter(x => x && x !== "-").join(" · ");
             it.append(b, s);
             box.appendChild(it);
         });
@@ -19194,6 +19359,7 @@ const autofill = (() => {
     };
 
     const apply = rec => {
+        if (curSys === "tables" && rec && input) { const inp = input; close(); inp.dispatchEvent(new CustomEvent("r20-ac-pick", { detail: rec })); return; }
         if (rec?._dx) { const inp = input; close(); if (inp) dxEnemy(inp, rec._dx, rec); return; }
         if (rec?._add) { const root = rec._add; close(); ftAddActs(root, [rec]); return; }
         if (rec?._npc) {            // 이름 칸에 이름을 넣고 시트 전체는 보관소에서 (homeExport.npcFill)
@@ -19210,8 +19376,13 @@ const autofill = (() => {
     const fill = (c, rec, inp) => {
         const map = c.urlOnly ? { logo: FIELDS[c.sys].logo } : FIELDS[c.sys];      // 문장 주소 칸에서 고르면 주소만
         const data = { ...rec };
-        const el = field => fieldIn(c.row, c.base + field) || c.row.querySelector(`:is(input,textarea,select)[name="attr_${c.base}${field}"]`);
+        const el = field => fieldIn(c.row, c.base + field + (c.tail || "")) || c.row.querySelector(`:is(input,textarea,select)[name="attr_${c.base}${field}${c.tail || ""}"]`);
         if (c.sys.startsWith("redblack")) rbPrep(c, data);
+        if (c.sys === "magicalogia_anchor") data.flavor = "";
+        if (c.sys === "shinobigami_background") {
+            if (el(map.kind)) data.kind = { 장점: "長處", 단점: "短處" }[data.kind] || data.kind;
+            else data.effect = [[data.kind, data.merit && "공적점 " + data.merit].filter(Boolean).join(" · "), data.effect].filter(Boolean).join("\n");
+        }
         if (c.sys.startsWith("dracurouge")) Object.assign(data, { name: data.title || data.name, flavor: "" });        // 이름이 겹치는 NPC 행위: name 은 '이름 (NPC)' · title 이 시트에 적을 이름
         // 개요가 desc 로 오는 데이터: 블러드문(홈페이지 붙여 넣기 '개요' · '설명' 머리줄) · 시노비가미 인법(홈페이지가 개요를 따로 둔 뒤 — 틀 eff2 desc, 12-06)
         //   → flavor 가 없으면 desc 를 개요로 (시노비가미는 그러면 아래 ——— 나누기를 건너뛴다)
@@ -19228,7 +19399,7 @@ const autofill = (() => {
         if (c.sys === "bloodmoon_follower" && data.upper && (parseInt(el("lv")?.value, 10) || 0) >= 6) data.special = [data.special, "상위특수능력: " + data.upper].filter(Boolean).join("\n");
         filling = true;
         for (const [key, field] of Object.entries(map)) {
-            if (data[key] == null || (data[key] === "" && !/^(doublecross|redblack|dracurouge)/.test(c.sys))) continue;        // 이 룰들의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
+            if (data[key] == null || (data[key] === "" && !/^(doublecross|redblack|dracurouge|shinobigami$)/.test(c.sys))) continue;        // 이 룰들의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
             // 같은 name 의 표시용 <span> 이 앞에 있는 시트가 있어 입력 요소만 고른다
             const f = el(field);
             if (!f) continue;
@@ -19343,7 +19514,7 @@ const autofill = (() => {
     document.addEventListener("focusin", e => { if (e.target.tagName === "IFRAME") hookFrame(e.target); });
 
     const setEnabled = on => { if (!on) close(); };
-    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, norm, fieldIn, addRep, fill, put: dxSet, drFit, diag };
+    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, tables, cardOf, norm, fieldIn, addRep, fill, put: dxSet, drFit, diag };
 })();
 
 addCss(`
@@ -19407,6 +19578,8 @@ const dataPick = (() => {
     const join = (...ks) => r => ks.map(k => r[k]).filter(v => v && v !== "-").join(" · ");
     const nums = o => r => Object.entries(o).filter(([k]) => r[k] && r[k] !== "-").map(([k, l]) => `${l} ${r[k]}`).join(" · ");
     const BOOK = ["책", r => String(r.src || "").replace(/\s*\d+쪽$/, "")];
+    const spec = k => [k, r => String(r.spec || "").match(new RegExp(`(?:^| · )${k} ([^·]+)`))?.[1].trim()];        // '타입 … · 구매 … · 강도 n'
+    const SG_MOD = at => ({ in: { shinobigami_strong: { at, nm: "강점" }, shinobigami_weak: { at, nm: "결점" } }, col: { type: "장단", target: ["추가 가능 오의", r => (r.target || "").replace(/\s*\n\s*/g, "")] }, by: { target: ["추가 가능 오의", r => (r.target || "").replace(/\s*\n\s*/g, "")], book: BOOK } });
     // 시트 → 탭. in: 목록 키 → { at: 줄을 더할 반복 묶음, nm: 갈래 이름, one: 시트에 한 칸뿐(하나만 담음), split: 표 이름마다 목차 줄, cell: 자동완성이 안 뜨는 칸(이름)에 넣기, add: 적힌 것 뒤에 이 글자로 이어 적기, only: 시트 → 볼 레코드 } · col: 표의 칸 · by: 거르는 칸
     //   n: 줄 수가 정해진 시트의 줄 수 칸(n_n)과 + 단추(act_n+add) — 숨은 줄에 넣을 때 그 줄이 보이게 · lv: 레벨을 정해 넣음 · many: 같은 것을 여러 줄 두어도 됨 · mine: '내 것만' 칩 [이름, 시트 → [적힌 이름들, 누구나 쓰는 묶음]] · sum: 담은 것의 합
     const DX_EFF = { col: { group: "신드롬", type: "타이밍", skill: "기능", target: ["대상 · 사정거리", join("target", "range")], cost: "침식", lv_max: "최대" }, by: { group: "신드롬", type: "타이밍", skill: "기능", limit: "제한", book: BOOK }, lv: true,
@@ -19432,10 +19605,14 @@ const dataPick = (() => {
                     const f = autofill.fieldIn(d, "clan"), c = (f?.selectedOptions ? f.selectedOptions[0]?.textContent : f?.value)?.trim(), up = c && (autofill.getList("shinobigami_clan") || []).find(r => autofill.norm(r.name) === autofill.norm(c))?.group;
                     return [[c, up].filter(Boolean), "범용"];
                 }] },
+            "배경": { in: { shinobigami_background: {} }, col: { kind: "장단", merit: "공적점" }, by: { kind: "장단", merit: "공적점", book: BOOK } },
+            "오의1 개조": SG_MOD("repeating_ougia"), "오의2 개조": SG_MOD("repeating_ougib"),
+            "닌자도구": { in: { shinobigami_gear: { at: "repeating_gear" } }, col: { type: spec("타입"), buy: spec("구매"), power: spec("강도"), mat: spec("재료") }, by: { type: spec("타입"), buy: spec("구매"), power: spec("강도") } },
             "유파": { in: { shinobigami_clan: { one: true } }, col: { group: "상위 유파" }, by: { group: "상위 유파" } }
         },
         magicalogia: {
-            "장서": { in: { magicalogia: { at: "repeating_acitems" } }, col: { type: "타입", skill: "지정특기", cost: "코스트", target: "목표", charge: "충전" }, by: { type: "타입", skill: "지정특기" } }
+            "장서": { in: { magicalogia: { at: "repeating_acitems" } }, col: { type: "타입", skill: "지정특기", cost: "코스트", target: "목표", charge: "충전" }, by: { type: "타입", skill: "지정특기" } },
+            "앵커": { in: { magicalogia_anchor: {} }, col: { kind: "종류", own: "사용 자격", merit: "공적점", count: "개수", hold: "소유", mat: "재료", skill: "지정특기" }, by: { kind: "종류", own: "사용 자격", hold: "소유 형식", book: BOOK } }
         },
         redblack: {
             "권한 마법": { in: { redblack_magic: {} }, col: { group: "마법 체계", boot: "기동", black: "흑", red: "적", use: ["고발 · 원호", r => [r.acc && "고발", r.sup && "원호"].filter(Boolean).join(" · ")] }, by: { group: "마법 체계", book: BOOK },
@@ -19483,7 +19660,7 @@ const dataPick = (() => {
     };
     let tabs = {}, B = null;        // 지금 시트의 탭 · 지금 시트의 담은 것과 보는 상태
     const recs = (sys, t = T()) => { const l = autofill.getList(sys) || []; return t.only ? l.filter(t.only(docOf(id))) : l; };
-    const T = () => tabs[B.tab], keyOf = (sys, r) => [sys, r.name, r.group || ""].join("|");
+    const T = () => tabs[B.tab], keyOf = (sys, r) => [sys, r.name, r.group || "", B.tab].join("|");
     const tokens = v => String(v ?? "").split(/\s*[/,、]\s*|(?<=[〉】])(?=[〈【])/).filter(x => x && x !== "-");
     const nameOf = s => autofill.norm(s).replace(/[【】]/g, "");         // 시트에 【이름】 으로 적는 룰(적과 흑)도 같은 이름으로
     const own = r => /전용/.test(r.note || "");         // D 로이스 등을 얻어야 쓰는 것
@@ -19610,10 +19787,10 @@ const dataPick = (() => {
     const roll = () => {
         const list = pool(), die = list.find(([, r]) => r.die)?.[1].die || 10, rnd = n => 1 + Math.floor(Math.random() * n);
         let n, hits;
-        if (die === "card") {           // 조커 2장을 넣은 54장. 표의 줄: 흑-7 · 흑-짝수 · 흑-그림 · 7 · JOKER
-            const c = rnd(54) - 1, k = "A 2 3 4 5 6 7 8 9 10 J Q K".split(" ")[c % 13], s = c < 26 ? "흑" : "적";
-            n = c > 51 ? "JOKER" : `${s}-${k}`;
-            hits = [n, k, `${s}-${/[JQK]/.test(k) ? "그림" : k % 2 ? "홀수" : "짝수"}`].map(x => list.filter(([, r]) => r.roll === x && (n !== "JOKER" || x === n))).find(x => x.length) || [];
+        if (die === "card") {           // 표의 줄: 흑-7 · 흑-짝수 · 흑-그림 · 7 · JOKER
+            const ks = autofill.cardOf(rnd(54) - 1);
+            n = ks[0];
+            hits = ks.map(x => list.filter(([, r]) => r.roll === x)).find(x => x.length) || [];
         } else {
             n = die === "D66" ? rnd(6) * 10 + rnd(6) : die === "2D6" ? rnd(6) + rnd(6) : rnd(die);
             hits = list.filter(([, r]) => { const [a, z] = String(r.roll).split(/[~～-]/).map(x => parseInt(x, 10)); return n >= a && n <= (z || a); });
