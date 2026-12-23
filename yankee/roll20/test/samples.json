@@ -1,0 +1,12 @@
+[
+  {"name": "캐릭터 (예시)", "attrs": {"character_name": "시로가네 렌", "yankee_class": "츳파리", "battle_style": "가라테", "attack": "1", "grit": "1", "yankee_level": "1", "exp": "3", "repeat": "1", "fashion": "선글라스", "reason": "지고는 못 산다", "alias": "천하무적", "alias_mod": "맷집 +1",
+    "A3": "1", "B5": "1", "C7": "1", "D2": "1", "E3": "1", "F8": "1", "tension": "5", "HP": "12", "cond5": "1", "hostility": "1",
+    "sk1_skill": "가라테", "sk2_skill": "바보", "sk3_name": "예시 상주 스킬", "sk3_type": "상주", "sk3_skill": "없음", "sk3_tension": "분노 MAX", "sk3_effect": "시험용 효과 글", "sk4_name": "예시 공격 스킬", "sk4_type": "공격", "sk4_skill": "땡땡이", "sk4_tension": "텐션 업", "sk4_effect": "시험용 효과 글. 목표에게 3D6점의 대미지를 준다.",
+    "da1_name": "쿠로다", "da1_rel": "대단해", "da1_val": "2", "da2_name": "미나미", "da2_rel": "깜짝 놀람", "da2_val": "1", "da2_resp": "1", "it_band": "1", "wp1_name": "예시 무기", "wp1_hard": "1", "wp1_power": "2D6+4", "wp1_effect": "출혈"}},
+  {"name": "배드 양키 (예시)", "attrs": {"sheet_type": "by", "character_name": "예시 총장", "evil_god": "요그=소토스", "battle_style": "프로레슬링", "attack": "0", "grit": "2", "bad_level": "1", "A2": "1", "B3": "1", "C3": "1", "D6": "1", "E4": "1", "F6": "1", "HP": "15", "gaho": "3", "gaho2": "시험용 효과 글",
+    "npc1_name": "예시 1", "npc1_kind": "곰", "npc1_atk": "2", "npc1_grit": "1", "npc1_hp": "7", "npc2_name": "예시 2", "npc2_kind": "참모", "npc2_atk": "0", "npc2_grit": "0", "npc2_hp": "4", "npc2_out": "1"}},
+  {"name": "시나리오 (예시)", "attrs": {"sheet_type": "sc", "character_name": "예시 시나리오", "dream_name": "예시 NPC", "dream_wish": "시험용 꿈", "da1_name": "시로가네 렌", "da1_rel": "용사님", "da1_val": "1", "town_name": "예시 마을", "town_trend": "없음", "town_people": "300", "town_industry": "농업",
+    "fc1_kind": "라멘 가게", "fc1_w1": "의자 1 / 2D6+2", "fc1_w2": "라멘 1 / 1D6+2", "fc1_w2_used": "1", "fc1_turf": "○", "fc3_kind": "성", "fc6_kind": "사교의 신전", "fc6_turf": "×", "fc1_effect": "HP +2D6",
+    "team_name": "예시 팀", "team_boss": "예시 총장", "team_gaho": "3", "npc1_name": "예시 1", "npc1_kind": "곰", "npc1_atk": "2", "npc1_grit": "1", "npc1_hp": "7"}},
+  {"name": "새 캐릭터", "attrs": {}}
+]

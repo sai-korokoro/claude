@@ -1,0 +1,173 @@
+<!-- 다크 데이즈 드라이브 (한국어) — 세로 830px. 공식 종자용 캐릭터 시트 · 주인 시트와 차 시트 · 임무 시트를 한 시트에. 바탕: killdeath/roll20 · yankee/roll20
+     @ 표시 자리는 build.py 가 채운다. .dd 앞의 숨은 칸은 시트 종류를 가르는 거울(형제 선택자용).
+     o-pc = 종자, o-mc = 주인 · 차, o-ms = 임무 -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="dd">
+
+  <!-- 1단: 제목 · 시트 종류 | 그림 · 인물 (종자 · 주인) / 시나리오 (임무) -->
+  <div class="r1">
+    <div class="title">
+      <span class="t0">하인계 미남 TRPG</span>
+      <span class="t1"><i>Dark Days Drive</i><b>다크 데이즈<br>드라이브</b></span>
+      <select name="attr_sheet_type" title="시트 종류"><option value="pc" selected>종자 시트</option><option value="mc">주인 · 차 시트</option><option value="ms">임무 시트</option></select>
+    </div>
+    <div class="portrait o-pm"><img name="attr_character_avatar" alt=""></div>
+    <div class="fields o-pm">
+      <div class="ln"><em>이름</em><input type="text" class="nm" name="attr_character_name" title="이름"></div>
+      <div class="two"><div class="ln"><em>성별</em><input type="text" name="attr_gender" title="성별"></div><div class="ln"><em>연령</em><input type="text" name="attr_age" title="연령"></div></div>
+      <div class="ln o-pc"><em>계급</em><input type="text" name="attr_rank" title="계급"></div>
+      <div class="ln gs o-pc"><em>그 외 설정</em><textarea name="attr_setting" title="그 외 설정"></textarea></div>
+      <div class="two o-mc"><div class="ln"><em>용모</em><input type="text" name="attr_look" title="용모"></div><div class="ln"><em>공적</em><input type="number" name="attr_merit" title="공적" value="0"></div></div>
+      <div class="two o-mc"><div class="ln"><em>말투</em><input type="text" name="attr_tone" title="말투"></div><div class="ln"><em>예산</em><input type="number" name="attr_budget" title="예산" value="1"></div></div>
+    </div>
+    <div class="fields o-ms">
+      <div class="ln"><em>시나리오명</em><input type="text" class="nm" name="attr_scenario" title="시나리오명"></div>
+      <div class="trk"><em>상황</em><div class="pks"><!--@STATE--></div><em>일수</em><input type="number" name="attr_days" title="일수" value="1"></div>
+      <div class="trk"><em>시간</em><div class="pks tm"><!--@TIME--></div></div>
+      <div class="trk"><em>표적 레벨</em><div class="pks lv"><!--@LEVEL--></div></div>
+    </div>
+  </div>
+
+  <!-- 2단: 특기 (종자) -->
+  <div class="box o-pc">
+    <div class="hb"><b>특기</b></div>
+    <div class="grid">
+<!--@SKILLS-->
+    </div>
+  </div>
+
+  <!-- 판정 띠 -->
+  <div class="strip">
+    <span class="seg o-pc" title="판정 종류"><label class="sgk"><input type="radio" name="attr_judge" value="n" checked><span>보통 판정</span></label><label class="sgk"><input type="radio" name="attr_judge" value="s"><span>S 판정</span></label><label class="sgk"><input type="radio" name="attr_judge" value="a"><span>공격 S 판정</span></label></span>
+    <label class="cnd o-pc"><input type="checkbox" name="attr_m_show" value="1"><span>대미지 연출 +1</span></label>
+    <label class="cnd o-pc"><input type="checkbox" name="attr_m_talk" value="1"><span>주인 험담 +1</span></label>
+    <span class="ckn o-pc">수정치<input type="number" name="attr_mod" title="다음 판정 수정치"></span>
+    <button type="action" class="rt hot o-ms" name="act_aim" title="1D6 이 표적 레벨 이하면 트러블">표적 레벨 판정</button>
+    <button type="action" class="rt o-ms" name="act_next" title="낮 · 밤 · 심야 순서로 한 단계, 심야 다음은 일수 +1">시간 진행</button>
+    <span class="sp"></span>
+    <span class="seg" title="공개 범위"><label class="sgk"><input type="radio" name="attr_roll_display_to" value=" " checked><span>모두에게</span></label><label class="sgk"><input type="radio" name="attr_roll_display_to" value="/w gm "><span>GM에게</span></label></span>
+    <button type="roll" class="gmb" name="roll_gmw" title="GM 에게 귓속말" value="/w gm &{template:darkdays} {{plain=?{GM 에게 귓속말}}}"><i></i>귓속말</button>
+    <span class="br"></span>
+    <button type="action" class="rt" name="act_rsk" title="1D6 분야 · 2D6 특기"><i class="tdi"></i>랜덤 특기</button>
+    <button type="action" class="rt" name="act_rfd" title="분야 1D6"><i class="tdi"></i>분야</button>
+    <button type="action" class="rt o-pc" name="act_dmg" title="대미지 1D6"><i class="tdi"></i>대미지</button>
+    <button type="action" class="rt" name="act_tfa" title="실패표 1D6"><i class="tdi"></i>실패표</button>
+    <button type="action" class="rt o-pm" name="act_tsu" title="대성공표 1D6"><i class="tdi"></i>대성공표</button>
+    <button type="action" class="rt o-pm" name="act_rat" title="관계 속성 1D6"><i class="tdi"></i>관계 속성</button>
+    <span class="rtg"><button type="action" class="rt" name="act_nd1">1D6</button><button type="action" class="rt" name="act_nd2">2D6</button><button type="action" class="rt" name="act_nd66">D66</button></span>
+  </div>
+
+  <!-- 3단 (종자): 관계 · 대미지 | 어빌리티 · 아이템 · 소지금 랭크 -->
+  <div class="r3 o-pc">
+    <div class="col">
+      <div class="box gw">
+        <div class="hb"><b>관계</b></div>
+        <div class="rh rel"><span></span><span>이름</span><span>속성</span><span>심도</span><span></span></div>
+        <div class="rows">
+<!--@RELS-->
+        </div>
+      </div>
+      <div class="box">
+        <div class="hb"><b>대미지</b></div>
+        <div class="dgs"><input type="hidden" class="dwn" name="attr_down" value="0">
+<!--@DAMAGE-->
+          <div class="out">무력화</div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="box gw">
+        <div class="hb"><b>어빌리티</b></div>
+        <div class="rh abl"><span></span><span>이름</span><span>효과</span><span></span></div>
+        <div class="rows">
+<!--@ABILITIES-->
+        </div>
+      </div>
+      <div class="box gw">
+        <div class="hb"><b>아이템</b></div>
+        <div class="rh itm"><span>이름</span><span>효과</span><span></span></div>
+        <div class="rows">
+<!--@ITEMS-->
+        </div>
+      </div>
+      <div class="mny"><b>소지금 랭크</b><input type="number" name="attr_money" title="소지금 랭크" value="4"></div>
+    </div>
+  </div>
+  <div class="box o-pc">
+    <div class="hb"><b>미남의 법칙</b></div>
+    <div class="law"><input type="checkbox" class="ck" name="attr_law_used" value="1" title="사용함"><input type="text" name="attr_law" title="미남의 법칙"><button type="action" class="tb" name="act_law" title="판정에 예산만큼 수정">사용</button></div>
+  </div>
+
+  <!-- 주인: 미학 · 악벽 · 혈계 -->
+  <div class="r2 o-mc">
+    <div class="box">
+      <div class="hb"><b>미학</b></div>
+      <div class="rh qrk"><span>이름</span><span>일으키는 트러블</span></div>
+      <div class="rw qrk"><span class="nm"><input type="text" name="attr_aes_name" title="미학"></span><span><textarea name="attr_aes_trouble" title="일으키는 트러블"></textarea></span></div>
+    </div>
+    <div class="box">
+      <div class="hb"><b>악벽</b></div>
+      <div class="rh qrk"><span>이름</span><span>일으키는 트러블</span></div>
+      <div class="rw qrk"><span class="nm"><input type="text" name="attr_vice_name" title="악벽"></span><span><textarea name="attr_vice_trouble" title="일으키는 트러블"></textarea></span></div>
+    </div>
+  </div>
+  <div class="box o-mc">
+    <div class="hb"><b>혈계</b></div>
+    <div class="rh bld"><span></span><span>이름</span><span>효과</span><span>강제 사용</span><span>대가</span><span></span></div>
+<!--@BLOOD-->
+  </div>
+
+  <!-- 차 -->
+  <div class="box o-mc">
+    <div class="hb"><b>차</b></div>
+    <div class="car">
+      <div class="ln c1"><em>이름</em><input type="text" class="nm" name="attr_car_name" title="차 이름"></div>
+      <div class="ln c2"><em>차종</em><input type="text" name="attr_car_type" title="차종"></div>
+      <div class="ln c3"><em>연식</em><input type="text" name="attr_car_year" title="연식"></div>
+      <div class="ln vl"><em>출력</em><input type="number" name="attr_car_power" title="출력" value="1"><button type="action" class="tb" name="act_carm" title="차를 사용한다 (이동 중)">이동 중 사용</button></div>
+      <div class="ln vl"><em>조작성</em><input type="number" name="attr_car_handle" title="조작성" value="2"><button type="action" class="tb" name="act_cart" title="차를 사용한다 (임무 중)">임무 중 사용</button></div>
+      <div class="ln vl"><em>거주성</em><input type="number" name="attr_car_comfort" title="거주성" value="-1"></div>
+    </div>
+  </div>
+  <div class="r4 o-mc">
+    <div class="box">
+      <div class="hb"><b>커스터마이즈</b></div>
+      <div class="rh cus"><span>이름</span><span>효과</span></div>
+      <div class="rows">
+<!--@CUSTOMS-->
+      </div>
+    </div>
+    <div class="box">
+      <div class="hb"><b>좌석 수<input type="number" name="attr_car_seats" title="좌석 수" value="4"></b></div>
+      <div class="rh one"><span>승객</span></div>
+      <div class="rows">
+<!--@SEATS-->
+      </div>
+    </div>
+    <div class="box">
+      <div class="hb"><b>트렁크<input type="number" name="attr_car_trunk" title="트렁크" value="1"></b></div>
+      <div class="rh one"><span>짐</span></div>
+      <div class="rows">
+<!--@LOADS-->
+      </div>
+    </div>
+  </div>
+
+  <!-- 임무: 미션 1~3 · 트러블 -->
+  <div class="mss o-ms">
+<!--@MISSIONS-->
+  </div>
+  <div class="box o-ms">
+    <div class="hb"><b>트러블</b></div>
+    <div class="rh trb"><span>이름</span><span>출현 효과</span><span>예감</span><span>해결</span></div>
+<!--@TROUBLES-->
+  </div>
+
+  <div class="box memo">
+    <div class="hb"><b>메모</b></div>
+    <textarea name="attr_memo" title="메모"></textarea>
+  </div>
+</div>
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->

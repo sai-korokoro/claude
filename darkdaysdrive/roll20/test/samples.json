@@ -1,0 +1,9 @@
+[
+  {"name": "종자 (예시)", "attrs": {"character_name": "예시 종자", "gender": "남성", "age": "24", "rank": "신인", "setting": "시험용 설정", "A3": "1", "B7": "1", "C5": "1", "D4": "1", "E10": "1", "F7": "1", "gap_c": "1",
+    "rel1_name": "예시 이름", "rel1_attr": "흥미", "rel1_depth": "1", "rel2_name": "예시 이름 2", "rel2_attr": "반감", "rel2_depth": "2", "rel2_used": "1", "ab1_name": "예시 어빌리티", "ab1_effect": "시험용 효과 글. 세션에 한 번 쓸 수 있다.",
+    "it1_name": "예시 아이템", "it1_effect": "회복 1", "dmg1_1": "1", "dmg4_1": "1", "dmg4_2": "1", "money": "3", "law": "시험용 법칙 문장", "m_show": "1"}},
+  {"name": "주인 · 차 (예시)", "attrs": {"sheet_type": "mc", "character_name": "예시 주인", "gender": "여성", "age": "세 자릿수", "look": "미녀", "merit": "0", "tone": "정중", "budget": "3", "aes_name": "미식", "aes_trouble": "시험용 트러블", "vice_name": "태만", "vice_trouble": "시험용 트러블", "blood2": "1",
+    "car_name": "예시 차", "car_type": "경자동차", "car_year": "새것에 가까움", "cu1_name": "예시 커스터마이즈", "cu1_effect": "시험용 효과 글", "seat1": "예시 종자", "load1": "관"}},
+  {"name": "임무 (예시)", "attrs": {"sheet_type": "ms", "scenario": "예시 시나리오", "state": "duty", "days": "2", "time": "2", "level": "3", "ms1_name": "예시 미션", "ms1_gist": "시험용 개요 글", "ms1_omen": "어둠", "ms1_reach": "1", "ms2_name": "예시 미션 2", "tr1_name": "예시 트러블", "tr1_effect": "시험용 출현 효과", "tr1_omen": "숙박", "tr1_solved": "1"}},
+  {"name": "새 캐릭터", "attrs": {}}
+]

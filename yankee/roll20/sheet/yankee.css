@@ -1,0 +1,350 @@
+@import url('https://fonts.googleapis.com/css?family=Black+Han+Sans|Noto+Sans+KR:400,500,700,900&display=swap');
+/* Yankee and Yog-Sothoth (Korean) sheet. Portrait 830px: character, bad yankee and scenario sheets in one. Based on killdeath/roll20.
+   Keep this file safe for the Roll20 chat-card pipeline (roll20kit/LESSONS.md): ASCII only (no escaped glyphs either), Google Fonts
+   through the old css address, no data addresses, no at-rules besides the import, chat card rules first.
+   Built by src/build.py from src/yankee.src.css (pip and blessing rules at the end are generated). */
+
+/* Chat card (roll template): black head with a slanted purple stripe, two big dice with a hard purple shadow (6 filled, 1 dashed) = total,
+   slanted stamp (ok 1 special, 2 fumble, 3 success, 4 failure). */
+.sheet-rolltemplate-yankee .sheet-card{--ink:#14141a;--sub:#5e6b7d;--line:#c3c9d6;--bar:#14141a;--accent:#6a1fb0;--steel:#6c7d91;--cell:#eef0f4;
+  position:relative;overflow:hidden;margin-left:-7px;background:#ffffff;color:var(--ink);border:1.5px solid var(--ink);font:12px/1.5 'Noto Sans KR','Malgun Gothic',Arial,sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.sheet-rolltemplate-yankee.sheet-rolltemplate-darkmode .sheet-card{--ink:#e8e8ec;--sub:#a3adbd;--line:#454b56;--bar:#26262c;--cell:#2a2d33;background:#1e1f23;border-color:#6c7d91}
+/* Roll20 paints every inline roll (yellow box, colored borders). Clear them all first, as the Blood Moon card does, then style dice below */
+.sheet-rolltemplate-yankee .inlinerollresult,.sheet-rolltemplate-yankee .inlinerollresult.fullcrit,.sheet-rolltemplate-yankee .inlinerollresult.fullfail,.sheet-rolltemplate-yankee .inlinerollresult.importantroll{background:none;border:0;padding:0;color:inherit;font-weight:inherit}
+.sheet-rolltemplate-yankee .sheet-hd{position:relative;overflow:hidden;background:var(--bar);color:#ffffff;padding:7px 8px 6px 24px;font:400 15px/1.3 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:.03em}
+.sheet-rolltemplate-yankee .sheet-hd::before{content:"";position:absolute;left:-6px;top:0;bottom:0;width:20px;background:linear-gradient(90deg,var(--accent) 0 12px,transparent 12px 15px,var(--accent) 15px);transform:skewX(-14deg)}
+.sheet-rolltemplate-yankee .sheet-bd{padding:7px 8px;display:flex;flex-direction:column;gap:6px}
+.sheet-rolltemplate-yankee .sheet-sub{font-size:11px;color:var(--sub)}
+.sheet-rolltemplate-yankee .sheet-roll{display:flex;align-items:center;gap:5px}
+.sheet-rolltemplate-yankee .sheet-die .inlinerollresult{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0;padding:0;border:1.5px solid var(--ink);border-radius:4px;background:none;color:var(--ink);font:700 14px/1 Arial,Helvetica,sans-serif;cursor:default}
+.sheet-rolltemplate-yankee .sheet-die .inlinerollresult.fullcrit{background:var(--ink);border-color:var(--ink);color:var(--cardbg,#ffffff)}
+.sheet-rolltemplate-yankee.sheet-rolltemplate-darkmode .sheet-die .inlinerollresult.fullcrit{color:#1e1f23}
+.sheet-rolltemplate-yankee .sheet-die .inlinerollresult.fullfail{border-color:var(--accent);color:var(--accent)}
+.sheet-rolltemplate-yankee .sheet-die .inlinerollresult.importantroll{border-color:var(--ink);color:var(--ink)}
+.sheet-rolltemplate-yankee .sheet-die .inlinerollresult.fullcrit.importantroll{border-color:var(--ink)}
+/* check dice: hard slanted shadow, 6 filled, 1 dashed */
+.sheet-rolltemplate-yankee .sheet-roll.sheet-big{padding:1px 0 4px}
+.sheet-rolltemplate-yankee .sheet-big .sheet-die{position:relative;display:inline-block;margin:0 5px 0 1px}
+.sheet-rolltemplate-yankee .sheet-big .sheet-die .inlinerollresult{width:36px;height:36px;border:2px solid var(--ink);border-radius:5px;background:var(--cell);box-shadow:4px 4px 0 var(--accent);font:800 20px/1 Arial,Helvetica,sans-serif}
+.sheet-rolltemplate-yankee .sheet-big .sheet-die .inlinerollresult.fullcrit{background:var(--ink);color:#ffffff}
+.sheet-rolltemplate-yankee.sheet-rolltemplate-darkmode .sheet-big .sheet-die .inlinerollresult.fullcrit{color:#1e1f23}
+.sheet-rolltemplate-yankee .sheet-big .sheet-die .inlinerollresult.fullfail{border-style:dashed;border-color:var(--accent);color:var(--accent);box-shadow:none}
+.sheet-rolltemplate-yankee .sheet-eq{color:var(--sub)}
+.sheet-rolltemplate-yankee .sheet-tot{font:800 20px/1 Arial,Helvetica,sans-serif;color:var(--ink)}
+.sheet-rolltemplate-yankee .sheet-big .sheet-tot{font-size:28px}
+.sheet-rolltemplate-yankee .sheet-tot .inlinerollresult,.sheet-rolltemplate-yankee .sheet-rtx .inlinerollresult,.sheet-rolltemplate-yankee .sheet-add .inlinerollresult{padding:0;margin:0;border:0;background:none;color:inherit;font:inherit}
+.sheet-rolltemplate-yankee .sheet-stp{margin-left:auto;border:1.5px solid var(--ink);background:var(--ink);color:#ffffff;padding:2px 9px;font:400 15px/1.2 'Black Han Sans','Noto Sans KR',sans-serif;transform:skewX(-12deg);white-space:nowrap}
+.sheet-rolltemplate-yankee.sheet-rolltemplate-darkmode .sheet-stp{color:#1e1f23}
+.sheet-rolltemplate-yankee .sheet-spc{border-color:var(--accent);background:var(--accent);color:#ffffff}
+.sheet-rolltemplate-yankee .sheet-fb{border-style:dashed;background:none;border-color:var(--sub);color:var(--sub)}
+/* effect of special / fumble in small type under the stamp */
+.sheet-rolltemplate-yankee .sheet-stw{margin-left:auto;display:inline-flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.sheet-rolltemplate-yankee .sheet-stw .sheet-stp{margin-left:0}
+.sheet-rolltemplate-yankee .sheet-cap{font:700 9.5px/1.15 'Noto Sans KR',sans-serif;letter-spacing:-.02em;white-space:nowrap;color:var(--sub)}
+.sheet-rolltemplate-yankee .sheet-spc ~ .sheet-cap{color:var(--accent)}
+.sheet-rolltemplate-yankee .sheet-cap .inlinerollresult{padding:0;margin:0;border:0;background:none;color:inherit;font:inherit}
+.sheet-rolltemplate-yankee .sheet-ng{background:none;border-color:var(--sub);color:var(--sub)}
+.sheet-rolltemplate-yankee.sheet-rolltemplate-darkmode .sheet-fb,.sheet-rolltemplate-yankee.sheet-rolltemplate-darkmode .sheet-ng{color:var(--sub)}
+.sheet-rolltemplate-yankee .sheet-rt{display:flex;gap:6px;align-items:center;font-size:12px;line-height:1.5}
+.sheet-rolltemplate-yankee .sheet-rt .sheet-die{flex:none}
+.sheet-rolltemplate-yankee .sheet-rtx{flex:1;min-width:0;text-align:left;font:900 15px/1.4 'Noto Sans KR',sans-serif}
+.sheet-rolltemplate-yankee .sheet-note{font:500 11px/1.45 'Noto Sans KR',sans-serif;color:var(--accent)}
+.sheet-rolltemplate-yankee .sheet-note .inlinerollresult,.sheet-rolltemplate-yankee .sheet-sub .inlinerollresult{display:inline;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit}
+.sheet-rolltemplate-yankee .sheet-kv{font-size:11.5px;color:var(--sub)}
+.sheet-rolltemplate-yankee .sheet-kv b{color:var(--ink);font-weight:700;margin-right:4px}
+.sheet-rolltemplate-yankee .sheet-eff{background:var(--cell);padding:6px 7px;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.sheet-rolltemplate-yankee .sheet-plain{white-space:pre-wrap}
+.sheet-rolltemplate-yankee .sheet-dm{display:flex;align-items:baseline;gap:7px;border-top:1.5px solid var(--ink);padding-top:5px}
+.sheet-rolltemplate-yankee .sheet-dm b{background:var(--bar);color:#ffffff;padding:2px 6px;font:700 11px/1.3 'Noto Sans KR',sans-serif;align-self:center}
+.sheet-rolltemplate-yankee .sheet-dm .sheet-tot{font-size:24px;color:var(--accent)}
+.sheet-rolltemplate-yankee .sheet-dms{font-size:11px;color:var(--sub)}
+
+/* Sheet tokens. White paper, heavy black bars, one purple accent (embroidery on a gang coat). Dark mode follows Roll20. */
+.yy{--paper:#ffffff;--ink:#14141a;--sub:#62606e;--line:#c9c6d2;--cell:#f0eff4;--bar:#14141a;--accent:#6a1fb0;--navy:#4a4458;
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--head:'Black Han Sans','Noto Sans KR',sans-serif}
+.sheet-darkmode .yy{--paper:#1b1c20;--ink:#e8e8ec;--sub:#aaa6b8;--line:#474451;--cell:#27262d;--bar:#0e0e11;--accent:#a265e6;--navy:#bdb4cf}
+.yy{position:relative;min-width:680px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
+.yy *{box-sizing:border-box}
+
+/* Roll20 base css resets (bootstrap inputs, buttons, labels) */
+.yy input[type=text],.yy input[type=number],.yy textarea,.yy select{display:block;width:100%;height:auto;min-width:0;margin:0;padding:0 4px;background:transparent;color:var(--ink);border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1.4;outline:0}
+.yy input[type=number]{-moz-appearance:textfield}
+.yy input[type=number]::-webkit-inner-spin-button,.yy input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+body.sheet-darkmode .yy input[type=text],body.sheet-darkmode .yy input[type=number],body.sheet-darkmode .yy textarea,body.sheet-darkmode .yy select{background-color:transparent;color:var(--ink)}
+body.sheet-darkmode .yy .title select{color:#ffffff}
+.yy button[type=roll]::before{content:none;display:none}
+.yy button[type=action],.yy button[type=roll]{min-width:0;height:auto;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;text-shadow:none;color:inherit;font:inherit;line-height:inherit;cursor:pointer}
+.yy input[type=checkbox],.yy input[type=radio]{margin:0;cursor:pointer}
+.yy i{font-style:normal}
+/* sheet type: pc character, by bad yankee, sc scenario. o-pb = pc and by, o-bs = by and sc */
+.t-type:not([value="by"]):not([value="sc"]) ~ .yy .o-by,.t-type:not([value="by"]):not([value="sc"]) ~ .yy .o-sc,.t-type:not([value="by"]):not([value="sc"]) ~ .yy .o-bs,
+.t-type[value="by"] ~ .yy .o-pc,.t-type[value="by"] ~ .yy .o-sc,.t-type[value="sc"] ~ .yy .o-pc,.t-type[value="sc"] ~ .yy .o-by,.t-type[value="sc"] ~ .yy .o-pb{display:none}
+
+/* shared parts */
+.yy .hb{position:relative;overflow:hidden;background:var(--bar);color:#ffffff;font:400 15px/1 var(--head);letter-spacing:.08em;min-height:27px;padding:5px 8px 4px 24px;display:flex;align-items:center;gap:6px}
+.yy .hb::before{content:"";position:absolute;left:-6px;top:0;bottom:0;width:20px;background:linear-gradient(90deg,var(--accent) 0 12px,transparent 12px 15px,var(--accent) 15px);transform:skewX(-14deg)}
+.yy .hb .un{font:500 12px var(--sans);letter-spacing:0}
+.yy .chip{flex:none;background:var(--bar);color:#ffffff;font:700 11px/1 var(--sans);padding:4px 6px;white-space:nowrap}
+.yy .box{border:2px solid var(--ink)}
+.yy .sp{flex:1}
+.yy .un{color:inherit;font-size:12px}
+
+/* row 1: title and sheet type | portrait and profile, or the dreaming NPC */
+.yy .r1{display:grid;grid-template-columns:186px minmax(0,1fr);gap:8px}
+.yy .title{position:relative;overflow:hidden;background:var(--bar);color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:18px 10px;text-align:center}
+.yy .title::before,.yy .title::after{content:"";position:absolute;left:-10%;width:120%;height:14px;background:repeating-linear-gradient(115deg,var(--accent) 0 14px,transparent 14px 22px)}
+.yy .title::before{top:0}
+.yy .title::after{bottom:0}
+.yy .title .t0{font:700 11px var(--sans);letter-spacing:.2em;opacity:.85}
+.yy .title .t1{display:flex;flex-direction:column;align-self:stretch;transform:skewX(-8deg)}
+.yy .title .t1 b{font:400 33px/1.15 var(--head);letter-spacing:.02em;text-shadow:3px 3px 0 var(--accent)}
+.yy .title .t1 i{font:400 25px/1.2 var(--head);letter-spacing:.02em;text-shadow:2px 2px 0 var(--accent)}
+.yy .title select{position:relative;width:auto;max-width:100%;margin:2px auto 0;-webkit-appearance:none;appearance:none;background:transparent;border:0;border-bottom:1px solid #ffffff;color:#ffffff;font:700 13px var(--sans);padding:2px 14px 2px 4px;text-align:center;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,#ffffff 50%),linear-gradient(-45deg,transparent 50%,#ffffff 50%);background-size:4px 4px;background-position:right 4px center,right 0 center;background-repeat:no-repeat}
+.yy select option{color:#14141a;background:#ffffff}
+.yy .prof{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px}
+.yy .portrait{border:2px solid var(--ink);background:repeating-linear-gradient(45deg,var(--cell) 0 8px,var(--paper) 8px 16px);display:flex;align-items:center;justify-content:center;min-height:150px;overflow:hidden}
+.yy .portrait img{max-width:100%;max-height:230px;object-fit:contain}
+.yy img[src=""],.yy img:not([src]){display:none}
+.yy .fields{display:flex;flex-direction:column;gap:5px;min-width:0}
+.yy .fields > *{flex:1 1 auto}
+.yy .fr{display:flex;align-items:stretch;border:2px solid var(--ink);min-height:28px;min-width:0}
+.yy .fr .chip{display:flex;align-items:center}
+.yy .fr input[type=text],.yy .fr input[type=number]{height:24px;align-self:center}
+.yy .fr input.nm{font-weight:900;font-size:15px}
+.yy .fr.num input[type=number]{font-weight:900;font-size:15px;text-align:center}
+.yy .fr textarea{font-size:12px;line-height:1.45;padding:3px 5px;height:38px}
+.yy .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.yy .four{display:flex;gap:5px}
+.yy .four > *{flex:1 1 0}
+.yy .one3{display:grid;grid-template-columns:118px minmax(0,1fr);gap:5px}
+.yy .dream .dr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5px;padding:5px}
+
+/* row 2: skill list. Numbers on the right, a die face next to each field name (1D6 field). Gaps are one checkbox per row of the same attribute */
+.yy .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr) 11px) minmax(0,1fr) 26px;grid-template-rows:30px repeat(11,25px);padding:4px}
+.yy .no{background:var(--bar);color:#ffffff;font:900 13px/1 var(--sans);display:flex;align-items:center;justify-content:center;border-bottom:1px solid #444444}
+.yy .no.corner{border-bottom:0}
+.yy .fh{background:var(--bar);color:#ffffff;display:flex;align-items:center;justify-content:center;gap:6px;font:400 16px/1 var(--head);margin:0 1px;letter-spacing:.06em}
+.yy .pip{position:relative;display:inline-block;width:13px;height:13px;background:#ffffff;border-radius:2px}
+.yy .pip i{position:absolute;width:3px;height:3px;border-radius:50%;background:#14141a}
+.yy label.gap{position:relative;display:block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
+.yy label.gap input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;z-index:1}
+.yy label.gap span{position:absolute;top:0;bottom:0;left:2px;right:2px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.yy label.gap input:checked + span{background:var(--ink);border-color:var(--ink)}
+.yy label.gap b{position:absolute;top:8px;left:0;right:0;text-align:center;font:900 9px/1 var(--sans);color:var(--sub);pointer-events:none}
+.yy label.gap input:checked ~ b{color:var(--paper)}
+.yy label.gap:hover span{background:var(--cell)}
+.yy .c{position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);margin:0 1px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.yy .c input.own{position:absolute;left:2px;top:50%;transform:translateY(-50%);-webkit-appearance:none;appearance:none;width:10px;height:10px;border:1px solid var(--line);border-radius:50%;background:var(--paper)}
+.yy .c input.own:checked{border-color:var(--accent);background:var(--accent)}
+.yy .c button[type=action].n{border:1px solid transparent;padding:0 6px;border-radius:10px;font:500 12.5px/18px var(--sans);letter-spacing:-.02em;white-space:nowrap}
+.yy .c button[type=action].n:hover{text-decoration:underline}
+.yy .c input.own:checked ~ button[type=action].n{border:1.5px solid var(--accent);font-weight:900}
+.yy .c .tn{position:absolute;right:2px;bottom:0;font:700 10px/1 var(--sans);color:var(--navy)}
+/* roll strip: one row */
+.yy .strip{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:30px;padding:3px 2px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-size:11.5px}
+.yy .seg{display:inline-flex;border:1px solid var(--ink)}
+.yy .seg label.sgk{display:block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
+.yy .seg label.sgk input{display:none}
+.yy .seg label.sgk span{display:block;padding:0 6px;font:500 11.5px/18px var(--sans)}
+.yy .seg label.sgk + label.sgk span{border-left:1px solid var(--ink)}
+.yy .seg label.sgk input:checked + span{background:var(--accent);color:#ffffff}
+.yy .fum{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.yy .fum .fv{display:inline-block;min-width:18px;text-align:center;border-bottom:1.5px solid var(--accent);font:900 14px/1.2 var(--sans);color:var(--accent)}
+.yy .fum.spc .fv{border-bottom-color:var(--navy);color:var(--navy)}
+.yy .adj{display:inline-flex;flex-direction:column;gap:1px;margin-left:1px}
+.yy .adj button[type=action]{position:relative;width:12px;height:8px;border:1px solid var(--line);background:var(--paper);color:var(--sub)}
+.yy .adj button[type=action]::after{content:"";position:absolute;left:2px;top:1px;border-left:3px solid transparent;border-right:3px solid transparent}
+.yy .adj .up::after{border-bottom:4px solid currentColor}
+.yy .adj .dn::after{border-top:4px solid currentColor}
+.yy .adj button[type=action]:hover,.yy button[type=action].rs:hover{color:var(--accent)}
+.yy button[type=action].rs{position:relative;width:12px;height:14px;color:#c8c8c8}
+.yy button[type=action].rs::before{content:"";position:absolute;top:2px;left:2px;right:2px;bottom:2px;border:1.5px solid currentColor;border-radius:50%;border-right-color:transparent}
+.yy button[type=action].rs::after{content:"";position:absolute;right:1px;top:0;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;border-right:4px solid currentColor;transform:rotate(-35deg)}
+.yy .adjv:not([value="0"]) ~ button[type=action].rs{color:var(--accent)}
+.yy button[type=action].rt{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--paper);padding:0 6px;font:500 11.5px/18px var(--sans)}
+.yy button[type=action].rt:hover{border-color:var(--accent);color:var(--accent)}
+.yy button[type=action].rt .tdi{display:inline-block;flex:none;width:10px;height:10px;margin-right:3px;border:1px solid currentColor;border-radius:2px;color:#c8c8c8;
+  background-image:radial-gradient(circle at 27% 27%,currentColor .8px,transparent 1.2px),radial-gradient(circle at 50% 50%,currentColor .8px,transparent 1.2px),radial-gradient(circle at 73% 73%,currentColor .8px,transparent 1.2px)}
+.yy button[type=action].rt:hover .tdi{color:inherit}
+.yy .rtg{display:inline-flex}
+.yy .rtg .rt + .rt{border-left:0}
+.yy .ckn{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);padding:0 4px;font:500 11.5px/18px var(--sans);color:var(--sub);background:var(--paper)}
+.yy .ckn input[type=number]{width:24px;height:16px;padding:0;text-align:center;font:700 11px var(--sans);border-bottom:1px solid currentColor}
+.yy button[type=roll].gmb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);background:var(--paper);padding:0 8px 0 6px;font:500 11.5px/18px var(--sans)}
+.yy button[type=roll].gmb:hover{border-color:var(--accent);color:var(--accent)}
+.yy button[type=roll].gmb i{position:relative;display:inline-block;width:13px;height:9px;border:1.3px solid currentColor;border-radius:3px;margin-bottom:2px}
+.yy button[type=roll].gmb i::after{content:"";position:absolute;left:1px;bottom:-4px;border-top:3px solid currentColor;border-right:3px solid transparent}
+.yy button[type=action].rt.hot{background:var(--accent);border-color:var(--accent);color:#ffffff;font-weight:700}
+.yy button[type=action].rt.hot:hover{background:var(--bar);color:#ffffff}
+
+/* tension: seven steps, the picked one lights up. Darker toward the top like the printed gauge */
+.yy .tens{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.yy label.tc{position:relative;display:block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
+.yy label.tc + label.tc{border-left:1px solid var(--line)}
+.yy label.tc input{position:absolute;opacity:0;width:100%;height:100%;top:0;left:0;z-index:1}
+.yy label.tc span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;height:100%;padding:4px 2px 5px;text-align:center}
+.yy label.tc em{font:900 11px/1 var(--sans);font-style:normal;color:var(--sub)}
+.yy label.tc b{font:400 16px/1.2 var(--head);letter-spacing:.02em}
+.yy label.tc i{font:500 11px/1.2 var(--sans);color:var(--sub);white-space:nowrap}
+.yy label.tc:hover span{background:var(--cell)}
+.yy label.tc input:checked + span{background:var(--accent);color:#ffffff}
+.yy label.tc input:checked + span em,.yy label.tc input:checked + span i{color:#ffffff}
+.yy label.tc.t4 input:checked + span{background:var(--bar)}
+.yy label.tc.t1 input:checked + span,.yy label.tc.t2 input:checked + span,.yy label.tc.t3 input:checked + span{background:var(--navy);color:var(--paper)}
+.yy label.tc.t1 input:checked + span em,.yy label.tc.t1 input:checked + span i,.yy label.tc.t2 input:checked + span em,.yy label.tc.t2 input:checked + span i,.yy label.tc.t3 input:checked + span em,.yy label.tc.t3 input:checked + span i{color:inherit}
+
+/* blessing of the evil god (bad yankee): rows light up to the current points */
+.yy .hb input[type=number].gp{width:44px;height:20px;background:#ffffff;color:#14141a;text-align:center;font:900 15px/1 var(--sans)}
+body.sheet-darkmode .yy .hb input[type=number].gp{background-color:#ffffff;color:#14141a}
+.yy .gr{display:flex;align-items:stretch;min-height:28px;border-top:1px solid var(--line)}
+.yy .hv + .gr{border-top:0}
+.yy .gr .chip{display:flex;align-items:center;justify-content:center;width:72px;background:var(--sub)}
+.sheet-darkmode .yy .gr .chip{background:#474451}
+.yy .gr em{font:500 13px var(--sans);font-style:normal;padding:0 6px;align-self:center}
+.yy .gr textarea{font-size:12px;line-height:1.45;height:27px;padding:4px 6px}
+
+/* status line */
+.yy .stat{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;border:2px solid var(--ink);padding:4px 6px}
+.yy .stat input[type=number].hp{width:44px;height:24px;border-bottom:1.5px solid var(--ink);font:900 17px/1 var(--sans);text-align:center;padding:0}
+.yy .stat input[type=number].mx{width:34px;font:500 13px/1 var(--sans);border-bottom-width:1px;color:var(--sub)}
+.yy .stat .cds{display:inline-flex;gap:3px;margin-right:4px}
+.yy label.cnd{display:block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
+.yy label.cnd input{position:absolute;opacity:0;width:0;height:0}
+.yy label.cnd span{display:block;border:1px solid var(--line);border-radius:10px;padding:0 7px;font:500 12px/20px var(--sans);color:var(--sub);white-space:nowrap}
+.yy label.cnd:hover span{border-color:var(--accent)}
+.yy label.cnd input:checked + span{background:var(--accent);border-color:var(--accent);color:#ffffff;font-weight:700}
+.yy .stat .now{margin-left:auto;font:500 12px/24px var(--sans);white-space:nowrap}
+.yy .stat .now em{font-style:normal;color:var(--sub);margin-right:5px}
+.yy .stat .now .nv{font:900 15px/1 var(--sans);color:var(--accent)}
+
+/* yankee skills */
+.yy .ah,.yy .ar{display:grid;grid-template-columns:24px 146px 56px 96px 76px minmax(0,1fr) 26px;align-items:stretch}
+.yy .ah,.yy .rh,.yy .wh{font:700 10.5px/1.5 var(--sans);text-align:center;color:var(--sub);border-bottom:1px solid var(--ink)}
+.yy .ah span,.yy .rh span,.yy .wh span{padding:2px 0}
+.yy .ar{min-height:27px;border-top:1px solid var(--line)}
+.yy .ah + .ar{border-top:0}
+.yy .ar > *,.yy .wr > *,.yy .rr > *{border-left:1px solid var(--line);display:flex;align-items:center;min-width:0}
+.yy .ar > :first-child,.yy .ar > :last-child,.yy .wr > :first-child{justify-content:center}
+.yy .ar > :first-child,.yy .wr > :first-child,.yy .rr > :first-child{border-left:0}
+.yy .ar input[type=text],.yy .wr input[type=text],.yy .rr input[type=text],.yy .rr input[type=number]{height:25px}
+.yy .nm input[type=text]{font-weight:700}
+.yy .ar select{height:25px;padding:0 2px;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;cursor:pointer}
+.yy .ar .ten{justify-content:center}
+.yy .ar .ten em{font:700 11px/1 var(--sans);font-style:normal;background:var(--bar);color:#ffffff;padding:4px 8px}
+.yy .ar .ten input[type=text]{text-align:center;padding:0 2px}
+.yy .ar textarea{font-size:12px;line-height:1.45;height:25px;padding:4px 5px 3px}
+
+/* friends, soldiers */
+.yy .rows .rr{border-top:1px solid var(--line)}
+.yy .rows .rr:first-child{border-top:0}
+.yy .rr{min-height:27px}
+.yy .rh.da,.yy .rows.da .rr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 46px 42px 82px}
+.yy .rh.np,.yy .rows.np .rr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 52px 52px 52px 40px 110px}
+.yy .rr .ctr{justify-content:center;gap:3px}
+.yy .rr .ctr input[type=number]{text-align:center;font-weight:700;padding:0}
+.yy button[type=action].tb{border:1px solid var(--line);padding:0 5px;font:500 11px/18px var(--sans);white-space:nowrap;color:var(--sub)}
+.yy button[type=action].tb:hover{border-color:var(--accent);color:var(--accent)}
+.yy input[type=checkbox].ck{flex:none;-webkit-appearance:none;appearance:none;width:15px;height:15px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper)}
+.yy input[type=checkbox].ck:checked{background:radial-gradient(circle at 50% 50%,var(--accent) 0 4px,transparent 4.6px)}
+
+/* friends | items and weapons. Without friends (bad yankee) items and weapons share the width */
+.yy .r5{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:8px}
+.yy .r5 > .box{display:flex;flex-direction:column}
+.yy .r5 .rows{flex:1;display:grid;grid-auto-rows:minmax(27px,1fr)}
+.yy .iw{display:flex;flex-direction:column;gap:8px;min-width:0}
+.t-type[value="by"] ~ .yy .r5{grid-template-columns:minmax(0,1fr)}
+.t-type[value="by"] ~ .yy .iw{flex-direction:row}
+.t-type[value="by"] ~ .yy .iw > *{flex:1 1 0;min-width:0}
+.yy .items{display:flex;flex-direction:column}
+.yy .its{flex:1;display:grid;grid-auto-rows:1fr;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+.yy .it{display:flex;align-items:center;gap:4px;padding:3px 5px;min-height:30px}
+.yy .it:nth-child(n+3){border-top:1px solid var(--line)}
+.yy .it:nth-child(2n){border-left:1px solid var(--line)}
+.yy .it input[type=number]{width:28px;height:22px;padding:0;text-align:center;font:900 14px/1 var(--sans);border-bottom:1px solid var(--ink)}
+.yy .it i{flex:1;font:500 11px/1.2 var(--sans);color:var(--sub);white-space:nowrap}
+.yy .wps{flex:1 1 auto}
+.yy .wh,.yy .wr{display:grid;grid-template-columns:24px minmax(0,1.2fr) 62px 70px minmax(0,1fr);align-items:stretch}
+.yy .wr{min-height:27px;border-top:1px solid var(--line)}
+.yy .wh + .wr{border-top:0}
+.yy .wr > :nth-child(3) input,.yy .wr > :nth-child(4) input{text-align:center;padding:0 2px}
+
+/* town map (scenario): six facilities two by three, arrows between neighbours */
+.yy .town{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:6px 6px 0}
+.yy .team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px;gap:5px;padding:6px}
+.yy .map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 22px;padding:8px 6px 6px}
+.yy .fc{position:relative;border:2px solid var(--ink);min-width:0}
+.yy .fk{display:flex;align-items:center;gap:6px;background:var(--bar);padding:3px 6px}
+.yy .fk .pip{flex:none;width:16px;height:16px}
+.yy .fk .chip{padding:0;font-size:12px}
+.yy .fk input[type=text]{height:22px;background:var(--paper);font-weight:900}
+body.sheet-darkmode .yy .fk input[type=text]{background-color:var(--paper)}
+.yy .fws{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.yy .fw{display:flex;align-items:center;gap:4px;padding-left:5px;border-bottom:1px solid var(--line);min-width:0}
+.yy .fw:nth-child(2n){border-left:1px solid var(--line)}
+.yy .fw input[type=text]{height:24px;font-size:12px;padding:0 2px}
+.yy .fw input[type=checkbox].ck{width:12px;height:12px;border-width:1px}
+.yy .fw input[type=checkbox].ck:checked ~ input[type=text]{text-decoration:line-through;color:var(--sub)}
+.yy .fe{display:flex;align-items:stretch}
+.yy .fe textarea{font-size:12px;line-height:1.45;height:26px;padding:4px 5px}
+.yy .fe .chip{display:flex;align-items:center}
+.yy .fe select{flex:none;width:40px;height:auto;min-height:26px;text-align:center;text-align-last:center;font:900 16px/1 var(--sans);padding:0;-webkit-appearance:none;appearance:none;cursor:pointer}
+.yy .fc::before,.yy .fc::after{content:"";position:absolute;background-repeat:no-repeat;background-color:transparent}
+.yy .f1::after,.yy .f2::after,.yy .f3::after{right:-20px;top:50%;width:16px;height:11px;margin-top:-6px;background-image:linear-gradient(var(--ink),var(--ink)),linear-gradient(45deg,var(--ink) 50%,transparent 50.5%),linear-gradient(225deg,var(--ink) 50%,transparent 50.5%);background-size:12px 2px,0 0,0 0;background-position:center,0 0,0 0}
+.yy .f1::before,.yy .f2::before,.yy .f4::before,.yy .f5::before{left:50%;bottom:-17px;width:2px;height:12px;margin-left:-1px;background-color:var(--ink)}
+.yy .hosp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+.yy .memo textarea{min-height:70px;font-size:12px;line-height:1.5;padding:6px}
+
+/* icon buttons drawn with CSS (no emoji, no image). Color follows the button text color */
+.yy button[type=action].dic{display:inline-block;flex:none;width:16px;height:16px;border:1.5px solid currentColor;border-radius:3px;background-color:transparent;color:var(--sub);
+  background-image:radial-gradient(circle at 28% 28%,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 72% 28%,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 50% 50%,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 28% 72%,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 72% 72%,currentColor 1.2px,transparent 1.7px)}
+.yy button[type=action].bub{position:relative;display:inline-block;flex:none;width:17px;height:13px;margin:0 0 5px;border:1.5px solid currentColor;border-radius:5px;background-color:transparent;color:var(--sub);
+  background-image:radial-gradient(circle at 28% 50%,currentColor 1px,transparent 1.5px),radial-gradient(circle at 50% 50%,currentColor 1px,transparent 1.5px),radial-gradient(circle at 72% 50%,currentColor 1px,transparent 1.5px)}
+.yy button[type=action].bub::after{content:"";position:absolute;left:2px;bottom:-6px;width:0;height:0;border-top:5px solid currentColor;border-right:5px solid transparent}
+.yy .hb button[type=action].bub{color:#9a9a9a;margin-bottom:3px}
+.yy .hb button[type=action].hbt{border:1px solid #777777;color:#dddddd;padding:0 6px;font:500 11px/18px var(--sans);letter-spacing:0;white-space:nowrap}
+.yy .hb button[type=action].hbt + button[type=action].hbt{border-left:0}
+.yy .hb button[type=action].hbt:hover{border-color:var(--accent);color:#ffffff}
+.yy button[type=action].dic:hover,.yy button[type=action].bub:hover{color:var(--accent)}
+/* generated: die pips, blessing rows */
+.yy .pip.p1 i:nth-child(1){left:calc(50% - 1.5px);top:calc(50% - 1.5px)}
+.yy .pip.p2 i:nth-child(1){left:calc(28% - 1.5px);top:calc(28% - 1.5px)}
+.yy .pip.p2 i:nth-child(2){left:calc(72% - 1.5px);top:calc(72% - 1.5px)}
+.yy .pip.p3 i:nth-child(1){left:calc(25% - 1.5px);top:calc(25% - 1.5px)}
+.yy .pip.p3 i:nth-child(2){left:calc(50% - 1.5px);top:calc(50% - 1.5px)}
+.yy .pip.p3 i:nth-child(3){left:calc(75% - 1.5px);top:calc(75% - 1.5px)}
+.yy .pip.p4 i:nth-child(1){left:calc(28% - 1.5px);top:calc(28% - 1.5px)}
+.yy .pip.p4 i:nth-child(2){left:calc(72% - 1.5px);top:calc(28% - 1.5px)}
+.yy .pip.p4 i:nth-child(3){left:calc(28% - 1.5px);top:calc(72% - 1.5px)}
+.yy .pip.p4 i:nth-child(4){left:calc(72% - 1.5px);top:calc(72% - 1.5px)}
+.yy .pip.p5 i:nth-child(1){left:calc(25% - 1.5px);top:calc(25% - 1.5px)}
+.yy .pip.p5 i:nth-child(2){left:calc(75% - 1.5px);top:calc(25% - 1.5px)}
+.yy .pip.p5 i:nth-child(3){left:calc(50% - 1.5px);top:calc(50% - 1.5px)}
+.yy .pip.p5 i:nth-child(4){left:calc(25% - 1.5px);top:calc(75% - 1.5px)}
+.yy .pip.p5 i:nth-child(5){left:calc(75% - 1.5px);top:calc(75% - 1.5px)}
+.yy .pip.p6 i:nth-child(1){left:calc(28% - 1.5px);top:calc(22% - 1.5px)}
+.yy .pip.p6 i:nth-child(2){left:calc(72% - 1.5px);top:calc(22% - 1.5px)}
+.yy .pip.p6 i:nth-child(3){left:calc(28% - 1.5px);top:calc(50% - 1.5px)}
+.yy .pip.p6 i:nth-child(4){left:calc(72% - 1.5px);top:calc(50% - 1.5px)}
+.yy .pip.p6 i:nth-child(5){left:calc(28% - 1.5px);top:calc(78% - 1.5px)}
+.yy .pip.p6 i:nth-child(6){left:calc(72% - 1.5px);top:calc(78% - 1.5px)}
+.yy .gaho .hv[value="1"] ~ .gr.g1 .chip{background:var(--accent)}
+.yy .gaho .hv[value="2"] ~ .gr.g1 .chip,.yy .gaho .hv[value="2"] ~ .gr.g2 .chip{background:var(--accent)}
+.yy .gaho .hv[value="3"] ~ .gr.g1 .chip,.yy .gaho .hv[value="3"] ~ .gr.g2 .chip,.yy .gaho .hv[value="3"] ~ .gr.g3 .chip{background:var(--accent)}
+.yy .gaho .hv[value="4"] ~ .gr.g1 .chip,.yy .gaho .hv[value="4"] ~ .gr.g2 .chip,.yy .gaho .hv[value="4"] ~ .gr.g3 .chip,.yy .gaho .hv[value="4"] ~ .gr.g4 .chip{background:var(--accent)}
+.yy .gaho .hv[value="5"] ~ .gr.g1 .chip,.yy .gaho .hv[value="5"] ~ .gr.g2 .chip,.yy .gaho .hv[value="5"] ~ .gr.g3 .chip,.yy .gaho .hv[value="5"] ~ .gr.g4 .chip,.yy .gaho .hv[value="5"] ~ .gr.g5 .chip{background:var(--accent)}
+
+/* auto height text fields (roll20kit/autogrow.py): the hidden mirror span and the textarea share one grid cell, field-sizing grows it while typing */
+.yy div.auto{position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:1 1 auto;align-self:stretch}
+.yy span.mir{display:block;width:100%;min-width:0;margin:0;padding:0 4px;background:transparent;color:var(--ink);border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1.4;outline:0}
+body.sheet-darkmode .yy span.mir{background-color:transparent;color:var(--ink)}
+.yy .fr span.mir{font-size:12px;line-height:1.45;padding:3px 5px;min-height:38px}
+.yy .gr span.mir{font-size:12px;line-height:1.45;min-height:27px;padding:4px 6px}
+.yy .ar span.mir{font-size:12px;line-height:1.45;min-height:25px;padding:4px 5px 3px}
+.yy .fe span.mir{font-size:12px;line-height:1.45;min-height:26px;padding:4px 5px}
+.yy .memo span.mir{min-height:70px;font-size:12px;line-height:1.5;padding:6px}
+.yy div.auto > span.mir{grid-area:1/1;display:block;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:none}
+.yy div.auto > span.mir::after{content:"."}
+.yy div.auto > textarea.at{grid-area:1/1;align-self:stretch;position:static;width:100%;height:auto;min-height:0;margin:0;overflow:hidden;resize:none;field-sizing:content}
+.yy div.auto > textarea.at:focus{overflow-y:auto}
+/* end auto height text fields */

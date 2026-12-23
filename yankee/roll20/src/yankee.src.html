@@ -1,0 +1,171 @@
+<!-- 양키&요그=소토스 (한국어) — 세로 830px. 공식 캐릭터 시트 · 배드 양키 시트 · 시나리오 시트를 한 시트에. 바탕: killdeath/roll20
+     @ 표시 자리는 build.py 가 채운다. .yy 앞의 숨은 칸은 시트 종류를 가르는 거울(형제 선택자용).
+     o-pc · o-by · o-sc = 그 종류에만, o-pb = 캐릭터 · 배드 양키, o-bs = 배드 양키 · 시나리오 -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="yy">
+
+  <!-- 1단: 제목 · 시트 종류 | 그림 · 인물 (캐릭터 · 배드 양키) / 꿈꾸는 NPC (시나리오) -->
+  <div class="r1">
+    <div class="title">
+      <span class="t0">이세계 TRPG 전설</span>
+      <span class="t1"><b>양키&amp;요그</b><i>=소토스</i></span>
+      <select name="attr_sheet_type" title="시트 종류"><option value="pc" selected>캐릭터 시트</option><option value="by">배드 양키 시트</option><option value="sc">시나리오 시트</option></select>
+    </div>
+    <div class="prof o-pb">
+      <div class="portrait"><img name="attr_character_avatar" alt=""></div>
+      <div class="fields">
+        <div class="fr"><span class="chip">이름</span><input type="text" class="nm" name="attr_character_name" title="이름"></div>
+        <div class="two">
+          <div class="fr o-pc"><span class="chip">양키 클래스</span><input type="text" name="attr_yankee_class" title="양키 클래스"></div>
+          <div class="fr o-by"><span class="chip">케츠모치 사신</span><input type="text" name="attr_evil_god" title="케츠모치 사신"></div>
+          <div class="fr"><span class="chip">전투 스타일</span><input type="text" name="attr_battle_style" title="전투 스타일"></div>
+        </div>
+        <div class="four">
+          <div class="fr num"><span class="chip">공격력</span><input type="number" name="attr_attack" title="공격력"></div>
+          <div class="fr num"><span class="chip">맷집</span><input type="number" name="attr_grit" title="맷집"></div>
+          <div class="fr num o-pc"><span class="chip">양키 레벨</span><input type="number" name="attr_yankee_level" title="양키 레벨"></div>
+          <div class="fr num o-pc"><span class="chip">경험치</span><input type="number" name="attr_exp" title="경험치"></div>
+          <div class="fr num o-by"><span class="chip">배드 레벨</span><input type="number" name="attr_bad_level" title="배드 레벨"></div>
+        </div>
+        <div class="one3">
+          <div class="fr num"><span class="chip">유급 횟수</span><input type="number" name="attr_repeat" title="유급 횟수"></div>
+          <div class="fr"><span class="chip">패션 특징</span><input type="text" name="attr_fashion" title="패션 특징"></div>
+        </div>
+        <div class="fr o-pc"><span class="chip">싸우는 이유</span><input type="text" name="attr_reason" title="싸우는 이유"></div>
+        <div class="two">
+          <div class="fr"><span class="chip">이명</span><input type="text" name="attr_alias" title="이명"></div>
+          <div class="fr"><span class="chip">이명 수정</span><input type="text" name="attr_alias_mod" title="이명 수정"></div>
+        </div>
+      </div>
+    </div>
+    <div class="box dream o-sc">
+      <div class="hb">꿈꾸는 NPC</div>
+      <div class="dr">
+        <div class="fr"><span class="chip">이름</span><input type="text" class="nm" name="attr_dream_name" title="꿈꾸는 NPC 이름"></div>
+        <div class="fr"><span class="chip">소중한 꿈</span><textarea name="attr_dream_wish" title="소중한 꿈"></textarea></div>
+      </div>
+      <div class="rh da"><span>PC</span><span>관계</span><span>리스펙트</span><span>우정도</span><span></span></div>
+      <div class="rows da">
+<!--@DREAMERS-->
+      </div>
+    </div>
+  </div>
+
+  <!-- 2단: 특기 리스트 -->
+  <div class="box o-pb">
+    <div class="hb">특기 리스트</div>
+    <div class="grid">
+<!--@SKILLS-->
+    </div>
+  </div>
+
+  <!-- 판정 띠 -->
+  <div class="strip">
+    <button type="action" class="rt" name="act_rsk" title="1D6 분야 · 2D6 특기"><i class="tdi"></i>랜덤 특기</button>
+    <button type="action" class="rt" name="act_rcd" title="변조 1D6"><i class="tdi"></i>변조</button>
+    <button type="action" class="rt hot o-pc" name="act_hot" title="랜덤 특기 · 텐션 수정">열혈 판정</button>
+    <button type="action" class="rt o-pb" name="act_dmg" title="대미지 + 공격력">대미지</button>
+    <span class="rtg"><button type="action" class="rt" name="act_nd1">1D6</button><button type="action" class="rt" name="act_nd2">2D6</button><button type="action" class="rt" name="act_nd66">D66</button></span>
+    <span class="ckn o-pb">수정치<input type="number" name="attr_mod" title="다음 판정 수정치"></span>
+    <span class="sp"></span>
+    <span class="fum o-pb">펌블치 <span class="fv" name="attr_fumble">2</span><span class="adj"><button type="action" class="up" name="act_fup" title="펌블치 +1"></button><button type="action" class="dn" name="act_fdn" title="펌블치 -1"></button></span><input type="hidden" class="adjv" name="attr_fumble_adj" value="0"><button type="action" class="rs" name="act_frs" title="2 로 되돌림"></button></span>
+    <span class="fum spc o-pb">스페셜치 <span class="fv" name="attr_special">12</span><span class="adj"><button type="action" class="up" name="act_sup" title="스페셜치 +1"></button><button type="action" class="dn" name="act_sdn" title="스페셜치 -1"></button></span><input type="hidden" class="adjv" name="attr_special_adj" value="0"><button type="action" class="rs" name="act_srs" title="12 로 되돌림"></button></span>
+    <span class="seg" title="공개 범위"><label class="sgk"><input type="radio" name="attr_roll_display_to" value=" " checked><span>모두에게</span></label><label class="sgk"><input type="radio" name="attr_roll_display_to" value="/w gm "><span>GM에게</span></label></span>
+    <button type="roll" class="gmb" name="roll_gmw" title="GM 에게 귓속말" value="/w gm &{template:yankee} {{plain=?{GM 에게 귓속말}}}"><i></i>귓속말</button>
+  </div>
+
+  <!-- 3단: 텐션 (캐릭터) · 사신의 가호 (배드 양키) -->
+  <div class="box o-pc">
+    <div class="hb">텐션<span class="sp"></span><button type="action" class="hbt" name="act_tdn" title="텐션 1단계 감소">−1</button><button type="action" class="hbt" name="act_tup" title="텐션 1단계 상승">+1</button></div>
+    <div class="tens">
+<!--@TENSION-->
+    </div>
+  </div>
+  <div class="box o-by">
+    <div class="hb">사신의 가호<span class="sp"></span><input type="number" class="gp" name="attr_gaho" title="사신의 가호"><span class="un">점</span></div>
+    <div class="gaho"><input type="hidden" class="hv" name="attr_gaho_on" value="0">
+<!--@GAHO-->
+    </div>
+  </div>
+
+  <!-- 상태 -->
+  <div class="stat o-pb">
+    <span class="chip">HP</span><input type="number" class="hp" name="attr_HP" title="HP"><span class="un">/</span><input type="number" class="hp mx" name="attr_HP_max" title="HP 최대" value="50">
+    <span class="chip">변조</span><span class="cds"><!--@CONDS--></span>
+    <span class="chip">적의</span><input type="number" class="hp" name="attr_hostility" title="적의">
+    <span class="now"><em>지금</em>공격력 <span class="nv" name="attr_attack_now"></span> · 맷집 <span class="nv" name="attr_grit_now"></span></span>
+  </div>
+
+  <!-- 4단: 양키 스킬 -->
+  <div class="box o-pb">
+    <div class="hb">양키 스킬</div>
+    <div class="ah"><span></span><span>이름</span><span>타입</span><span>지정 특기</span><span>텐션</span><span>효과</span><span></span></div>
+<!--@YSKILLS-->
+  </div>
+
+  <!-- 타운 맵 (시나리오) -->
+  <div class="box o-sc">
+    <div class="hb">타운 맵</div>
+    <div class="town">
+      <div class="fr"><span class="chip">마을 이름</span><input type="text" name="attr_town_name" title="마을 이름"></div>
+      <div class="fr"><span class="chip">마을의 유행</span><input type="text" name="attr_town_trend" title="마을의 유행"></div>
+      <div class="fr"><span class="chip">인구</span><input type="text" name="attr_town_people" title="인구"></div>
+      <div class="fr"><span class="chip">주요 산업</span><input type="text" name="attr_town_industry" title="주요 산업"></div>
+    </div>
+    <div class="map">
+<!--@FACILITIES-->
+    </div>
+  </div>
+
+  <!-- 배드 양키 팀 (시나리오) · 병대 NPC (배드 양키 · 시나리오) -->
+  <div class="box o-bs">
+    <div class="hb"><span class="o-sc">배드 양키 팀</span><span class="o-by">병대 NPC</span></div>
+    <div class="team o-sc">
+      <div class="fr"><span class="chip">팀 이름</span><input type="text" name="attr_team_name" title="팀 이름"></div>
+      <div class="fr"><span class="chip">배드 양키</span><input type="text" name="attr_team_boss" title="배드 양키"></div>
+      <div class="fr num"><span class="chip">사신의 가호</span><input type="number" name="attr_team_gaho" title="사신의 가호"></div>
+    </div>
+    <div class="rh np"><span>이름</span><span>종별</span><span>공격력</span><span>맷집</span><span>HP</span><span>격파</span><span></span></div>
+    <div class="rows np">
+<!--@NPCS-->
+    </div>
+  </div>
+
+  <!-- 5단: 친구 (캐릭터) | 아이템 · 무기 (캐릭터 · 배드 양키) -->
+  <div class="r5 o-pb">
+    <div class="box o-pc">
+      <div class="hb">친구</div>
+      <div class="rh da"><span>이름</span><span>관계</span><span>리스펙트</span><span>우정도</span><span></span></div>
+      <div class="rows da">
+<!--@FRIENDS-->
+      </div>
+    </div>
+    <div class="iw">
+      <div class="box items">
+        <div class="hb">아이템</div>
+        <div class="its">
+<!--@ITEMS-->
+        </div>
+      </div>
+      <div class="box wps">
+        <div class="hb">무기</div>
+        <div class="wh"><span></span><span>이름</span><span>다루기 힘듦</span><span>위력</span><span>효과</span></div>
+<!--@WEAPONS-->
+      </div>
+    </div>
+  </div>
+
+  <!-- 병원 (시나리오) -->
+  <div class="box o-sc">
+    <div class="hb">병원</div>
+    <div class="hosp"><!--@HOSPITAL--></div>
+  </div>
+
+  <div class="box memo">
+    <div class="hb">메모</div>
+    <textarea name="attr_memo" title="메모"></textarea>
+  </div>
+</div>
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->
