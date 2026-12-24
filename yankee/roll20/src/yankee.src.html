@@ -40,7 +40,7 @@
       </div>
     </div>
     <div class="box dream o-sc">
-      <div class="hb">꿈꾸는 NPC</div>
+      <div class="hb"><b>꿈꾸는 NPC</b></div>
       <div class="dr">
         <div class="fr"><span class="chip">이름</span><input type="text" class="nm" name="attr_dream_name" title="꿈꾸는 NPC 이름"></div>
         <div class="fr"><span class="chip">소중한 꿈</span><textarea name="attr_dream_wish" title="소중한 꿈"></textarea></div>
@@ -54,7 +54,7 @@
 
   <!-- 2단: 특기 리스트 -->
   <div class="box o-pb">
-    <div class="hb">특기 리스트</div>
+    <div class="hb"><b>특기 리스트</b></div>
     <div class="grid">
 <!--@SKILLS-->
     </div>
@@ -77,13 +77,13 @@
 
   <!-- 3단: 텐션 (캐릭터) · 사신의 가호 (배드 양키) -->
   <div class="box o-pc">
-    <div class="hb">텐션<span class="sp"></span><button type="action" class="hbt" name="act_tdn" title="텐션 1단계 감소">−1</button><button type="action" class="hbt" name="act_tup" title="텐션 1단계 상승">+1</button></div>
+    <div class="hb"><b>텐션</b><span class="sp"></span><span class="rtg"><button type="action" class="hbt" name="act_tdn" title="텐션 1단계 감소">−1</button><button type="action" class="hbt" name="act_tup" title="텐션 1단계 상승">+1</button></span></div>
     <div class="tens">
 <!--@TENSION-->
     </div>
   </div>
   <div class="box o-by">
-    <div class="hb">사신의 가호<span class="sp"></span><input type="number" class="gp" name="attr_gaho" title="사신의 가호"><span class="un">점</span></div>
+    <div class="hb"><b>사신의 가호</b><span class="sp"></span><input type="number" class="gp" name="attr_gaho" title="사신의 가호"><span class="un">점</span></div>
     <div class="gaho"><input type="hidden" class="hv" name="attr_gaho_on" value="0">
 <!--@GAHO-->
     </div>
@@ -99,14 +99,14 @@
 
   <!-- 4단: 양키 스킬 -->
   <div class="box o-pb">
-    <div class="hb">양키 스킬</div>
+    <div class="hb"><b>양키 스킬</b></div>
     <div class="ah"><span></span><span>이름</span><span>타입</span><span>지정 특기</span><span>텐션</span><span>효과</span><span></span></div>
 <!--@YSKILLS-->
   </div>
 
   <!-- 타운 맵 (시나리오) -->
   <div class="box o-sc">
-    <div class="hb">타운 맵</div>
+    <div class="hb"><b>타운 맵</b></div>
     <div class="town">
       <div class="fr"><span class="chip">마을 이름</span><input type="text" name="attr_town_name" title="마을 이름"></div>
       <div class="fr"><span class="chip">마을의 유행</span><input type="text" name="attr_town_trend" title="마을의 유행"></div>
@@ -120,7 +120,7 @@
 
   <!-- 배드 양키 팀 (시나리오) · 병대 NPC (배드 양키 · 시나리오) -->
   <div class="box o-bs">
-    <div class="hb"><span class="o-sc">배드 양키 팀</span><span class="o-by">병대 NPC</span></div>
+    <div class="hb"><b class="o-sc">배드 양키 팀</b><b class="o-by">병대 NPC</b></div>
     <div class="team o-sc">
       <div class="fr"><span class="chip">팀 이름</span><input type="text" name="attr_team_name" title="팀 이름"></div>
       <div class="fr"><span class="chip">배드 양키</span><input type="text" name="attr_team_boss" title="배드 양키"></div>
@@ -135,7 +135,7 @@
   <!-- 5단: 친구 (캐릭터) | 아이템 · 무기 (캐릭터 · 배드 양키) -->
   <div class="r5 o-pb">
     <div class="box o-pc">
-      <div class="hb">친구</div>
+      <div class="hb"><b>친구</b></div>
       <div class="rh da"><span>이름</span><span>관계</span><span>리스펙트</span><span>우정도</span><span></span></div>
       <div class="rows da">
 <!--@FRIENDS-->
@@ -143,13 +143,13 @@
     </div>
     <div class="iw">
       <div class="box items">
-        <div class="hb">아이템</div>
+        <div class="hb"><b>아이템</b></div>
         <div class="its">
 <!--@ITEMS-->
         </div>
       </div>
       <div class="box wps">
-        <div class="hb">무기</div>
+        <div class="hb"><b>무기</b></div>
         <div class="wh"><span></span><span>이름</span><span>다루기 힘듦</span><span>위력</span><span>효과</span></div>
 <!--@WEAPONS-->
       </div>
@@ -158,12 +158,12 @@
 
   <!-- 병원 (시나리오) -->
   <div class="box o-sc">
-    <div class="hb">병원</div>
+    <div class="hb"><b>병원</b></div>
     <div class="hosp"><!--@HOSPITAL--></div>
   </div>
 
   <div class="box memo">
-    <div class="hb">메모</div>
+    <div class="hb"><b>메모</b></div>
     <textarea name="attr_memo" title="메모"></textarea>
   </div>
 </div>

@@ -43,7 +43,7 @@ def pip(n):
 
 def gap(g, head=False):
     ck = ' checked' if g == 'e' else ''
-    return (f'<label class="gap"><input type="checkbox" name="attr_gap_{g}" value="1"{ck} title="공백 {g.upper()} 칠하기">'
+    return (f'<label class="gap{" gh" if head else ""}"><input type="checkbox" name="attr_gap_{g}" value="1"{ck} title="공백 {g.upper()} 칠하기">'
             f'<span></span>{f"<b>{g.upper()}</b>" if head else ""}</label>')
 
 
@@ -145,9 +145,13 @@ def hospital():
 
 def gen_css():
     out = []
-    for face, pts in PIPS.items():
-        for j, (x, y) in enumerate(pts, 1):
-            out.append(f'.yy .pip.p{face} i:nth-child({j}){{left:calc({x}% - 1.5px);top:calc({y}% - 1.5px)}}')
+    for root, size in (('.yy .pip', 13), ('.yy .fk .pip', 15)):   # 눈(3px)은 온 픽셀에 — 양쪽 여백이 같게
+        for face, pts in PIPS.items():
+            for j, (x, y) in enumerate(pts, 1):
+                a, b = (n if n <= 50 else 100 - n for n in (x, y))
+                a, b = (round(size * n / 100 - 1.5) for n in (a, b))
+                a, b = (v if n <= 50 else size - 3 - v for v, n in ((a, x), (b, y)))
+                out.append(f'{root}.p{face} i:nth-child({j}){{left:{a}px;top:{b}px}}')
     # 사신의 가호: 점수 이하의 줄을 켠다 (숨은 칸 value 를 Roll20 이 고쳐 줌. 5점보다 크면 워커가 5 로 넣는다)
     for v in range(1, 6):
         sel = ','.join(f'.yy .gaho .hv[value="{v}"] ~ .gr.g{k} .chip' for k in range(1, v + 1))

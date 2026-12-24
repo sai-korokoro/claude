@@ -128,7 +128,12 @@ def picks(name, opts, first):
 
 
 def gen_css():
-    return '\n'.join(f'.dd .pip.p{face} i:nth-child({j}){{left:calc({x}% - 1.5px);top:calc({y}% - 1.5px)}}' for face, pts in PIPS.items() for j, (x, y) in enumerate(pts, 1))
+    out = []
+    for face, pts in PIPS.items():   # 눈(3px)은 온 픽셀에 — 양쪽 여백이 같게 (주사위 15px)
+        for j, pt in enumerate(pts, 1):
+            a, b = (round(15 * n / 100 - 1.5) if n <= 50 else 12 - round(15 * (100 - n) / 100 - 1.5) for n in pt)
+            out.append(f'.dd .pip.p{face} i:nth-child({j}){{left:{a}px;top:{b}px}}')
+    return '\n'.join(out)
 
 
 def optional(name):
