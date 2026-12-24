@@ -62,6 +62,7 @@ on('clicked:srs', () => setAttrs({ special_adj: 0 }));
 //   캐릭터: 1 전의 상실 · 2 공포(공격력 · 맷집 0) · 3 텐션 다운(공격력 0) · 4 보통 · 5 텐션 업(+1) · 6 진짜 빡침(+2) · 7 분노 MAX(+2D6). 화상이면 오르지 않는다
 //   배드 양키: 격파되지 않은 병대 NPC 의 공격력 · 맷집을 더하고, 사신의 가호 1점 이상이면 둘 다 +2. 화상이면 공격력 −2 (최저 0)
 const TENS = ['', '전의 상실', '공포', '텐션 다운', '보통', '텐션 업', '진짜 빡침', '분노 MAX'];
+const tensTag = s => s.replace(/^(?!.*텐션)/, '텐션 ');   // 「텐션 업」처럼 이름에 이미 들어 있으면 덧붙이지 않는다
 const tenOf = v => { const t = num(v.tension); return t === null ? 4 : Math.max(1, Math.min(7, t)); };
 const typeOf = v => v.sheet_type || 'pc';
 const NPCK = seq(NPC_ROWS).flatMap(i => [`npc${i}_atk`, `npc${i}_grit`, `npc${i}_out`]);
@@ -153,7 +154,7 @@ on(SKILL_IDS.map(id => `clicked:r${id.toLowerCase()}`).join(' '), e => {
   const id = m[1].toUpperCase() + m[2];
   withCtx([], (v, T) => check(v, { title: `${skTag(pos(id))} 판정`, target: T[id] }));
 });
-on('clicked:hot', () => withCtx([], (v, T) => check(v, { title: '열혈 판정', sub: TENS[tenOf(v)].replace(/^(?!.*텐션)/, '텐션 '), hot: true, T, asu: '【HP】 1 · 텐션 +1', afa: ['텐션 −1'] })));
+on('clicked:hot', () => withCtx([], (v, T) => check(v, { title: '열혈 판정', sub: tensTag(TENS[tenOf(v)]), hot: true, T, asu: '【HP】 1 · 텐션 +1', afa: ['텐션 −1'] })));
 
 // 대미지 = 기본 대미지 + 지금 공격력. 효과 글의 "(2D6+4)점 대미지 / 대미지 5점" 에서 기본 대미지를 찾는다
 const DICE = /(\d+\s*[dD]\s*6(?:\s*[+\-−]\s*\d+)?|\d+)/.source;
@@ -166,7 +167,7 @@ const NEED = { 전의상실: 1, 공포: 2, 텐션다운: 3, 보통: 4, 텐션업
 const row = k => ['name', 'type', 'skill', 'tension', 'effect'].map(x => `sk${k}_${x}`);
 const read = (v, k) => { const [name, type, skill, tension, effect] = row(k).map(x => String(v[x] || '').trim()); return { name: name || '양키 스킬', type, skill: skill.replace(/[《》]/g, '').trim(), tension, effect }; };
 const tooLow = (v, need) => { const n = NEED[String(need || '').replace(/\s/g, '').replace(/max/i, 'MAX')]; return typeOf(v) === 'pc' && n && tenOf(v) < n ? `텐션 부족 — ${need} 이상 (지금 ${TENS[tenOf(v)]})` : ''; };
-const show = (v, k) => { const s = read(v, k); info(v, { title: `【${s.name}】`, sub: [s.type, s.skill && s.skill !== '없음' && skTag(findSkill(s.skill), s.skill), typeOf(v) === 'pc' && s.tension && `텐션 ${s.tension}`].filter(Boolean).join(' · '), warn: tooLow(v, s.tension), eff: s.effect }); };
+const show = (v, k) => { const s = read(v, k); info(v, { title: `【${s.name}】`, sub: [s.type, s.skill && s.skill !== '없음' && skTag(findSkill(s.skill), s.skill), typeOf(v) === 'pc' && s.tension && tensTag(s.tension)].filter(Boolean).join(' · '), warn: tooLow(v, s.tension), eff: s.effect }); };
 const isWeapon = s => norm(s.name) === '무기공격';
 seq(SKILL_ROWS).forEach(k => {
   on(`clicked:so${k}`, () => withCtx(row(k), v => show(v, k)));

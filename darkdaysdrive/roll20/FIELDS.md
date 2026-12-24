@@ -24,6 +24,7 @@
 | `aes_name` · `aes_trouble` | 미학 · 일으키는 트러블 | 글 | mc |
 | `vice_name` · `vice_trouble` | 악벽 · 일으키는 트러블 | 글 | mc |
 | `blood1`~`blood3` | 혈계 사용함 (매료 · 괴력 · 변신) | `1` / 빈칸 | mc |
+| `blood1`~`blood3` `_effect` · `_force` · `_cost` | 혈계의 효과 · 강제 사용 · 대가 | 글 | mc |
 | `car_name` · `car_type` · `car_year` | 차 이름 · 차종 · 연식 | 글 | mc |
 | `car_power` · `car_handle` · `car_comfort` | 출력 · 조작성 · 거주성 (처음 1 · 2 · −1) | 숫자 | mc |
 | `car_seats` · `car_trunk` | 좌석 수 · 트렁크 (처음 4 · 1) | 숫자 | mc |

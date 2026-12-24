@@ -23,12 +23,12 @@
 | `hostility` | 적의 | 숫자 | pc · by |
 | `cond1` … `cond6` | 변조 (독 · 저주 · 화상 · 골절 · 출혈 · 눈 가리기) | `1` / 빈칸 | pc · by |
 | `attack_now` · `grit_now` | 지금 공격력 · 맷집 (워커가 계산) | 글 | pc · by |
-| `sk1`~`sk8` `_name` · `_type` · `_skill` · `_tension` · `_effect` | 양키 스킬 (1 때리기 · 2 무기 공격 고정) | `_type` 은 `공격` · `보조` · `상주`, `_skill` 은 《》 · `특기/분야n` 도 됨 | pc · by |
+| `sk1`~`sk8` `_name` · `_type` · `_skill` · `_tension` · `_effect` | 양키 스킬 (무기 줄의 주사위는 이름이 `무기 공격` 인 줄의 지정 특기를 쓴다) | `_type` 은 `공격` · `보조` · `상주`, `_skill` 은 《》 · `특기/분야n` 도 됨 | pc · by |
 | `wp1`~`wp3` `_name` · `_hard` · `_power` · `_effect` | 무기 (다루기 힘듦 · 무기 위력) | `_power` 는 `2D6+4` 꼴 | pc · by |
 | `it_band` · `it_up` · `it_potion` · `it_charm` | 아이템 개수 (반창고 · 텐션 업 아이템 · 포션 · 부적) | 숫자 | pc · by |
 | `da1`~`da6` `_name` · `_rel` · `_resp` · `_val` | 친구 (이름 · 관계 · 리스펙트 · 우정도). 시나리오 시트는 1~5 가 꿈꾸는 NPC 의 PC 줄 | 글 · `1` · 숫자 | pc · sc |
 | `gaho` | 사신의 가호 점수 | 숫자 | by |
-| `gaho2` · `gaho4` · `gaho5` | 2 · 4 · 5점 이상 효과 (1 · 3점은 시트에 인쇄) | 글 | by |
+| `gaho1`~`gaho5` | 1~5점 이상 효과 | 글 | by |
 | `npc1`~`npc6` `_name` · `_kind` · `_atk` · `_grit` · `_hp` · `_out` | 병대 NPC (이름 · 종별 · 공격력 · 맷집 · HP · 격파) | 글 · 숫자 · `1` | by · sc |
 | `dream_name` · `dream_wish` | 꿈꾸는 NPC 이름 · 소중한 꿈 | 글 | sc |
 | `town_name` · `town_trend` · `town_people` · `town_industry` | 마을 이름 · 유행 · 인구 · 주요 산업 | 글 | sc |

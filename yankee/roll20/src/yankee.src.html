@@ -35,7 +35,7 @@
         <div class="fr o-pc"><span class="chip">싸우는 이유</span><input type="text" name="attr_reason" title="싸우는 이유"></div>
         <div class="two">
           <div class="fr"><span class="chip">이명</span><input type="text" name="attr_alias" title="이명"></div>
-          <div class="fr"><span class="chip">이명 수정</span><input type="text" name="attr_alias_mod" title="이명 수정"></div>
+          <div class="fr one"><span class="chip">이명 수정</span><textarea name="attr_alias_mod" title="이명 수정"></textarea></div>
         </div>
       </div>
     </div>
@@ -71,8 +71,8 @@
     <span class="sp"></span>
     <span class="fum o-pb">펌블치 <span class="fv" name="attr_fumble">2</span><span class="adj"><button type="action" class="up" name="act_fup" title="펌블치 +1"></button><button type="action" class="dn" name="act_fdn" title="펌블치 -1"></button></span><input type="hidden" class="adjv" name="attr_fumble_adj" value="0"><button type="action" class="rs" name="act_frs" title="2 로 되돌림"></button></span>
     <span class="fum spc o-pb">스페셜치 <span class="fv" name="attr_special">12</span><span class="adj"><button type="action" class="up" name="act_sup" title="스페셜치 +1"></button><button type="action" class="dn" name="act_sdn" title="스페셜치 -1"></button></span><input type="hidden" class="adjv" name="attr_special_adj" value="0"><button type="action" class="rs" name="act_srs" title="12 로 되돌림"></button></span>
-    <span class="seg" title="공개 범위"><label class="sgk"><input type="radio" name="attr_roll_display_to" value=" " checked><span>모두에게</span></label><label class="sgk"><input type="radio" name="attr_roll_display_to" value="/w gm "><span>GM에게</span></label></span>
-    <button type="roll" class="gmb" name="roll_gmw" title="GM 에게 귓속말" value="/w gm &{template:yankee} {{plain=?{GM 에게 귓속말}}}"><i></i>귓속말</button>
+    <span class="who"><span class="seg" title="공개 범위"><label class="sgk"><input type="radio" name="attr_roll_display_to" value=" " checked><span>모두에게</span></label><label class="sgk"><input type="radio" name="attr_roll_display_to" value="/w gm "><span>GM에게</span></label></span>
+    <button type="roll" class="gmb" name="roll_gmw" title="GM 에게 귓속말" value="/w gm &{template:yankee} {{plain=?{GM 에게 귓속말}}}"><i></i>귓속말</button></span>
   </div>
 
   <!-- 3단: 텐션 (캐릭터) · 사신의 가호 (배드 양키) -->

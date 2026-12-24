@@ -8,7 +8,7 @@
    slanted stamp (ok 1 special, 2 fumble, 3 success, 4 failure). */
 .sheet-rolltemplate-yankee .sheet-card{--ink:#14141a;--sub:#5e6b7d;--line:#c3c9d6;--bar:#14141a;--accent:#6a1fb0;--steel:#6c7d91;--cell:#eef0f4;
   position:relative;overflow:hidden;margin-left:-7px;background:#ffffff;color:var(--ink);border:1.5px solid var(--ink);font:12px/1.5 'Noto Sans KR','Malgun Gothic',Arial,sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
-.sheet-rolltemplate-yankee.sheet-rolltemplate-darkmode .sheet-card{--ink:#e8e8ec;--sub:#a3adbd;--line:#454b56;--bar:#26262c;--cell:#2a2d33;background:#1e1f23;border-color:#6c7d91}
+.sheet-rolltemplate-yankee.sheet-rolltemplate-darkmode .sheet-card{--ink:#e8e8ec;--sub:#a3adbd;--line:#454b56;--bar:#26262c;--accent:#a265e6;--cell:#2a2d33;background:#1e1f23;border-color:#6c7d91}
 /* Roll20 paints every inline roll (yellow box, colored borders). Clear them all first, as the Blood Moon card does, then style dice below */
 .sheet-rolltemplate-yankee .inlinerollresult,.sheet-rolltemplate-yankee .inlinerollresult.fullcrit,.sheet-rolltemplate-yankee .inlinerollresult.fullfail,.sheet-rolltemplate-yankee .inlinerollresult.importantroll{background:none;border:0;padding:0;color:inherit;font-weight:inherit}
 .sheet-rolltemplate-yankee .sheet-hd{position:relative;overflow:hidden;background:var(--bar);color:#ffffff;padding:8px 8px 5px 24px;font:400 15px/1.3 'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:.05em}
@@ -61,7 +61,7 @@
    Text in a box takes --lift as bottom padding (Noto) or --drop as top padding (Black Han), and an icon or field beside that text takes
    the negative one as a margin. Type sizes: 11 small parts and heads of columns, 12 effects and names, 13 fields, 15-16 headings. Running text 1.5 */
 .sheet-darkmode .yy{--paper:#1b1c20;--ink:#e8e8ec;--sub:#aaa6b8;--line:#474451;--cell:#27262d;--bar:#0e0e11;--accent:#a265e6;--navy:#bdb4cf}
-.yy{position:relative;min-width:680px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
+.yy{position:relative;min-width:720px;max-width:1400px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:10px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:8px}
 .yy *{box-sizing:border-box}
 
 /* Roll20 base css resets (bootstrap inputs, buttons, labels) */
@@ -117,8 +117,9 @@ body.sheet-darkmode .yy input[type=text],body.sheet-darkmode .yy input[type=numb
 .yy .one3{display:grid;grid-template-columns:118px minmax(0,1fr);gap:5px}
 .yy .dream .dr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5px;padding:5px}
 
-/* row 2: skill list. Numbers on the right, a die face next to each field name (1D6 field). Gaps are one checkbox per row of the same attribute */
-.yy .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr) 11px) minmax(0,1fr) 26px;grid-template-rows:29px repeat(11,25px);padding:4px}
+/* row 2: skill list. Numbers on the right, a die face next to each field name (1D6 field). Gaps are one checkbox per row of the same attribute.
+   In a narrow window the field with the longest name keeps the room it needs (12px on both sides for the mark and the target number) */
+.yy .grid{display:grid;grid-template-columns:repeat(5,1fr 11px) 1fr 26px;grid-template-rows:29px repeat(11,25px);padding:4px}
 .yy .no{background:var(--bar);color:#ffffff;padding-bottom:var(--lift);font:900 13px/1 var(--sans);display:flex;align-items:center;justify-content:center;border-bottom:1px solid #444444}
 .yy .no.corner{border-bottom:0}
 .yy .fh{background:var(--bar);color:#ffffff;display:flex;align-items:center;justify-content:center;gap:6px;padding-top:var(--drop);font:400 16px/1 var(--head);margin:0 1px;letter-spacing:var(--ls)}
@@ -133,7 +134,7 @@ body.sheet-darkmode .yy input[type=text],body.sheet-darkmode .yy input[type=numb
 .yy label.gap b{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;padding-bottom:var(--lift);font:900 9px/1 var(--sans);color:var(--sub);pointer-events:none}
 .yy label.gap input:checked ~ b{color:var(--paper)}
 .yy label.gap:hover span{background:var(--cell)}
-.yy .c{position:relative;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);margin:0 1px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.yy .c{position:relative;display:flex;align-items:center;justify-content:center;padding:0 12px;border-bottom:1px solid var(--line);margin:0 1px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .yy .c input.own{position:absolute;left:2px;top:50%;transform:translateY(-50%);-webkit-appearance:none;appearance:none;width:10px;height:10px;border:1px solid var(--line);border-radius:50%;background:var(--paper)}
 .yy .c input.own:checked{border-color:var(--accent);background:var(--accent)}
 .yy .c button[type=action].n{height:20px;border:1.5px solid transparent;padding:0 6px var(--lift);border-radius:10px;font:500 12px/1 var(--sans);white-space:nowrap}
@@ -142,6 +143,7 @@ body.sheet-darkmode .yy input[type=text],body.sheet-darkmode .yy input[type=numb
 .yy .c .tn{position:absolute;right:2px;bottom:2px;font:700 10px/1 var(--sans);color:var(--navy)}
 /* roll strip: one row */
 .yy .strip{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:30px;padding:3px 2px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font:500 11px/1 var(--sans)}
+.yy .who{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
 .yy .seg{display:inline-flex;border:1px solid var(--ink)}
 .yy .seg label.sgk{display:block;width:auto;margin:0;padding:0;font-weight:400;cursor:pointer}
 .yy .seg label.sgk input{display:none}
@@ -201,7 +203,6 @@ body.sheet-darkmode .yy .hb input[type=number].gp{background-color:#ffffff;color
 .yy .hv + .gr{min-height:26px;border-top:0}
 .yy .gr .chip{width:72px;background:var(--sub)}
 .sheet-darkmode .yy .gr .chip{background:#474451}
-.yy .gr em{font:500 12px/1.5 var(--sans);padding:0 6px var(--lift);align-self:center}
 .yy .gr textarea{font-size:12px;height:26px;padding:3px 6px 5px}
 
 /* status line */
@@ -219,7 +220,7 @@ body.sheet-darkmode .yy .hb input[type=number].gp{background-color:#ffffff;color
 .yy .stat .now .nv{font:900 14px/1 var(--sans);color:var(--accent)}
 
 /* yankee skills */
-.yy .ah,.yy .ar{display:grid;grid-template-columns:24px 146px 56px 96px 76px minmax(0,1fr) 26px;align-items:stretch}
+.yy .ah,.yy .ar{display:grid;grid-template-columns:24px minmax(146px,.35fr) 56px 96px 76px minmax(0,1fr) 26px;align-items:stretch}
 .yy .ah,.yy .rh,.yy .wh{font:700 11px/16px var(--sans);text-align:center;color:var(--sub)}
 .yy .ah span,.yy .rh span,.yy .wh span{padding:1px 0 3px}
 .yy .ar{min-height:27px;border-top:1px solid var(--line)}
@@ -234,6 +235,9 @@ body.sheet-darkmode .yy .hb input[type=number].gp{background-color:#ffffff;color
 .yy .ar .ten em{display:flex;align-items:center;height:20px;background:var(--bar);color:#ffffff;font:700 11px/1 var(--sans);padding:0 8px var(--lift)}
 .yy .ar .ten input[type=text]{text-align:center;padding:0 2px var(--lift)}
 .yy .ar textarea{font-size:12px;height:26px;padding:3px 5px 5px}
+.yy .ar .nm textarea,.yy .rr textarea,.yy .fr.one textarea{font-size:13px;height:24px;padding:2px 4px 2.5px}
+.yy .ar .nm textarea{font-weight:700}
+.yy .ar div.auto,.yy .rr div.auto,.yy .fr.one div.auto{align-self:center}
 
 /* friends, soldiers */
 .yy .rr{min-height:27px;border-top:1px solid var(--line)}
@@ -247,30 +251,31 @@ body.sheet-darkmode .yy .hb input[type=number].gp{background-color:#ffffff;color
 .yy input[type=checkbox].ck:checked{background:radial-gradient(circle at 50% 50%,var(--accent) 0 4px,transparent 4.6px)}
 
 /* friends | items and weapons. Without friends (bad yankee) items and weapons share the width */
-.yy .r5{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:8px}
+.yy .r5{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,1fr);gap:8px}
 .yy .r5 > .box{display:flex;flex-direction:column}
-.yy .r5 .rows{flex:1;display:grid;grid-auto-rows:minmax(27px,1fr)}
+.yy .r5 .rows{flex:1;display:grid;grid-auto-rows:minmax(27px,auto)}
 .yy .iw{display:flex;flex-direction:column;gap:8px;min-width:0}
 .t-type[value="by"] ~ .yy .r5{grid-template-columns:minmax(0,1fr)}
 .t-type[value="by"] ~ .yy .iw{flex-direction:row}
 .t-type[value="by"] ~ .yy .iw > *{flex:1 1 0;min-width:0}
-.yy .items{display:flex;flex-direction:column}
-.yy .its{flex:1;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+.yy .items,.yy .wps{display:flex;flex-direction:column}
+.yy .iw .items{min-width:360px}
+.yy .its{flex:1;display:grid;grid-template-columns:.86fr 1.14fr}
 .yy .it{display:flex;align-items:center;gap:4px;padding:0 5px;min-height:32px}
 .yy .it:nth-child(n+3){min-height:33px;border-top:1px solid var(--line)}
 .yy .it:nth-child(2n){border-left:1px solid var(--line)}
-.yy .it input[type=number]{width:28px;height:22px;padding:0 0 var(--lift);text-align:center;font:900 14px/1 var(--sans);border-bottom:1px solid var(--ink)}
+.yy .it input[type=number]{flex:none;width:28px;height:22px;padding:0 0 var(--lift);text-align:center;font:900 14px/1 var(--sans);border-bottom:1px solid var(--ink)}
 .yy .it i{flex:1;padding-bottom:var(--lift);font:500 11px/1 var(--sans);color:var(--sub);white-space:nowrap}
 .yy .wps{flex:1 1 auto}
 .yy .wh,.yy .wr{display:grid;grid-template-columns:24px minmax(0,1.2fr) 62px 70px minmax(0,1fr);align-items:stretch}
-.yy .wr{min-height:27px;border-top:1px solid var(--line)}
+.yy .wr{flex:1 1 auto;min-height:27px;border-top:1px solid var(--line)}
 .yy .wr > :nth-child(3) input,.yy .wr > :nth-child(4) input{text-align:center;padding:0 2px var(--lift)}
 
 /* town map (scenario): six facilities two by three, a short bar between neighbours */
 .yy .town{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:6px 6px 0}
 .yy .team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px;gap:5px;padding:6px}
 .yy .map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 22px;padding:8px 6px 6px}
-.yy .fc{position:relative;border:2px solid var(--ink);min-width:0}
+.yy .fc{position:relative;display:flex;flex-direction:column;border:2px solid var(--ink);min-width:0}
 .yy .fk{display:flex;align-items:center;gap:6px;height:29px;margin:-2px -2px 0;background:var(--bar);padding:0 3px 0 8px}
 .yy .fk .pip{flex:none;width:15px;height:15px}
 .yy .fk .chip{padding:0 0 var(--lift);font-size:12px}
@@ -282,7 +287,8 @@ body.sheet-darkmode .yy .fk input[type=text]{background-color:var(--paper)}
 .yy .fw input[type=text]{height:24px;font-size:12px;padding:0 2px var(--lift)}
 .yy .fw input[type=checkbox].ck{width:12px;height:12px;border-width:1px}
 .yy .fw input[type=checkbox].ck:checked ~ input[type=text]{text-decoration:line-through;color:var(--sub)}
-.yy .fe{display:flex;align-items:stretch}
+.yy .fe{flex:1;display:flex;align-items:stretch}
+.yy .fe div.auto{align-self:center}
 .yy .fe textarea{font-size:12px;height:26px;padding:3px 5px 5px}
 .yy .fe select{flex:none;width:40px;height:auto;min-height:26px;text-align:center;text-align-last:center;font:900 16px/1 var(--sans);padding:0;-webkit-appearance:none;appearance:none;cursor:pointer}
 .yy .f1::after,.yy .f2::after,.yy .f3::after{content:"";position:absolute;right:-19px;top:50%;width:12px;height:2px;margin-top:-1px;background:var(--ink)}
@@ -356,6 +362,8 @@ body.sheet-darkmode .yy span.mir{background-color:transparent;color:var(--ink)}
 .yy .fr span.mir{font-size:12px;padding:3px 5px 5px;min-height:44px}
 .yy .gr span.mir{font-size:12px;min-height:26px;padding:3px 6px 5px}
 .yy .ar span.mir{font-size:12px;min-height:26px;padding:3px 5px 5px}
+.yy .ar .nm span.mir,.yy .rr span.mir,.yy .fr.one span.mir{font-size:13px;min-height:24px;padding:2px 4px 2.5px}
+.yy .ar .nm span.mir{font-weight:700}
 .yy .fe span.mir{font-size:12px;min-height:26px;padding:3px 5px 5px}
 .yy .memo span.mir{min-height:70px;font-size:12px;padding:6px}
 .yy div.auto > span.mir{grid-area:1/1;display:block;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:none}

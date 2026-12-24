@@ -16,7 +16,7 @@ const click = async (s, b) => { s.click(b); await s.settle(); return last(s); };
   let s = await start(), r;
   eq('new', g(s, 'sheet_version', 'sheet_type', 'tension', 'HP', 'HP_max', 'gap_e', 'fumble', 'special'), ['1', 'pc', '4', '15', '50', '1', '2', '12']);
   eq('no targets', g(s, 'A2_value', 'F12_value'), ['', '']);
-  eq('two fixed skills', g(s, 'sk1_name', 'sk1_type', 'sk1_tension', 'sk2_name', 'sk2_tension'), ['때리기', '공격', '없음', '무기 공격', '텐션 업']);
+  eq('no printed skills', [/<option value="" selected>/.test(HTML), /때리기|무기 공격/.test(HTML.slice(0, HTML.indexOf('<rolltemplate')).replace(/title="[^"]*"/g, '').replace(/>때리기<\/button>/g, ''))], [true, false]);
   eq('no placeholder / table / page tags', [/placeholder=/.test(HTML), /<table/i.test(HTML), /<(html|head|body)[\s>]/i.test(HTML)], [false, false, false]);
   eq('one script element', (HTML.match(/<script/g) || []).length, 1);
   eq('no underscore in act names', (HTML.match(/name="act_[^"]*_/g) || []).length, 0);
@@ -75,7 +75,7 @@ const click = async (s, b) => { s.click(b); await s.settle(); return last(s); };
   s = await start({ dice: [4, 1, 3, 5, 6] }, { D4: '1', cond2: '1' }); r = await click(s, 'hot'); eq('curse −2: 9 < 10', [r.computed.ok, r.computed.total], [4, 9]);
 
   // ── 양키 스킬
-  s = await start({ dice: Array(60).fill(4), queries: { '무기 위력': '2D6+4', '다루기 힘듦': '1' } }, { B5: '1', attack: '1', tension: '5', sk1_skill: '《가라테》', sk2_skill: '가라테/동아리5',
+  s = await start({ dice: Array(60).fill(4), queries: { '무기 위력': '2D6+4', '다루기 힘듦': '1' } }, { B5: '1', attack: '1', tension: '5', sk1_name: '때리기', sk1_type: '공격', sk1_skill: '《가라테》', sk1_effect: '대미지 5점', sk2_name: '무기 공격', sk2_type: '공격', sk2_skill: '가라테/동아리5',
     sk3_name: '공격', sk3_type: '공격', sk3_skill: '가라테', sk3_tension: '분노 MAX', sk3_effect: '목표에게 (3D6+2)점의 대미지를 준다.', sk4_name: '상주', sk4_type: '상주', sk4_skill: '없음', sk4_effect: '글 {{x}}\n둘째', sk5_name: '보조', sk5_type: '보조', sk5_skill: '동아리' });
   r = await click(s, 'sk1'); has('punch damage 5 + 2', r.macro, '{{dmg=[[(5) + 2]]}}'); has('damage text', r.macro, '{{dms=5 + 공격력 2}}'); has('pc special', r.macro, '{{asp=텐션 +1}}'); not('tension ok', r.macro, '텐션 부족');
   r = await click(s, 'sk2'); has('weapon query', r.macro, '?{무기 위력|1D6+2}'); eq('8 − 1 = 7', [r.computed.ok, r.computed.total], [3, 7]);
@@ -83,6 +83,8 @@ const click = async (s, b) => { s.click(b); await s.settle(); return last(s); };
   r = await click(s, 'sk4'); not('no dice for constant skill', r.macro, '[[1d6]]'); has('escaped', r.macro, '글 ｛｛x｝｝%NEWLINE%둘째');
   r = await click(s, 'sk5'); has('동아리 = 중학 시절 특기', r.macro, '《동아리/중학 시절11》'); not('support has no damage', r.macro, '{{dmg=');
   r = await click(s, 'so1'); not('output only', r.macro, '[[');
+  s.set('sk6_name', '예시'); s.set('sk6_tension', '텐션 업'); await s.settle(); r = await click(s, 'so6'); not('no doubled word', r.macro, '텐션 텐션');
+  r = await click(s, 'so3'); has('tension label', r.macro, '텐션 분노 MAX');
 
   // ── 무기 줄
   s.set('wp1_name', '예시'); s.set('wp1_hard', '3'); s.set('wp1_power', '3D6 + 4'); s.set('wp2_name', '예시2'); s.set('wp2_hard', '0'); s.set('wp2_power', '없음'); await s.settle();

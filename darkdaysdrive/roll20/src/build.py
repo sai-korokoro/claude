@@ -26,9 +26,7 @@ FIELDS = [
 GAPS = ['a', 'b', 'c', 'd', 'e']   # 분야 오른쪽 공백 (a = 배경|일 … e = 분위기|전투법). 공식 시트에는 글자가 없다
 RELATIONS = ['경멸', '반감', '혼란', '흥미', '공감', '동경']   # 관계 속성 1~6
 DAMAGES = ['피로', '통증', '초조', '부진', '쇼크', '부상']     # 대미지 1~6, 칸 두 개씩
-BLOOD = [('매료', '캐릭터에 대한 판정 성공 / 한 명의 소지금 랭크 6', '전원 소지금 랭크 2 이하', '미학 트러블'),
-         ('괴력', '전투 승리', '전투 패배', '악벽 트러블'),
-         ('변신', '캐릭터 외에 대한 판정 성공 / 한 명의 대미지 전부 회복', '전원 무력화', '랜덤 트러블')]
+BLOOD = ['매료', '괴력', '변신']   # 혈계 이름만. 인쇄된 효과 · 강제 사용 · 대가 글은 넣지 않는다 (roll20kit/SUBMIT.md 3장)
 # 주사위 눈 자리 (%)
 PIPS = {1: [(50, 50)], 2: [(28, 28), (72, 72)], 3: [(25, 25), (50, 50), (75, 75)], 4: [(28, 28), (72, 28), (28, 72), (72, 72)],
         5: [(25, 25), (75, 25), (50, 50), (25, 75), (75, 75)], 6: [(28, 22), (72, 22), (28, 50), (72, 50), (28, 78), (72, 78)]}
@@ -100,8 +98,8 @@ def damage():
 
 
 def blood():
-    return '\n'.join(f'<div class="rw bld"><span>{ck(f"blood{i}", f"{n} 사용함")}</span><span class="nm">{n}</span><span>{e}</span><span>{f}</span><span>{c}</span><span>{bub(f"bo{i}")}</span></div>'
-                     for i, (n, e, f, c) in enumerate(BLOOD, 1))
+    return '\n'.join(f'<div class="rw bld"><span>{ck(f"blood{i}", f"{n} 사용함")}</span><span class="nm">{n}</span><span>{area(f"blood{i}_effect", "효과")}</span><span>{area(f"blood{i}_force", "강제 사용")}</span>'
+                     f'<span>{area(f"blood{i}_cost", "대가")}</span><span>{bub(f"bo{i}")}</span></div>' for i, n in enumerate(BLOOD, 1))
 
 
 def customs():
@@ -115,12 +113,12 @@ def lines(key, title):
 def missions():
     return '\n'.join(
         f'<div class="ms"><div class="hb"><b>미션 {i}</b></div><div class="ln"><em>이름</em>{txt(f"ms{i}_name", f"미션 {i} 이름", "nm")}</div>'
-        f'<div class="ln gs"><em>개요</em>{area(f"ms{i}_gist", "개요")}</div><div class="ln"><em>예감</em>{txt(f"ms{i}_omen", "예감")}</div>'
+        f'<div class="ln gs"><em>개요</em>{area(f"ms{i}_gist", "개요")}</div><div class="ln gs om"><em>예감</em>{area(f"ms{i}_omen", "예감")}</div>'
         f'<div class="ln rd"><label class="mk">도달{ck(f"ms{i}_reach", "도달")}</label><label class="mk">달성{ck(f"ms{i}_done", "달성")}</label></div></div>' for i in seq(3))
 
 
 def troubles():
-    return '\n'.join(f'<div class="rw trb"><span class="nm">{txt(f"tr{i}_name", "트러블 이름")}</span><span>{area(f"tr{i}_effect", "출현 효과")}</span><span>{txt(f"tr{i}_omen", "예감")}</span><span>{ck(f"tr{i}_solved", "해결")}</span></div>' for i in seq(9))
+    return '\n'.join(f'<div class="rw trb"><span class="nm">{txt(f"tr{i}_name", "트러블 이름")}</span><span>{area(f"tr{i}_effect", "출현 효과")}</span><span>{area(f"tr{i}_omen", "예감")}</span><span>{ck(f"tr{i}_solved", "해결")}</span></div>' for i in seq(9))
 
 
 def picks(name, opts, first):

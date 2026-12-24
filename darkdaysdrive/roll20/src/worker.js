@@ -111,8 +111,10 @@ seq(3).forEach(i => {
   on(`clicked:ao${i}`, () => getAttrs([`ab${i}_name`, `ab${i}_effect`, `ab${i}_used`, 'roll_display_to'], v => info(v, { title: `【${v[`ab${i}_name`] || '어빌리티'}】`, warn: on1(v[`ab${i}_used`]) ? '이미 사용함' : '', eff: v[`ab${i}_effect`] })));
   on(`clicked:io${i}`, () => getAttrs([`it${i}_name`, `it${i}_effect`, 'roll_display_to'], v => info(v, { title: v[`it${i}_name`] || '아이템', eff: v[`it${i}_effect`] })));
 });
-const BLOOD = [['매료', '캐릭터에 대한 판정 성공 / 한 명의 소지금 랭크 6', '미학 트러블'], ['괴력', '전투 승리', '악벽 트러블'], ['변신', '캐릭터 외에 대한 판정 성공 / 한 명의 대미지 전부 회복', '랜덤 트러블']];
-BLOOD.forEach(([name, eff, cost], i) => on(`clicked:bo${i + 1}`, () => getAttrs([`blood${i + 1}`, 'roll_display_to'], v => info(v, { title: `혈계 【${name}】`, warn: on1(v[`blood${i + 1}`]) ? '이미 사용함' : '', kv: [['효과', eff], ['대가', cost]] }))));
+['매료', '괴력', '변신'].forEach((name, i) => {
+  const k = `blood${i + 1}`;
+  on(`clicked:bo${i + 1}`, () => getAttrs([k, `${k}_effect`, `${k}_cost`, 'roll_display_to'], v => info(v, { title: `혈계 【${name}】`, warn: on1(v[k]) ? '이미 사용함' : '', kv: [['대가', v[`${k}_cost`]]], eff: v[`${k}_effect`] })));
+});
 
 // 미남의 법칙: 세션에 한 번, 판정에 예산만큼 수정
 on('clicked:law', () => getAttrs(['law', 'law_used', 'roll_display_to'], v => {

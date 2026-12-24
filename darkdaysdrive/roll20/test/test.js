@@ -61,7 +61,9 @@ const click = async (s, b) => { s.click(b); await s.settle(); return last(s); };
   s = await start({}, { sheet_type: 'mc', car_power: '3' });
   r = await click(s, 'carm'); has('power', r.macro, '{{v1=+3}}'); has('comfort', r.macro, '{{v2=-1 → -2}}'); eq('comfort −2', g(s, 'car_comfort'), ['-2']);
   r = await click(s, 'cart'); has('cannot', r.macro, '쓸 수 없음'); eq('unchanged', g(s, 'car_comfort'), ['-2']);
-  r = await click(s, 'bo2'); has('blood', r.macro, '{{title=혈계 【괴력】}}');
+  s.set('blood2_effect', '예시 효과'); s.set('blood2_cost', '예시 대가'); await s.settle();
+  r = await click(s, 'bo2'); has('blood', r.macro, '{{title=혈계 【괴력】}} {{k1=대가}} {{v1=예시 대가}} {{eff=예시 효과}}');
+  r = await click(s, 'bo1'); not('empty blood row', r.macro, '{{k1=');
 
   // ── 임무: 시간 · 표적 레벨
   s = await start({ dice: [3, 4, 1] }, { sheet_type: 'ms', level: '3', state: 'duty' });

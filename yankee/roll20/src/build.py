@@ -74,25 +74,22 @@ def conds():
 
 
 def skill_rows():
-    first = {1: ('때리기', '공격', '없음', '대미지 5점'), 2: ('무기 공격', '공격', '텐션 업', '대미지 [무기 위력]점 · 달성치 −[다루기 힘듦]')}
-    out = []
+    out = []   # 인쇄된 기본 스킬(때리기 · 무기 공격)은 넣지 않는다 (roll20kit/SUBMIT.md 3장)
+    opts = ''.join(f'<option value="{o}">{o}</option>' for o in ('', '공격', '보조', '상주')).replace('value=""', 'value="" selected', 1)
     for k in range(1, SKILL_ROWS + 1):
-        nm, ty, te, ef = first.get(k, ('', '', '', ''))
-        val = lambda s: f' value="{s}"' if s else ''  # noqa: E731
-        opts = ''.join(f'<option value="{o}"{" selected" if o == ty else ""}>{o}</option>' for o in ('', '공격', '보조', '상주'))
         out.append(f'<div class="ar"><span><button type="action" class="dic" name="act_sk{k}" title="판정"></button></span>'
-                   f'<span class="nm"><input type="text" name="attr_sk{k}_name" title="양키 스킬 이름"{val(nm)}></span>'
+                   f'<span class="nm"><textarea name="attr_sk{k}_name" title="양키 스킬 이름"></textarea></span>'
                    f'<span><select name="attr_sk{k}_type" title="타입">{opts}</select></span>'
                    f'<span><input type="text" name="attr_sk{k}_skill" title="지정 특기"></span>'
-                   f'<span class="ten"><input type="text" class="o-pc" name="attr_sk{k}_tension" title="사용 가능 텐션"{val(te)}><em class="o-by">무시</em></span>'
-                   f'<span><textarea name="attr_sk{k}_effect" title="효과">{ef}</textarea></span>'
+                   f'<span class="ten"><input type="text" class="o-pc" name="attr_sk{k}_tension" title="사용 가능 텐션"><em class="o-by">무시</em></span>'
+                   f'<span><textarea name="attr_sk{k}_effect" title="효과"></textarea></span>'
                    f'<span><button type="action" class="bub" name="act_so{k}" title="채팅에 출력"></button></span></div>')
     return '\n'.join(out)
 
 
 def friends(n, who):
     return '\n'.join(
-        f'<div class="rr"><span><input type="text" name="attr_da{i}_name" title="{who}"></span><span><input type="text" name="attr_da{i}_rel" title="관계"></span>'
+        f'<div class="rr"><span><input type="text" name="attr_da{i}_name" title="{who}"></span><span><textarea name="attr_da{i}_rel" title="관계"></textarea></span>'
         f'<span class="ctr"><input type="checkbox" class="ck" name="attr_da{i}_resp" value="1" title="리스펙트"></span>'
         f'<span class="ctr"><input type="number" name="attr_da{i}_val" title="우정도"></span>'
         f'<span class="ctr"><button type="action" class="tb" name="act_ff{i}" title="우정 수정">우정</button><button type="action" class="tb" name="act_tp{i}" title="투 플라톤 추가 대미지">투플</button></span></div>'
@@ -122,13 +119,7 @@ def weapons():
 
 
 def gaho():
-    printed = {1: '공격력 · 맷집 +2', 3: '공격 목표를 2체로'}
-    out = []
-    for k in range(1, 6):
-        cap = f'{k}점 이상'
-        body = f'<em>{printed[k]}</em>' if k in printed else f'<textarea name="attr_gaho{k}" title="사신의 가호 {cap}"></textarea>'
-        out.append(f'<div class="gr g{k}"><span class="chip">{cap}</span>{body}</div>')
-    return '\n'.join(out)
+    return '\n'.join(f'<div class="gr g{k}"><span class="chip">{k}점 이상</span><textarea name="attr_gaho{k}" title="사신의 가호 {k}점 이상"></textarea></div>' for k in range(1, 6))
 
 
 def facility(n):

@@ -60,7 +60,7 @@
    Text in a box takes --lift as bottom padding (Noto) or --drop as top padding (Myeongjo), and an icon or field beside that text takes
    the negative one as a margin. Small Myeongjo labels (13px on a 12px line) take 4px. Type sizes: 11 small parts and heads of columns, 12 effects and names, 13 fields, 14-16 headings. Running text 1.5 */
 .sheet-darkmode .dd{--paper:#1b191c;--ink:#ebe8ea;--sub:#aea6b2;--line:#4a454d;--cell:#282529;--bar:#0d0b0d;--accent:#d8405f;--navy:#dfa1ae}
-.dd{position:relative;min-width:680px;max-width:830px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:12px;border:1px solid var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--line);text-align:left;display:flex;flex-direction:column;gap:9px}
+.dd{position:relative;min-width:680px;max-width:1400px;background:var(--paper);color:var(--ink);font:13px/1.5 var(--sans);padding:12px;border:1px solid var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--line);text-align:left;display:flex;flex-direction:column;gap:9px}
 .dd *{box-sizing:border-box}
 
 /* Roll20 base css resets (bootstrap inputs, buttons, labels) */
@@ -202,13 +202,11 @@ body.sheet-darkmode .dd .hb input[type=number]{background-color:#ffffff;color:#1
 .dd .abl{display:grid;grid-template-columns:26px 108px minmax(0,1fr) 27px}
 .dd .itm{display:grid;grid-template-columns:134px minmax(0,1fr) 27px}
 .dd .qrk{display:grid;grid-template-columns:110px minmax(0,1fr)}
-.dd .bld{display:grid;grid-template-columns:26px 62px minmax(0,1fr) 150px 96px 27px}
-.dd .rw.bld > *{padding:3px 7px 5px;font-size:12px}
-.dd .rw.bld > :first-child,.dd .rw.bld > :last-child{padding:0}
+.dd .bld{display:grid;grid-template-columns:26px 62px minmax(0,1.7fr) minmax(0,1fr) minmax(0,.8fr) 27px}
 .dd .rw.bld .nm{justify-content:center;font:800 16px/1 var(--head);padding:var(--drop) 0 0}
 .dd .cus{display:grid;grid-template-columns:120px minmax(0,1fr)}
 .dd .one{display:grid;grid-template-columns:minmax(0,1fr)}
-.dd .trb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr) 41px}
+.dd .trb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr) minmax(0,1.5fr) 41px}
 .dd button[type=action].tb{flex:none;height:20px;border:1px solid var(--line);padding:0 5px var(--lift);font:500 11px/1 var(--sans);white-space:nowrap;color:var(--sub)}
 .dd button[type=action].tb:hover{border-color:var(--accent);color:var(--accent)}
 .dd input[type=checkbox].ck{flex:none;-webkit-appearance:none;appearance:none;width:14px;height:14px;border:1.5px solid var(--ink);border-radius:0;background:var(--paper)}
@@ -244,6 +242,8 @@ body.sheet-darkmode .dd .hb input[type=number]{background-color:#ffffff;color:#1
 .dd .car .c1{grid-column:span 2}
 .dd .car .vl input[type=number]{padding-bottom:3px;font-size:17px;text-align:center}
 .dd .r4{display:grid;grid-template-columns:minmax(0,356fr) minmax(0,210fr) minmax(0,210fr);gap:14px}
+.dd .r4 > .box{display:flex;flex-direction:column}
+.dd .r4 .rows{flex:1;display:grid;grid-auto-rows:minmax(27px,auto)}
 .dd .r4 .hb b{min-width:0}
 
 /* mission: three missions side by side, troubles below */
@@ -252,6 +252,8 @@ body.sheet-darkmode .dd .hb input[type=number]{background-color:#ffffff;color:#1
 .dd .ms .hb b{min-width:110px}
 .dd .ms .gs{flex:1}
 .dd .ms .gs textarea{height:62px}
+.dd .ms .om{flex:none}
+.dd .ms .om textarea{height:26px}
 .dd .rd{justify-content:flex-end;gap:14px}
 .dd label.mk{display:inline-flex;align-items:center;gap:6px;width:auto;height:28px;margin:0;padding:4px 0 0;font:700 13px/12px var(--head);cursor:pointer}
 .dd label.mk .ck{margin-top:-4px}
@@ -292,6 +294,7 @@ body.sheet-darkmode .dd span.mir{background-color:transparent;color:var(--ink)}
 .dd .ln span.mir{font-size:12px;padding:4px;min-height:44px}
 .dd .rw span.mir{font-size:12px;min-height:26px;padding:3px 5px 5px}
 .dd .ms .gs span.mir{min-height:62px}
+.dd .ms .om span.mir{min-height:26px}
 .dd .memo span.mir{min-height:64px;font-size:12px;padding:6px}
 .dd div.auto > span.mir{grid-area:1/1;display:block;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:none}
 .dd div.auto > span.mir::after{content:"."}
