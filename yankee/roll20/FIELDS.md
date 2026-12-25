@@ -41,3 +41,30 @@
 | `fumble_adj` · `special_adj` | 펌블치 · 스페셜치 손 수정 | 숫자 | pc · by |
 | `fumble` · `special` | 펌블치 · 스페셜치 (워커가 계산, 기본 2 · 12) | 숫자 | pc · by |
 | `roll_display_to` | 공개 범위 | `" "` 모두에게 · `"/w gm "` GM 에게 | 모두 |
+
+## 올인원이 받는 목록 (홈페이지 데이터 주소, 올인원 1.165.0 부터)
+
+값이 없는 칸은 빈 글자(`""`)로 온다 → 올인원은 시트의 그 칸을 비운다. 룰북 글은 이 저장소에 두지 않는다.
+
+| 목록 | 넣는 칸 | 시트 |
+|---|---|---|
+| `yankee_skill` | `sk1`~`sk8` | pc · by |
+| `yankee_weapon` | `wp1`~`wp3` | pc · by |
+| `yankee_class` | `yankee_class` + `own_skill` 이름의 스킬을 빈 스킬 줄에 (이미 있으면 그대로) | pc |
+| `yankee_style` | `battle_style` · `attack` · `grit` | pc · by |
+| `yankee_god` | `evil_god` + `effect` 의 `가호 n점: …` 줄을 `gaho n` 에 (없는 점수는 그대로) | by |
+| `yankee_facility` | `fc1`~`fc6` `_kind` · `_effect`(= `group: effect`) · `_w1`~`_w6`(= `weapons` 를 ` · ` 로 나눔) | sc |
+| `yankee_npc` | `npc1`~`npc6` `_kind` | by · sc |
+
+`yankee_ref` (표 — `group` 이 표 이름, `dice` 가 눈)는 표마다:
+
+| 표 | 넣는 칸 |
+|---|---|
+| 성 표 · 연대별 / 가타카나 이름표 | `character_name` (성은 새로 적고 이름은 뒤에 이음 · 괄호 속 한자는 뗌 · 데이터 고르기에서만) |
+| 유급 횟수표 · 변조표 · 병사 능력 | `repeat`(숫자만) · `cond1`~`cond6` · `npc1`~`npc6` `_hp` `_atk` `_grit` (데이터 고르기에서만) |
+| 패션 특징표 · 이명표 / 극악 이명표 · 무용담표 / 가이양키 무용담표 · 싸우는 이유표 | `fashion` · `alias`(pc / by) · `alias_mod`(= `effect`) · `reason` |
+| 마을 이름표 · 인구표 · 마을의 유행표 · 주요 산업표 · 소중한 꿈표 | `town_name` · `town_people` · `town_trend` · `town_industry` · `dream_wish` |
+| 가이양키 이름표 1 · 2 | `dream_name` (이어 적음, 데이터 고르기에서만) |
+| 그 밖 | 시트에 칸이 없음 → 일괄 편집기의 새 굴림표에서 (`dice` 가 빈 묶음 `아이템` · `병사 능력` 은 굴리는 표가 아니라 뺌) |
+
+여러 칸 표의 `effect` 는 `칸 이름 값 · 칸 이름 값` 꼴. D66 은 작은 눈을 앞에 둔 21줄(11 · 12 … 66).

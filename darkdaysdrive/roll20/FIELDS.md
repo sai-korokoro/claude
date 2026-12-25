@@ -36,3 +36,30 @@
 | `tr1`~`tr9` `_name` · `_effect` · `_omen` · `_solved` | 트러블 (이름 · 출현 효과 · 예감 · 해결) | 글 · `1` | ms |
 | `memo` | 메모 | 글 (여러 줄) | 모두 |
 | `roll_display_to` | 공개 범위 | `" "` 모두에게 · `"/w gm "` GM 에게 | 모두 |
+
+## 올인원이 받는 목록 (홈페이지 데이터 주소, 올인원 1.165.0 부터)
+
+값이 없는 칸은 빈 글자(`""`)로 온다 → 올인원은 시트의 그 칸을 비운다. 룰북 글은 이 저장소에 두지 않는다.
+
+| 목록 | 넣는 칸 | 시트 |
+|---|---|---|
+| `darkdays_ability` | `ab1`~`ab3` | pc |
+| `darkdays_item` | `it1`~`it3` (`price` 는 칸이 없어 효과 첫 줄 `가격 랭크 n`) | pc |
+| `darkdays_custom` | `cu1`~`cu7` (`budget` 은 효과 첫 줄 `필요 예산 n`) | mc |
+| `darkdays_car` | `car_type`(= `kind`) · `car_year` · `car_power` · `car_handle` · `car_comfort` · `car_seats` · `car_trunk` | mc |
+| `darkdays_trouble` | `tr1`~`tr9` `_name` · `_effect`(= `appear`) · `_omen` | ms |
+| `darkdays_enemy` | 칸이 없음 → 데이터 고르기에서 `memo` 끝에 한 줄로 | ms |
+
+`darkdays_ref` (표 — `group` 이 표 이름, `dice` 가 눈)는 표마다:
+
+| 표 | 넣는 칸 |
+|---|---|
+| 미남 / 보통 성씨표 · 미남 / 보통 이름표 | `character_name` (성은 새로 적고 이름은 뒤에 이음 · 괄호 속 한자는 뗌 · 데이터 고르기에서만) |
+| 관계 속성표 | `rel1`~`rel5` `_attr` (데이터 고르기에서만) |
+| 주인 이명표 A · B · 일본 / 일본 이외 주인 이름표 | `character_name` (이명 A 는 새로 적고 나머지는 뒤에 이음, 데이터 고르기에서만) |
+| 주인 성별표 · 연령표 · 용모표 · 말투표 | `gender` · `age` · `look` · `tone` |
+| 주인 미학표 · 악벽표 | `aes_name` · `vice_name` + `effect` 의 `트러블 …` 줄을 `aes_trouble` · `vice_trouble` 에 |
+| 차 이름표 A ~ E | `car_name` (표마다 하나씩 이어 적음, 데이터 고르기에서만) |
+| 그 밖 | 시트에 칸이 없음 → 일괄 편집기의 새 굴림표에서 |
+
+여러 칸 표의 `effect` 는 `칸 이름 값 · 칸 이름 값` 꼴. D66 은 작은 눈을 앞에 둔 21줄(11 · 12 … 66).
