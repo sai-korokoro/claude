@@ -67,7 +67,7 @@ def sections(html):
 def person(p):
     """자기(p='') · 파트너(p='p_'). 적성 이름은 시트 종류에 따라 바뀐다"""
     ch, fi = ('슈발리에', '피앙세') if not p else ('피앙세', '슈발리에')
-    rows = [f'<div class="ln nm"><b>이름</b>{field(p + "name" if p else "character_name", "이름")}</div>',
+    rows = [f'<div class="ln nm"><b>이름</b>{field(p + "name" if p else "character_name", "이름")}<em class="lo">로스트</em></div>',
             f'<div class="ln"><b><span class="o-ch">{ch} 적성</span><span class="o-fi">{fi} 적성</span></b>{field(p + "apt", "적성")}</div>']
     rows += [f'<div class="ln"><b>{t}</b>{field(p + k, t)}</div>' for t, k in (('당신의 이야기', 'story'), ('불리고 싶은 호칭', 'want'), ('파트너를 부르는 호칭', 'call'))]
     return f'<div class="per {"pn" if p else "ow"}">' + '\n'.join(rows) + f'\n<div class="ln me"><b>설정 메모</b>{area(p + "memo", "설정 메모")}</div></div>'

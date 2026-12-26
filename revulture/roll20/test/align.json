@@ -4,7 +4,7 @@
   [".rvt .hh > b", ".hh", "t", ".rvt .ar"],
   [".rvt .ln:not(.me) > b", ".ln", "t"],
   [".rvt .ln input", ".ln", "t"],
-  [".rvt .pt em:not(.lo)", "", "th"],
+  [".rvt .pt em", "", "th"],
   [".rvt .id > b", "", "th"],
   [".rvt .id input", ".id", "t"],
   [".rvt .lv b", ".lv", "t"],
