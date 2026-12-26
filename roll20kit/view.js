@@ -67,7 +67,7 @@ body.sheet-darkmode .charsheet input[type=text],body.sheet-darkmode .charsheet i
 const page = `<title>가상 Roll20 · ${meta.html.replace(/\.html$/, '')}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-:root{--bg:#e7e6e3;--panel:#fff;--ink:#222;--sub:#6b6b6b;--line:#cfcfcf;--accent:#3a6fd8;--warn:#b3261e;--chatbg:#fff}
+:root{--bg:#e6e6e6;--panel:#fff;--ink:#222;--sub:#6b6b6b;--line:#cfcfcf;--accent:#3a6fd8;--warn:#b3261e;--chatbg:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151515;--panel:#202020;--ink:#e6e6e6;--sub:#9a9a9a;--line:#3a3a3a;--accent:#7aa2ff;--warn:#ff8a80;--chatbg:#1d1d1d;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#151515;--panel:#202020;--ink:#e6e6e6;--sub:#9a9a9a;--line:#3a3a3a;--accent:#7aa2ff;--warn:#ff8a80;--chatbg:#1d1d1d;color-scheme:dark}
 *{box-sizing:border-box}
