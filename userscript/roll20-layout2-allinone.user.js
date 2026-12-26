@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.170.0
+// @version      1.171.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.170.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.171.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -20754,8 +20754,9 @@ addBundle({ place: "main", order: 5.1, group: "prep", label: "시트 어빌리�
 const chatPal = (() => {
     const KEY = "r20_pal", ROOMS = 6, MAX = 8;
     const room = () => String(window.campaign_id || "-");
-    // 방 → { t, mod(다음 판정 수정치 칸이 있나), list: [[단추, 이름, 옆말, 이름 칸, 반복 묶음, 다른 이름(여럿이면 배열), 부르는 법, 몇째, 주사위 셋, 누구]] }
+    // 방 → { t, mod(다음 판정 수정치 칸이 있나), list: [[단추, 이름, 옆말, 이름 칸, 반복 묶음, 다른 이름(여럿이면 배열), 부르는 법, 몇째, 주사위 셋, 조건]] }
     //   부르는 법: "" 시트에서 누르거나 %{} · "%" 늘 %{} (굴림 단추) · "!" 같은 이름의 동작 단추가 여럿이라 시트에서 눌러야 · 그 밖은 채팅에 보낼 굴림식
+    //   조건: "칸=값" "칸!=값" · "~칸" 그 줄의 칸을 적었을 때만. 반복 줄의 이름은 적힌 이름 앞에 붙이고(운전:이륜차), 옆말의 {칸} 은 그 줄의 값으로
     let saved = aioPref.json(KEY, {}) || {};
     const speaker = () => { const v = document.getElementById("speakingas")?.value || ""; return v.startsWith("character|") ? window.Campaign?.characters?.get(v.slice(10)) : null; };
     const docOf = id => document.querySelector(`.characterdialog[data-characterid="${CSS.escape(id)}"] iframe`)?.contentDocument;
@@ -20814,7 +20815,7 @@ const chatPal = (() => {
     const grid = s => Object.fromEntries(s.split("|").flatMap((c, i) => c.split(" ").map((n, j) => ["ABCDEF"[i] + (j + 2), n])));           // 특기표: A2 ~ F12
     // 크툴루의 부름 7판: 시대마다 칸이 따로다 (고른 시대 → 단추 이름의 꼬리 · 1920년대는 꼬리 없음) → 방의 목록도 시대마다 따로 둔다
     const ERA = { 1: "da", 3: "mdr", 4: "et", 5: "ow", 6: "ic", 7: "inv" }, ERA_RE = /[_-](da|et|ic|inv|mdr|ow)(?=[_-]|$)/;
-    const COC_STAT = words("str=근력|dex=민첩|pow=정신|con=건강|app=외모|edu=교육|siz=크기|int=지능|san=이성,산치|luck=행운,운"), COC = { ...COC_STAT, ...words("accounting=회계|animalhandling=동물 다루기|anthropology=인류학|appraise=감정|archaeology=고고학|artandcraft=예술/공예|charm=매혹|civics=공민학|climb=오르기|computermaint=컴퓨터 수리|computeruse=컴퓨터 사용|creditrating=재력|cthulhumythos=크툴루 신화|demolitions=폭파|disguise=변장|dodge=회피|drive=운전|driveauto=자동차 운전,운전|drivewagon=마차 운전,운전|elecrepair=전기수리|electronics=전자기기|empire=제국|fasttalk=말재주|fightingbrawl=근접전(격투),격투|fightingother=격투(기타)|firearmselectr=사격(전기)|firearmshandgun=사격(권총),권총|firearmshandguns=사격(권총),권총|firearmsother=사격(기타)|firearmsrifle=사격(라/산),라이플,산탄총|firearmsrs=사격(라/산),라이플,산탄총|firearmssmg=사격(기관단총),기관단총|firstaid=응급처치|gambling=도박|history=역사|insight=통찰|intimidate=위협|jump=도약|language(other)=언어(외국어),외국어|languageown=언어(모국어),모국어|law=법률|libraryuse=자료조사|listen=듣기|locksmith=열쇠공|mechrepair=기계수리|medicine=의료|naturalworld=자연|navigate=항법|occult=오컬트|ophvmachine=중장비 조작|ownkingdom=자국|persuade=설득|pilotboat=보트 조종|psychoanalysis=정신분석|psychology=심리학|readlips=독순술|religion=종교|repair/devise=수리|ride=승마|ropeuse=포승술|scavenge=쓰레기 뒤지기|shield=방패|sleightofhand=손놀림|spothidden=관찰력|status=지위|stealth=은밀행동|swim=수영|sysops=시스템운용|techrepair=기기 수리|throw=투척|track=추적|trap=함정|zerog=무중력|unarmed=비무장|bodyhitloc=명중 부위|recoveryluckbutton=행운 회복|initf=이니셔티브 (고정)|initr=이니셔티브 (굴림)") };
+    const COC_STAT = words("str=근력|dex=민첩|pow=정신|con=건강|app=외모|edu=교육|siz=크기|int=지능|san=이성,산치|luck=행운,운"), COC = { ...COC_STAT, ...words("accounting=회계|animalhandling=동물 다루기|anthropology=인류학|appraise=감정|archaeology=고고학|artandcraft=예술/공예|charm=매혹|civics=공민학|climb=오르기|computermaint=컴퓨터 수리|computeruse=컴퓨터 사용|creditrating=재력|cthulhumythos=크툴루 신화|demolitions=폭파|disguise=변장|dodge=회피|drive=운전|driveauto=자동차 운전,운전|drivewagon=마차 운전,운전|elecrepair=전기수리|electronics=전자기기|empire=제국|fasttalk=말재주|fightingbrawl=근접전(격투),격투|fightingother=격투(기타)|firearmselectr=사격(전기)|firearmshandgun=사격(권총),권총|firearmshandguns=사격(권총),권총|firearmsother=사격(기타)|firearmsrifle=사격(라/산),라이플,산탄총|firearmsrs=사격(라/산),라이플,산탄총|firearmssmg=사격(기관단총),기관단총|firstaid=응급처치|gambling=도박|history=역사|insight=통찰|intimidate=위협|jump=도약|language(other)=언어(외국어),외국어|languageown=언어(모국어),모국어|law=법률|libraryuse=자료조사|listen=듣기|locksmith=열쇠공|mechrepair=기계수리|medicine=의료|naturalworld=자연|navigate=항법|occult=오컬트|ophvmachine=중장비 조작|ownkingdom=자국|persuade=설득|pilotboat=보트 조종|psychoanalysis=정신분석|psychology=심리학|readlips=독순술|religion=종교|repair/devise=수리|ride=승마|ropeuse=포승술|scavenge=쓰레기 뒤지기|shield=방패|sleightofhand=손놀림|spothidden=관찰력|status=지위|stealth=은밀행동|swim=수영|sysops=시스템운용|techrepair=기기 수리|throw=투척|track=추적|trap=함정|zerog=무중력|unarmed=비무장|bodyhitloc=명중 부위|recoveryluckbutton=행운 회복|customroll=임의 주사위|initf=이니셔티브 (고정)|initr=이니셔티브 (굴림)") };
     const INS = grid("소각 고문 포박 협박 파괴 구타 절단 찌르기 사격 전쟁 매장|연심 기쁨 걱정 부끄러움 웃음 인내 놀람 노여움 원한 슬픔 친애|고통 관능 촉감 냄새 맛 소리 풍경 추적 예술 제육감 그늘|분해 전자기기 정리 약품 효율 미디어 카메라 탈것 기계 함정 병기|물리학 수학 화학 생물학 의학 교양 인류학 역사 민속학 고고학 천문학|시간 혼돈 심해 죽음 영혼 마술 암흑 종말 꿈 지저 우주");
     const INS_ACT = words("plot_rolling=플롯|d66=D66|free_roll=임의 굴림|evader_fast=회피자 빠름|evader_same=회피자 동일|evader_slow=회피자 느림|plot=회피 판정|item1=진통제|item2=무기|item3=부적|item4=그물망 발사기|item5=B급 기억소거|item6=기폭장치|item7=진통제|item8=무기|item9=부적"), INS_TABLE = words("10=감정표|20=배드엔드 표|1=장면표|2=사실은 무서운 현대 일본 장면표|3=광란의 20년대 장면표|4=빅토리아의 어둠 장면표");
     const MAG = grid("황금 대지 숲 길 바다 정적 비 폭풍 태양 천공 이계|살 벌레 꽃 피 비늘 혼돈 이빨 외침 분노 날개 에로스|중력 바람 흐름 물 파문 자유 충격 우레 불 빛 원환|이야기 선율 눈물 이별 미소 마음 승리 사랑 정열 치유 시간|추억 수수께끼 거짓 불안 잠 우연 환각 광기 기도 희망 미래|심연 부패 배신 방황 나태 왜곡 불행 바보 악의 절망 죽음");
@@ -20827,8 +20828,8 @@ const chatPal = (() => {
             if (/^repeating_(minion|vehicle)/.test(x.grp) || !x.grp && (/^roll_firearms_electr_/.test(x.b.name) ? "ic" : x.act.match(ERA_RE)?.[1] || "") !== x.era) return null;
             const three = /template:coc(-attack)?\}/.test(x.val) || /_a$/.test(x.act), bom = x.act.match(/^(mixed|pulp)?[_-]?bomadness.*-(rt|summ)$/), wp = x.act.match(/^(\w+_weapon\d)_n?a$/)?.[1];
             if (bom) return [x.act, `${{ mixed: "혼합 ", pulp: "펄프 " }[bom[1]] || ""}광기의 발작 (${bom[2] === "rt" ? "실시간" : "요약"})`, "표", "", "", "", x.f];
-            const k = x.act.replace(ERA_RE, "").replace(/_(check|attack|n?a)$/, "").replace(/_/g, ""), cell = wp ? wp + "_name" : x.cell, [name, ...alt] = cell ? [""] : (COC[k] || "").split(",");
-            const hint = wp || /coc-attack/.test(x.val) ? "무기 공격" : /_defence/.test(x.act) ? "방어구" : /^(san|luck)$/.test(k) ? name + " 판정" : COC_STAT[k] ? "특성치 판정" : /^init/.test(k) ? "턴 순서에 넣기" : x.val ? /hit-loc/.test(x.val) ? "표" : "기능 판정" : "굴림";
+            const k = x.act.replace(ERA_RE, "").replace(/_(check|attack|n?a)$/, "").replace(/_/g, ""), cell = wp ? wp + "_name" : k === "customroll" ? "" : x.cell, [name, ...alt] = cell ? [""] : (COC[k] || "").split(",");
+            const hint = wp || /coc-attack/.test(x.val) ? "무기 공격" : /_defence/.test(x.act) ? "방어구" : /^(san|luck)$/.test(k) ? name + " 판정" : COC_STAT[k] ? "특성치 판정" : /^init/.test(k) ? "턴 순서에 넣기" : x.val ? /hit-loc/.test(x.val) ? "표" : k === "customroll" ? "시트에 적은 주사위로" : "기능 판정" : "굴림";
             return cell || name ? [x.act, name, three ? "보너스 · 페널티 주사위" : hint, cell, x.grp, alt, x.roll ? x.f : "", 0, three ? 1 : 0] : null;
         }],
         ['button[name="roll_spec_A2"]', x => {
@@ -20855,30 +20856,56 @@ const chatPal = (() => {
             const { act, grp } = x, row = grp && DND_ROW[act], npc = act.startsWith("npc_"), k = act.replace(/^npc_/, ""), save = k.endsWith("_save"), a = k.replace("_save", ""), lv = grp.match(/spell-(\w+)/)?.[1];
             if (grp) return row ? [act, "", row[1] || (lv === "cantrip" ? "소마법" : +lv ? lv + "레벨 주문" : "주문"), row[0], grp, "", "%"] : null;
             const name = { initiative: "우선권", init: "우선권", death_save: "죽음 내성", hit_dice: "히트 다이스" }[k] || DND[a] || Object.entries(autofill.DND_ABIL).find(([, v]) => v.slice(0, 3) === a)?.[0];
-            return name ? [act, name + (save && k !== "death_save" ? " 내성" : ""), k === "hit_dice" ? "굴림" : /^init/.test(k) ? "행동 순서" : save ? "내성 굴림" : autofill.DND_SKILL[name] ? "기술 판정" : "능력 판정", "", "", /^init/.test(k) ? "이니셔티브" : "", "%", 0, 0, npc ? "npc" : "pc"] : null;
+            return name ? [act, name + (save && k !== "death_save" ? " 내성" : ""), k === "hit_dice" ? "굴림" : /^init/.test(k) ? "행동 순서" : save ? "내성 굴림" : autofill.DND_SKILL[name] ? "기술 판정" : "능력 판정", "", "", /^init/.test(k) ? "이니셔티브" : "", "%", 0, 0, npc ? "npc=1" : "npc!=1"] : null;
         }],
     ];
+    // 네크로니카 · 스트라토 샤우트: 굴림 단추에 이름이 없다 → 모두 굴림식으로
+    const NC_ROLL = words("Act=행동판정|Tal=대화판정|Ins=광기판정|Attacker=공격판정"), NC_PART = words("skill=스킬|parthead=머리 파츠|partarm=팔 파츠|partbody=몸통 파츠|partleg=다리 파츠");
+    PUB.push(['[name="attr_parthead1_name"]', x => {
+        const t = NC_ROLL[x.val.match(/template:Nc(\w+)\}/)?.[1]];
+        return t ? ["", t, "시트에 적은 주사위 수로", "", "", "", x.f.replace(/\^\{\w+\}/, t).replace(/=(1d10\+@\{dicemod\})\]\]/g, "=[[$1]]")] : x.cell ? ["", x.dflt, NC_PART[x.cell.match(/^[a-z]+/)[0]] || "채팅에 보이기", x.cell, x.grp, "", x.f] : null;
+    }], ['[name="attr_position_product"]', x => {
+        if (!x.val || /^roll_/.test(x.b.name)) return null;             // 이름 있는 것은 채팅의 결과에서 이어 누르는 대미지 단추
+        const spec = x.val.match(/\{\{spec=([^{}]+)\}/)?.[1], sub = x.val.match(/\{\{subject=([^{}@]+)\}/)?.[1], pick = x.val.match(/@\{((?:role|scene)_type)\}/)?.[1], bust = x.val.match(/StratoBustPhrase.*?position=\[\[(\d)/)?.[1];
+        if (spec) return ["", spec, "특기 판정", "", "", "", x.f];
+        // 고르는 표는 고를 수 있는 것마다 한 줄 (장면표 · 장면표 (학교) …)
+        if (pick) return [...x.b.ownerDocument.querySelectorAll(`select[name="attr_${pick}"] option`)].filter(o => o.value).map(o => ["", o.textContent.trim() === sub ? sub : `${sub} (${o.textContent.trim()})`, "표", "", "", "", x.f.replace(`@{${pick}}`, o.value)]);
+        if (sub) return ["", sub, /StratoContent/.test(x.val) ? "표" : /_spec\}/.test(x.val) ? "라이브 판정" : "굴림", "", "", "", x.f];
+        return x.cell ? ["", x.dflt, bust ? `프레이즈 버스트 · ${x.b.title}` : /^phrase/.test(x.cell) ? "프레이즈" : "스킬 사용", x.cell, x.grp, "", x.f, 0, 0, bust ? "position=" + bust : ""] : null;
+    }]);
+    // 더블크로스: 판정은 시트의 동작 코드가 크리티컬을 굴린다 (동작 단추 이름이 모두 diceroll) → 시트에서 누른다. 나머지는 채팅에 보이는 굴림식
+    const DX = words("body=육체|sense=감각|mind=정신|social=사회|blanche=백병|dodge=회피|driving=운전|gunnery=사격|sensory=지각|art=예술|RC=RC|will=의지|knowledge=지식|bargaining=교섭|raise=조달|information=정보|base_effect_01_tit=리저렉트|base_effect_02_tit=워딩"), DX_STAT = /^(body|sense|mind|social)$/;
+    const DX_KIND = words("dlois=D 로이스|elois=E 로이스|lois=타이터스로|memory=메모리|effect=이펙트|easy=이지 이펙트|weapon=무기|defen=방어구|vehicle=비클|item=아이템|sorcery=술식 판정|psionic=사이오닉|grimoire=마도서");
+    PUB.push(['[name="attr_chk_syndrome_type"]', x => {
+        const k = x.val.match(/title=@\{i_(\w+)\}/)?.[1], name = DX[k], tier = x.val.match(/combo_tier\d_name/)?.[0], how = x.roll ? x.f : x.grp && !tier ? "" : "!";
+        if (tier) return [x.act, "", `콤보 {${tier}}`, "combo_tit", x.grp, "", how, x.nth, 0, /1/.test(tier) ? "" : "~" + tier];
+        if (name) return [x.act, x.grp ? name + ":" : name, k.startsWith("base") ? "이펙트" : DX_STAT.test(k) ? "능력치 판정" : "기능 판정", x.cell, x.grp, "", how, x.nth];
+        if (x.cell) return [x.act, "", DX_KIND[x.cell.match(/^[a-z]+/)[0]] || "채팅에 보이기", x.cell, x.grp, "", how, x.nth];
+        const one = /title=공포판정/.test(x.val) ? "공포판정" : /free_dice1/.test(x.val) ? "DX 굴림" : /free_dice\}/.test(x.val) ? "임의 굴림" : "";
+        return one ? [x.act, one, one === "공포판정" ? "판정" : "시트 위에 적은 주사위로", "", "", "", how, x.nth] : null;
+    }]);
     const pub = doc => {
         const how = PUB.find(([q]) => doc.querySelector(q))?.[1];
         if (!how) return null;
         const era = ERA[doc.querySelector('select[name="attr_showskills"]')?.value] || "", old = doc.querySelector('[name="attr_old_ver"]')?.value === "1", count = {};
         const list = [...doc.querySelectorAll("button")].filter(b => /^(roll|action)$/.test(b.getAttribute("type")) && !b.closest(".repitem")).flatMap(b => {
             const fs = b.closest('fieldset[class*="repeating_"]'), grp = fs?.className.match(/repeating_[\w-]+/)?.[0] || "", act = b.name.replace(/^(act|roll)_/, ""), val = b.value.trim(), roll = b.getAttribute("type") === "roll", key = grp + "." + act, nth = count[key] = (count[key] ?? -1) + 1;
-            // 이름 칸: 굴림식이 이름으로 쓰는 칸 가운데 글을 적는 칸
-            const cell = [...val.matchAll(/\{\{(?:name|subject|skillname)= *@\{(?:rowid-|prefix-)?([\w-]+)\}/g)].map(m => m[1]).find(n => n !== "character_name" && (fs || doc).querySelector(`input[name="attr_${n}"]:not([type]), input[name="attr_${n}"][type=text]`)) || "";
+            // 이름 칸: 굴림식이 이름으로 쓰는 칸 가운데 글을 적는 칸 · dflt 시트가 처음부터 적어 둔 이름
+            const input = n => (fs || doc).querySelector(`input[name="attr_${n}"]:not([type]), input[name="attr_${n}"][type=text]`);
+            const cell = [...val.matchAll(/\{\{(?:name|subject|skillname|title|Phrase)=((?:[^{}]|@\{[^{}]*\})*)\}\}/g)].flatMap(m => [...m[1].matchAll(/@\{(?:rowid-|prefix-)?([\w-]+)\}/g)]).map(m => m[1]).find(n => n !== "character_name" && input(n)) || "", dflt = cell && input(cell).getAttribute("value")?.replace(/^@\{.*/, "") || "";
             // 채팅에 보낼 굴림식: 그 줄의 칸은 @{~칸|처음 값} 으로 적어 두었다가 부를 때 줄 번호를 넣는다
             const f = val.replace(/@\{([^{}|]+)\}/g, (m, n) => { const e = fs?.querySelector(`[name="attr_${n}"]`), v = e?.getAttribute("value") || ""; return e ? `@{~${n}|${/[{}|]/.test(v) ? "" : v}}` : m; });
-            const r = how({ b, act, val, roll, grp, cell, f, nth, era, old });
+            const r = how({ b, act, val, roll, grp, cell, dflt, f, nth, era, old });
             return r ? Array.isArray(r[0]) ? r : [r] : [];
         });
-        return { mod: 0, era, list: list.filter((o, i) => list.findIndex(z => [0, 1, 3, 4, 7, 8].every(k => (z[k] || 0) === (o[k] || 0))) === i) };
+        return { mod: doc.querySelector('[name="attr_dicemod"]') ? 1 : 0, era, list: list.filter((o, i) => list.findIndex(z => [0, 1, 2, 3, 4, 7, 8].every(k => (z[k] || 0) === (o[k] || 0))) === i) };
     };
     // 이 방의 목록 (크툴루의 부름은 그 캐릭터의 시대 것)
     const mine = c => { const e = ERA[aioAttrs.find(c, "showskills")?.get("current")]; return saved[room() + (e ? ":" + e : "")]; };
     // 열린 시트의 단추를 읽어 이 방의 목록으로 (문서마다 한 번 · 시대나 판을 바꾸면 다시 · 달라졌을 때만 저장)
     const scan = doc => {
         const root = doc?.documentElement, seen = [doc?.querySelector('select[name="attr_showskills"]')?.value, doc?.querySelector('[name="attr_old_ver"]')?.value].join();
-        if (!btnVisible.pal || !root || root._r20pal === seen || !doc.querySelector(".charsheet button[name], .sheetform button[name]")) return;
+        if (!btnVisible.pal || !root || root._r20pal === seen || !doc.querySelector(":is(.charsheet, .sheetform) button:is([name], [type=roll])")) return;
         root._r20pal = seen;
         const { era, ...d } = pub(doc) || read(doc), key = room() + (era ? ":" + era : "");
         if (!d.list.length || JSON.stringify([saved[key]?.mod, saved[key]?.list]) === JSON.stringify([d.mod, d.list])) return;
@@ -20889,12 +20916,15 @@ const chatPal = (() => {
     // 이 캐릭터가 부를 수 있는 것: { name, hint, act(부르는 길), row, keys } — 보너스 · 페널티(three)는 이름 뒤에 1
     const listOf = c => {
         const at = new Map((c.attribs?.models || []).map(a => [String(a.get("name") || ""), String(a.get("current") ?? "").trim()])), out = [];
-        for (const [act, label, hint, cell, grp, alt, how = "", nth = 0, three, who] of mine(c).list) {
-            if (who && (at.get("npc") === "1") !== (who === "npc")) continue;
-            const add = (name, path, row) => { if (name) out.push({ name: "🎲 " + name + (three ? "1" : ""), hint, act: path, btn: act, grp, row, how, nth, three, keys: [name].concat(alt || []).filter(Boolean).map(k => norm(k) + (three ? "1" : "")), jud: !!cell || /판정/.test(hint) }); };
+        for (const [act, label, hint, cell, grp, alt, how = "", nth = 0, three, when] of mine(c).list) {
+            const w = when?.match(/^(\w+)(!?)=(.*)$/);
+            if (w && (at.get(w[1]) === w[3]) === !!w[2]) continue;
+            // 수정치(+1): 다음 판정 수정치 칸에 · 굴림식이면 그 안의 수정치 자리에 (네크로니카)
+            const jud = how.length > 1 ? /@\{dicemod/.test(how) : !!cell || /판정/.test(hint);
+            const add = (name, path, row, own) => { if (name) out.push({ name: "🎲 " + name + (three ? "1" : ""), hint: hint.replace(/ ?\{(\w+)\}/, (m, n) => at.get(`${grp}_${row}_${n}`) ? " · " + at.get(`${grp}_${row}_${n}`) : ""), act: path, btn: act, grp, row, how, nth, three, keys: [name, own].concat(alt || []).filter(Boolean).map(k => norm(k) + (three ? "1" : "")), jud }); };
             if (!cell) add(label, act);
             else if (!grp) add(/^(@\{.*)?$/.test(at.get(cell) || "") ? label : at.get(cell), act);           // 안 적었으면 시트가 처음부터 보여 주는 이름 (인세인의 기본공격 …)
-            else for (const [k, v] of at) if (k.startsWith(grp + "_") && k.endsWith("_" + cell)) { const id = k.slice(grp.length + 1, -cell.length - 1); if (id.startsWith("-")) add(v, `${grp}_${id}_${act}`, id); }
+            else for (const [k, v] of at) if (k.startsWith(grp + "_") && k.endsWith("_" + cell)) { const id = k.slice(grp.length + 1, -cell.length - 1); if (v && id.startsWith("-") && (!when?.startsWith("~") || at.get(`${grp}_${id}_${when.slice(1)}`))) add(label + v, `${grp}_${id}_${act}`, id, v); }
         }
         return out;
     };
@@ -20924,8 +20954,8 @@ const chatPal = (() => {
             else if (++n > 40) { clearInterval(t); aioToast("시트에서 그 단추를 찾지 못했어요 — 시트를 열어 직접 눌러 주세요", { kind: "err", id: "pal" }); }
         }, 250);
     };
-    // 굴림식의 칸 이름에 캐릭터 · 줄을 붙인다 (그 줄에서 안 적은 칸은 시트의 처음 값)
-    const fillIn = (c, r) => r.how.replace(/@\{~([^{}|]+)\|([^{}]*)\}/g, (m, n, v) => { const k = `${r.grp}_${r.row}_${n}`; return aioAttrs.find(c, k) ? `@{${c.id}|${k}}` : v; }).replace(/@\{([^{}|]+)\}/g, `@{${c.id}|$1}`);
+    // 굴림식의 칸 이름과 이어 누르는 단추에 캐릭터 · 줄을 붙인다 (그 줄에서 안 적은 칸은 시트의 처음 값)
+    const fillIn = (c, r) => (r.mod ? r.how.replace(/@\{dicemod\w*\}/g, `(${r.mod})`) : r.how).replace(/\]\(~([^|()]+)\)/g, `](~${c.id}|$1)`).replace(/@\{~([^{}|]+)\|([^{}]*)\}/g, (m, n, v) => { const k = `${r.grp}_${r.row}_${n}`; return aioAttrs.find(c, k) ? `@{${c.id}|${k}}` : v; }).replace(/@\{([^{}|]+)\}/g, `@{${c.id}|$1}`);
     const run = r => {
         const c = speaker(), ta = document.querySelector("#textchat-input textarea");
         if (!c || !r) return;
