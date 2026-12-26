@@ -1,0 +1,20 @@
+<!-- 채팅 카드: 검은 머리띠(별 · 제목 · 누구) + 흰 본문. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     col = 꽃의 문장 색(1~6), no = 스킬 번호(세트 주사위의 눈). 표시 칸 뒤의 형제가 색 · 눈을 받는다 (sheet-c · sheet-n).
+     차지 판정: ds(굴림) → d1~d16 눈, c1~c6 스킬마다 놓인 수, s1~s6 스킬 이름 | 공격 판정: atk · df(상대의 방어력) → hit 성공 수 (실패한 주사위는 눈 + 10)
+     스킬 사용: eff · use(세트 주사위를 하나 뺐을 때) · left 남은 수 | 자기소개 카드: p1~p8 · q1~q8 · say. @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-stella">
+  <div class="sheet-card"><!--@COLOR--><!--@FACE-->
+    <div class="sheet-hd"><span class="sheet-star"></span><span class="sheet-ttl">{{title}}</span>{{#who}}<span class="sheet-who">{{who}}</span>{{/who}}</div>
+    <div class="sheet-bd">
+      {{#k1}}<div class="sheet-sub"><!--@KV--></div>{{/k1}}
+      {{#atk}}<div class="sheet-sub"><span class="sheet-kv">공격 판정<b>주사위 {{computed::nd}}개</b></span><span class="sheet-kv">상대의 방어력<b>{{df}}</b></span></div>{{/atk}}
+      {{#ds}}<div class="sheet-dr"><!--@DICE--></div>{{#rollGreater() computed::mo 0}}<div class="sheet-mr">+ {{computed::mr}}</div>{{/rollGreater() computed::mo 0}}{{/ds}}
+      {{#chg}}<div class="sheet-rl"><!--@ROWS--></div>{{/chg}}
+      {{#atk}}<div class="sheet-sc"><span>성공</span><b>{{computed::hit}}</b></div>{{/atk}}
+      <!--@LIST-->
+      {{#eff}}<div class="sheet-tx">{{eff}}</div>{{/eff}}
+      {{#use}}<div class="sheet-st"><span>세트 주사위</span><div class="sheet-dd"><!--@SET--></div></div>{{/use}}
+      {{#say}}<div class="sheet-say">{{say}}</div>{{/say}}
+    </div>
+  </div>
+</rolltemplate>

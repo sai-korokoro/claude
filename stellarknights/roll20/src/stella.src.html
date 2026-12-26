@@ -1,0 +1,58 @@
+<!-- 은검의 스텔라나이츠 (한국어) — 세로 830px. 공식 「스텔라나이트 시트」 · 「자기소개 카드」 두 장을 한 시트에.
+     @ 표시 자리는 build.py 가 채운다. .stl 앞의 숨은 칸은 시트 종류 · 꽃의 문장 색(워커가 계산)의 거울 (형제 선택자용).
+     o-st = 스텔라나이트 시트, o-in = 자기소개 카드 · zb = 브링거 색, zs = 시스 색 -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="st">
+<input type="hidden" class="cb" name="attr_b_tint" value="0">
+<input type="hidden" class="cs" name="attr_s_tint" value="0">
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="stl">
+
+  <div class="tb">
+    <b>은검의 스텔라나이츠</b><i class="star"></i><i class="star big"></i>
+    <select name="attr_sheet_type" title="시트 종류"><option value="st" selected>스텔라나이트 시트</option><option value="in">자기소개 카드</option></select>
+  </div>
+
+  <!-- 브링거 -->
+  <div class="blk bk1 zb o-st">
+    <span class="gh">Bringer</span>
+    <div class="pf">
+      <div class="hdr"><div class="rib"><span>브링거</span></div>
+        <div class="sq"><b>왜곡의<br>공명</b><input type="number" name="attr_distortion" title="왜곡의 공명"></div>
+        <div class="sq"><b>훈장</b><input type="number" name="attr_medal" title="훈장"></div></div>
+<!--@PROF_B-->
+    </div>
+    <div class="num">
+      <div class="bx hp"><b>내구력</b><div class="vl"><input type="number" class="v1" name="attr_hp" title="내구력"><span>/</span><input type="number" class="v2" name="attr_hp_max" title="내구력 초기치"></div></div>
+      <div class="two">
+        <div class="bx"><b>방어력</b><div class="vl"><input type="number" class="v1" name="attr_defense" title="방어력"></div></div>
+        <div class="bx chg"><b>차지 주사위 수</b><div class="vl"><input type="number" class="v1" name="attr_charge_dice" title="차지 주사위 수"><em>+ 현재 라운드 수</em><input type="number" class="v3" name="attr_round" value="1" title="현재 라운드 수"></div><button type="action" class="die p5 dic" name="act_charge" title="차지 판정"></button></div>
+      </div>
+      <div class="memo"><b>설정 메모</b><textarea name="attr_b_memo" title="설정 메모"></textarea></div>
+    </div>
+  </div>
+
+  <!-- 스킬 -->
+  <div class="skt o-st"><b>Skill</b></div>
+  <div class="sks zb o-st">
+<!--@SKILLS-->
+  </div>
+
+  <!-- 시스 -->
+  <div class="blk bk2 zs o-st">
+    <span class="gh">Sheath</span>
+    <div class="memo"><b>설정 메모</b><textarea name="attr_s_memo" title="설정 메모"></textarea></div>
+    <div class="pf">
+      <div class="hdr"><div class="rib"><span>시스</span></div></div>
+<!--@PROF_S-->
+    </div>
+  </div>
+
+  <!-- 자기소개 카드 -->
+  <div class="ics o-in">
+<!--@INTRO_B-->
+<!--@INTRO_S-->
+  </div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->

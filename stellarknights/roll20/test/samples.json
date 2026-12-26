@@ -1,0 +1,9 @@
+[
+  {"name": "스텔라나이트 (예시)", "attrs": {"character_name": "서이연", "b_age": "21", "b_sex": "여", "b_org": "천문대 부설 기사단", "b_story": "돌아갈 곳", "b_hd": "h", "b_hope": "둘이서 맞는 새벽", "b_wish": "잃어버린 이름을 되찾는다", "b_nature1": "다정함", "b_nature2": "고집쟁이", "b_color": "푸른", "b_flower": "코스모스", "b_keyword": "별이여, 우리의 검이 되어라", "b_memo": "망원경을 늘 들고 다닌다.\n비 오는 날을 싫어한다.", "b_line": "괜찮아, 별은 낮에도 거기 있으니까.",
+    "s_name": "윤하루", "s_age": "24", "s_sex": "남", "s_org": "천문대 부설 기사단", "s_story": "빈 의자", "s_hd": "d", "s_hope": "지키지 못한 약속", "s_wish": "한 번 더 노래한다", "s_nature1": "무뚝뚝함", "s_nature2": "겁이 많음", "s_color": "보라", "s_flower": "아네모네", "s_keyword": "한 번만 더, 막을 올려 줘", "s_memo": "커피는 못 마신다.", "s_line": "…딱 한 곡만이야.",
+    "distortion": "1", "medal": "2", "hp": "9", "hp_max": "12", "defense": "3", "charge_dice": "3", "round": "2", "k1_set": "1", "k2_set": "2", "k4_set": "1", "k6_set": "3",
+    "k2_name": "별을 꿰는 창", "k2_type": "공격", "k2_timing": "자기 차례", "k2_effect": "시험용 효과 글 [공격 판정: 주사위 4개]", "k3_name": "은하의 장막", "k3_type": "방어", "k3_timing": "자신이 공격 판정을 받기 직전", "k3_effect": "시험용 효과 글", "k4_name": "새벽까지 달려", "k4_type": "이동/지원", "k4_timing": "자기 차례", "k4_effect": "시험용 효과 글. 글이 길어지면 칸도 같이 늘어나고, 같은 줄의 카드 세 장은 높이가 함께 맞는다. 글이 길어지면 칸도 같이 늘어난다.",
+    "k5_name": "유성우", "k5_type": "공격/책략", "k5_timing": "자기 차례", "k5_effect": "시험용 효과 글 【공격 판정: 주사위 3개】", "k6_name": "작은 등불", "k6_type": "지원", "k6_timing": "세트", "k6_effect": "시험용 효과 글"}},
+  {"name": "자기소개 카드 (예시)", "attrs": {"sheet_type": "in", "character_name": "예시 브링거", "b_color": "하얀", "b_flower": "장미", "b_nature1": "다정함", "b_nature2": "고집쟁이", "b_line": "시험용 대사", "s_name": "예시 시스", "s_color": "노란", "s_flower": "메꽃"}},
+  {"name": "새 캐릭터", "attrs": {}}
+]
