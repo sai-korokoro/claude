@@ -2,7 +2,7 @@
 /* Emoklore TRPG (Korean) sheet. Portrait 830px, laid out like the official character sheet, with the resonance level drawn as a waveform in the head.
    Keep this file safe for the Roll20 chat-card pipeline (roll20kit/LESSONS.md): ASCII only (no escaped glyphs either), Google Fonts
    through the old css address, no data addresses, no at-rules besides the import, chat card rules first.
-   Built by src/build.py from src/emoklore.src.css (meters, waveform, d10, person and pencil shapes are generated).
+   Built by src/build.py from src/emoklore.src.css (meters, waveform, d10 and pencil shapes are generated).
    Text position: Noto Sans KR sits 0.06em below the middle of the line box, so --n lifts it as bottom padding. Black Han Sans sits above, --h drops it.
    Center text with flex and line-height 1, not with a line height as tall as the box: phones with a text size setting scale line heights but not boxes */
 
@@ -104,13 +104,11 @@ body.sheet-darkmode .emk input[type=text],body.sheet-darkmode .emk input[type=nu
 .emk button[type=action].pls:hover{color:var(--ac)}
 .emk .hd button[type=action].pls{margin-left:auto}
 
-/* name, portrait, person, hit points and mental points */
+/* name, portrait, hit points and mental points */
 .emk .nm{display:flex;align-items:center;height:41px;border-bottom:1.5px solid var(--ink)}
 .emk .nm b{flex:none;padding:0 10px var(--n) 11px;font-weight:700;line-height:1}
 .emk .nm input[type=text]{height:38px;font-weight:700;font-size:19px}
 .emk .por{position:relative;height:290px;background:var(--cell);overflow:hidden}
-.emk .por i{position:absolute;left:50%;bottom:-6px;width:248px;height:239px;margin-left:-124px;background:#8f8f8f}
-.emk .por i.sh{margin-left:-117px;bottom:-11px;background:var(--cy)}
 .emk .por img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover}
 .emk .por img:not([src]),.emk .por img[src=""]{display:none}
 .emk .pf{display:grid;grid-template-columns:auto 32px auto 32px auto minmax(0,1fr);align-items:center;gap:0 6px;padding:9px 10px 7px 11px}

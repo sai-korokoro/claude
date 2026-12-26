@@ -2,7 +2,7 @@
 /* Emoklore TRPG (Korean) sheet. Portrait 830px, laid out like the official character sheet, with the resonance level drawn as a waveform in the head.
    Keep this file safe for the Roll20 chat-card pipeline (roll20kit/LESSONS.md): ASCII only (no escaped glyphs either), Google Fonts
    through the old css address, no data addresses, no at-rules besides the import, chat card rules first.
-   Built by src/build.py from src/emoklore.src.css (meters, waveform, d10, person and pencil shapes are generated).
+   Built by src/build.py from src/emoklore.src.css (meters, waveform, d10 and pencil shapes are generated).
    Text position: Noto Sans KR sits 0.06em below the middle of the line box, so --n lifts it as bottom padding. Black Han Sans sits above, --h drops it.
    Center text with flex and line-height 1, not with a line height as tall as the box: phones with a text size setting scale line heights but not boxes */
 
@@ -122,13 +122,11 @@ body.sheet-darkmode .emk input[type=text],body.sheet-darkmode .emk input[type=nu
 .emk button[type=action].pls:hover{color:var(--ac)}
 .emk .hd button[type=action].pls{margin-left:auto}
 
-/* name, portrait, person, hit points and mental points */
+/* name, portrait, hit points and mental points */
 .emk .nm{display:flex;align-items:center;height:41px;border-bottom:1.5px solid var(--ink)}
 .emk .nm b{flex:none;padding:0 10px var(--n) 11px;font-weight:700;line-height:1}
 .emk .nm input[type=text]{height:38px;font-weight:700;font-size:19px}
 .emk .por{position:relative;height:290px;background:var(--cell);overflow:hidden}
-.emk .por i{position:absolute;left:50%;bottom:-6px;width:248px;height:239px;margin-left:-124px;background:#8f8f8f}
-.emk .por i.sh{margin-left:-117px;bottom:-11px;background:var(--cy)}
 .emk .por img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover}
 .emk .por img:not([src]),.emk .por img[src=""]{display:none}
 .emk .pf{display:grid;grid-template-columns:auto 32px auto 32px auto minmax(0,1fr);align-items:center;gap:0 6px;padding:9px 10px 7px 11px}
@@ -248,7 +246,6 @@ body.sheet-darkmode .emk input[type=text],body.sheet-darkmode .emk input[type=nu
 
 /* generated shapes */
 .emk .d10{clip-path:polygon(evenodd,50% 0%,100% 33.33%,100% 66.67%,50% 100%,0% 66.67%,0% 33.33%,50% 0%,50% 13.89%,29.41% 55.56%,50% 66.67%,70.59% 55.56%,50% 13.89%,50% 0%,20.59% 58.33%,11.76% 38.89%,11.76% 61.11%,41.18% 83.33%,20.59% 58.33%,50% 0%,79.41% 58.33%,88.24% 38.89%,88.24% 61.11%,58.82% 83.33%,79.41% 58.33%,50% 0%)}
-.emk .por i{clip-path:polygon(50% 0%,43.98% 0.56%,38.59% 2.2%,33.88% 4.84%,29.92% 8.43%,26.74% 12.89%,24.4% 18.15%,22.96% 24.15%,22.47% 30.81%,22.52% 32.75%,22.67% 34.64%,22.92% 36.49%,23.24% 38.3%,23.65% 40.09%,24.13% 41.85%,24.68% 43.6%,25.28% 45.35%,24.34% 48.19%,23.2% 50.64%,21.89% 52.73%,20.44% 54.51%,18.85% 56.01%,17.14% 57.29%,15.35% 58.37%,13.48% 59.3%,15.59% 59.66%,17.68% 59.85%,19.74% 59.87%,21.77% 59.74%,23.74% 59.44%,25.65% 58.98%,27.48% 58.35%,29.21% 57.56%,30.08% 58.62%,31% 59.63%,31.95% 60.58%,32.94% 61.48%,33.95% 62.33%,34.98% 63.12%,36.03% 63.85%,37.08% 64.53%,37.08% 64.91%,37.08% 65.9%,37.08% 67.29%,37.08% 68.9%,37.08% 70.5%,37.08% 71.89%,37.08% 72.88%,37.08% 73.26%,30.65% 74.55%,24.49% 76.29%,18.73% 78.55%,13.48% 81.4%,8.87% 84.9%,5% 89.12%,2.01% 94.13%,0% 100%,100% 100%,97.99% 94.13%,95% 89.12%,91.13% 84.9%,86.52% 81.4%,81.27% 78.55%,75.51% 76.29%,69.35% 74.55%,62.92% 73.26%,62.92% 72.88%,62.92% 71.89%,62.92% 70.5%,62.92% 68.9%,62.92% 67.29%,62.92% 65.9%,62.92% 64.91%,62.92% 64.53%,63.97% 63.85%,65.02% 63.12%,66.05% 62.33%,67.06% 61.48%,68.05% 60.58%,69% 59.63%,69.92% 58.62%,70.79% 57.56%,72.52% 58.35%,74.35% 58.98%,76.26% 59.44%,78.23% 59.74%,80.26% 59.87%,82.32% 59.85%,84.41% 59.66%,86.52% 59.3%,84.65% 58.37%,82.86% 57.29%,81.15% 56.01%,79.56% 54.51%,78.11% 52.73%,76.8% 50.64%,75.66% 48.19%,74.72% 45.35%,75.32% 43.6%,75.87% 41.85%,76.35% 40.09%,76.76% 38.3%,77.08% 36.49%,77.33% 34.64%,77.48% 32.75%,77.53% 30.81%,77.04% 24.15%,75.6% 18.15%,73.26% 12.89%,70.08% 8.43%,66.12% 4.84%,61.41% 2.2%,56.02% 0.56%)}
 .emk .repcontrol button.repcontrol_edit::before{clip-path:polygon(62.14% 20.71%,79.29% 37.86%,32.86% 84.29%,5% 95%,15.71% 67.14%,62.14% 20.71%,70% 12.86%,78.57% 4.29%,95.71% 21.43%,87.14% 30%,70% 12.86%)}
 .emk .repcontainer.editmode ~ .repcontrol button.repcontrol_edit::before{clip-path:polygon(7.14% 52.86%,20% 40%,38.57% 58.57%,80% 17.14%,92.86% 30%,38.57% 84.29%)}
 .emk .wv .q:nth-child(1) i:nth-child(5){height:4px}

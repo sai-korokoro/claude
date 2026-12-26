@@ -138,20 +138,6 @@ def d10():
     return poly(pts, 34, 36, 'evenodd,')
 
 
-def person():
-    """초상화가 없을 때의 윤곽 (178 x 172): 단발머리 인물의 왼쪽 반을 그려 뒤집는다"""
-    start = (89, 0)
-    curves = [((59, 0), (40, 21), (40, 53)), ((40, 62), (42, 70), (45, 78)), ((41, 92), (33, 98), (24, 102)), ((34, 104), (44, 103), (52, 99)), ((56, 104), (61, 108), (66, 111)),
-              ((66, 111), (66, 126), (66, 126)), ((35, 131), (7, 143), (0, 172))]
-    out = [start]
-    for a, b, c in curves:
-        p0 = out[-1]
-        for i in range(1, 9):
-            t = i / 8
-            out.append(tuple((1 - t) ** 3 * p0[k] + 3 * (1 - t) ** 2 * t * a[k] + 3 * (1 - t) * t * t * b[k] + t ** 3 * c[k] for k in (0, 1)))
-    return poly(out + [(178 - x, y) for x, y in reversed(out[1:])], 178, 172)
-
-
 def shapes():
     pencil = [(8.7, 2.9), (11.1, 5.3), (4.6, 11.8), (0.7, 13.3), (2.2, 9.4), (8.7, 2.9), (9.8, 1.8), (11, 0.6), (13.4, 3), (12.2, 4.2), (9.8, 1.8)]   # 몸통 + 폭 없는 다리 + 꼭지
     done = [(1, 7.4), (2.8, 5.6), (5.4, 8.2), (11.2, 2.4), (13, 4.2), (5.4, 11.8)]
@@ -159,7 +145,7 @@ def shapes():
     for c, h in enumerate(AMP):
         for b, q in enumerate(PAT[c % 3]):
             bars.setdefault(int(h * q + .5), []).append(f'.emk .wv .q:nth-child({c + 1}) i:nth-child({b + 1})')
-    return '\n'.join([f'.emk .d10{{{d10()}}}', f'.emk .por i{{{person()}}}', f'.emk .repcontrol button.repcontrol_edit::before{{{poly(pencil, 14, 14)}}}',
+    return '\n'.join([f'.emk .d10{{{d10()}}}', f'.emk .repcontrol button.repcontrol_edit::before{{{poly(pencil, 14, 14)}}}',
                       f'.emk .repcontainer.editmode ~ .repcontrol button.repcontrol_edit::before{{{poly(done, 14, 14)}}}'] + [f'{",".join(s)}{{height:{h}px}}' for h, s in sorted(bars.items())])
 
 
