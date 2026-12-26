@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>에모크로아 시트 목업</title>
+<meta name="claude:search" content="에모크로아 TRPG Roll20 캐릭터 시트 목업. 세로 830px 캐릭터 시트 한 장과 채팅 카드 예시. 기능 이름을 눌러 판정하고, 공명 판정을 굴리면 머리의 파형이 차오른다. 흰 종이에 검은 띠, 하늘색 파형, 마름모 감정 세 개. Emoklore TRPG character sheet mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Black+Han+Sans|Noto+Sans+KR:400,500,700,900&display=swap">
+<style>
+/* 목업: 세로 830px 시트(공식 「キャラクターシート」 배치) + Roll20 채팅 카드. 값은 예시.
+   색: 흰 종이 · 검은 띠 · 무채색, 강조색은 공식 사이트의 하늘색 하나(공명이 10 이면 붉은색).
+   글자: Noto Sans KR 은 줄 가운데보다 아래에 앉는다 → --n 만큼 아래 여백을 줘 올린다 */
+:root{color-scheme:light dark;--page:light-dark(#d6d6d6,#141414);--paper:light-dark(#fff,#1f1f1f);--ink:light-dark(#1a1a1a,#ececec);--sub:light-dark(#6a6a6a,#a4a4a4);
+  --line:light-dark(#c8c8c8,#4a4a4a);--cell:light-dark(#efefef,#2d2d2d);--bar:light-dark(#1a1a1a,#000);--off:light-dark(#dcdcdc,#3c3c3c);
+  --cy:#6df6ff;--ac:light-dark(#0b7f8c,#6df6ff);--red:#ff6161;
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--head:'Black Han Sans','Noto Sans KR',sans-serif;--n:.12em;
+  --d10:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 36'%3E%3Cpath fill-rule='evenodd' d='M17 0 34 12v12L17 36 0 24V12ZM17 5 10 20l7 4 7-4ZM7 21 4 14v8l10 8ZM27 21l3-7v8l-10 8Z'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:13px/20px var(--sans);padding:20px 16px 40px;overflow-x:clip}
+h1{font:400 28px/34px var(--head);margin:0}
+.eg{margin:2px 0 0}
+.wrap{display:grid;grid-template-columns:minmax(0,830px) 300px;grid-template-rows:auto auto;gap:20px;justify-content:center;max-width:1190px;margin:auto}
+.wrap>header{grid-column:1/-1}
+.scroll{overflow-x:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,830px)}.wrap>.chat{width:min(300px,100%)}}
+
+input,textarea,button,select{font:inherit;color:inherit}
+input,textarea,select{border:0;background:transparent;width:100%;padding:0 0 var(--n);margin:0;border-radius:0}
+input[type=number]{-moz-appearance:textfield;text-align:center}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+textarea{resize:none;display:block;field-sizing:content}
+select{-webkit-appearance:none;appearance:none;cursor:pointer}
+option,optgroup{background:var(--paper);color:var(--ink);font:400 14px/1.4 var(--sans)}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:-1px}
+
+.st{width:830px;background:var(--paper);padding:12px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:12px}
+
+/* 머리 — ∞공명: 레벨 1~10 이 파형으로 차오른다. 누르면 그 레벨 */
+.top{grid-column:1/-1;background:var(--bar);color:#fff;display:grid;grid-template-columns:266px 96px minmax(0,1fr);padding:0 14px 0 16px}
+.top :focus-visible{outline-color:var(--cy)}
+.tt{grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;padding:33px 0 21px}
+.tt h2{margin:0;font:400 45px/40px var(--head);letter-spacing:-.01em;white-space:nowrap}
+.tt h2 small{font-size:23px;margin-left:7px;letter-spacing:.02em}
+.pl{display:flex;align-items:center;gap:8px;font-weight:700;width:206px;border-bottom:1.5px solid #8c8c8c;height:27px}
+.pl b{padding-bottom:var(--n)}
+.lvb{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:4px}
+.lvb b{font:700 15px/18px var(--sans);white-space:nowrap}
+.lvb input{font:400 62px/62px var(--head);height:62px;color:var(--cy);padding:0}
+.x .lvb input{color:var(--red)}
+.wv{display:grid;grid-template-columns:repeat(10,1fr);height:104px;padding-top:9px}
+.wv button{display:grid;grid-template-rows:74px 20px;justify-items:center}
+.wv p{margin:0;display:flex;align-items:center;gap:3px;height:74px}
+.wv i{width:4px;border-radius:2px;background:#4a4a4a}
+.wv button:hover i{background:#7a7a7a}
+.wv span{font:500 12px/18px var(--sans);color:#a8a8a8}
+.wv .on i{background:var(--cy)}.wv .on span{color:#fff}
+.wv button.on:last-child i{background:var(--red)}
+.ctl{grid-column:2/-1;border-top:1px solid #4a4a4a;height:43px;display:flex;align-items:center;justify-content:space-between;font-weight:500}
+.ctl>div{display:flex;align-items:center;gap:14px}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input{width:32px}.ctl input,.ctl .se{height:24px;background:#333;font-weight:700}
+.ctl .se{width:112px}.ctl .se select{padding:0 0 0 8px;height:24px}
+.go{width:34px;height:28px;background:var(--cy);color:#111;display:grid;place-items:center}
+.go:hover{background:#fff}
+.d10{display:block;width:20px;height:21px;background:currentColor;-webkit-mask:var(--d10) center/100% 100% no-repeat;mask:var(--d10) center/100% 100% no-repeat}
+
+/* 고르기 칸 */
+.se{position:relative;display:block}
+.se::after{content:"";position:absolute;right:6px;top:calc(50% - 2px);border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.65;pointer-events:none}
+
+/* 공식 시트의 모서리 둥근 검은 이름표 + 굵은 테 */
+.col{display:flex;flex-direction:column;gap:12px}
+.hd{display:flex;align-items:flex-end;height:27px}
+.hd h3{margin:0;background:var(--ink);color:var(--paper);font:700 15px/27px var(--sans);padding:0 24px 0 12px;height:27px;border-radius:2px 18px 0 0}
+.hd h3 span{display:block;margin-top:-1px}
+.hd .r{margin-left:auto;font:700 15px/22px var(--sans);display:flex;align-items:center;gap:14px;height:27px}
+.hd .r>span{padding-bottom:2px}
+.hd .r .ov{color:var(--red)}
+.bx{border:2px solid var(--ink)}
+.pls{position:relative;width:24px;height:24px;background:linear-gradient(currentColor,currentColor) center/13px 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 13px no-repeat}
+.pls:hover{color:var(--ac)}
+
+/* 이름 · 그림 · 신상 */
+.who .nm{display:flex;align-items:center;height:40px;border-bottom:1.5px solid var(--ink)}
+.who .nm b{flex:none;font-weight:700;padding:0 10px 0 11px}
+.who .nm input{font:700 19px/24px var(--sans);padding-bottom:1px}
+.por{position:relative;height:290px;background:var(--cell);overflow:hidden}
+.por svg{position:absolute;inset:0;width:100%;height:100%}
+.pf{display:grid;grid-template-columns:auto 32px auto 32px auto minmax(0,1fr);align-items:center;gap:0 6px;padding:9px 10px 7px 11px}
+.pf b,.vt b{font-weight:700}
+.pf b{padding-bottom:var(--n)}
+.pf input{border-bottom:1.5px solid var(--line);height:23px;font-weight:500}
+.pf input:nth-of-type(-n+2){text-align:center}
+.vt{padding:5px 10px 8px 11px}
+.vt div{display:flex;align-items:baseline;gap:5px;height:29px}
+.vt b{font:900 18px/28px var(--sans);width:38px}
+.vt input{width:36px;font:700 20px/28px var(--sans);height:28px;padding:0;text-align:right}
+.vt span{color:var(--sub);font:500 14px/28px var(--sans)}
+.vt p{margin:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.vt p button{height:15px;background:var(--off);border-radius:2px}
+.vt p .on{background:var(--ink)}
+.vt p .no{background:none;border:1px dashed var(--line)}
+.vt p button:hover{background:var(--ac)}
+.mm{flex:1;display:flex;flex-direction:column;padding:3px 10px 9px 11px;min-height:120px}
+.mm b{font:700 14px/24px var(--sans)}
+.mm textarea{flex:1;line-height:21px}
+
+/* 공명 감정 — 공식 견본 카드의 마름모 셋 */
+.em{display:grid;grid-template-columns:repeat(3,94px);padding:7px 2px}
+.dm{position:relative;height:94px}
+.dm::before,.dm::after{content:"";position:absolute;inset:0;margin:auto;width:94px;height:94px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--ink)}
+.dm::after{background:linear-gradient(var(--ink) 25px,var(--cell) 25px);width:88px;height:88px}
+.dm>*{position:absolute;left:0;right:0;z-index:1;text-align:center}
+.dm b{top:8px;font:700 12px/18px var(--sans);color:var(--paper)}
+.dm select{top:30px;height:26px;font:700 16px/24px var(--sans);text-align:center;text-align-last:center;letter-spacing:-.02em;padding:0 0 2px}
+.dm span{top:54px;font:500 12px/18px var(--sans);color:var(--sub)}
+.dm:nth-child(3)::after{background:linear-gradient(var(--ink) 25px,var(--cy) 25px)}
+.dm:nth-child(3) select{color:#1a1a1a}.dm:nth-child(3) span{color:#333}
+
+/* 잔향의 기록 */
+.ec{display:grid;grid-template-columns:minmax(0,1fr) 92px 26px;gap:0 8px;padding:4px 9px 9px 11px;align-items:end}
+.ec small{font:500 12px/20px var(--sans);color:var(--sub);white-space:nowrap}
+.ec small:nth-child(3){text-align:center}
+.ec textarea{border-bottom:1.5px solid var(--line);line-height:20px;padding:4px 0 3px;min-height:28px;align-self:stretch}
+.ck{position:relative;justify-self:center;align-self:center;cursor:pointer;width:17px;height:17px;border:1.5px solid var(--ink);display:grid;place-items:center}
+.ck input{position:absolute;opacity:0;width:1px;height:1px}
+.ck:has(:checked)::after{content:"";width:9px;height:5px;border:2.5px solid currentColor;border-top:0;border-right:0;transform:translateY(-1.5px) rotate(-45deg)}
+.ck:focus-within{outline:2px solid var(--ac);outline-offset:1px}
+.ec textarea.done{color:var(--sub);text-decoration:line-through}
+
+/* 능력치 */
+.ab{display:grid;grid-template-columns:repeat(4,1fr)}
+.ab label{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 13px 0 16px;border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
+.ab label:nth-child(4n){border-right:0}.ab label:nth-child(n+5){border-bottom:0}
+.ab b{font:700 15px/20px var(--sans);padding-bottom:1px}
+.ab input{width:44px;font:900 25px/36px var(--sans);height:40px;padding:0 0 3px}
+
+/* 기능 — 이름을 누르면 판정. 익힌 기능은 진하게 */
+.sk{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;padding:6px 0 7px}
+.sk>div{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:0 10px 0 11px}
+.sk>div:nth-child(2){border-left:1.5px dashed var(--line)}
+.md{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:4px}
+.md label{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:500}
+.md input{height:26px;background:var(--cell);font-weight:700;padding-bottom:2px}
+.sk>.xt{grid-column:1/-1;display:grid;grid-template-columns:calc(50% - 10.5px) minmax(0,1fr);gap:0 22.5px;margin-top:9px;padding:3px 10px 0 11px;border-top:1.5px dashed var(--line)}
+#xs{display:contents}
+.gr{display:flex;flex-direction:column}
+.gh,.rw{display:grid;grid-template-columns:minmax(0,1fr) 36px 34px 32px;column-gap:4px;align-items:center}
+.gh{border-bottom:2px solid var(--line);height:27px;color:var(--sub);margin-bottom:2px}
+.gh h4{margin:0;font:700 14px/22px var(--sans);display:flex;align-items:center}
+.gh span{font:500 11px/20px var(--sans);text-align:center;white-space:nowrap;padding-top:3px}
+.gh .pls{margin:-1px 0 -1px 2px;color:var(--ink)}
+.rw{min-height:26px;color:var(--sub)}
+.rw.on{color:var(--ink)}
+.rw .n{display:flex;align-items:center;align-self:stretch;gap:3px}
+.rw .n button,.rw .n .fx{flex:none;font:500 14px/20px var(--sans);padding-bottom:var(--n);white-space:nowrap;align-self:stretch;display:flex;align-items:center}
+.rw.on .n button{font-weight:700}
+.rw:not(.on) .n button{cursor:default}
+.rw.on .n button:hover{color:var(--ac)}
+.rw .n sup{font:inherit;width:14px;margin-left:-1px}
+.rw .n textarea{flex:1;border-bottom:1px solid var(--line);line-height:18px;padding:2px 0 1px 2px;font-size:13px;color:var(--ink)}
+.rw .n .se{flex:none;align-self:center;width:12px;height:20px;margin-left:-2px}.rw .n .se select{opacity:0;height:20px}.rw .n .se::after{right:2px}
+.lv{display:flex;height:22px}
+.lv button{width:12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.lv button::before{content:"";width:8px;height:var(--v);background:var(--off);border-radius:1px}
+.lv .on::before{background:var(--ink)}
+.lv button:hover::before{background:var(--ac)}
+.lv.b button{cursor:default}.lv.b button:hover::before{background:var(--ink)}
+.rw .a{font:500 13px/20px var(--sans);text-align:center}
+.rw .a select{padding:0 5px 0 0;text-align:center;text-align-last:center;height:22px}
+.rw .a.se{margin-right:-5px}.rw .a.se::after{right:1px;border-width:3.5px;border-top-width:4.5px;border-bottom:0}
+.rw output{font:700 16px/22px var(--sans);text-align:center;padding-bottom:var(--n)}
+
+/* Roll20 채팅 카드 */
+.chat{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--paper);padding:10px 10px 14px;display:flex;flex-direction:column;gap:12px}
+.chat h2{margin:0;font:700 13px/18px var(--sans);color:var(--sub)}
+.rt{flex:none;border:2px solid var(--ink);background:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
+.rh{display:flex;align-items:center;gap:8px;background:var(--bar);color:#fff;padding:6px 10px 8px;font:700 16px/20px var(--sans);border-radius:0 0 18px 0;margin-right:26px}
+.rh span{margin-left:auto;font:400 12px/16px var(--sans);color:#cfcfcf;text-align:right;padding-right:6px}
+.rb{padding:9px 10px 0;display:flex;flex-direction:column;gap:8px}
+.sb{color:var(--sub);font-size:12px;line-height:18px;display:flex;flex-wrap:wrap;gap:0 12px}
+.sb b{color:var(--ink);font-weight:700;margin-left:4px}
+.dr{display:flex;flex-wrap:wrap;gap:3px}
+.dr i{width:29px;height:34px;display:grid;place-items:center;font:700 16px/1 var(--sans);padding-bottom:var(--n);clip-path:polygon(50% 0,100% 34%,100% 66%,50% 100%,0 66%,0 34%);background:var(--off);color:var(--sub)}
+.dr .h{background:var(--ink);color:var(--paper)}
+.dr .c{background:var(--cy);color:#111}
+.dr .e{background:var(--red);color:#1a0000}
+.rs{display:flex;align-items:center;gap:8px;border-top:1.5px solid var(--line);height:42px;padding-bottom:1px;font:700 17px/1 var(--sans)}
+.rs>*{padding-bottom:var(--n)}
+.rs span{margin-left:auto;font:500 12px/1 var(--sans);color:var(--sub)}
+.rs b{font:900 25px/1 var(--sans)}
+.rs em{font:700 13px/1 var(--sans);background:var(--red);color:#1a0000;padding:5px 8px 7px}
+.rs+.rs{margin-top:-8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>에모크로아 시트 목업</h1><p class="eg">적힌 값은 모두 예시</p></header>
+<div class="scroll"><main class="st" id="st"></main></div>
+<aside class="chat" id="chat" aria-label="채팅 카드"><h2>Roll20 채팅</h2></aside>
+</div>
+<script>
+{
+const AB=['신체','재주','정신','오감','지력','매력','사회','운세'];
+/* 기능: [이름, 고를 수 있는 능력, 꼴]  꼴 — b 기본(＊, Lv1 고정) · x EX(★, 값 두 배) · k 종류를 적음 · h 판정치가 능력의 절반(올림)이고 레벨을 안 더함 */
+const G=[
+ ['조사계 기능',[['조사','재주','b'],['검색','지력'],['통찰','지력'],['지리','재주 오감'],['직감','정신 운세'],['감정','오감 지력']]],
+ ['지각계 기능',[['지각','오감','b'],['관찰안','오감'],['청각','오감'],['감선','오감'],['위기 감지','오감 운세'],['영감','정신 운세','x']]],
+ ['교섭계 기능',[['교섭','매력','b'],['사교술','사회'],['논쟁','지력'],['매료','매력'],['심리','정신 지력']]],
+ ['지식계 기능',[['지식','지력','b'],['전문 지식','지력','k'],['뉴스','사회','b'],['정보통','오감 사회'],['업계','사회 매력','k']]],
+ ['운동계 기능',[['운동','신체','b'],['속도','신체'],['힘','신체'],['곡예','신체 재주'],['다이빙','신체'],['격투','신체','b'],['무술','신체','k'],['투척','재주','b'],['사격','재주 오감','xk'],['오의','신체 정신 재주','xk']]],
+ ['생존계 기능',[['생존','신체','b'],['내구','신체'],['자아','정신','b'],['끈기','정신'],['응급처치','지력','bh'],['의술','재주 지력'],['소생','지력 정신','xh']]],
+ ['특수 기능',[['세공','재주','b'],['기교','재주','k'],['예술','재주 정신 오감','k'],['조종','재주 오감 지력','k'],['암호','지력'],['전뇌','지력'],['은폐','재주 사회 운세'],['행운','운세','b'],['강운','운세','x']]]];
+const SK=Object.fromEntries(G.flatMap(g=>g[1]).map(([n,a,f=''])=>[n,{n,a:a.split(' '),f}]));
+const KIND=Object.values(SK).filter(s=>s.f.includes('k')).map(s=>s.n);
+const EM={욕망:'자기 과시,소유,본능,파괴,우월감,나태,도피,호기심,스릴',정념:'기쁨,분노,슬픔,행복,불안,혐오,공포,질투,원망',이상:'정의,숭배,선악,희망,향상,이성,승리,질서,동경,무아',관계:'우정,사랑,연심,의존,존경,경멸,보호,지배,봉사,어리광',상처:'후회,고독,체념,절망,부정,의문,죄책감,광기,열등감'};
+const ATT=e=>Object.keys(EM).find(k=>EM[k].split(',').includes(e))||'';
+
+/* 예시 값 */
+const V={pl:'한겨울',name:'서유진',age:'27',sex:'여',job:'괴담 잡지 기자',신체:3,재주:3,정신:4,오감:5,지력:4,매력:3,사회:3,운세:4,hp:11,mp:6,res:4,up:'',st:5,rise:1,mat:'2',md:'',mt:'',e1:'호기심',e2:'고독',e3:'동경',
+ memo:'녹음기, 필름 카메라, 취재 수첩\n막차에서 들은 이름을 적어 둘 것'};
+/* 기능마다 l 레벨 · a 고른 능력 · k 종류 */
+const S=Object.fromEntries(Object.keys(SK).map(n=>[n,{l:SK[n].f.includes('b')?1:0,a:SK[n].a[0],k:''}]));
+for(const [n,l,o={}] of [['관찰안',2],['정보통',2],['전문 지식',2,{k:'민속학'}],['영감',1],['검색',1],['통찰',1],['직감',1,{a:'정신'}],['청각',1],['위기 감지',1],['심리',1],['속도',1],['끈기',1],['업계',1,{k:'출판'}],['예술',1,{k:'사진',a:'오감'}],['조종',1,{k:'오토바이'}]])Object.assign(S[n],{l},o);
+const X=[{n:'전문 지식',l:1,a:'지력',k:'오컬트'},{n:'업계',l:1,a:'사회',k:'지역 방송국'}];
+const EC=[{n:'안개역의 마지막 손님',e:'그리움',u:true},{n:'붉은 우산',e:'죄책감',u:false},{n:'',e:'',u:false},{n:'',e:'',u:false},{n:'',e:'',u:false}];
+
+let uid=0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const num=v=>parseInt(v)||0;
+/* 칸 이름: 'hp' → V, 's.검색.k' → S, 'x.0.k' → X, 'c.0.n' → EC */
+const ref=k=>{const p=k.split('.');return p.length<3?[V,k]:[{s:S,x:X,c:EC}[p[0]][p[1]],p[2]]};
+const inp=(k,n,t='text')=>`<input id="i${++uid}" data-f="${k}" type="${t}" aria-label="${n}">`;
+const nu=(k,n)=>inp(k,n,'number');
+const area=(k,n)=>`<textarea id="i${++uid}" data-f="${k}" rows="1" aria-label="${n}"></textarea>`;
+const sel=(k,n,o)=>`<select id="i${++uid}" data-f="${k}" aria-label="${n}">${o}</select>`;
+const opt=a=>a.map(x=>`<option>${x}</option>`).join('');
+const btn=(cls,a,n,b='')=>`<button type="button" class="${cls}" data-a="${a}" title="${n}" aria-label="${n}">${b}</button>`;
+
+/* 판정치 = 능력치 + 레벨 (기본 기능은 능력치만, 응급처치 · 소생은 능력치 ÷ 2 올림) */
+const tgt=(f,s)=>{const v=num(V[s.a]);return f.includes('h')?Math.ceil(v/2):f.includes('b')?v:v+s.l};
+const at=id=>{const [t,k]=id.split('.');const s=t=='s'?S[k]:X[k],n=t=='s'?k:s.n;return{s,n,d:SK[n]}};
+const row=id=>{const {n,d}=at(id),f=d.f,x=id[0]=='x',mk=f.includes('b')?'＊':f.includes('x')?'★':'';
+ return `<div class="rw" data-r="${id}"><div class="n">${btn('nb','roll:'+id,n+' 판정',(mk?`<sup>${mk}</sup>`:'')+n)}${x?`<span class="se">${sel(id+'.n','기능',opt(KIND))}</span>`:''}${f.includes('k')?area(id+'.k',n+' 종류'):''}</div>
+ <div class="lv ${f.includes('b')?'b':''}">${(f.includes('b')?[1]:[1,2,3]).map(i=>f.includes('b')?`<button type="button" tabindex="-1" class="on" style="--v:6px" aria-label="${n} 레벨 1"></button>`:`<button type="button" data-a="lv:${id}:${i}" style="--v:${2+i*4}px" aria-label="${n} 레벨 ${i}"></button>`).join('')}</div>
+ ${d.a.length>1?`<span class="a se">${sel(id+'.a',n+' 능력',opt(d.a))}</span>`:`<span class="a">${d.a[0]}</span>`}<output></output></div>`};
+const cols='<span>레벨</span><span>능력</span><span>판정치</span>';
+const group=([t,l])=>`<section class="gr"><div class="gh"><h4>${t}</h4>${cols}</div>${l.map(s=>row('s.'+s[0])).join('')}</section>`;
+const hd=(t,r='')=>`<div class="hd"><h3><span>${t}</span></h3><div class="r">${r}</div></div>`;
+const amp=[14,20,26,32,38,45,52,59,66,74],pat=[[.35,.7,1,.6,.3],[.3,.8,.55,1,.4],[.5,1,.65,.85,.3]];
+
+$('#st').innerHTML=`
+<section class="top" id="top"><div class="tt"><h2>에모크로아<small>TRPG</small></h2><label class="pl"><b>PL</b>${inp('pl','플레이어')}</label></div>
+<label class="lvb"><b>∞공명</b>${nu('res','∞공명 레벨')}</label>
+<div class="wv">${amp.map((h,i)=>`<button type="button" data-a="res:${i+1}" aria-label="∞공명 레벨 ${i+1}"><p>${pat[i%3].map(q=>`<i style="height:${Math.round(h*q)}px"></i>`).join('')}</p><span>${i+1}</span></button>`).join('')}</div>
+<div class="ctl" style="padding-left:18px"><label><span>영구 상승</span>${nu('up','영구 상승')}</label><div><label><span>강도</span>${nu('st','공명 판정 강도')}</label><label><span>상승</span>${nu('rise','공명 판정 상승치')}</label><span class="se">${sel('mat','감정 매칭','<option value="0">매칭 없음</option><option value="1">근원 속성 일치</option><option value="2">완전 일치</option>')}</span>${btn('go','reso','공명 판정','<span class="d10"></span>')}</div></div></section>
+<div class="col">
+<section class="bx who"><label class="nm"><b>이름</b>${inp('name','이름')}</label><div class="por"><svg viewBox="0 0 299 206" style="top:10px" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#6df6ff" transform="translate(7 5)"><path id="bu" d="M149 34c-30 0-49 21-49 53 0 9 2 17 5 25-4 14-13 20-21 24 10 2 20 1 28-3 4 5 9 9 14 12v15c-31 5-59 17-66 46h178c-7-29-35-41-66-46v-15c5-3 10-7 14-12 8 4 18 5 28 3-8-4-17-10-21-24 3-8 5-16 5-25 0-32-19-53-49-53Z"/></g><use href="#bu" fill="#8f8f8f"/></svg></div></section>
+<section class="bx" style="flex:1;display:flex;flex-direction:column"><div class="pf"><b>나이</b>${inp('age','나이')}<b>성별</b>${inp('sex','성별')}<b>직업</b>${inp('job','직업')}</div>
+${[['hp','HP',16],['mp','MP',12]].map(([k,t,n])=>`<div class="vt"><div><b>${t}</b>${nu(k,t)}<span>/ <span data-m="${k}"></span></span></div><p data-g="${k}">${Array.from({length:n},(_,i)=>`<button type="button" data-a="${k}:${i+1}" aria-label="${t} ${i+1}"></button>`).join('')}</p></div>`).join('')}
+<div class="mm"><b>메모</b>${area('memo','메모')}</div></section>
+<section>${hd('공명 감정')}<div class="bx em">${[['e1','겉'],['e2','속'],['e3','근원']].map(([k,t])=>`<div class="dm"><b>${t}</b>${sel(k,t+' 감정','<option></option>'+Object.entries(EM).map(([a,l])=>`<optgroup label="${a}">${opt(l.split(','))}</optgroup>`).join(''))}<span data-e="${k}"></span></div>`).join('')}</div></section>
+<section>${hd('잔향의 기록',btn('pls','addc','잔향 더하기'))}<div class="bx ec" id="ec"></div></section></div>
+<div class="col"><section>${hd('능력치','<span id="pa"></span>')}<div class="bx ab">${AB.map(a=>`<label><b>${a}</b>${nu(a,a)}</label>`).join('')}</div></section>
+<section style="flex:1;display:flex;flex-direction:column">${hd('습득 기능','<span id="ps"></span>')}<div class="bx sk"><div><div class="md"><label>주사위 ±${nu('md','다음 판정 주사위 더하기')}</label><label>판정치 ±${nu('mt','다음 판정 판정치 더하기')}</label></div>${G.slice(0,4).map(group).join('')}</div><div>${G.slice(4).map(group).join('')}</div><section class="xt"><div class="gh"><h4>그 밖의 기능${btn('pls','addx','기능 더하기')}</h4>${cols}</div><div class="gh"><h4></h4>${cols}</div><div id="xs"></div></section></div></section></div>`;
+
+const rows=()=>{$('#xs').innerHTML=X.map((_,i)=>row('x.'+i)).join('');
+ $('#ec').innerHTML='<small>시나리오 이름</small><small>감정</small><small>소비</small>'+EC.map((_,i)=>`${area(`c.${i}.n`,'시나리오 이름')}${area(`c.${i}.e`,'감정')}<label class="ck" title="소비"><input type="checkbox" id="i${++uid}" data-c="c.${i}.u" aria-label="소비"></label>`).join('')};
+const max={hp:()=>num(V.신체)+10,mp:()=>num(V.정신)+num(V.지력)};
+const COST=[0,1,5,15];
+const paint=()=>{
+ $$('[data-f]').forEach(e=>{const [o,k]=ref(e.dataset.f);if(document.activeElement!==e&&e.value!==String(o[k]??''))e.value=o[k]??''});
+ $$('[data-c]').forEach(e=>{const [o,k]=ref(e.dataset.c);e.checked=!!o[k];const l=e.parentNode;[l.previousElementSibling,l.previousElementSibling.previousElementSibling].forEach(t=>t.classList.toggle('done',!!o[k]))});
+ $$('[data-r]').forEach(r=>{const {s,d}=at(r.dataset.r);r.classList.toggle('on',s.l>0);$('output',r).textContent=s.l?tgt(d.f,s):'';if(!d.f.includes('b'))$$('.lv button',r).forEach((b,i)=>b.classList.toggle('on',i<s.l))});
+ for(const k in max){const m=max[k]();$(`[data-m=${k}]`).textContent=m;$$(`[data-g=${k}] button`).forEach((b,i)=>b.className=i>=m?'no':i<num(V[k])?'on':'')}
+ $$('.wv button').forEach((b,i)=>b.classList.toggle('on',i<num(V.res)));$('#top').classList.toggle('x',num(V.res)>=10);
+ $$('[data-e]').forEach(e=>e.textContent=V[e.dataset.e]?`(${ATT(V[e.dataset.e])})`:'');
+ const pa=AB.slice(0,7).reduce((a,k)=>a+num(V[k]),0),ps=[...Object.keys(SK).map(n=>[SK[n].f,S[n].l]),...X.map(x=>[SK[x.n].f,x.l])].reduce((a,[f,l])=>f.includes('b')?a:a+COST[l]*(f.includes('x')?2:1),0);
+ for(const [q,v,m] of [['#pa',pa,25],['#ps',ps,30]]){$(q).textContent=`${v} / ${m}P`;$(q).className=v>m?'ov':''}};
+
+/* 채팅 카드 */
+const card=(t,b)=>{const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="rt"><div class="rh">${esc(t)}<span>${esc(V.name)}</span></div><div class="rb">${b}</div></div>`);c.scrollTop=c.scrollHeight};
+const sb=a=>`<div class="sb">${a.map(([t,v])=>`<span>${t}<b>${esc(v)}</b></span>`).join('')}</div>`;
+const NAME=n=>n<0?'펌블':n<1?'실패':n<2?'싱글':n<3?'더블':n<4?'트리플':n<10?'미라클':'카타스트로프';
+/* 성공수 = 판정치 이하인 주사위 + 1 의 개수 − 10 의 개수 */
+const throwD=(n,t,fix)=>{const d=fix||Array.from({length:n},()=>1+Math.floor(Math.random()*10)),c=x=>d.filter(x).length;
+ return{n:c(x=>x<=t)+c(x=>x==1)-c(x=>x==10),h:`<div class="dr">${d.map(x=>`<i class="${x==1?'c':x==10?'e':x<=t?'h':''}">${x}</i>`).join('')}</div>`}};
+const res=(r,m='')=>`<div class="rs"><div>${NAME(r.n)}</div>${m}<span>성공수</span><b>${String(r.n).replace('-','−')}</b></div>`;
+const take=()=>{const r=[num(V.md),num(V.mt)];V.md=V.mt='';return r};
+const sg=(a,v,u='')=>a+v+u+(v?` (${a} ${v>0?'+':'−'} ${Math.abs(v)})`:'');
+const roll=(id,fix)=>{const {s,n,d}=at(id);if(!s.l)return;const [m,t]=take(),b=tgt(d.f,s),k=s.k&&d.f.includes('k')?`: ${s.k}`:'',r=throwD(Math.max(1,s.l+m),b+t,fix);
+ card(n+k,sb([['주사위',sg(s.l,m,'D')],['판정치',sg(b,t)],['능력',s.a]])+r.h+res(r))};
+const reso=(fix,lv)=>{const l=lv??num(V.res),m=num(V.mat),st=num(V.st),[p]=lv==null?take():[0],r=throwD(Math.max(1,(m==2?l*2:l+m)+p),st,fix),to=l+(r.n>0?num(V.rise):0);
+ card('공명 판정',sb([['강도',st],['상승',num(V.rise)],['매칭',['없음','근원 속성 일치','완전 일치'][m]]])+r.h+res(r,r.n>2?'<em>하울링</em>':'')+`<div class="rs"><div>∞공명</div><span>${to>l?l+' →':''}</span><b>${to}</b></div>`);if(lv==null)V.res=to};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const [a,x,y]=b.dataset.a.split(':');
+ if(a=='roll')roll(x);else if(a=='reso')reso();
+ else if(a=='lv'){const {s}=at(x);s.l=s.l==y?0:+y}
+ else if(a=='res'||a=='hp'||a=='mp')V[a]=num(V[a])==x?x-1:+x;
+ else if(a=='addx'){X.push({n:KIND[0],l:1,a:SK[KIND[0]].a[0],k:''});rows()}
+ else if(a=='addc'){EC.push({n:'',e:'',u:false});rows()}paint()});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.f){const [o,k]=ref(d.f);o[k]=t.value;if(k=='n'&&d.f[0]=='x'){o.a=SK[o.n].a[0];rows()}}
+ else if(d.c){const [o,k]=ref(d.c);o[k]=t.checked}else return;paint()});
+
+const start=s=>{if(s&&s.V){Object.assign(V,s.V);for(const n in s.S)Object.assign(S[n],s.S[n]);X.splice(0,99,...s.X);EC.splice(0,99,...s.EC)}rows();paint();
+ const k={...V};Object.assign(V,{st:5,rise:1,mat:'2',md:'',mt:''});reso([8,3,10,5,1,9],3);V.md='1';roll('s.관찰안',[7,1,4]);roll('s.응급처치',[10]);Object.assign(V,k);paint();$('#chat').scrollTop=0};
+window.claude?.hot?.snapshot?.(()=>({V,S,X,EC}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+}
+</script>
+</body>
+</html>
