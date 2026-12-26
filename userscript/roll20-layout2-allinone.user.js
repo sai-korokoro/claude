@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.169.0
+// @version      1.170.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.169.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.170.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -19877,7 +19877,7 @@ const autofill = (() => {
     document.addEventListener("focusin", e => { if (e.target.tagName === "IFRAME") hookFrame(e.target); });
 
     const setEnabled = on => { if (!on) close(); };
-    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, tables, cardOf, norm, fieldIn, addRep, fill, put: dxSet, FIT, bpLine, dndWho, dndMine, showRows, kindOf, diag };
+    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, tables, cardOf, norm, fieldIn, addRep, fill, put: dxSet, FIT, bpLine, dndWho, dndMine, showRows, kindOf, diag, DND_SKILL, DND_ABIL };
 })();
 
 addCss(`
@@ -20746,14 +20746,16 @@ addBundle({ place: "main", order: 5.1, group: "prep", label: "시트 어빌리�
 // ══════════ 채팅 팔레트 ══════════
 
 // ───────── 채팅에 시트의 굴림 단추 이름을 치면 목록 → Tab · 누르기로 굴린다 (말하는 사람으로 고른 캐릭터 · Enter 는 늘 대사) ─────────
-// 시트마다 표를 적어 두지 않는다: 시트를 한 번 열면 그 시트의 단추를 읽어 방마다 기억한다 (scan) → 다음부터는 시트를 닫아 두어도 뜬다.
-//   이름 = 단추 제목 '○○ 판정' · 단추 글자 · 제목 앞부분. 어빌리티 · 인법 줄의 단추는 옆 이름 칸 → 캐릭터가 적어 둔 이름 (속성에서 읽는다)
-// 굴리기: 그 캐릭터 시트가 열려 있으면 단추를 대신 누르고, 닫혀 있으면 채팅에 %{캐릭터|단추} 를 보낸다
+// 시트를 한 번 열면 그 시트의 단추를 읽어 방마다 기억한다 (scan) → 다음부터는 시트를 닫아 두어도 뜬다.
+//   이름 = 단추 제목 '○○ 판정' · 단추 글자 · 제목 앞부분 (우리 시트 — read). 단추에 한국어 제목이 없는 공개 시트는 이름표를 적어 둔다 (PUB)
+//   어빌리티 · 인법 · 무기 줄의 단추는 옆 이름 칸 → 캐릭터가 적어 둔 이름 (속성에서 읽는다)
+// 굴리기: 그 캐릭터 시트가 열려 있으면 단추를 대신 누르고, 닫혀 있으면 채팅에 %{캐릭터|단추} 를 보낸다 → 그렇게 못 부르는 단추는 시트를 열어서 누른다
 // 목록 상자와 키는 자동완성(autofill)의 것 그대로 — 여기는 find · run · scan 만
 const chatPal = (() => {
     const KEY = "r20_pal", ROOMS = 6, MAX = 8;
     const room = () => String(window.campaign_id || "-");
-    // 방 → { t, mod(다음 판정 수정치 칸이 있나), list: [[단추, 이름, 옆말, 이름 칸, 반복 묶음, 다른 이름]] }
+    // 방 → { t, mod(다음 판정 수정치 칸이 있나), list: [[단추, 이름, 옆말, 이름 칸, 반복 묶음, 다른 이름(여럿이면 배열), 부르는 법, 몇째, 주사위 셋, 누구]] }
+    //   부르는 법: "" 시트에서 누르거나 %{} · "%" 늘 %{} (굴림 단추) · "!" 같은 이름의 동작 단추가 여럿이라 시트에서 눌러야 · 그 밖은 채팅에 보낼 굴림식
     let saved = aioPref.json(KEY, {}) || {};
     const speaker = () => { const v = document.getElementById("speakingas")?.value || ""; return v.startsWith("character|") ? window.Campaign?.characters?.get(v.slice(10)) : null; };
     const docOf = id => document.querySelector(`.characterdialog[data-characterid="${CSS.escape(id)}"] iframe`)?.contentDocument;
@@ -20807,24 +20809,91 @@ const chatPal = (() => {
         const list = out.filter((o, i) => o && out.findIndex(z => z && z[0] === o[0] && z[4] === o[4]) === i);
         return { mod: doc.querySelector('[name="attr_mod"][title*="수정"]') ? 1 : 0, list };
     };
-    // 열린 시트의 단추를 읽어 이 방의 목록으로 (문서마다 한 번 · 달라졌을 때만 저장)
+    // ── 단추에 한국어 제목이 없는 Roll20 공개 시트 (이름은 Roll20 의 한국어 번역) ──
+    const words = s => Object.fromEntries(s.split("|").map(v => v.split("=")));
+    const grid = s => Object.fromEntries(s.split("|").flatMap((c, i) => c.split(" ").map((n, j) => ["ABCDEF"[i] + (j + 2), n])));           // 특기표: A2 ~ F12
+    // 크툴루의 부름 7판: 시대마다 칸이 따로다 (고른 시대 → 단추 이름의 꼬리 · 1920년대는 꼬리 없음) → 방의 목록도 시대마다 따로 둔다
+    const ERA = { 1: "da", 3: "mdr", 4: "et", 5: "ow", 6: "ic", 7: "inv" }, ERA_RE = /[_-](da|et|ic|inv|mdr|ow)(?=[_-]|$)/;
+    const COC_STAT = words("str=근력|dex=민첩|pow=정신|con=건강|app=외모|edu=교육|siz=크기|int=지능|san=이성,산치|luck=행운,운"), COC = { ...COC_STAT, ...words("accounting=회계|animalhandling=동물 다루기|anthropology=인류학|appraise=감정|archaeology=고고학|artandcraft=예술/공예|charm=매혹|civics=공민학|climb=오르기|computermaint=컴퓨터 수리|computeruse=컴퓨터 사용|creditrating=재력|cthulhumythos=크툴루 신화|demolitions=폭파|disguise=변장|dodge=회피|drive=운전|driveauto=자동차 운전,운전|drivewagon=마차 운전,운전|elecrepair=전기수리|electronics=전자기기|empire=제국|fasttalk=말재주|fightingbrawl=근접전(격투),격투|fightingother=격투(기타)|firearmselectr=사격(전기)|firearmshandgun=사격(권총),권총|firearmshandguns=사격(권총),권총|firearmsother=사격(기타)|firearmsrifle=사격(라/산),라이플,산탄총|firearmsrs=사격(라/산),라이플,산탄총|firearmssmg=사격(기관단총),기관단총|firstaid=응급처치|gambling=도박|history=역사|insight=통찰|intimidate=위협|jump=도약|language(other)=언어(외국어),외국어|languageown=언어(모국어),모국어|law=법률|libraryuse=자료조사|listen=듣기|locksmith=열쇠공|mechrepair=기계수리|medicine=의료|naturalworld=자연|navigate=항법|occult=오컬트|ophvmachine=중장비 조작|ownkingdom=자국|persuade=설득|pilotboat=보트 조종|psychoanalysis=정신분석|psychology=심리학|readlips=독순술|religion=종교|repair/devise=수리|ride=승마|ropeuse=포승술|scavenge=쓰레기 뒤지기|shield=방패|sleightofhand=손놀림|spothidden=관찰력|status=지위|stealth=은밀행동|swim=수영|sysops=시스템운용|techrepair=기기 수리|throw=투척|track=추적|trap=함정|zerog=무중력|unarmed=비무장|bodyhitloc=명중 부위|recoveryluckbutton=행운 회복|initf=이니셔티브 (고정)|initr=이니셔티브 (굴림)") };
+    const INS = grid("소각 고문 포박 협박 파괴 구타 절단 찌르기 사격 전쟁 매장|연심 기쁨 걱정 부끄러움 웃음 인내 놀람 노여움 원한 슬픔 친애|고통 관능 촉감 냄새 맛 소리 풍경 추적 예술 제육감 그늘|분해 전자기기 정리 약품 효율 미디어 카메라 탈것 기계 함정 병기|물리학 수학 화학 생물학 의학 교양 인류학 역사 민속학 고고학 천문학|시간 혼돈 심해 죽음 영혼 마술 암흑 종말 꿈 지저 우주");
+    const INS_ACT = words("plot_rolling=플롯|d66=D66|free_roll=임의 굴림|evader_fast=회피자 빠름|evader_same=회피자 동일|evader_slow=회피자 느림|plot=회피 판정|item1=진통제|item2=무기|item3=부적|item4=그물망 발사기|item5=B급 기억소거|item6=기폭장치|item7=진통제|item8=무기|item9=부적"), INS_TABLE = words("10=감정표|20=배드엔드 표|1=장면표|2=사실은 무서운 현대 일본 장면표|3=광란의 20년대 장면표|4=빅토리아의 어둠 장면표");
+    const MAG = grid("황금 대지 숲 길 바다 정적 비 폭풍 태양 천공 이계|살 벌레 꽃 피 비늘 혼돈 이빨 외침 분노 날개 에로스|중력 바람 흐름 물 파문 자유 충격 우레 불 빛 원환|이야기 선율 눈물 이별 미소 마음 승리 사랑 정열 치유 시간|추억 수수께끼 거짓 불안 잠 우연 환각 광기 기도 희망 미래|심연 부패 배신 방황 나태 왜곡 불행 바보 악의 절망 죽음");
+    const MAG_TABLE = words("modulation=상태이상 표|fate-mutation=운명 변전 표|ordinary-scene=장면 표|fumble=펌블 표|event=사건 표");
+    const flip = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k])), DND = { ...flip(autofill.DND_SKILL), ...flip(autofill.DND_ABIL) };
+    const DND_ROW = { attack: ["atkname", "공격"], attack_dmg: ["atkname", "피해"], attack_crit: ["atkname", "치명타 피해"], npc_action: ["name", "행동"], npc_dmg: ["name", "피해"], npc_crit: ["name", "치명타 피해"], tool: ["toolname", "도구 판정"], spell: ["spellname", ""], output: ["name", "채팅에 보이기"] };
+    // 시트를 알아보는 칸 → 단추 하나(x: 단추 b · 이름 act · 굴림식 val · 묶음 grp · 이름 칸 cell · 굴림 단추인가 roll · 보낼 굴림식 f)를 목록 줄로 (여럿이면 줄들)
+    const PUB = [
+        ['[name="attr_appraise_mdr"]', x => {
+            if (/^repeating_(minion|vehicle)/.test(x.grp) || !x.grp && (/^roll_firearms_electr_/.test(x.b.name) ? "ic" : x.act.match(ERA_RE)?.[1] || "") !== x.era) return null;
+            const three = /template:coc(-attack)?\}/.test(x.val) || /_a$/.test(x.act), bom = x.act.match(/^(mixed|pulp)?[_-]?bomadness.*-(rt|summ)$/), wp = x.act.match(/^(\w+_weapon\d)_n?a$/)?.[1];
+            if (bom) return [x.act, `${{ mixed: "혼합 ", pulp: "펄프 " }[bom[1]] || ""}광기의 발작 (${bom[2] === "rt" ? "실시간" : "요약"})`, "표", "", "", "", x.f];
+            const k = x.act.replace(ERA_RE, "").replace(/_(check|attack|n?a)$/, "").replace(/_/g, ""), cell = wp ? wp + "_name" : x.cell, [name, ...alt] = cell ? [""] : (COC[k] || "").split(",");
+            const hint = wp || /coc-attack/.test(x.val) ? "무기 공격" : /_defence/.test(x.act) ? "방어구" : /^(san|luck)$/.test(k) ? name + " 판정" : COC_STAT[k] ? "특성치 판정" : /^init/.test(k) ? "턴 순서에 넣기" : x.val ? /hit-loc/.test(x.val) ? "표" : "기능 판정" : "굴림";
+            return cell || name ? [x.act, name, three ? "보너스 · 페널티 주사위" : hint, cell, x.grp, alt, x.roll ? x.f : "", 0, three ? 1 : 0] : null;
+        }],
+        ['button[name="roll_spec_A2"]', x => {
+            const { act, val } = x, only = x.b.closest('[class*="-only"]')?.className;
+            if (x.roll && /^\/w /.test(val) || /^abil_/.test(act) || x.b.matches('[class*="no-skill"]') || only && /old-only/.test(only) !== x.old) return null;
+            if (/randTable=/.test(val)) return Object.entries(INS_TABLE).map(([n, v]) => ["", v, "표", "", "", "", x.f.replace("@{randTable}", n)]);
+            if (act === "abillity") return [act, { Ninpo_01_Name: "기본공격", Ninpo_02_Name: "전장이동" }[x.cell] || "", "어빌리티 사용", x.cell, x.grp, "", x.grp ? "" : "!", x.nth];
+            if (x.cell) return [act, "", "방의 굴림표", x.cell, "", "", x.f];
+            const s = INS[act.replace("spec_", "")], one = { "@{rand_spec_string}": ["가변특기", "시트에서 고른 분야로"], "@{fear_common}": ["공포판정", "시트에서 고른 특기로"] }[val] || (/^@\{template_afterCheck/.test(val) ? ["후유증 판정", "2D6"] : INS_ACT[act] && [INS_ACT[act], act.startsWith("item") ? "아이템 사용 · 1개 줄어듦" : act === "plot_rolling" ? "GM 에게 플롯 보내기" : act.startsWith("evader") ? "회피 판정" : "굴림"]);
+            return s ? [act, s, "특기 판정", "", "", "", "%"] : one ? [act, one[0], one[1], "", "", "", x.roll && !/^roll_/.test(x.b.name) ? x.f : x.roll ? "%" : ""] : null;
+        }],
+        ['button[name="roll_roll2gold"]', x => {
+            const { act, val } = x, s = /^roll(?![23])./.test(act) && MAG[val.match(/target=\[\[@\{([A-F]\d+)_value/)?.[1]], t = MAG_TABLE[val.match(/template:([\w-]+)-table\}/)?.[1]];
+            if (s) return [act, s, "특기 판정", "", "", "", "%"];
+            if (t) return [act, t, "표", "", "", "", x.f];
+            if (act === "mp") return [act, "마력결정", "근원력 + 1D6", "", "", "", "%"];
+            if (act === "rollsoul") return [act, "", "혼의 특기 판정", x.cell, "", "", "%"];
+            if (act !== "roll") return null;
+            if (!x.cell) return [act, "가변특기", "시트에서 고른 분야로", "", "", "", "!", x.nth];
+            return [act, x.cell === "Magic_01_Name" ? "긴급 소환" : "", /\{\{roll=/.test(val) ? "마법 사용" : "마법 사용 · 3D6 판정", x.cell, x.grp, "", "!", x.nth];
+        }],
+        ['button[name="roll_npc_acrobatics"]', x => {
+            if (!x.roll) return null;
+            const { act, grp } = x, row = grp && DND_ROW[act], npc = act.startsWith("npc_"), k = act.replace(/^npc_/, ""), save = k.endsWith("_save"), a = k.replace("_save", ""), lv = grp.match(/spell-(\w+)/)?.[1];
+            if (grp) return row ? [act, "", row[1] || (lv === "cantrip" ? "소마법" : +lv ? lv + "레벨 주문" : "주문"), row[0], grp, "", "%"] : null;
+            const name = { initiative: "우선권", init: "우선권", death_save: "죽음 내성", hit_dice: "히트 다이스" }[k] || DND[a] || Object.entries(autofill.DND_ABIL).find(([, v]) => v.slice(0, 3) === a)?.[0];
+            return name ? [act, name + (save && k !== "death_save" ? " 내성" : ""), k === "hit_dice" ? "굴림" : /^init/.test(k) ? "행동 순서" : save ? "내성 굴림" : autofill.DND_SKILL[name] ? "기술 판정" : "능력 판정", "", "", /^init/.test(k) ? "이니셔티브" : "", "%", 0, 0, npc ? "npc" : "pc"] : null;
+        }],
+    ];
+    const pub = doc => {
+        const how = PUB.find(([q]) => doc.querySelector(q))?.[1];
+        if (!how) return null;
+        const era = ERA[doc.querySelector('select[name="attr_showskills"]')?.value] || "", old = doc.querySelector('[name="attr_old_ver"]')?.value === "1", count = {};
+        const list = [...doc.querySelectorAll("button")].filter(b => /^(roll|action)$/.test(b.getAttribute("type")) && !b.closest(".repitem")).flatMap(b => {
+            const fs = b.closest('fieldset[class*="repeating_"]'), grp = fs?.className.match(/repeating_[\w-]+/)?.[0] || "", act = b.name.replace(/^(act|roll)_/, ""), val = b.value.trim(), roll = b.getAttribute("type") === "roll", key = grp + "." + act, nth = count[key] = (count[key] ?? -1) + 1;
+            // 이름 칸: 굴림식이 이름으로 쓰는 칸 가운데 글을 적는 칸
+            const cell = [...val.matchAll(/\{\{(?:name|subject|skillname)= *@\{(?:rowid-|prefix-)?([\w-]+)\}/g)].map(m => m[1]).find(n => n !== "character_name" && (fs || doc).querySelector(`input[name="attr_${n}"]:not([type]), input[name="attr_${n}"][type=text]`)) || "";
+            // 채팅에 보낼 굴림식: 그 줄의 칸은 @{~칸|처음 값} 으로 적어 두었다가 부를 때 줄 번호를 넣는다
+            const f = val.replace(/@\{([^{}|]+)\}/g, (m, n) => { const e = fs?.querySelector(`[name="attr_${n}"]`), v = e?.getAttribute("value") || ""; return e ? `@{~${n}|${/[{}|]/.test(v) ? "" : v}}` : m; });
+            const r = how({ b, act, val, roll, grp, cell, f, nth, era, old });
+            return r ? Array.isArray(r[0]) ? r : [r] : [];
+        });
+        return { mod: 0, era, list: list.filter((o, i) => list.findIndex(z => [0, 1, 3, 4, 7, 8].every(k => (z[k] || 0) === (o[k] || 0))) === i) };
+    };
+    // 이 방의 목록 (크툴루의 부름은 그 캐릭터의 시대 것)
+    const mine = c => { const e = ERA[aioAttrs.find(c, "showskills")?.get("current")]; return saved[room() + (e ? ":" + e : "")]; };
+    // 열린 시트의 단추를 읽어 이 방의 목록으로 (문서마다 한 번 · 시대나 판을 바꾸면 다시 · 달라졌을 때만 저장)
     const scan = doc => {
-        const root = doc?.documentElement;
-        if (!btnVisible.pal || !root || root._r20pal || !doc.querySelector(".charsheet button[name], .sheetform button[name]")) return;
-        root._r20pal = true;
-        const d = read(doc);
-        if (!d.list.length || JSON.stringify([saved[room()]?.mod, saved[room()]?.list]) === JSON.stringify([d.mod, d.list])) return;
-        saved = Object.fromEntries(Object.entries({ ...saved, [room()]: { t: Date.now(), ...d } }).sort((a, b) => b[1].t - a[1].t).slice(0, ROOMS));
+        const root = doc?.documentElement, seen = [doc?.querySelector('select[name="attr_showskills"]')?.value, doc?.querySelector('[name="attr_old_ver"]')?.value].join();
+        if (!btnVisible.pal || !root || root._r20pal === seen || !doc.querySelector(".charsheet button[name], .sheetform button[name]")) return;
+        root._r20pal = seen;
+        const { era, ...d } = pub(doc) || read(doc), key = room() + (era ? ":" + era : "");
+        if (!d.list.length || JSON.stringify([saved[key]?.mod, saved[key]?.list]) === JSON.stringify([d.mod, d.list])) return;
+        saved = Object.fromEntries(Object.entries({ ...saved, [key]: { t: Date.now(), ...d } }).sort((a, b) => b[1].t - a[1].t).slice(0, ROOMS));
         aioPref.set(KEY, JSON.stringify(saved));
     };
 
-    // 이 캐릭터가 부를 수 있는 것: { name, hint, act(부르는 길), row, keys }
+    // 이 캐릭터가 부를 수 있는 것: { name, hint, act(부르는 길), row, keys } — 보너스 · 페널티(three)는 이름 뒤에 1
     const listOf = c => {
         const at = new Map((c.attribs?.models || []).map(a => [String(a.get("name") || ""), String(a.get("current") ?? "").trim()])), out = [];
-        for (const [act, label, hint, cell, grp, alt] of saved[room()].list) {
-            const add = (name, path, row) => { if (name) out.push({ name: "🎲 " + name, hint, act: path, btn: act, row, keys: [name, alt].filter(Boolean).map(norm), jud: !!cell || /판정/.test(hint) }); };
+        for (const [act, label, hint, cell, grp, alt, how = "", nth = 0, three, who] of mine(c).list) {
+            if (who && (at.get("npc") === "1") !== (who === "npc")) continue;
+            const add = (name, path, row) => { if (name) out.push({ name: "🎲 " + name + (three ? "1" : ""), hint, act: path, btn: act, grp, row, how, nth, three, keys: [name].concat(alt || []).filter(Boolean).map(k => norm(k) + (three ? "1" : "")), jud: !!cell || /판정/.test(hint) }); };
             if (!cell) add(label, act);
-            else if (!grp) add(at.get(cell), act);
+            else if (!grp) add(/^(@\{.*)?$/.test(at.get(cell) || "") ? label : at.get(cell), act);           // 안 적었으면 시트가 처음부터 보여 주는 이름 (인세인의 기본공격 …)
             else for (const [k, v] of at) if (k.startsWith(grp + "_") && k.endsWith("_" + cell)) { const id = k.slice(grp.length + 1, -cell.length - 1); if (id.startsWith("-")) add(v, `${grp}_${id}_${act}`, id); }
         }
         return out;
@@ -20834,31 +20903,47 @@ const chatPal = (() => {
         const c = speaker(), t = String(text).trimStart();
         if (!t || t.length > 30 || /^[/!#@%&:[]/.test(t)) return [];
         document.querySelectorAll(".characterdialog iframe").forEach(f => { try { scan(f.contentDocument); } catch (e) { /* 다른 출처 */ } });
-        if (!c || !saved[room()]) return [];
+        if (!c || !mine(c)) return [];
         aioAttrs.load(c);
-        const all = listOf(c), hit = v => { const q = norm(v), h = q ? all.filter(r => r.keys.some(k => k.startsWith(q))) : []; return [...h.filter(r => r.keys[0] === q), ...h.filter(r => r.keys[0] !== q)].slice(0, MAX); };
-        const found = hit(t), m = !found.length && saved[room()].mod && t.match(/^(.*?\S)\s*([+-]\d{1,2})$/);
+        const all = listOf(c), hit = v => { const q = norm(v), h = q ? all.filter(r => r.keys.some(k => r.three ? k === q || k === q + "1" : k.startsWith(q))) : []; const at = r => r.three ? 2 : r.keys[0] === q ? 0 : 1; return h.sort((a, b) => at(a) - at(b)).slice(0, MAX); };
+        const found = hit(t), m = !found.length && mine(c).mod && t.match(/^(.*?\S)\s*([+-]\d{1,2})$/);
         return m ? hit(m[1]).filter(r => r.jud).map(r => ({ ...r, hint: `${r.hint} · 수정치 ${m[2]}`, mod: +m[2] })) : found;
     };
-    let shut = false;           // 시트를 닫은 채로는 부를 수 없는 방 (Roll20 이 못 찾았다고 답함)
+    let shut = false;           // 시트를 닫은 채로는 동작 단추를 부를 수 없는 방 (Roll20 이 못 찾았다고 답함)
+    const btnOf = (doc, r) => {
+        const sel = `:is(button[name="act_${r.btn}"], button[name="roll_${r.btn}"])`;
+        return doc && (r.row ? doc.querySelectorAll(`.repitem[data-reprowid="${CSS.escape(r.row)}"] ${sel}`) : [...doc.querySelectorAll(sel)].filter(x => !x.closest("fieldset, .repitem")))[r.nth];
+    };
+    // 닫힌 채로 못 부르는 단추: 시트를 열고, 그 단추가 그려지면 누른다 (시트의 동작 코드가 준비될 틈을 조금 둔다)
+    const viaSheet = (c, r) => {
+        aioToast(`${c.get("name")}의 시트를 열어서 굴려요 — 열어 두면 다음부터는 바로 굴러가요`, { kind: "info", id: "pal" });
+        aioOpenItem(c);
+        let n = 0;
+        const t = setInterval(() => {
+            if (btnOf(docOf(c.id), r)) { clearInterval(t); setTimeout(() => btnOf(docOf(c.id), r)?.click(), 800); }
+            else if (++n > 40) { clearInterval(t); aioToast("시트에서 그 단추를 찾지 못했어요 — 시트를 열어 직접 눌러 주세요", { kind: "err", id: "pal" }); }
+        }, 250);
+    };
+    // 굴림식의 칸 이름에 캐릭터 · 줄을 붙인다 (그 줄에서 안 적은 칸은 시트의 처음 값)
+    const fillIn = (c, r) => r.how.replace(/@\{~([^{}|]+)\|([^{}]*)\}/g, (m, n, v) => { const k = `${r.grp}_${r.row}_${n}`; return aioAttrs.find(c, k) ? `@{${c.id}|${k}}` : v; }).replace(/@\{([^{}|]+)\}/g, `@{${c.id}|$1}`);
     const run = r => {
         const c = speaker(), ta = document.querySelector("#textchat-input textarea");
         if (!c || !r) return;
         // 한글을 조합하는 중이어도 끝맺고 비운다
         if (ta) { ta.blur(); ta.value = ""; ta.focus(); }
-        const doc = docOf(c.id), sel = `:is(button[name="act_${r.btn}"], button[name="roll_${r.btn}"])`, b = doc && (r.row ? doc.querySelector(`.repitem[data-reprowid="${CSS.escape(r.row)}"] ${sel}`) : [...doc.querySelectorAll(sel)].find(x => !x.closest("fieldset")));
+        if (r.how && r.how !== "!") return chatPost(r.how === "%" ? `%{${c.id}|${r.act}}` : fillIn(c, r));
+        const doc = docOf(c.id), b = btnOf(doc, r);
         if (r.mod) {
             const a = aioAttrs.find(c, "mod");
             if (b) autofill.put(doc, "mod", r.mod); else if (a) a.save({ current: String(r.mod) }); else c.attribs?.create?.({ name: "mod", current: String(r.mod), max: "" });
         }
         if (b) return b.click();
-        const closed = () => aioToast(`${c.get("name")}의 시트를 열어 두면 굴릴 수 있어요 — 이 시트는 닫힌 채로는 부를 수 없어요`, { kind: "info", id: "pal" });
-        if (shut) return closed();
+        if (shut || r.how === "!") return viaSheet(c, r);
         chatPost(`%{${c.id}|${r.act}}`);
-        setTimeout(() => { if ([...document.querySelectorAll("#textchat .content .message")].slice(-3).some(m => /no ability was found/i.test(m.textContent))) { shut = true; closed(); } }, 1500);
+        setTimeout(() => { if ([...document.querySelectorAll("#textchat .content .message")].slice(-3).some(m => /no ability was found/i.test(m.textContent))) { shut = true; viaSheet(c, r); } }, 1500);
     };
     // 채팅 칸에 들어가면 말하는 캐릭터의 값을 미리 받아 둔다 (어빌리티 이름)
-    document.addEventListener("focusin", e => { if (btnVisible.pal && saved[room()] && e.target.closest?.("#textchat-input")) aioAttrs.load(speaker()); });
+    document.addEventListener("focusin", e => { if (btnVisible.pal && Object.keys(saved).some(k => k.split(":")[0] === room()) && e.target.closest?.("#textchat-input")) aioAttrs.load(speaker()); });
     return { find, run, scan };
 })();
 addFeature("chatPal", chatPal);

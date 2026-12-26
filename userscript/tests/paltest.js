@@ -1,9 +1,21 @@
 // v1.169.0 채팅 팔레트: 저장소의 실제 시트 HTML(킬데스 비즈니스 · 블러드문 · 시노비가미)에서 단추를 읽고, 채팅에 이름을 쳐서 Tab 으로 굴리기. 캐릭터 값은 지어낸 것
+// v1.170.0 Roll20 공개 시트 (크툴루의 부름 7판 · 인세인 · 마기카로기아 · 던전앤드래곤 5판 Classic): 단추 구조만 본뜬 짧은 조각
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const us = fs.readFileSync(process.env.US || path.join(__dirname, '..', 'roll20-layout2-allinone.user.js'), 'utf8');
 const sheet = d => fs.readFileSync(path.join(__dirname, '..', '..', d, 'roll20', 'sheet', d + '.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<rolltemplate[\s\S]*?<\/rolltemplate>/g, '');
 const S = { kd: sheet('killdeath'), bm: sheet('bloodmoon'), sg: sheet('shinobigami') };
-const ATTR = { kd: { ab1_name: '종이 화살', ab2_name: '【종이 비행기】', cy1_name: '철 손톱', mod: '' }, bm: { 'repeating_abilities_-R1_name': '징검다리', 'repeating_abilities_-R2_name': '징 소리', 'repeating_items_-I1_name': '징' }, sg: { Ninpo_01_Name: '01. 물구나무', Ougi1_name: '숨은 뜰' } };
+// 공개 시트의 단추 꼴: 이름이 같은 굴림 단추 둘(주사위 셋 · 하나) · 시대마다 다른 칸 · 이름이 같은 동작 단추(굴림식으로만 갈림) · 이름 없는 표 단추 · PC 와 NPC 단추
+const coc = (n, v = n) => ['coc', 'coc-1'].map(t => `<button type="roll" name="roll_${n}_check" value="&{template:${t}} {{name=@{${n.replace(/_/g, '')}_txt}}} {{success=[[@{${v}}]]}}"></button>`).join(''), txt = (n, v = '') => `<input type="text" name="attr_${n}" value="${v}">`;
+S.coc = `<select name="attr_showskills"><option value="2">1920</option><option value="3">Modern</option></select>${coc('str')}${coc('luck')}${coc('spot_hidden')}${coc('appraise_mdr')}${txt('appraise_mdr')}${txt('otherskill1_name')}<button type="roll" name="roll_otherskill1_check" value="&{template:coc-1} {{name=@{otherskill1_name} Roll}} {{success=[[@{otherskill1}]]}}"></button>${txt('hth_weapon1_name')}<button type="action" name="act_hth_weapon1_a">t</button><button type="action" name="act_hth_weapon1_na">t</button><fieldset class="repeating_weapons">${txt('weaponname')}${txt('weaponskill')}${txt('weaponmalf', '99')}<button type="roll" name="roll_weaponskill_check" value="&{template:coc-attack-1} {{name=@{weaponname}}} {{success=[[@{weaponskill}]]}} {{malf=@{weaponmalf}}} {{damage=[[1d6@{db}]]}}"></button></fieldset><div class="repcontainer" data-groupname="repeating_weapons"></div>`;
+const ins = i => `<div><button type="action" name="act_abillity" value="&{template:InsSkill}{{name=@{character_name}}}{{subject=@{Ninpo_0${i}_Name}}}"></button><button type="roll" class="sheet-no-skill" value="&{template:InsSkill}{{subject=@{Ninpo_0${i}_Name}}}"></button>${txt(`Ninpo_0${i}_Name`, i < 3 ? '@{base}' : '')}</div>`;
+S.ins = `<input type="hidden" name="attr_old_ver" value="">${ins(1)}${ins(2)}${ins(3)}<button type="roll" name="roll_abil_A2" value="x"></button><button type="roll" name="roll_spec_A2" value="@{roll_common}{{subject=@{incineration}}}"></button><button type="action" name="act_item1" class="sheet-old-only"></button><button type="action" name="act_item7" class="sheet-new-only"></button><button type="roll" value="@{template_desc}{{randTable=[[@{randTable}]]}}{{roll2d6=[[2d6]]}}"></button><button type="roll" value="@{fear_common}"></button><button type="roll" value="/w gm @{fear_common}"></button>`;
+const mag = n => ['{{roll=[[1d6]],[[1d6]]}}', ''].map(r => `<button type="action" name="act_roll" value="&{template:Magic}{{name=@{character_name}}}{{skillname=@{${n}}}}${r}"></button>`).join('') + txt(n.replace('prefix-', ''));
+S.mag = `<button type="action" name="act_roll" value="&{template:Magic} {{name=@{character_name}}} {{RandomSkill=[[2d6]]}}"></button><button type="roll" name="roll_rollgold" value=" &{template:Magic} {{skillname= @{gold}}}{{target=[[@{A2_value}]]}}"></button><button type="roll" name="roll_roll2gold" value=" &{template:Magic} {{skillname= @{gold}}}{{target=[[@{A2_value}]]}}"></button><button type="roll" name="roll_status" value="&{template:fumble-table} {{roll1=[[1D6]]}}"></button><button type="roll" name="roll_status" value="&{template:event-table} {{roll1=[[2D6]]}}"></button>${mag('Magic_01_Name')}${mag('Magic_02_Name')}<fieldset class="repeating_acitems">${mag('prefix-Magic_Name')}</fieldset><div class="repcontainer"><div class="repitem" data-reprowid="-M1">${mag('prefix-Magic_Name')}</div></div>`;
+const rb = (...ns) => ns.map(n => `<button type="roll" name="roll_${n}" value="@{wtype}"></button>`).join('');
+S.dnd = `${rb('acrobatics', 'npc_acrobatics', 'strength', 'strength_save', 'npc_str_save', 'initiative', 'npc_init', 'death_save')}<fieldset class="repeating_attack">${txt('atkname')}${rb('attack', 'attack_dmg', 'attack_crit')}</fieldset><fieldset class="repeating_spell-cantrip">${txt('spellname')}${rb('spell')}</fieldset><fieldset class="repeating_npcaction">${txt('name')}${rb('npc_action', 'npc_dmg')}</fieldset>`; S.mob = S.dnd;
+const ATTR = { kd: { ab1_name: '종이 화살', ab2_name: '【종이 비행기】', cy1_name: '철 손톱', mod: '' }, bm: { 'repeating_abilities_-R1_name': '징검다리', 'repeating_abilities_-R2_name': '징 소리', 'repeating_items_-I1_name': '징' }, sg: { Ninpo_01_Name: '01. 물구나무', Ougi1_name: '숨은 뜰' },
+  coc: { showskills: '2', otherskill1_name: '종이접기', hth_weapon1_name: '긴 자', 'repeating_weapons_-W1_weaponname': '딱총', 'repeating_weapons_-W1_weaponskill': '40' }, ins: { Ninpo_02_Name: '@{base}', Ninpo_03_Name: '창문 닫기' }, mag: { Magic_02_Name: '물 끓이기', 'repeating_acitems_-M1_Magic_Name': '구름 접기' },
+  dnd: { npc: '0', 'repeating_attack_-A1_atkname': '나무 숟가락', 'repeating_spell-cantrip_-S1_spellname': '작은 불빛' }, mob: { npc: '1', 'repeating_npcaction_-N1_name': '꼬리 흔들기' } };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 760 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); p.setDefaultTimeout(4000);
   const ok = (label, got, want) => console.log((JSON.stringify(got) === JSON.stringify(want) ? '✓ ' : '✗ ') + label, JSON.stringify(got));
@@ -14,13 +26,13 @@ const ATTR = { kd: { ab1_name: '종이 화살', ab2_name: '【종이 비행기�
     document.querySelector('#chatSendBtn').onclick = () => { const t = document.querySelector('#textchat-input textarea'); window.__sent.push(t.value); if (window.__noAbility) document.querySelector('#textchat .content').insertAdjacentHTML('beforeend', '<div class="message error">No ability was found for ' + t.value.replace('<', '') + '</div>'); t.value = ''; };
     const coll = a => ({ models: a, get: i => a.find(x => x.id === i) || null, on() {}, off() {}, forEach: f => a.forEach(f), filter: f => a.filter(f), map: f => a.map(f), find: f => a.find(f), create: o => a.push(attr(o.name, o.current)), length: a.length });
     const attr = (name, current) => { const d = { name, current, max: '' }; return { get: k => d[k], save: o => Object.assign(d, o) }; };
-    window.Campaign = { get: () => '[]', save() {}, on() {}, handouts: coll([]), characters: coll(Object.keys(S).map(id => ({ id, get: k => (k === 'name' ? id + ' 씨' : ''), on() {}, attribs: coll(Object.entries(ATTR[id]).map(([k, v]) => attr(k, v))) }))), rollabletables: coll([]), decks: coll([]), pages: coll([]), players: coll([]) };
+    window.Campaign = { get: () => '[]', save() {}, on() {}, handouts: coll([]), characters: coll(Object.keys(S).map(id => ({ id, get: k => (k === 'name' ? id + ' 씨' : ''), on() {}, view: { showDialog: () => { window.__opened = id; if (S[id]) window.sheetOpen(id); } }, attribs: coll(Object.entries(ATTR[id]).map(([k, v]) => attr(k, v))) }))), rollabletables: coll([]), decks: coll([]), pages: coll([]), players: coll([]) };
     window.Jukebox = { playlist: coll([]) }; window.currentPlayer = { id: 'p1', macros: coll([]) };
     window.sheetOpen = id => {
       document.querySelectorAll('.ui-dialog').forEach(d => d.remove()); if (!id) return;
       document.body.insertAdjacentHTML('beforeend', `<div class="ui-dialog" style="position:fixed;left:10px;top:10px;width:600px;height:600px"><div class="ui-dialog-titlebar"><span class="ui-dialog-title">${id}</span></div><div class="ui-dialog-content characterdialog" data-characterid="${id}"><iframe style="width:590px;height:560px"></iframe></div></div>`);
       const d = document.querySelector('.characterdialog iframe').contentDocument; d.open(); d.write(`<!doctype html><body><div class="charsheet">${S[id]}</div>`); d.close();
-      window.__click = []; d.addEventListener('click', e => { const x = e.target.closest('button[name]'); if (x) window.__click.push(x.name); });
+      window.__click = []; d.addEventListener('click', e => { const x = e.target.closest('button[name]'); if (x) window.__click.push(x.name + (x.value ? ' ' + x.value : '')); });
     };
   }, [S, ATTR]);
   await p.addScriptTag({ content: us }); await p.waitForTimeout(400);
@@ -29,7 +41,7 @@ const ATTR = { kd: { ab1_name: '종이 화살', ab2_name: '【종이 비행기�
   const list = () => p.$$eval('#r20-ac-box.show .r20-ac-item', es => es.slice(0, -1).map(e => e.textContent.replace('🎲 ', '')));
   const sent = () => p.evaluate(() => window.__sent.splice(0)), key = async k => { await p.keyboard.press(k); await p.waitForTimeout(60); }, val = () => p.$eval(TA, e => e.value);
   // 시트를 열어 마우스를 올리면 그 방의 단추를 기억 → 닫아도 뜬다
-  const learn = async id => { await p.evaluate(id => { window.campaign_id = 'room-' + id; window.sheetOpen(id); }, id); await p.waitForTimeout(200); await p.hover('.characterdialog iframe', { position: { x: 90, y: 90 } }); await p.hover('.characterdialog iframe', { position: { x: 120, y: 160 } }); await p.waitForTimeout(60); await p.evaluate(() => window.sheetOpen('')); await speak('character|' + id); };
+  const learn = async id => { await p.evaluate(id => { window.campaign_id = 'room-' + id; window.sheetOpen(id); }, id); await p.waitForTimeout(200); await p.hover('.characterdialog iframe', { position: { x: 90, y: 90 } }); await p.hover('.characterdialog iframe', { position: { x: 30, y: 20 } }); await p.waitForTimeout(60); await p.evaluate(() => window.sheetOpen('')); await speak('character|' + id); };
 
   await speak('character|kd'); ok('시트를 연 적이 없으면 안 뜸', await type('종'), []);
   await learn('kd'); ok('어빌리티는 캐릭터가 적은 이름 (【】 는 떼고 찾음)', await type('종이'), ['【종이 비행기】공격 판정', '종이 화살공격 판정']);
@@ -51,7 +63,33 @@ const ATTR = { kd: { ab1_name: '종이 화살', ab2_name: '【종이 비행기�
   ok('수정치 칸이 없는 시트는 +1 을 안 읽음', await type('수렵+1'), []);
   await learn('sg'); ok('시노비가미: 인법 · 인쇄된 닌자도구 · 표', [await type('물구'), await type('병량환'), await type('전국')], [['01. 물구나무인법 판정'], ['병량환사용'], ['전국 상태이상 표전국 상태이상 표 굴림']]);
   ok('방마다 따로 기억', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('r20_pal'))).sort()), ['room-bm', 'room-kd', 'room-sg']);
-  // 닫힌 채로 못 부르는 방: 한 번 알리고 그다음부터는 채팅에 안 보냄
-  await p.evaluate(() => { window.__noAbility = true; }); await type('물구'); await key('Tab'); await p.waitForTimeout(1600); ok('못 부르면 알림', [(await sent()).length, await p.$eval('#aio-toasts', e => /시트를 열어 두면/.test(e.textContent))], [1, true]); await type('물구'); await key('Tab'); ok('다음부터는 안 보냄', await sent(), []);
+  const wait = (f, a) => p.waitForFunction(f, a, { timeout: 6000 }).then(() => true, () => false), clicked = () => p.evaluate(() => window.__click.splice(0));
+  // ── Roll20 공개 시트 ──
+  const only = async t => (await type(t)).slice(0, 4);
+  await learn('coc'); ok('크툴루: 기능 이름 + 이름 뒤에 1 = 보너스 · 페널티', [await only('관찰'), await only('관찰력'), await only('관찰력1')], [['관찰력기능 판정'], ['관찰력기능 판정', '관찰력1보너스 · 페널티 주사위'], ['관찰력1보너스 · 페널티 주사위']]);
+  await key('Tab'); await type('관찰력'); await key('Tab'); ok('굴림식을 채팅에 (주사위 셋 · 하나)', await sent(), ['coc', 'coc-1'].map(t => `&{template:${t}} {{name=@{coc|spothidden_txt}}} {{success=[[@{coc|spot_hidden}]]}}`));
+  ok('다른 이름 (운) · 적어 둔 기능 · 무기', [await only('운'), await only('종이접'), await only('긴')], [['행운행운 판정', '행운1보너스 · 페널티 주사위'], ['종이접기기능 판정'], ['긴 자무기 공격']]);
+  await key('Tab'); await type('딱총'); await key('Tab'); ok('동작 단추는 %{} · 반복 줄은 줄 번호를 넣은 굴림식 (안 적은 칸은 처음 값)', await sent(), ['%{coc|hth_weapon1_na}', '&{template:coc-attack-1} {{name=@{coc|repeating_weapons_-W1_weaponname}}} {{success=[[@{coc|repeating_weapons_-W1_weaponskill}]]}} {{malf=99}} {{damage=[[1d6@{coc|db}]]}}']);
+  ok('다른 시대의 칸은 안 뜸', await type('감정'), []);
+  await p.evaluate(() => { window.Campaign.characters.get('coc').attribs.models.find(a => a.get('name') === 'showskills').save({ current: '3' }); window.sheetOpen('coc'); const d = document.querySelector('.characterdialog iframe').contentDocument; d.querySelector('[name="attr_showskills"]').value = '3'; });
+  ok('현대로 바꾸면 현대 칸이', [await only('감정'), await type('관찰력')], [['감정기능 판정', '감정1보너스 · 페널티 주사위'], []]); await p.evaluate(() => window.sheetOpen(''));
+
+  await learn('ins'); ok('인세인: 특기 · 표 · 판정 · 새 판의 아이템만', [await type('소각'), await type('감정표'), await type('공포'), await type('진통')], [['소각특기 판정'], ['감정표표'], ['공포판정시트에서 고른 특기로'], ['진통제아이템 사용 · 1개 줄어듦']]);
+  await type('소각'); await key('Tab'); await type('감정표'); await key('Tab'); ok('특기는 이름으로 · 표는 굴림식으로', await sent(), ['%{ins|spec_A2}', '@{ins|template_desc}{{randTable=[[10]]}}{{roll2d6=[[2d6]]}}']);
+  ok('안 적은 어빌리티는 시트가 보여 주는 이름', [await type('기본'), await type('전장')], [['기본공격어빌리티 사용'], ['전장이동어빌리티 사용']]);
+  await p.evaluate(() => { window.__opened = ''; window.__click = []; }); await type('창문'); await key('Tab'); ok('이름이 같은 동작 단추는 시트를 열어 그 줄의 것을', [await wait(() => window.__click.length), await sent(), (await clicked()).map(v => v.match(/Ninpo_\d+/)[0])], [true, [], ['Ninpo_03']]);
+  await type('기본'); await key('Tab'); ok('열려 있으면 바로', (await clicked()).map(v => v.match(/Ninpo_\d+/)[0]), ['Ninpo_01']); await p.evaluate(() => window.sheetOpen(''));
+
+  await learn('mag'); ok('마기카로기아: 특기 · 표 · 마법 (2D6 · 3D6)', [await type('황금'), await type('펌블'), await type('물 끓'), await type('긴급')], [['황금특기 판정'], ['펌블 표표'], ['물 끓이기마법 사용', '물 끓이기마법 사용 · 3D6 판정'], ['긴급 소환마법 사용', '긴급 소환마법 사용 · 3D6 판정']]);
+  await type('펌블'); await key('Tab'); ok('이름이 같은 표 단추', await sent(), ['&{template:fumble-table} {{roll1=[[1D6]]}}']);
+  await p.evaluate(() => { window.sheetOpen('mag'); window.__click = []; }); await p.waitForTimeout(80); await type('구름'); await key('ArrowDown'); await key('Tab'); await type('물 끓'); await key('Tab'); ok('반복 줄 · 고정 줄에서 몇째 단추인지', (await clicked()).map(v => [v.match(/Magic_\w+/)[0], /\{\{roll=/.test(v)]), [['Magic_Name', false], ['Magic_02_Name', true]]); await p.evaluate(() => window.sheetOpen(''));
+
+  await learn('dnd'); ok('던전앤드래곤: 기술 · 내성 · 우선권 · 무기 · 소마법', [await type('곡예'), await type('근력'), await type('이니'), await type('나무'), await type('작은')], [['곡예기술 판정'], ['근력능력 판정', '근력 내성내성 굴림'], ['우선권행동 순서'], ['나무 숟가락공격', '나무 숟가락피해', '나무 숟가락치명타 피해'], ['작은 불빛소마법']]);
+  await type('곡예'); await key('Tab'); await type('나무'); await key('Tab'); ok('PC 단추 · 반복 줄', await sent(), ['%{dnd|acrobatics}', '%{dnd|repeating_attack_-A1_attack}']);
+  await p.evaluate(() => { window.campaign_id = 'room-dnd'; }); await speak('character|mob'); await type('곡예'); await key('Tab'); await type('꼬리'); await key('Tab'); ok('같은 방의 NPC 는 NPC 단추로', await sent(), ['%{mob|npc_acrobatics}', '%{mob|repeating_npcaction_-N1_npc_action}']);
+
+  // 닫힌 채로 못 부르는 방: 시트를 열어 대신 누르고, 그다음부터는 채팅에 안 보냄
+  await learn('sg'); await p.evaluate(() => { window.__noAbility = true; window.__click = []; }); await type('물구'); await key('Tab'); ok('못 부르면 시트를 열어서 누름', [await wait(() => window.__opened === 'sg' && window.__click.length), (await sent()).length, await clicked(), await p.$eval('#aio-toasts', e => /시트를 열어서 굴려요/.test(e.textContent))], [true, 1, ['act_np01'], true]);
+  await p.evaluate(() => { window.sheetOpen(''); window.__opened = ''; window.__click = []; }); await type('물구'); await key('Tab'); ok('다음부터는 채팅에 안 보내고 바로 시트를', [await wait(() => window.__opened === 'sg' && window.__click.length), await sent()], [true, []]);
   console.log('errors:', errs); await b.close();
 })();
