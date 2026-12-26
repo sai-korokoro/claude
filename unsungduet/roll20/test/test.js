@@ -48,14 +48,14 @@ const LINK = '{{plus=[프래그먼트 효과 +2](~@{character_id}|plus)}}';
   r = await click(s, 'judge2'); has('right binder', r.macro, '{{title=바인더 판정}} {{sub=오른쪽}}'); r = await click(s, 'plus'); has('right name', r.macro, '{{who=오른쪽}} {{before=11}}'); eq('11 → 13', r.computed, { ok: 1, total: 13 });
   r = await click(s, 'judge1'); has('left shifter', r.macro, '{{night=1}} {{title=시프터 판정}} {{sub=왼쪽}}');
 
-  // ── 프래그먼트 · 베리언트 출력
+  // ── 프래그먼트 · 변이 출력
   s = await start({}, { p1_frag1_name: '예시 {{x}}\n둘째', p1_frag1_var: '숨은 글', p2_frag6_name: '여섯째', p2_frag6_var: '드러난 글', p2_frag6_lost: '1' });
   r = await click(s, 'say11'); has('escaped', r.macro, '{{title=프래그먼트}} {{sub=바인더}} {{frag=예시 ｛｛x｝｝%NEWLINE%둘째}}'); not('variant stays hidden', r.macro, '숨은 글');
-  r = await click(s, 'say26'); has('lost', r.macro, '{{night=1}} {{title=베리언트}} {{sub=시프터}} {{lost=여섯째}} {{vari=드러난 글}}');
+  r = await click(s, 'say26'); has('lost', r.macro, '{{night=1}} {{title=변이}} {{sub=시프터}} {{lost=여섯째}} {{vari=드러난 글}}');
   const n = s.rolls.length; await click(s, 'say12'); eq('empty row posts nothing', s.rolls.length, n);
 
-  // ── 베리언트 저항
-  s = await start({ dice: [5] }); r = await click(s, 'resist'); eq('1D6', r.computed, { total: 5 }); has('gray card', r.macro, '{{r1=[[1d6]]}} {{dusk=1}} {{title=베리언트 저항}}');
+  // ── 변이에 대한 저항
+  s = await start({ dice: [5] }); r = await click(s, 'resist'); eq('1D6', r.computed, { total: 5 }); has('gray card', r.macro, '{{r1=[[1d6]]}} {{dusk=1}} {{title=변이에 대한 저항}}');
 
   eq('no worker errors or warnings', sims.flatMap(x => x.log.filter(l => l[0] === 'ERROR' || l[0] === 'WARN')).map(e => e[1].split('\n')[0]), []);
   console.log(`${pass} pass, ${fail} fail`); process.exit(fail ? 1 : 0);

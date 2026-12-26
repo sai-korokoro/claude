@@ -47,14 +47,14 @@ on('clicked:plus', () => getAttrs([...EFF, 'last_sum', 'last_p', 'p1_name', 'p2_
     + `${field('who', who(v, v.last_p))}${field('before', before)}${field('depth', depth)}${PLUS}`, () => ({ ok: verdict(total, depth), total }));
 }));
 
-// 프래그먼트 · 베리언트: 채팅에 출력 (망각이면 베리언트까지)
+// 프래그먼트 · 변이: 채팅에 출력 (망각이면 변이까지)
 seq(2).forEach(p => seq(6).forEach(i => {
   const k = `p${p}_frag${i}`;
   on(`clicked:say${p}${i}`, () => getAttrs([`${k}_name`, `${k}_var`, `${k}_lost`, `p${p}_name`, `p${p}_role`], v => {
     const lost = on1(v[`${k}_lost`]), name = String(v[`${k}_name`] || '').trim(), vari = lost ? String(v[`${k}_var`] || '').trim() : '';
-    if (name || vari) post(`${night(v, p)}${field('title', lost ? '베리언트' : '프래그먼트')}${field('sub', who(v, p))}${field(lost ? 'lost' : 'frag', name)}${field('vari', vari)}`);
+    if (name || vari) post(`${night(v, p)}${field('title', lost ? '변이' : '프래그먼트')}${field('sub', who(v, p))}${field(lost ? 'lost' : 'frag', name)}${field('vari', vari)}`);
   }));
 }));
 
-// 베리언트 저항: 1D6, 나온 수만큼 두 사람의 망각을 되돌린다 (고르는 것은 손으로)
-on('clicked:resist', () => post(` {{total=[[0]]}} {{r1=[[1d6]]}} {{dusk=1}}${field('title', '베리언트 저항')}`, R => ({ total: R.r1.result })));
+// 변이에 대한 저항: 1D6, 나온 수만큼 두 사람의 망각을 되돌린다 (고르는 것은 손으로)
+on('clicked:resist', () => post(` {{total=[[0]]}} {{r1=[[1d6]]}} {{dusk=1}}${field('title', '변이에 대한 저항')}`, R => ({ total: R.r1.result })));

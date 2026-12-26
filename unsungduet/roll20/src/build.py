@@ -66,7 +66,7 @@ def frag(i):
             f'<input type="checkbox" class="ck" name="attr_{k}_lost" value="1" title="망각"><i class="dm"></i>'
             f'<button type="action" class="say" name="act_say{p}{i}" title="채팅에 출력"><span class="bub"></span></button>'
             f'<div class="glass"><label class="sh f"><textarea name="attr_{k}_name" title="프래그먼트 {i}"></textarea></label>'
-            f'<label class="sh v"><textarea name="attr_{k}_var" title="베리언트 {i}"></textarea></label></div>')
+            f'<label class="sh v"><textarea name="attr_{k}_var" title="변이 {i}"></textarea></label></div>')
     return duo('fr', cell)
 
 
@@ -85,7 +85,7 @@ def rows():
         '<!-- 인물 -->', duo('', who),
         '<!-- 설정 메모 -->', duo('memo', lambda p: ('', area(f'p{p}_memo', '설정 메모'))),
         '<!-- 판정 · 이계심도 -->', duo('judge', judge, depth),
-        '<!-- 프래그먼트 여섯 줄 -->', duo('fh t', lambda p: ('', '<span>망각</span><span>프래그먼트</span><span>베리언트</span>')),
+        '<!-- 프래그먼트 여섯 줄 -->', duo('fh t', lambda p: ('', '<span>망각</span><span>프래그먼트</span><span>변이</span>')),
         *[frag(i) for i in seq(FRAGS)],
         '<!-- 프래그먼트 효과 1~6 · 이계화 7~18 -->', duo('eff', effects)])
 
