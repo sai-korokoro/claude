@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.168.0
+// @version      1.169.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.168.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.169.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -73,6 +73,7 @@ const btnVisible = {
     macrobar:  aioPref.on("r20_show_macrobar"),
     mapshot:   aioPref.on("r20_show_mapshot"),
     emoji:     aioPref.on("r20_show_emoji"),
+    pal:       aioPref.on("r20_show_pal"),
     logbak:    aioPref.on("r20_show_logbak"),
     tokset:    aioPref.on("r20_show_tokset"),
     qfind:     aioPref.on("r20_show_qfind"),
@@ -258,7 +259,7 @@ const toggleFmt = btn => {
 };
 // ── 단축키 모음 (? · 빠른 찾기 · 설정): 이 스크립트에 실제로 있는 단축키
 const AIO_KEYS = [
-    ["채팅 입력칸", [["Enter", "보내기 — desc · 사담 · 귓속말 · 다른 이름 머리말을 붙여서"], ["↑", "방금 보낸 글 (머리말은 빼고)"], ["Alt+D", "desc 켜고 끄기"], ["Alt+S", "사담"], ["Alt+W", "귓속말"], ["Alt+1 ~ 9", "커스텀 단추 1~9번"], ["Aa 단추", "서식 — 고른 글을 굵게 · 기울임 · 취소선 · 굴림 · 색 (고른 글이 없으면 빈 틀)"]]],
+    ["채팅 입력칸", [["Enter", "보내기 — desc · 사담 · 귓속말 · 다른 이름 머리말을 붙여서"], ["↑", "방금 보낸 글 (머리말은 빼고)"], ["Tab", "채팅 팔레트 — 이름을 쳐서 뜬 굴림을 굴리기 (↑↓ 고르기)"], ["Alt+D", "desc 켜고 끄기"], ["Alt+S", "사담"], ["Alt+W", "귓속말"], ["Alt+1 ~ 9", "커스텀 단추 1~9번"], ["Aa 단추", "서식 — 고른 글을 굵게 · 기울임 · 취소선 · 굴림 · 색 (고른 글이 없으면 빈 틀)"]]],
     ["빠른 찾기", [["Ctrl+F", "열기 — > 로 시작하면 명령"], ["↑ ↓ · Enter", "고르기 · 실행"], ["Shift+Enter", "일괄 편집기에서 열기 (GM)"], ["Tab", "찾을 곳 고르기"], ["Ctrl+C", "장면 찾기에서 고른 묶음 복사"]]],
     ["창", [["Esc", "닫기"], ["머리줄 두 번 누르기", "접기 · 펴기"], ["머리줄 끌기", "옮기기"], ["손잡이 두 번 누르기", "기본 크기로"]]],
     ["일괄 편집기 (GM)", [["Ctrl+S", "저장"], ["두 번 누르기 · Enter", "열기 (폴더는 들어가기)"], ["F2", "이름 바꾸기"], ["Ctrl · Shift+누르기", "여러 개 · 범위로 고르기"], ["Ctrl+A · Del", "모두 고르기 · 지우기"], ["Ctrl+X · C · V · D", "잘라내기 · 복사 · 붙여넣기 · 복제 (저널)"], ["Ctrl+Z", "되돌리기 (저널 · 저장 전)"], ["Shift+F10 · 오른쪽 클릭", "메뉴 (저널)"], ["Ctrl+끌기", "복사 (저널)"], ["Backspace · Alt+← →", "뒤로 · 앞으로 (저널)"], ["Alt+↑", "위 폴더 (저널)"], ["Alt+↑ ↓ (편집 칸)", "다음 · 앞 문서"]]],
@@ -19335,11 +19336,13 @@ const autofill = (() => {
             b.textContent = r.name;
             if (r.logo && /^https?:\/\//i.test(r.logo)) it.append(Object.assign(document.createElement("img"), { className: "lg", src: r.logo, alt: "", loading: "lazy" }));      // 유파 로고 미리보기
             const s = document.createElement("small");
-            s.textContent = curSys === "tables" ? [r.rule, r.kind, r.src].filter(Boolean).join(" · ") : r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [...new Set([r.enemy && !/전용/.test(r.group || "") && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.fame, r.goal && "목표치 " + r.goal, r.boot, r.type, r.skill, r.tension, r.kind, r.cond, r.merit && "공적점 " + r.merit, r.spec, r.note, r.inf && "침식치 " + r.inf, r.rel, r.roll, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc), r.src])].filter(x => x && x !== "-").join(" · ");
+            s.textContent = curSys === "tables" ? [r.rule, r.kind, r.src].filter(Boolean).join(" · ") : r._npc ? ["📇 NPC 보관소", r.rule_name || r.rule, r.tags].filter(Boolean).join(" · ") : [...new Set([r.hint, r.enemy && !/전용/.test(r.group || "") && (curSys.startsWith("redblack") ? "GM 전용" : "에너미 전용"), r._add && "자동 습득 액션 — 고르면 액션 표에 1줄", r.class, r.group, r.fame, r.goal && "목표치 " + r.goal, r.boot, r.type, r.skill, r.tension, r.kind, r.cond, r.merit && "공적점 " + r.merit, r.spec, r.note, r.inf && "침식치 " + r.inf, r.rel, r.roll, r.desc && (r.desc.length > 40 ? r.desc.slice(0, 40) + "…" : r.desc), r.src])].filter(x => x && x !== "-").join(" · ");
             it.append(b, s);
             box.appendChild(it);
         });
-        const rc = input.getBoundingClientRect();
+        const chat = curSys === "chat" && input.closest("#textchat-input");         // 채팅 팔레트: 입력칸 묶음 위에 · 끝줄에 쓰는 키
+        if (chat) box.insertAdjacentHTML("beforeend", '<div class="r20-ac-item" style="cursor:default"><small>Tab 굴리기 · ↑↓ 고르기 · Enter 는 그대로 대사</small></div>');
+        const rc = (chat || input).getBoundingClientRect();
         // 시트 iframe 안의 칸이면 iframe 위치만큼 옮겨서 맨 위 화면 좌표로 바꾼다
         let ox = 0, oy = 0;
         for (let w = input.ownerDocument.defaultView; w?.frameElement; w = w.parent) {
@@ -19699,6 +19702,7 @@ const autofill = (() => {
     };
 
     const apply = rec => {
+        if (curSys === "chat" && input) { close(); FEAT.chatPal?.run(rec); return; }
         if (curSys === "tables" && rec && input) { const inp = input; close(); inp.dispatchEvent(new CustomEvent("r20-ac-pick", { detail: rec })); return; }
         if (rec?._foe) { const inp = input; close(); if (inp) rec._foe.fill(inp, rec._foe.root(inp), rec); return; }
         if (rec?._add) { const root = rec._add; close(); ftAddActs(root, [rec]); return; }
@@ -19772,7 +19776,16 @@ const autofill = (() => {
         const n = d => Object.entries(d).filter(([, v]) => Array.isArray(v) && v.length).map(([k, v]) => `${k} ${v.length}`).join(" · ") || "없음";
         return `주소(${getUrl() ? status : "안 넣음"}): ${n(fromUrl)}\n  파일 ${Object.keys(files).length}개: ${n(Object.assign({}, ...Object.values(files)))}\n  마지막에 친 칸: ${last || "없음"}`;
     };
+    // 채팅 팔레트(chatPal): 찾아 온 굴림을 같은 목록 상자에. 보내기 단추로 입력칸이 비워지면(입력 신호가 없다) 닫는다
+    const onChat = t => {
+        const found = btnVisible.pal && FEAT.chatPal?.find(t.value) || [];
+        if (!found.length) return close();
+        input = t; items = found; sel = 0; curSys = "chat";
+        render();
+        setTimeout(() => { if (input === t && !t.value) close(); }, 0);
+    };
     const onInput = e => {
+        if (e.target.matches?.("#textchat-input textarea")) return onChat(e.target);
         if (!btnVisible.autofill || filling) return;
         const c = ctx(e.target);
         if (/^attr_/.test(e.target.name || "")) last = `${e.target.name} → ${c ? c.sys : "모르는 칸"}`;
@@ -19811,9 +19824,11 @@ const autofill = (() => {
             sel = (sel + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
             render();
         } else if (e.key === "Tab") {   // audit-ok: Tab 가두기 아님 — 자동 완성 고르기 (포커스는 그대로 옮겨 감)
-            apply(items[sel]);   // 포커스 이동은 그대로 둔다
-            return;
+            const chat = curSys === "chat";
+            apply(items[sel]);
+            if (!chat) return;   // 포커스 이동은 그대로 둔다 (채팅은 입력칸에 남는다)
         } else if (e.key === "Enter") {
+            if (curSys === "chat") return close();          // 채팅의 Enter 는 늘 대사 보내기
             apply(items[sel]);
         } else if (e.key === "Escape") {
             close();
@@ -19843,7 +19858,7 @@ const autofill = (() => {
         doc.addEventListener("keydown", onKey, true);
         doc.addEventListener("focusout", onFocusOut, true);
         doc.addEventListener("focusin", onFocusIn, true);
-        doc.addEventListener("mouseover", e => FEAT.abTok?.over(e), true);        // 어빌리티 이름 칸 → 🎯 (토큰에 연결)
+        doc.addEventListener("mouseover", e => { FEAT.abTok?.over(e); if (doc !== document) FEAT.chatPal?.scan(doc); }, true);        // 어빌리티 이름 칸 → 🎯 (토큰에 연결) · 시트의 굴림 단추 (채팅 팔레트)
         doc.addEventListener("scroll", onScroll, true);
         doc.defaultView?.addEventListener("resize", close);
     };
@@ -20727,6 +20742,128 @@ addCss(`
 addFeature("abTok", abTok);
 addBundle({ place: "main", order: 5.1, group: "prep", label: "시트 어빌리티 → 토큰 연결 (🎯 · GM)", sub: "시트의 어빌리티 이름 칸에 마우스를 올리면 칸 끝에 🎯 — 지금 페이지 토큰 층의 토큰에 연결 (대표 캐릭터 · 이름 · 막대 1) · 새 토큰 만들기 · 토큰 그림 바꾸기 · 효과를 채팅에 올리는 토큰 액션",
     members: [["abtok", "abTok"]] });
+
+// ══════════ 채팅 팔레트 ══════════
+
+// ───────── 채팅에 시트의 굴림 단추 이름을 치면 목록 → Tab · 누르기로 굴린다 (말하는 사람으로 고른 캐릭터 · Enter 는 늘 대사) ─────────
+// 시트마다 표를 적어 두지 않는다: 시트를 한 번 열면 그 시트의 단추를 읽어 방마다 기억한다 (scan) → 다음부터는 시트를 닫아 두어도 뜬다.
+//   이름 = 단추 제목 '○○ 판정' · 단추 글자 · 제목 앞부분. 어빌리티 · 인법 줄의 단추는 옆 이름 칸 → 캐릭터가 적어 둔 이름 (속성에서 읽는다)
+// 굴리기: 그 캐릭터 시트가 열려 있으면 단추를 대신 누르고, 닫혀 있으면 채팅에 %{캐릭터|단추} 를 보낸다
+// 목록 상자와 키는 자동완성(autofill)의 것 그대로 — 여기는 find · run · scan 만
+const chatPal = (() => {
+    const KEY = "r20_pal", ROOMS = 6, MAX = 8;
+    const room = () => String(window.campaign_id || "-");
+    // 방 → { t, mod(다음 판정 수정치 칸이 있나), list: [[단추, 이름, 옆말, 이름 칸, 반복 묶음, 다른 이름]] }
+    let saved = aioPref.json(KEY, {}) || {};
+    const speaker = () => { const v = document.getElementById("speakingas")?.value || ""; return v.startsWith("character|") ? window.Campaign?.characters?.get(v.slice(10)) : null; };
+    const docOf = id => document.querySelector(`.characterdialog[data-characterid="${CSS.escape(id)}"] iframe`)?.contentDocument;
+    const norm = v => autofill.norm(v).replace(/[【】《》「」〈〉]/g, "");
+    const NAME = /name(_\d+)?$/i, PLAIN = /^(사용|판정|무기 공격|공격 판정|채팅에 |기동해|고른 눈으로|인법 판정|어빌리티 사용|팔로워 |파훼 )/, DROP = /귓속말|한 줄 |마지막 줄|비우|비움|되돌|^빼기|^주사위 1개|^취소|^\+Add|^(조커|광대)$/;
+    const hangul = v => /[가-힣].*[가-힣]/.test(v);
+
+    // 단추 하나가 부르는 이름 칸: 단추 이름_name · 아니면 이름 칸이 하나뿐인(여럿이면 name) 가장 가까운 바깥 (캐릭터 이름 칸은 아님 · 반복 줄 틀의 칸은 그 안의 단추만)
+    const cellOf = (doc, b, act) => {
+        if (doc.querySelector(`[name="attr_${act}_name"]`)) return act + "_name";
+        const fs = b.closest("fieldset");
+        for (let p = b.parentElement, i = 0; p && i < 6 && !p.matches(".charsheet"); p = p.parentElement, i++) {
+            const ns = [...new Set([...p.querySelectorAll('input[name^="attr_"]:not([type=hidden]), textarea[name^="attr_"]')].filter(e => e.closest("fieldset") === fs).map(e => e.name.slice(5)).filter(n => NAME.test(n) || /_brand$/.test(n)))];
+            if (ns.length) return ns.includes("name") ? "name" : ns.length === 1 && !/^(character|player)_name$/.test(ns[0]) ? ns[0] : "";
+            if (p === fs) break;
+        }
+        return "";
+    };
+    // 이름 칸이 없이 이름이 인쇄된 줄 (시노비가미 닌자도구 병량환 …): 단추 가까이의 짧은 글
+    const printed = b => {
+        for (let p = b.parentElement, i = 0; p && i < 3; p = p.parentElement, i++) {
+            const t = [...p.querySelectorAll("b, span, div")].filter(e => !e.closest("button, label, fieldset")).map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join("").trim()).find(v => hangul(v) && v.length < 13);
+            if (t) return t;
+        }
+        return "";
+    };
+    const read = doc => {
+        const all = [...doc.querySelectorAll('button[name^="act_"], button[name^="roll_"]')].filter(b => !b.closest(".repitem")).map(b => {
+            const act = b.name.replace(/^(act|roll)_/, ""), grp = b.closest('fieldset[class*="repeating_"]')?.className.match(/repeating_[\w-]+/)?.[0] || "", text = b.textContent.replace(/\s+/g, " ").trim(), title = b.title.trim();
+            return { b, act, grp, text, title, fam: grp + "." + act.replace(/\d+/g, "#") };
+        });
+        const fam = {};
+        all.forEach(x => (fam[x.fam] ||= []).push(x));
+        const out = all.map(x => {
+            const { b, act, grp, text, title } = x, words = hangul(text) && !/^사용$/.test(text), n = fam[x.fam].length;
+            if (DROP.test(text) || DROP.test(title)) return null;
+            if (!words && PLAIN.test(title)) { const cell = cellOf(doc, b, act), name = cell || grp ? "" : printed(b); return cell || name ? [act, name, title.replace(/ \(.*$/, ""), cell, grp, ""] : null; }
+            if (grp) return null;
+            const jud = title.match(/^(.+?) ?(판정|주사위 굴림)( [—(].*)?$/), head = title.split(/ — | \(|: /)[0].trim(), skill = jud && n > 5;
+            if (jud && (skill || text.startsWith(jud[1]))) return [act, jud[1], skill ? "특기 판정" : title.replace(jud[1], "").trim(), "", "", skill ? "" : head];
+            // 같은 글자의 단추가 여럿이고 제목이 없으면 옆 칸의 이름을 앞에 (비기닝 아이돌의 퍼포먼스)
+            if (words) return [act, (!title && all.some(y => y !== x && y.text === text) ? (b.parentElement.querySelector("[title]")?.title || "") + " " : "").trimStart() + text, title && title !== text ? title.slice(0, 40) : "굴림", "", "", head];
+            const label = head.replace(/ ?(1D6 굴리기|굴리기|굴림|판정)$/, "");
+            return hangul(label) ? [act, norm(label) === label.replace(/\s/g, "").toLowerCase() ? label : label.replace(/[【】《》]/g, ""), title === label ? "시트 단추" : title.slice(0, 40), "", "", head] : null;
+        }).map(o => o && [...o.slice(0, 5), o[5] !== o[1] && o[5]?.startsWith(o[1]) ? o[5] : ""]);         // 다른 이름은 이름 뒤가 더 긴 것만 (수렵 → 수렵판정)
+        // 같은 이름이 줄줄이인 눈금 · 체크 단추(조사 진행도 1 ~ 15 …)는 뺀다
+        const same = {};
+        out.forEach((o, i) => { if (o && !o[3] && o[2] !== "특기 판정") (same[all[i].fam + o[1].replace(/\d+/g, "")] ||= []).push(i); });
+        Object.values(same).forEach(is => { if (is.length > 2) is.forEach(i => { out[i] = null; }); });
+        // 같은 단추를 두 번 그린 시트가 있다
+        const list = out.filter((o, i) => o && out.findIndex(z => z && z[0] === o[0] && z[4] === o[4]) === i);
+        return { mod: doc.querySelector('[name="attr_mod"][title*="수정"]') ? 1 : 0, list };
+    };
+    // 열린 시트의 단추를 읽어 이 방의 목록으로 (문서마다 한 번 · 달라졌을 때만 저장)
+    const scan = doc => {
+        const root = doc?.documentElement;
+        if (!btnVisible.pal || !root || root._r20pal || !doc.querySelector(".charsheet button[name], .sheetform button[name]")) return;
+        root._r20pal = true;
+        const d = read(doc);
+        if (!d.list.length || JSON.stringify([saved[room()]?.mod, saved[room()]?.list]) === JSON.stringify([d.mod, d.list])) return;
+        saved = Object.fromEntries(Object.entries({ ...saved, [room()]: { t: Date.now(), ...d } }).sort((a, b) => b[1].t - a[1].t).slice(0, ROOMS));
+        aioPref.set(KEY, JSON.stringify(saved));
+    };
+
+    // 이 캐릭터가 부를 수 있는 것: { name, hint, act(부르는 길), row, keys }
+    const listOf = c => {
+        const at = new Map((c.attribs?.models || []).map(a => [String(a.get("name") || ""), String(a.get("current") ?? "").trim()])), out = [];
+        for (const [act, label, hint, cell, grp, alt] of saved[room()].list) {
+            const add = (name, path, row) => { if (name) out.push({ name: "🎲 " + name, hint, act: path, btn: act, row, keys: [name, alt].filter(Boolean).map(norm), jud: !!cell || /판정/.test(hint) }); };
+            if (!cell) add(label, act);
+            else if (!grp) add(at.get(cell), act);
+            else for (const [k, v] of at) if (k.startsWith(grp + "_") && k.endsWith("_" + cell)) { const id = k.slice(grp.length + 1, -cell.length - 1); if (id.startsWith("-")) add(v, `${grp}_${id}_${act}`, id); }
+        }
+        return out;
+    };
+    // 채팅 첫머리부터 친 글 전체가 이름의 앞부분일 때만 (명령 · 긴 대사는 아님) · 뒤에 +1 −1 은 다음 판정 수정치 칸이 있는 시트에서
+    const find = text => {
+        const c = speaker(), t = String(text).trimStart();
+        if (!t || t.length > 30 || /^[/!#@%&:[]/.test(t)) return [];
+        document.querySelectorAll(".characterdialog iframe").forEach(f => { try { scan(f.contentDocument); } catch (e) { /* 다른 출처 */ } });
+        if (!c || !saved[room()]) return [];
+        aioAttrs.load(c);
+        const all = listOf(c), hit = v => { const q = norm(v), h = q ? all.filter(r => r.keys.some(k => k.startsWith(q))) : []; return [...h.filter(r => r.keys[0] === q), ...h.filter(r => r.keys[0] !== q)].slice(0, MAX); };
+        const found = hit(t), m = !found.length && saved[room()].mod && t.match(/^(.*?\S)\s*([+-]\d{1,2})$/);
+        return m ? hit(m[1]).filter(r => r.jud).map(r => ({ ...r, hint: `${r.hint} · 수정치 ${m[2]}`, mod: +m[2] })) : found;
+    };
+    let shut = false;           // 시트를 닫은 채로는 부를 수 없는 방 (Roll20 이 못 찾았다고 답함)
+    const run = r => {
+        const c = speaker(), ta = document.querySelector("#textchat-input textarea");
+        if (!c || !r) return;
+        // 한글을 조합하는 중이어도 끝맺고 비운다
+        if (ta) { ta.blur(); ta.value = ""; ta.focus(); }
+        const doc = docOf(c.id), sel = `:is(button[name="act_${r.btn}"], button[name="roll_${r.btn}"])`, b = doc && (r.row ? doc.querySelector(`.repitem[data-reprowid="${CSS.escape(r.row)}"] ${sel}`) : [...doc.querySelectorAll(sel)].find(x => !x.closest("fieldset")));
+        if (r.mod) {
+            const a = aioAttrs.find(c, "mod");
+            if (b) autofill.put(doc, "mod", r.mod); else if (a) a.save({ current: String(r.mod) }); else c.attribs?.create?.({ name: "mod", current: String(r.mod), max: "" });
+        }
+        if (b) return b.click();
+        const closed = () => aioToast(`${c.get("name")}의 시트를 열어 두면 굴릴 수 있어요 — 이 시트는 닫힌 채로는 부를 수 없어요`, { kind: "info", id: "pal" });
+        if (shut) return closed();
+        chatPost(`%{${c.id}|${r.act}}`);
+        setTimeout(() => { if ([...document.querySelectorAll("#textchat .content .message")].slice(-3).some(m => /no ability was found/i.test(m.textContent))) { shut = true; closed(); } }, 1500);
+    };
+    // 채팅 칸에 들어가면 말하는 캐릭터의 값을 미리 받아 둔다 (어빌리티 이름)
+    document.addEventListener("focusin", e => { if (btnVisible.pal && saved[room()] && e.target.closest?.("#textchat-input")) aioAttrs.load(speaker()); });
+    return { find, run, scan };
+})();
+addFeature("chatPal", chatPal);
+addBundle({ place: "chat", order: 1.1, label: "채팅 팔레트 (특기 · 어빌리티 이름을 쳐서 굴리기)", sub: "말하는 사람으로 고른 캐릭터의 시트 단추 — 이름 앞부분을 치면 목록, Tab 으로 굴리기 · Enter 는 그대로 대사 · 시트를 한 번 열면 그 방에서 계속",
+    members: [["pal", "chatPal"]] });
 
 // ══════════ 채팅 단추 · 이모지 팔레트 ══════════
 
