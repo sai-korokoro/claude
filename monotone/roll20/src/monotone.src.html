@@ -1,0 +1,71 @@
+<!-- 모노톤 뮤지엄 RPG 개정판 (한국어) — 세로 830px. 배치는 공식 「キャラクターシート」, 현재값 띠는 레코드 시트.
+     @ 표시 자리는 build.py 가 채운다. 숨은 .br · .lo · .jc · .dt 는 값의 거울 — 뒤의 형제가 따라간다 (형제 선택자용) -->
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="mtm">
+
+  <!-- 머리: 제목 · 이름 · 배경 | 그림 · 신상 -->
+  <div class="top">
+    <div class="lf">
+      <div class="tt hq"><div class="ti">모노톤 뮤지엄<em>RPG</em></div><div class="th"></div></div>
+      <div class="f nm"><b class="hq">이름</b><input type="text" name="attr_character_name" title="이름"><div class="sa"><div><b>성별</b><input type="text" name="attr_sex" title="성별"></div><div><b>나이</b><input type="text" name="attr_age" title="나이"></div></div></div>
+      <div class="pl"><div class="f"><b class="hq">플레이어</b><input type="text" name="attr_player_name" title="플레이어"></div><div class="f"><b class="hq">사용 경험점</b><input type="number" name="attr_exp_used" title="사용 경험점"></div></div>
+      <div class="bg"><b class="hq">배경</b><textarea name="attr_background" title="배경"></textarea></div>
+    </div>
+    <div class="rg">
+      <div class="por"><img name="attr_character_avatar" alt=""></div>
+      <div class="ap">
+        <b class="hq">종족</b><div class="w"><textarea name="attr_race" title="종족"></textarea></div>
+        <b class="hq">직업</b><textarea name="attr_job" title="직업"></textarea><b class="hq">출신지</b><textarea name="attr_home" title="출신지"></textarea>
+        <b class="hq">특징</b><div class="w"><textarea name="attr_feature" title="특징"></textarea></div>
+        <b class="hq">외견</b><div class="lk"><!--@LOOKS--></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 클래스 | 이탈능력 -->
+  <div class="cl">
+    <div class="cx">
+      <div class="lv"><div class="hq"><b>연기자<br>레벨</b><div><span name="attr_level"></span></div></div><div class="hq"><b>기본<br>박탈치</b><input type="number" name="attr_detach_base" title="기본 박탈치"></div></div>
+      <div class="cs"><!--@CLASSES--></div>
+    </div>
+    <div class="sc"><!--@DEVIATION--></div>
+  </div>
+
+  <div class="ab hq">
+    <!--@ABILITIES-->
+  </div>
+
+  <!-- 현재값: HP · MP · 박탈치 · 다음 판정 · 배드 스테이터스 -->
+  <div class="now">
+    <!--@VITALS-->
+    <div class="hx"><b>박탈치</b><input type="number" name="attr_detach" title="박탈치"><div class="ol"><!--@OMENS--><div class="om"><span>박탈 체크 추가 굴림</span><span name="attr_detach_rolls"></span></div></div></div>
+    <div class="md"><b class="hq">다음 판정</b><div><div><span>수정</span><input type="number" name="attr_mod_check" title="다음 판정의 수정"></div><div><span>크리티컬치</span><input type="number" name="attr_mod_crit" title="다음 판정의 크리티컬치"></div></div></div>
+    <div class="bs"><b class="hq">배드 스테이터스</b><!--@STATUS--></div>
+  </div>
+
+  <div class="ct">
+    <!--@COMBAT-->
+  </div>
+
+  <!-- 배역 · 파트너 | 소지품 -->
+  <div class="pt">
+    <div>
+      <!--@ROLES-->
+      <div class="sc"><!--@PARTNER--></div>
+    </div>
+    <div class="gp"><div class="bd hq"><b>소지품</b></div>
+      <div class="tb"><textarea name="attr_bag" title="소지품"></textarea>
+        <div class="po"><b>상비화 포인트</b><input type="number" name="attr_stock_used" title="사용한 상비화 포인트"><span>/</span><span name="attr_stock_max"></span></div>
+        <div class="po"><b>상비화 추가</b><input type="number" name="attr_stock_bonus" title="상비화 포인트 추가"></div>
+        <div class="po"><b>재산 포인트</b><input type="number" name="attr_wealth" title="재산 포인트"><span>/</span><span name="attr_wealth_max"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sc"><!--@SKILL--></div>
+  <div class="sc"><!--@ITEM--></div>
+  <div><div class="bd hq"><b>메모</b></div><div class="tb me"><textarea name="attr_memo" title="메모"></textarea></div></div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->

@@ -1,0 +1,18 @@
+<!-- 채팅 카드: 마름모 무늬 검은 머리(제목 · 누구) + 특기 · 아이템의 칸 + 판정 칸 + 주사위 + 결과 줄. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     ds(굴림) → d1~d20 눈 · s1~s20 모양, mo/mr 그리고 남은 주사위. 결과 줄은 넷 가운데 하나
+     check 판정: st 0 달성치만 · 1 크리티컬/성공/실패(nm) · 2 펌블, ach 달성치 | dmg 대미지: 속성, ach 합 | omen 징조표: nm | dev 이탈능력: from → to 박탈치. @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-monotone">
+  <div class="sheet-card">
+    <div class="sheet-hd"><span class="sheet-ttl">{{title}}</span>{{#who}}<span class="sheet-who">{{who}}</span>{{/who}}</div>
+    <div class="sheet-bd">
+      <div class="sheet-sub"><!--@INFO--></div>
+      {{#eff}}<div class="sheet-tx">{{eff}}</div>{{/eff}}
+      {{#check}}<div class="sheet-sub sheet-ck"><!--@CHECK--></div>{{/check}}
+      {{#dice}}<div class="sheet-dr"><!--@DICE-->{{#rollGreater() computed::mo 0}}<span class="sheet-mr">+ {{computed::mr}}</span>{{/rollGreater() computed::mo 0}}{{#plus}}<span class="sheet-pl">{{plus}}</span>{{/plus}}</div>{{/dice}}
+    </div>
+    {{#check}}<div class="sheet-rs">{{#rollTotal() computed::st 0}}<span class="sheet-lb">달성치</span>{{/rollTotal() computed::st 0}}{{#rollTotal() computed::st 1}}<em>{{computed::nm}}</em>{{/rollTotal() computed::st 1}}{{#rollTotal() computed::st 2}}<em class="sheet-hv">펌블</em>{{/rollTotal() computed::st 2}}{{#rollLess() computed::st 2}}<strong>{{computed::ach}}</strong>{{/rollLess() computed::st 2}}</div>{{/check}}
+    {{#dmg}}<div class="sheet-rs"><span class="sheet-lb">대미지</span><strong>{{computed::ach}}</strong><i>〈{{dmg}}〉</i></div>{{/dmg}}
+    {{#omen}}<div class="sheet-rs"><em class="sheet-hv">{{computed::nm}}</em></div>{{/omen}}
+    {{#dev}}<div class="sheet-rs sheet-hv"><span class="sheet-lb">박탈치</span><i class="sheet-fr">{{from}} &rarr;</i><strong>{{to}}</strong></div>{{/dev}}
+  </div>
+</rolltemplate>
