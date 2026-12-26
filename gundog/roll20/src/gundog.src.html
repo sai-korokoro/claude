@@ -1,0 +1,105 @@
+<!-- 건독 리바이스드 (한국어) — 세로 830px. 배치는 공식 「캐릭터 시트」 · 「아이템 시트」 · 「차량 시트」와 공백 카드(NPC).
+     @ 표시 자리는 build.py 가 채운다. .gd 앞의 숨은 칸은 고른 시트(c · i · v · n)의 거울 (형제 선택자용) -->
+<input type="hidden" class="t-tab" name="attr_tab" value="c">
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="gd s">
+  <div class="hd">
+    <b class="ttl">건독 리바이스드</b>
+    <div class="tabs"><label class="tb"><input type="radio" name="attr_tab" value="c" checked><span>Character Sheet</span></label><label class="tb"><input type="radio" name="attr_tab" value="i"><span>Item Sheet</span></label><label class="tb"><input type="radio" name="attr_tab" value="v"><span>Vehicle Sheet</span></label><label class="tb"><input type="radio" name="attr_tab" value="n"><span>NPC</span></label></div>
+    <div class="pl"><span>NAME PLAYER:</span><input type="text" name="attr_player_name" title="NAME PLAYER"></div>
+  </div>
+
+  <!-- ════════ Character Sheet ════════ -->
+  <div class="pg p-c">
+    <div class="top">
+      <div class="id"><div class="fls"><!--@IDENT--></div><div class="ph"><b>Proof Photograph</b><div class="por"><i></i><img name="attr_character_avatar" alt=""></div></div></div>
+      <div class="ab"><div class="h"><b>능력치</b><em>Capability Value</em><div class="g n1"><span>기본</span></div><div class="g n2"><span>현재</span></div></div>
+<!--@ABILITIES--></div>
+    </div>
+    <div class="main">
+      <div class="cl">
+        <div><div class="bar"><b>캐릭터 클래스</b><em>Class</em></div><div class="cs"><div><b><i>메</i><i>인</i></b><input type="text" name="attr_class_main" title="메인 클래스"></div><div><b><i>서</i><i>브</i></b><input type="text" name="attr_class_sub" title="서브 클래스"></div></div></div>
+        <div><div class="bar"><b>경력</b><em>Career</em></div><div class="cr"><!--@CAREERS--></div></div>
+        <div class="arts"><div class="bar"><b>클래스 아츠</b><em>Class Arts</em></div>
+<!--@ARTS--></div>
+        <div class="mv"><div class="t"><b>이동력</b><span>민첩+〈운동〉LV</span><span class="o" name="attr_move"></span></div><div class="r"><div class="g"><span>신중한 이동</span></div><div class="g"><span>일반 이동</span></div><div class="g"><span>전력 이동</span></div><div class="m"><span name="attr_move_slow"></span><i>m</i></div><div class="m"><span name="attr_move"></span><i>m</i></div><div class="m"><span name="attr_move_full"></span><i>m</i></div></div></div>
+      </div>
+      <div class="rt2">
+        <div class="bar"><b>스킬</b><div class="nxt"><!--@MODES--><!--@RATE--></div><em>Skill</em></div>
+        <div class="cl">
+<!--@GROUPS1-->
+          <div class="hp"><div class="l"><b>내구력</b><span>(근력+체격)×3</span><div><input type="number" class="nu" name="attr_hp" title="내구력"><em>/ <span name="attr_hp_max"></span></em></div></div><div class="n"><div><span>대미지 기록란:</span><textarea name="attr_damage_log" title="대미지 기록란"></textarea></div><div><span>페널티 기록란:</span><textarea name="attr_penalty_log" title="페널티 기록란"></textarea></div></div></div>
+        </div>
+        <div class="cl">
+<!--@GROUPS2-->
+          <div class="rpw"><div class="bar"><b>리워드 포인트</b><em>Reward Point</em></div><div class="rp"><div class="a"><div><span>상한치 :</span><input type="number" class="nu" name="attr_rp_max" title="리워드 포인트 상한치"></div><div><span>현재치 :</span><input type="number" class="nu" name="attr_rp" title="리워드 포인트 현재치"></div></div><div class="r h"><span>소비 포인트</span><span>효 과</span></div><div class="r"><span>1포인트</span><span>사용 완료한 자신의 클래스 아츠 1개를 재사용 가능</span></div><div class="r"><span>2포인트</span><span>자신의 클래스 아츠와 공용 클래스 아츠 중에서 임의로 선택한 클래스 아츠를 즉시 사용 가능</span></div><div class="r"><span>3포인트</span><span>모든 클래스 아츠 중에서 임의로 선택한 클래스 아츠를 즉시 사용 가능</span></div></div></div>
+          <div class="xp"><b>경험점</b><span><i>누</i><i>계</i></span><input type="number" class="nu" name="attr_exp_total" title="경험점 누계"><span class="x2"><i>미</i><i>사</i><i>용</i></span><input type="number" class="nu" name="attr_exp_left" title="경험점 미사용"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ Item Sheet ════════ -->
+  <div class="pg p-i">
+    <div class="wps"><div class="bar"><b>무장 데이터</b><button type="action" class="pls" name="act_addweapon" title="무장 더하기"></button><div class="nxt"><!--@RATE--><!--@DAMAGE--></div><em>Weapons</em></div>
+      <fieldset class="repeating_weapons">
+<!--@WEAPON-->
+      </fieldset>
+    </div>
+    <div class="ig">
+      <div class="lft"><div><div class="bar"><b>방어구 데이터</b><em>Armors</em></div>
+<!--@ARMORS--></div><div class="stk gr"><!--@ITEMS--></div></div>
+      <div><!--@CP--></div>
+      <div class="rgt"><p>※CP 틀에서 빠져나온 1열마다 〈사격계〉〈격투계〉〈운동계〉의 성공률에 -10%의 수정을 받습니다.</p><input type="hidden" class="cpv" name="attr_cp_mod" value="0"><div class="pn"><span name="attr_cp_text"></span></div>
+<!--@PACK--></div>
+      <div class="stk"><div class="bar"><b>유지 아이템</b><em>Upkeep Item</em></div><!--@UPKEEP--></div>
+      <div class="stk gp"><div><div class="bar"><b>소지금</b><em>Money</em></div><div class="mn"><b>$</b><input type="text" class="nu" name="attr_money" title="소지금"></div></div><div><div class="bar"><b>저금</b><em>Deposit</em></div><div class="mn"><b>$</b><input type="text" class="nu" name="attr_deposit" title="저금"></div></div><div class="stk gr"><div class="k mk"><span>메모</span></div><div class="me"><textarea name="attr_memo" title="메모"></textarea></div></div></div>
+    </div>
+  </div>
+
+  <!-- ════════ Vehicle Sheet ════════ -->
+  <div class="pg p-v">
+    <div><div class="bar"><b>차량 데이터</b><em>Vehicle</em></div><div class="vh"><div class="a"><div class="k"><span>차량 이름</span></div><input type="text" class="wn" name="attr_v_name" title="차량 이름"><div class="pcn"><span>PC이름:</span><input type="text" name="attr_character_name" title="PC이름"></div></div>
+      <div class="b"><div class="g s3"><span>사이즈</span></div><div class="g s4"><span>카테고리</span></div><div class="g s2"><span>정원</span></div><div class="g s3"><span>적재량</span></div>
+        <div class="c s3"><input type="text" name="attr_v_size" title="사이즈"><span>(</span><input type="text" name="attr_v_size_mod" title="사이즈 수정"><span>)</span></div><div class="c s4 ko"><input type="text" name="attr_v_category" title="카테고리"></div><div class="c s2 ko"><input type="text" name="attr_v_crew" title="정원"></div><div class="c s3"><input type="text" name="attr_v_load" title="적재량"><span>cp</span></div>
+        <div class="g s2"><span>내구력</span></div><div class="g s2"><span>장갑치</span></div><div class="g s2"><span>방어치</span></div><div class="g s2"><span>조작성</span></div><div class="g s2"><span>제한 스피드</span></div><div class="g s2"><span>일반 스피드</span></div>
+        <div class="c s2"><input type="number" class="nu" name="attr_v_hp" title="내구력"><span>/</span><input type="number" class="nu" name="attr_v_hp_max" title="내구력 최대"></div><div class="c s2"><input type="number" class="nu" name="attr_v_armor" title="장갑치"></div><div class="c s2"><input type="number" class="nu" name="attr_v_guard" title="방어치"></div><div class="c s2"><input type="text" name="attr_v_handling" title="조작성"><button type="action" name="act_vhandling" title="조종 판정 (조작성)"><i class="d10"></i></button></div><div class="c s2"><input type="text" name="attr_v_limit" title="제한 스피드"><button type="action" name="act_vlimit" title="조종 판정 (제한 스피드)"><i class="d10"></i></button></div><div class="c s2"><input type="text" name="attr_v_speed" title="일반 스피드"><button type="action" name="act_vspeed" title="조종 판정 (일반 스피드)"><i class="d10"></i></button></div></div></div></div>
+    <div class="wps vw"><div class="bar"><b>무장 데이터</b><div class="nxt"><!--@RATE--><!--@DAMAGE--></div><em>Weapons</em></div>
+<!--@VWEAPON1-->
+<!--@VWEAPON2-->
+    </div>
+    <div class="ig">
+      <div class="lft"><div class="stk gr"><!--@VITEMS--></div></div>
+      <div><!--@VCP--></div>
+      <div class="rgt"><p><b>●1VCP</b><br>【체격】 5 이상인 사람 한 명과 해당 장비, 혹은 「5×10CP」까지의 짐.<br><b>●0.5VCP</b><br>【체격】 4 이하인 사람 한 명과 해당 장비, 혹은 「5×5CP」까지의 짐.</p><div class="gr"></div>
+<!--@VPACK--></div>
+      <div class="stk"><div class="bar"><b>개조</b><em>Conversion</em></div><!--@CONVERT--></div>
+      <div class="stk gp"><div class="stk gr"><div class="k mk"><span>메모</span></div><div class="me"><textarea name="attr_v_memo" title="메모"></textarea></div></div><p class="ds"><b>●차량 사이의 거리</b><br>· 같은 [트랙]: [지근거리]<br>· 같은 [레인지]의 다른 [트랙]: [근거리]<br>· 1 [레인지] 차이: [중거리]<br>· 2 [레인지] 차이: [장거리]<br>· 3~4 [레인지] 차이: 사격 불가</p></div>
+    </div>
+  </div>
+
+  <!-- ════════ NPC ════════ -->
+  <div class="pg p-n"><div class="np">
+    <div class="nt0">
+      <div class="nlf"><div class="nn"><div class="nb"><textarea name="attr_n_name" title="NPC 이름"></textarea></div><div><span>[NPC 레벨</span><input type="number" class="nu" name="attr_n_level" title="NPC 레벨"><span>]</span></div></div><textarea name="attr_n_desc" title="NPC 설명"></textarea>
+        <div class="nhp"><div class="u1"><div class="k"><span>내구력</span></div><div class="c"><input type="number" class="nu" name="attr_n_hp" title="내구력"><span>/</span><input type="number" class="nu mx" name="attr_n_hp_max" title="내구력 최대"></div></div><div class="u2"><span>대미지:</span><textarea name="attr_n_damage" title="대미지"></textarea></div><div class="u3"><span>페널티:</span><textarea name="attr_n_penalty" title="페널티"></textarea></div></div></div>
+      <div class="nc"><div class="k"><span>능력치</span></div><!--@NABILITIES--></div>
+      <div class="nc"><div class="k"><span>기본%</span></div><!--@NBASES--></div>
+      <div class="nc"><div class="k"><span>개별 스킬</span></div>
+<!--@NSKILLS-->
+        <div class="nm3"><div class="k"><span>이동력</span></div><div class="mw"><span>신중</span><input type="number" class="nu" name="attr_n_move_slow" title="신중한 이동"><span>m</span></div><div class="mw"><span>일반</span><input type="number" class="nu" name="attr_n_move" title="일반 이동"><span>m</span></div><div class="mw"><span>전력</span><input type="number" class="nu" name="attr_n_move_full" title="전력 이동"><span>m</span></div></div></div>
+      <div class="nq"><!--@NQUICK--><div class="qw"><div class="k"><span>장갑치</span></div><input type="text" name="attr_n_armor" title="NPC 장갑치"></div><div class="qw"><div class="k"><span>방어치</span></div><input type="text" name="attr_n_guard" title="NPC 방어치"></div></div>
+    </div>
+    <div class="na"><div class="k"><span>방어구</span></div><input type="text" name="attr_n_wear" title="NPC 방어구"><div class="nxt"><!--@RATE--><!--@DAMAGE--></div></div>
+    <div class="nw"><div class="nt1 h"><span class="b">무기 이름</span><span>사격 모드</span><span>사정거리m</span><span>신뢰성</span><span class="d0">지근거리</span><span class="d1">근거리</span><span class="d2">중거리</span><span class="d3">장거리</span><span>관통</span><span class="d0">비관통D</span><span class="b">관통D</span><span class="tt">장탄수×예비 탄창</span><span>메모</span></div>
+<!--@NWEAPONS-->
+      <div class="memo"><textarea name="attr_n_memo" title="NPC 메모"></textarea></div></div>
+  </div></div>
+
+  <!-- 채팅 카드의 표 단추가 부르는 자리 -->
+  <div class="none"><button type="action" name="act_fshoot" title="사격 펌블표"></button><button type="action" name="act_fmelee" title="격투 펌블표"></button><button type="action" name="act_fthrow" title="투척 펌블표"></button><button type="action" name="act_tshoot" title="사격 대미지 페널티표"></button><button type="action" name="act_tmelee" title="격투 대미지 페널티표"></button><button type="action" name="act_tany" title="범용 대미지 페널티표"></button><button type="action" name="act_tshootn" title="사격 대미지 페널티표 (비관통D)"></button><button type="action" name="act_tmeleen" title="격투 대미지 페널티표 (비관통D)"></button><button type="action" name="act_tanyn" title="범용 대미지 페널티표 (비관통D)"></button></div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+
+<!--@WORKER-->

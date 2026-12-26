@@ -321,9 +321,9 @@ function clientCode() {
   const chatNote = s => { const c = $('#chat'); c.insertAdjacentHTML('beforeend', '<div class="message"><b>' + esc(s) + '</b></div>'); };
 
   // ── 캐릭터 고르기 · 다크 모드 · 되돌리기
-  // 채팅 단추: ~-simN|단추 → N 번째 캐릭터의 clicked:단추
+  // 채팅 단추: ~-simN|단추 → N 번째 캐릭터의 clicked:단추 (반복 줄은 repeating_섹션_줄_단추 → clicked:repeating_섹션:단추)
   $('#chat').addEventListener('click', e => { const a = e.target.closest('a[href^="~"]'); if (!a) return; e.preventDefault();
-    const m = a.getAttribute('href').match(/^~-sim(\d+)\|(.+)$/); if (!m || !chars[+m[1]]) return; chars[+m[1]].fire('clicked:' + m[2], { triggerName: 'clicked:' + m[2] }); });
+    const m = a.getAttribute('href').match(/^~-sim(\d+)\|(.+)$/); if (!m || !chars[+m[1]]) return; const rep = m[2].match(/^(repeating_[a-z0-9]+)_[^_]+_(.+)$/i); chars[+m[1]].fire('clicked:' + (rep ? rep[1] + ':' + rep[2] : m[2]), { triggerName: 'clicked:' + m[2], sourceAttribute: m[2] }); });
   const load = () => { chars = SAMPLES.map(makeChar); $('#who').innerHTML = chars.map((c, i) => '<option value="' + i + '">' + esc(c.name) + '</option>').join(''); select(0); };
   const select = i => { cur = chars[i]; $('#tt').textContent = cur.name; render(); };
   $('#who').addEventListener('change', e => select(+e.target.value));

@@ -32,14 +32,14 @@ const ink = async ([png, rows, S, axis]) => {   // 시트 안에서 돈다: 줄�
   return o; };
 (async () => {
   const b = await chromium.launch({ args: ['--force-device-scale-factor=' + SCALE] }), ctx = await b.newContext({ viewport: null }); let bad = 0, seen = 0; const hit = new Set(), page = '<!doctype html>' + fs.readFileSync(`${out}/${n}.html`, 'utf8');
-  const types = [...(fs.readFileSync(`${out}/${n}.html`, 'utf8').match(/<select[^>]*attr_sheet_type[\s\S]*?<\/select>/) || [''])[0].matchAll(/value=\\?"(\w+)\\?"/g)].map(m => m[1]), hides = list.map(l => l[3]).filter(Boolean).join(',');
+  const types = [...(fs.readFileSync(`${out}/${n}.html`, 'utf8').match(/<select[^>]*attr_sheet_type[\s\S]*?<\/select>/) || [''])[0].matchAll(/value=\\?"(\w+)\\?"/g)].map(m => m[1]), tabs = [...fs.readFileSync(`${out}/${n}.html`, 'utf8').matchAll(/<input type=\\?"radio\\?" name=\\?"attr_tab\\?" value=\\?"(\w+)\\?"/g)].map(m => m[1]), hides = list.map(l => l[3]).filter(Boolean).join(',');
   const one = async (type, axis) => { const p = await ctx.newPage(), lines = [], cdp = await ctx.newCDPSession(p), { windowId } = await cdp.send('Browser.getWindowForTarget'), size = (width, height) => cdp.send('Browser.setWindowBounds', { windowId, bounds: { width, height } }); await size(1000, 1200);
     await p.setContent(page, { waitUntil: 'networkidle' }); await p.addStyleTag({ content: '.frame-wrap{max-height:none!important;overflow:visible!important}#sheet{position:fixed!important;left:0;top:0;width:870px!important;border:0!important;z-index:99999}' });
     const fr = await (await p.$('#sheet')).contentFrame(); await p.waitForTimeout(600);
-    if (type) await fr.evaluate(t => { const s = document.querySelector('select[name=attr_sheet_type]'); s.value = t; s.dispatchEvent(new Event('change', { bubbles: true })); }, type);
+    if (type) await fr.evaluate(t => { const s = document.querySelector('select[name=attr_sheet_type]') || document.querySelector(`input[type=radio][name=attr_tab][value="${t}"]`); if (s.type === 'radio') s.checked = true; else s.value = t; s.dispatchEvent(new Event('change', { bubbles: true })); }, type);
     await p.waitForTimeout(400);
     if (axis === 'v') await fr.evaluate(() => { const w = document.createTreeWalker(document.querySelector('.charsheet'), NodeFilter.SHOW_TEXT), t = []; while (w.nextNode()) t.push(w.currentNode);
-      t.forEach(x => { const s = x.nodeValue.trim(); if (s && !x.parentElement.closest('.mir')) x.nodeValue = /^[-\u2212+]?\d+$/.test(s) ? '38' : '한글'; });
+      t.forEach(x => { const s = x.nodeValue.trim(); if (s && !x.parentElement.closest('.mir')) x.nodeValue = /^[-\u2212+]?\d+$/.test(s) ? '38' : /^[가-힣]$/.test(s) ? '한' : '한글'; });   // 한 글자씩 벌려 쓴 이름은 한 글자로
       document.querySelectorAll('input[type=text],textarea').forEach(e => { e.value = '한글'; }); document.querySelectorAll('input[type=number]').forEach(e => { e.value = '38'; }); });
     if (TEXT !== 1) await fr.evaluate(k => { const l = [...document.querySelectorAll('.charsheet *')].map(e => { const c = getComputedStyle(e); return [e, parseFloat(c.fontSize) * k, parseFloat(c.lineHeight) * k]; }); l.forEach(([e, f, h]) => { e.style.setProperty('font-size', f + 'px', 'important'); if (h) e.style.setProperty('line-height', h + 'px', 'important'); }); }, TEXT);
     await fr.evaluate(() => document.fonts.ready);
@@ -47,13 +47,15 @@ const ink = async ([png, rows, S, axis]) => {   // 시트 안에서 돈다: 줄�
     for (const hide of ['', hides]) {
       const rows = list.map((l, i) => [i, ...l]).filter(l => !!l[4] === !!hide && (axis === 'v' ? /[tb]/.test(l[3]) : l[3].includes('h'))); if (!rows.length) continue;
       if (hide) await fr.addStyleTag({ content: `${hide}{visibility:hidden!important}` }); await p.waitForTimeout(150);
-      const res = await fr.evaluate(ink, [(await p.screenshot({ animations: 'disabled' })).toString('base64'), rows, SCALE, axis]);
+      const shot = await p.screenshot({ animations: 'disabled' }); if (process.env.SHOT) fs.writeFileSync(`${out}/${n}_${type}_${axis}.png`, shot);
+      const res = await fr.evaluate(ink, [shot.toString('base64'), rows, SCALE, axis]);
       for (const l of rows) { const r = res.filter(x => x[0] === l[0]); if (!r.length) continue; hit.add(l[0]); seen += r.length;
         r.forEach(x => { x[1] -= l[5] || 0; }); const v = r.map(x => x[1]), worst = r.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0], over = r.filter(x => Math.abs(x[1]) > LIMIT[axis]).length; bad += over;
         if (over || ALL) lines.push(`${over ? 'X' : ' '} ${type.padEnd(3)}${axis === 'v' ? '세로' : '가로'} ${Math.min(...v).toFixed(2).padStart(6)} ~ ${Math.max(...v).toFixed(2).padStart(5)}  ${String(over).padStart(3)}/${String(r.length).padEnd(3)} ${l[1]}${l[2] ? ' < ' + l[2] : ''}${axis === 'h' ? '  (' + worst[2] + ')' : over ? '  (' + [...new Set(r.filter(x => Math.abs(x[1]) > LIMIT.v).map(x => x[2]))].join(', ') + ')' : ''}`); }
     }
     await p.close(); return lines; };
-  const jobs = (types.length ? types : ['']).flatMap(t => [one(t, 'v'), one(t, 'h')]); for (const j of await Promise.all(jobs)) if (j.length) console.log(j.join('\n'));
+  const jobs = (types.length ? types : tabs.length ? tabs : [''])   // 종류를 고르는 칸이나 탭이 있으면 하나씩 다 본다
+    .flatMap(t => [one(t, 'v'), one(t, 'h')]); for (const j of await Promise.all(jobs)) if (j.length) console.log(j.join('\n'));
   list.forEach((l, i) => { if (!hit.has(i)) { bad++; console.log('X 화면에 없음:', l[0]); } });
   console.log(`${n} 배율 ${SCALE}${TEXT !== 1 ? ' 글자 ' + TEXT : ''}: ${seen}곳 가운데 ${bad}곳이 벗어남 — 세로 ${LIMIT.v}px · 가로 ${LIMIT.h}px 넘게 (세로 + 는 아래로, 가로 + 는 오른쪽으로 치우침)`); await b.close(); process.exit(bad ? 1 : 0);
 })();
