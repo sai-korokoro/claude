@@ -34,7 +34,7 @@
 /* Optical centering (roll20kit/align.js checks it): Noto Sans KR draws below the middle of its line box and takes --lift as bottom padding, Gowun Batang a little less and takes --drop. */
 .sheet-darkmode .flo{--paper:#1b211d;--ink:#ecefec;--sub:#a9b2ab;--line:#465048;--cell:#242b26;--bar:#060807;--accent:#62cf93;--fill:#8b958d;--mark:rgba(98,207,147,.2);--go:#0c1a11;
   --strike:linear-gradient(to top right,transparent 48.4%,#8b958d 48.4% 51.6%,transparent 51.6%)}
-.flo{position:relative;max-width:1400px;margin:4px;background:var(--paper);color:var(--ink);font:13px/20px var(--sans);border:3px solid var(--ink);outline:1px solid var(--ink);outline-offset:2px;text-align:left}
+.flo{position:relative;min-width:360px;max-width:1400px;margin:4px;background:var(--paper);color:var(--ink);font:13px/20px var(--sans);border:3px solid var(--ink);outline:1px solid var(--ink);outline-offset:2px;text-align:left}
 .flo *{box-sizing:border-box;min-width:0}
 
 /* Roll20 base css resets (bootstrap inputs, buttons, labels) */
