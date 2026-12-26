@@ -22,8 +22,8 @@ h1{font:800 26px/1.2 var(--head);margin:0}
 .wrap{display:grid;grid-template-columns:minmax(0,830px) 300px;gap:20px;justify-content:center;max-width:1190px;margin:auto}
 .wrap>header{grid-column:1/-1}
 .scroll{overflow-x:auto}
-.main{display:grid;gap:20px;align-content:start}
-@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,830px)}.chat{width:min(300px,100%)}}
+.chat{grid-column:2;grid-row:2/4}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,830px)}.wrap>.chat{grid-area:auto;width:min(300px,100%)}}
 
 input,textarea,button{font:inherit;color:inherit}
 input,textarea{border:0;background:transparent;width:100%;padding:0;margin:0;border-radius:0}
@@ -143,7 +143,7 @@ input:focus-visible,textarea:focus-visible{outline-offset:-1px}
 .tr .nm input,.tr .nm textarea{font:600 14px/1.4 var(--head)}
 .mm .th,.mm .tr{grid-template-columns:78px minmax(0,1fr) 104px 104px 34px}
 .mm .em{gap:6px;padding:0 6px}
-.mm .us{opacity:1}.mm .tr.used>*:not(.us){color:var(--sub);opacity:.55}
+.tr.used>*:not(.us){color:var(--sub);opacity:.55}
 .rel{border:6px solid var(--frame);flex:1;display:flex;flex-direction:column}
 .rel .bar{height:32px;font-size:16px}
 .ld{margin-left:auto;display:flex;align-items:center;gap:12px;font:600 13px/1 var(--head)}
@@ -152,7 +152,7 @@ input:focus-visible,textarea:focus-visible{outline-offset:-1px}
 .rl{flex:1;display:flex;gap:9px;padding:6px 9px;border-bottom:1px solid var(--line);min-height:36px}
 .rl b{flex:none;font:600 13px/19.5px var(--head)}
 .rel .rl:last-of-type{border-bottom:0}
-.xa .th,.xa .tr{grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) 52px 48px}
+.xa .th,.xa .tr{grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 48px 44px 38px}
 .xa .th{margin:0}.xa .tr:last-child{border-bottom:0}
 .xf{display:flex;border-top:1px solid var(--line);align-items:stretch;min-height:36px}
 .xf{gap:9px;padding:0 0 0 9px}.xf b{flex:none;font:600 13px/19.5px var(--head)}.xf>b,.xf textarea{padding:7px 0}
@@ -184,6 +184,14 @@ input:focus-visible,textarea:focus-visible{outline-offset:-1px}
 .vt input+span,.vt span{font:500 18px/1 var(--sans);color:var(--sub)}
 .vt span{padding-top:14px}
 
+/* 배드 스테이터스 · 메모 */
+.end{display:grid;grid-template-columns:336px minmax(0,1fr);gap:12px}
+.bs{display:grid;grid-template-columns:repeat(3,1fr);height:44px}
+.bs label{display:flex;align-items:stretch;border-left:1px solid var(--line)}.bs label:first-child{border:0}
+.bs b{flex:none;background:var(--cell);font:600 14px/43px var(--head);padding:0 10px}
+.bs input{font:700 20px/1 var(--head)}
+.end textarea{padding:7px 9px;min-height:44px}
+
 /* 아이콘 */
 .d10{flex:none;display:inline-block;width:17px;height:18px;background:currentColor;-webkit-mask:var(--d10) center/100% 100% no-repeat;mask:var(--d10) center/100% 100% no-repeat}
 .sk .d10{color:var(--sub)}.sk button:hover .d10,.hit .d10{color:var(--ac)}.hit .d10{width:21px;height:22px}
@@ -214,16 +222,17 @@ input:focus-visible,textarea:focus-visible{outline-offset:-1px}
 /* 용어표 */
 .tm{background:var(--paper);padding:14px 16px 16px}
 .tm h2{margin:0 0 8px;font:700 17px/1.3 var(--head)}
-.tm ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 18px}
+.tm ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:0 24px}
 .tm li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);line-height:26px}
-.tm li span{color:var(--sub)}.tm li b{font-weight:500}
+.tm li span{color:var(--sub)}.tm li b{font-weight:500;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header><h1>아니마 아니무스 시트 목업</h1><p class="eg">적힌 값은 모두 예시</p></header>
-<div class="main"><main class="scroll" id="main"></main><section class="tm"><h2>용어</h2><ul id="terms"></ul></section></div>
+<main class="scroll" id="main"></main>
 <aside class="chat" id="chat" aria-label="채팅 카드"><h2>Roll20 채팅</h2></aside>
+<section class="tm"><h2>용어</h2><ul id="terms"></ul></section>
 </div>
 <script>
 {
@@ -233,13 +242,13 @@ const V={name:'윤재하',player:'리본',xu:'0',xt:'20',lv:'1',str:'9',agi:'15'
  look:'한쪽만 회색인 눈',look2:'검은 더벅머리, 마른 체격.\n늘 낡은 카메라를 메고 다닌다.',age:'24',sex:'남',hei:'178',wei:'61',
  pwho:'한서윤',pp:'신뢰',pn:'불안',pe:'n',pu:false,lead:'1',rel:'소꿉친구',con:'상대가 형의 마지막을 알고 있다는 것을 눈치챘지만 묻지 못했다.',etc:'사는 곳이 같다. 아침은 번갈아 차린다.',
  xn:'하나의 그림자',xw:'셋업 프로세스',xo:'듀오',xc:'각 2',xe:'이 라운드 동안 듀오의 방어치를 2 늘린다.',xg:'',
- swn:'검은 우산',swo:'단일',swa:'3',swp:'1',swd:'2',swe:'',swg:'',ta:'5',tp:'2',td:'2',tc:'3',hp:'9',soul:'28',loss:'',dd:false,ls:false,md:'',mt:''};
+ swn:'검은 우산',swo:'단일',swa:'3',swp:'1',swd:'2',swe:'',swg:'',ta:'5',tp:'2',td:'2',tc:'3',hp:'9',soul:'28',loss:'',dd:false,ls:false,xz:false,b1:'1',b2:'',b3:'',memo:'카메라에 남은 마지막 사진 — 찍은 날짜를 확인할 것',md:'',mt:''};
 const MEM=[{n:'출신',w:'외할머니',p:'그리움',q:'죄책감',e:'p',u:true},{n:'비극',w:'윤재오',p:'동경',q:'원망',e:'p',u:false}];
 const AN=[{n:'유리 파편',w:'명중 판정 직전',o:'자신',c:'2',e:'공격치를 2D 늘린다.',g:''},{n:'역류',w:'명중 판정 직전',o:'자신',c:'1',e:'위력치를 1 늘린다.',g:''}];
 const G=[['g','기개',[['str','근력'],['agi','민첩']],['격투','운동','추적/도주','위압','조종']],['i','이지',[['int','지능'],['sen','감각']],['컴퓨터','의학','은밀','지각','교양']],['d','욕망',[['wil','의지'],['cha','매력']],['교섭','조달','범죄','자아','예술']]];
 const S={'운동':7,'지각':7,'교섭':1};G.forEach(g=>g[3].forEach(n=>S[n]??=3));
 const LV={7:'능숙',3:'보통',1:'서툶'};
-const TERMS='能力値 능력치,筋力 근력,敏捷 민첩,知能 지능,感覚 감각,意思 의지,魅力 매력,魂魄値 혼백치,気概 기개,理知 이지,欲望 욕망,技能 기능,得意 능숙,普通 보통,苦手 서툶,格闘 격투,運動 운동,追跡／逃走 추적/도주,威圧 위압,操縦 조종,コンピュータ 컴퓨터,医学 의학,隠密 은밀,知覚 지각,教養 교양,交渉 교섭,調達 조달,犯罪 범죄,自我 자아,芸術 예술,ライフパス 라이프_패스,ワークス 워크스,出自 출신,悲劇 비극,願望 소망,指輪 반지,特徴的な外見 특징적인_외견,その他の外見 그_밖의_외견,メモリア 메모리아,リレーション 릴레이션,主導権 주도권,主・従 주_·_종,関係 관계,葛藤 갈등,異能力 이능력,合体異能力 합체_이능력,ソウルウェポン 소울_웨폰,代償 대가,攻撃値 공격치,威力値 위력치,防御値 방어치,耐久力 내구력,魂 혼,死の予感 죽음의_예감,喪失 상실,達成値 달성치,成功値 성공치'.split(',').map(t=>t.split(' '));
+const TERMS='能力値 능력치,筋力 근력,敏捷 민첩,知能 지능,感覚 감각,意思 의지,魅力 매력,魂魄値 혼백치,気概 기개,理知 이지,欲望 욕망,技能 기능,得意 능숙,普通 보통,苦手 서툶,格闘 격투,運動 운동,追跡／逃走 추적/도주,威圧 위압,操縦 조종,コンピュータ 컴퓨터,医学 의학,隠密 은밀,知覚 지각,教養 교양,交渉 교섭,調達 조달,犯罪 범죄,自我 자아,芸術 예술,ライフパス 라이프_패스,ワークス 워크스,出自 출신,悲劇 비극,願望 소망,指輪 반지,特徴的な外見 특징적인_외견,その他の外見 그_밖의_외견,メモリア 메모리아,リレーション 릴레이션,主導権 주도권,主・従 주_·_종,関係 관계,葛藤 갈등,異能力 이능력,合体異能力 합체_이능력,ソウルウェポン 소울_웨폰,代償 대가,攻撃値 공격치,威力値 위력치,防御値 방어치,耐久力 내구력,魂 혼,死の予感 죽음의_예감,喪失 상실,バッドステータス 배드_스테이터스,消耗 소모,呪縛 주박,崩壊 붕괴,達成値 달성치,成功値 성공치'.split(',').map(t=>t.split(' '));
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -285,8 +294,8 @@ ${[['age','나이'],['sex','성별'],['hei','키'],['wei','몸무게']].map(([k,
 <section class="box mm"><div class="bar">메모리아<span class="r"></span>${btn('pls','addm','메모리아 더하기')}</div><div class="th"><span>이름</span><span>대상</span><span>감정(긍정)</span><span>감정(부정)</span><span class="c">사용</span></div><div id="mem"></div></section>
 <section class="rel"><div class="bar">릴레이션<div class="ld">주도권<label>${ck('lead','주도권: 주','1','span')}주</label><label>${ck('lead','주도권: 종','2','span')}종</label></div></div>
 <div class="rl"><b>관계</b>${area('rel','관계')}</div><div class="rl"><b>갈등</b>${area('con','갈등')}</div><div class="rl"><b>기타</b>${area('etc','기타')}</div>
-<div class="xa"><div class="th"><span>합체 이능력</span><span>타이밍</span><span class="c">대상</span><span class="c">대가</span></div>
-<div class="tr"><span class="nm" style="gap:7px">${inp('xn','합체 이능력')}${btn('bub','usex','합체 이능력 사용')}</span><span>${inp('xw','타이밍')}</span><span class="c">${inp('xo','대상')}</span><span class="c">${inp('xc','대가')}</span></div></div>
+<div class="xa"><div class="th"><span>합체 이능력</span><span>타이밍</span><span class="c">대상</span><span class="c">대가</span><span class="c">사용</span></div>
+<div class="tr" data-u="xz"><span class="nm" style="gap:7px">${inp('xn','합체 이능력')}${btn('bub','usex','합체 이능력 사용')}</span><span>${inp('xw','타이밍')}</span><span class="c">${inp('xo','대상')}</span><span class="c">${inp('xc','대가')}</span><span class="c us">${ck('xz','합체 이능력 사용함')}</span></div></div>
 <div class="xf"><b>효과</b>${area('xe','효과')}<div class="pg"><b>쪽</b>${inp('xg','참조 쪽')}</div></div></section>
 </div></div>
 
@@ -297,6 +306,7 @@ ${[['age','나이'],['sex','성별'],['hei','키'],['wei','몸무게']].map(([k,
 <div class="sum"><div class="tot"><b>공격치 합계</b>${nu('ta','공격치 합계')}</div><div class="hit"><button type="button" data-a="atk" title="소울 웨폰 판정"><span class="d10"></span>소울 웨폰<i>능숙 <em>7</em></i></button>${mod()}</div>
 ${[['tp','위력치 합계'],['td','방어치 합계'],['tc','대가 합계']].map(([k,t])=>`<div class="tot"><b>${t}</b>${nu(k,t)}</div>`).join('')}</div>
 </div><div class="vit"><div class="vt"><b>내구력</b>${nu('hp','내구력')}<span>/ <span data-hx></span></span></div><div class="vt"><b>혼</b>${nu('soul','혼')}<span>/ 30</span></div></div></div>
+<div class="end"><section class="box"><div class="bar">배드 스테이터스</div><div class="bs">${[['b1','소모'],['b2','주박'],['b3','붕괴']].map(([k,t])=>`<label><b>${t}</b>${nu(k,t)}</label>`).join('')}</div></section><section class="box"><div class="bar">메모</div>${area('memo','메모')}</section></div>
 </div>`;
 $('#terms').innerHTML=TERMS.map(([j,k])=>`<li><span lang="ja">${j}</span><b>${k.replace(/_/g,' ')}</b></li>`).join('');
 
@@ -326,13 +336,13 @@ const cRoll=(t,info,n,suc,pow,fix)=>{const d=fix||Array.from({length:n},()=>1+Ma
 const take=()=>{const r=[num(V.md),num(V.mt)];V.md='';V.mt='';return r};
 const sg=(a,v,u='')=>a+v+u+(v?` (${a} ${v>0?'+ '+v:'− '+-v})`:'');
 const rollSk=(s,fix)=>{const g=G.find(x=>x[3].includes(s)),[m,t]=take(),n=Math.max(1,kon(g[0])+m),q=Math.min(9,S[s]+t);cRoll(s,[[g[1],sg(kon(g[0]),m,'D')],[LV[S[s]],sg(S[s],t)]],n,q,null,fix)};
-const rollAt=fix=>{const [m,t]=take(),n=Math.max(1,num(V.ta)+m);cRoll(V.swn||'소울 웨폰',[['대상',V.swo],['공격치',sg(num(V.ta),m,'D')],['성공치',sg(7,t)]],n,Math.min(9,7+t),num(V.tp),fix)};
+const rollAt=fix=>{const tp=num(V.tp),bd=num(V.b2),pw=bd?Math.max(1,tp-bd):tp,[m,t]=take(),n=Math.max(1,num(V.ta)+m);cRoll(V.swn||'소울 웨폰',[['대상',V.swo],['공격치',sg(num(V.ta),m,'D')],['성공치',sg(7,t)]],n,Math.min(9,7+t),pw,fix)};
 /* 대가가 숫자 · 「각 n」이면 내 혼에서 뺀다. 「편 n」은 누가 낼지 둘이 정하므로 빼지 않는다 */
 const use=(x,seed)=>{const m=/^(?:각\s*)?(\d+)$/.exec(x.c.trim()),c=m?+m[1]:0,a=seed??num(V.soul),ok=a-c>=0;if(ok&&seed==null&&c)V.soul=String(a-c);
- card(x.n,sb([['타이밍',x.w],['대상',x.o],['대가',x.c]])+(x.e?`<div class="tx">${esc(x.e)}</div>`:'')+(c?`<div class="rs">혼<span>${ok?`${a} →`:'부족'}</span><b>${ok?a-c:a}</b></div>`:''))};
+ card(x.n,sb([['타이밍',x.w],['대상',x.o],['대가',x.c]])+(x.e?`<div class="tx">${esc(x.e)}</div>`:'')+(c?`<div class="rs">혼<span>${ok?`${a} →`:'부족'}</span><b>${ok?a-c:a}</b></div>`:''));return ok};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a.startsWith('sk:'))rollSk(a.slice(3));else if(a=='atk')rollAt();else if(a=='usex')use({n:V.xn,w:V.xw,o:V.xo,c:V.xc,e:V.xe});
+ if(a.startsWith('sk:'))rollSk(a.slice(3));else if(a=='atk')rollAt();else if(a=='usex')V.xz=use({n:V.xn,w:V.xw,o:V.xo,c:V.xc,e:V.xe})||V.xz;
  else if(a=='addm'){MEM.push({n:'',w:'',p:'',q:'',e:'',u:false});rows()}else if(a=='adda'){AN.push({n:'',w:'',o:'',c:'',e:'',g:''});rows()}
  else if(a.startsWith('use'))use(AN[a.slice(3)]);paint()});
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
