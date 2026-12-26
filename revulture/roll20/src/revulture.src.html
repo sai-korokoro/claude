@@ -1,0 +1,117 @@
+<!-- 광쇄의 리벌처 (한국어) — 세로 830px. 공식 「슈발리에 시트」 · 「피앙세 시트」 · 「아카이브 시트」 세 장을 한 시트에.
+     @ 표시 자리는 build.py 가 채운다. @sec 열쇠|제목|class|접었을 때 보이는 값 … @end = 접는 구역 (체크칸 attr_fo_열쇠).
+     .rvt 앞의 숨은 칸은 시트 종류 · 퍼지의 거울 (형제 선택자용).
+     o-ch = 슈발리에 시트, o-fi = 피앙세 시트, o-cf = 두 시트 모두, o-ar = 아카이브 시트.
+     자기(왼쪽)와 파트너(오른쪽) 칸은 두 시트가 같이 쓴다: 슈발리에 시트에서는 자기 = 슈발리에, 피앙세 시트에서는 자기 = 피앙세 -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="ch">
+<input type="hidden" class="t-pu" name="attr_purge" value="0">
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="rvt">
+
+  <div class="tb"><b>광쇄의 리벌처</b>
+    <select name="attr_sheet_type" title="시트 종류"><option value="ch" selected>슈발리에 시트</option><option value="fi">피앙세 시트</option><option value="ar">아카이브 시트</option></select>
+    <!--@SHARDS-->
+  </div>
+
+  <!--@sec p|프로필|o-cf|names character_name p_name-->
+  <div class="duo">
+<!--@OWN-->
+    <div class="pt">
+      <div class="pa"><i class="hd"></i><i class="bo"></i><img name="attr_character_avatar" alt=""></div><div class="pb"><i class="hd"></i><i class="bo"></i></div>
+      <em class="ta o-ch">슈발리에</em><em class="tz fn o-ch">피앙세</em><em class="ta fn o-fi">피앙세</em><em class="tz o-fi">슈발리에</em><em class="lo">로스트</em>
+    </div>
+<!--@PARTNER-->
+  </div>
+  <!--@end-->
+
+  <!--@sec rv|리벌처|o-ch|nums 실드=shield/shield_max 내구력=durability/durability_max 보유&nbsp;에너지=en_n-->
+  <div class="rv">
+    <div class="id"><b>프레임</b><input type="text" name="attr_frame" title="프레임"></div>
+    <div class="nums">
+<!--@SHIELD-->
+      <div class="nx"><b>지어드 에너지</b><div class="big"><input type="number" name="attr_energy" title="지어드 에너지"><small>개</small></div></div>
+<!--@MOVES-->
+    </div>
+    <div class="en">
+      <div class="cn"><b>보유 에너지</b><input type="hidden" class="ov" name="attr_en_over" value="0"><input type="hidden" name="attr_en_n" value="0"><div><span name="attr_en_n">0</span> / <span name="attr_en_cap">0</span></div></div>
+      <div class="sl"><input type="hidden" class="cp" name="attr_en_cap" value="0"><!--@POOL--></div>
+      <div class="bt"><button type="action" class="tx k" name="act_gain" title="지어드 에너지 획득"><i class="die p5"></i><span name="attr_energy"></span><em>개</em></button><button type="action" class="tx" name="act_gone" title="지어드 에너지 1개 획득"><i class="die p1"></i>1개</button>
+        <input type="hidden" class="sn" name="attr_en_sel" value="0"><button type="action" class="tx sp" name="act_spend" title="고른 에너지 소비">소비</button><div class="pm sp"><button type="action" name="act_dec" title="고른 에너지의 눈 -1">−</button><button type="action" name="act_inc" title="고른 에너지의 눈 +1">+</button></div></div>
+    </div>
+  </div>
+  <!--@end-->
+
+  <!--@sec w|웨폰|o-ch|names w1_name w2_name-->
+  <div class="g2">
+<!--@WEAPONS-->
+  </div>
+  <!--@end-->
+
+  <!--@sec a|어빌리티|o-ch|names a1_name a2_name a3_name a4_name-->
+<!--@ABILITIES-->
+  <!--@end-->
+
+  <!--@sec so|소라바미|o-fi|nums 타입=s_type 실드=s_shield/s_shield_max 내구력=s_durability/s_durability_max-->
+  <div class="rv">
+    <div class="id"><b>타입</b><input type="text" name="attr_s_type" title="타입"><div class="lv"><b>등장 위치 · 플라이트 레벨</b><input type="number" name="attr_s_level" title="등장 위치 · 플라이트 레벨"></div></div>
+    <div class="nums so">
+<!--@S_SHIELD-->
+    </div>
+  </div>
+  <!--@end-->
+
+  <!--@sec d|독트린|o-fi|-->
+  <div class="dg"><div class="dh">리액션</div><div class="dh">메인</div>
+<!--@DOCTRINES-->
+  </div>
+  <!--@end-->
+
+  <!--@sec g|제노사이드 독트린|o-fi|-->
+  <div class="dg one">
+<!--@GENOCIDE-->
+  </div>
+  <!--@end-->
+
+  <!--@sec e|감정회로|o-cf|nums 남음=e_left:3 사용=e_used:0 번아웃=e_burn:0-->
+  <div class="emo"><input type="hidden" name="attr_e_left" value="3"><input type="hidden" name="attr_e_used" value="0"><input type="hidden" name="attr_e_burn" value="0">
+<!--@EMOTIONS-->
+  </div>
+  <!--@end-->
+
+  <div class="g2 o-ch">
+    <!--@sec k|크로니클||names chron1 chron2-->
+    <div class="ls"><input type="text" name="attr_chron1" title="크로니클"><input type="text" name="attr_chron2" title="크로니클"></div>
+    <!--@end-->
+    <!--@sec k|어치브먼트||names ach1 ach2 ach3 ach4-->
+    <div class="ls two"><input type="text" name="attr_ach1" title="어치브먼트"><input type="text" name="attr_ach2" title="어치브먼트"><input type="text" name="attr_ach3" title="어치브먼트"><input type="text" name="attr_ach4" title="어치브먼트"></div>
+    <!--@end-->
+  </div>
+
+  <div class="g2 o-ar">
+    <!--@sec s|감정회로 스토리지||-->
+    <div class="box"><textarea name="attr_storage" title="감정회로 스토리지"></textarea></div>
+    <!--@end-->
+    <!--@sec s|크로니클 일람||-->
+    <div class="box"><textarea name="attr_chronicles" title="크로니클 일람"></textarea></div>
+    <!--@end-->
+  </div>
+
+  <!--@sec x|웨폰|o-ar|names x1_name x2_name x3_name x4_name-->
+  <div class="g2">
+<!--@AR_WEAPONS-->
+  </div>
+  <!--@end-->
+
+  <!--@sec y|어빌리티|o-ar|names y1_name y2_name y3_name y4_name y5_name y6_name-->
+<!--@AR_ABILITIES-->
+  <!--@end-->
+
+  <!--@sec z|어치브먼트|o-ar|names z1_name z2_name z3_name z4_name z5_name z6_name-->
+  <div class="g3">
+<!--@AR_ACHIEVEMENTS-->
+  </div>
+  <!--@end-->
+</div>
+
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->
