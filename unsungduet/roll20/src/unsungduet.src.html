@@ -1,0 +1,35 @@
+<!-- 언성듀엣 (한국어) — 두 사람이 한 장을 함께 쓴다. 공식 R판 캐릭터 시트의 칸을 흑백 두 면으로 다시 배치.
+     목업: unsungduet/roll20/mockup.html · 칸 이름: FIELDS.md · 확인할 것: OPEN_QUESTIONS.md. @ 표시 자리는 build.py 가 채운다. -->
+<input type="hidden" name="attr_sheet_version" value="0">
+<input type="hidden" name="attr_last_sum" value="">
+<input type="hidden" name="attr_last_p" value="1">
+<div class="ud">
+  <!-- 숨은 상태값: 두 사람의 역할 (뒤의 .main 을 형제 선택자로 가른다 — b 흰 면 · s 검은 면) -->
+  <input type="hidden" class="r1" name="attr_p1_role" value="b">
+  <input type="hidden" class="r2" name="attr_p2_role" value="s">
+  <!-- 채팅 카드의 「프래그먼트 효과 +2」 가 누르는 단추 -->
+  <button type="action" class="off" name="act_plus"></button>
+  <div class="main">
+
+  <div class="world">
+  <div class="sky">
+    <div class="duo"><div class="p p1"></div><div class="p p2"></div></div>
+    <div class="facet"></div>
+    <div class="ttl t"><span class="p1">언성</span><span class="p2">듀엣</span></div>
+    <div class="orna"><i></i><i></i><i></i></div>
+  </div>
+  <!--@ROWS-->
+  <div class="fm p1"></div><div class="fm p2"></div>
+  </div>
+
+  <!-- 귀환 -->
+  <div class="home">
+    <div class="bar"><button type="action" class="go t" name="act_resist" title="베리언트 저항"><i class="d6"></i><b>베리언트 저항</b></button></div>
+    <!--@BOXES-->
+  </div>
+
+  </div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->

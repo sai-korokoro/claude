@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>언성듀엣 시트 목업</title>
+<meta name="claude:search" content="언성듀엣(Unsung Duet) Roll20 캐릭터 시트의 목업. 바인더와 시프터 두 사람이 한 장을 함께 쓰며, 흑백으로 나뉜 화면에서 프래그먼트를 망각하면 베리언트가 드러난다. 판정 단추를 누르면 채팅 카드가 나온다. TRPG 커스텀 시트 시안.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 언성듀엣 Roll20 시트 목업 — 폭 830px, 두 사람이 한 장을 함께 쓴다.
+     실제 시트에서 못 쓰는 것(at-rule · data: 그림 · :has · color-mix)은 .sheet 안에서 쓰지 않는다. 흑백 · 그림 파일 없음(그라데이션과 테두리만).
+     역할색은 줄마다 .day / .night 변수로 가른다 → 실제 시트는 숨은 attr + 형제 선택자. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Diphylleia|Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--page:#fff;--pink:#1a1a1a;--psub:#666;--pline:#d5d5d5}
+:root[data-theme=dark]{color-scheme:dark;--page:#1d1d1d;--pink:#eee;--psub:#a5a5a5;--pline:#444}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#1d1d1d;--pink:#eee;--psub:#a5a5a5;--pline:#444}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--pink);font:15px/1.6 'Gowun Dodum','Malgun Gothic',sans-serif;word-break:keep-all;overflow-x:clip}
+.page{max-width:1180px;margin:0 auto;padding:24px 16px 56px;display:grid;grid-template-columns:minmax(0,830px) minmax(0,290px);gap:28px;justify-content:center;align-items:start}
+.view{overflow-x:auto}
+
+/* ───────── 시트: 흰 면(바인더) · 검은 면(시프터) ───────── */
+.sheet{width:830px;position:relative;font-size:14px;line-height:1.5;--mid:#8b8b8b}
+.day{--bg:#f3f3f3;--ink:#111;--sub:#5a5a5a;--p1:#fff;--p2:#e9e9e9;--line:#8a8a8a;--ghost:#c2c2c2;--b1:#3a3a3a;--b2:#000;--bi:#fff;--v1:#000;--v2:#4b4b4b;--vi:#fff}
+.night{--bg:#111;--ink:#f6f6f6;--sub:#b4b4b4;--p1:#333;--p2:#1c1c1c;--line:#8a8a8a;--ghost:#4a4a4a;--b1:#fff;--b2:#cfcfcf;--bi:#111;--v1:#fff;--v2:#b5b5b5;--vi:#111}
+.home{--bg:#dcdcdc;--h1:#a3a3a3;--h2:#ececec;--ink:#111;--sub:#111;--p1:#fff;--p2:#f1f1f1;--line:#6a6a6a;--b1:#3a3a3a;--b2:#000;--bi:#fff}
+:root[data-theme=dark] .sheet{--mid:#5c5c5c}
+:root[data-theme=dark] .day{--bg:#424242;--ink:#fff;--sub:#c9c9c9;--p1:#5e5e5e;--p2:#4d4d4d;--line:#a2a2a2;--ghost:#6e6e6e;--b1:#fff;--b2:#d6d6d6;--bi:#111;--v2:#2e2e2e}
+:root[data-theme=dark] .night{--bg:#0b0b0b;--p1:#2a2a2a;--p2:#161616}
+:root[data-theme=dark] .frame{border-image:linear-gradient(90deg,#d0d0d0,#fff) 1!important}
+:root[data-theme=dark] .home{--bg:#333;--h1:#5c5c5c;--h2:#262626;--ink:#f4f4f4;--sub:#f4f4f4;--p1:#1f1f1f;--p2:#191919;--line:#8a8a8a;--b1:#fff;--b2:#cfcfcf;--bi:#111}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme=light]) .sheet{--mid:#5c5c5c}
+:root:not([data-theme=light]) .day{--bg:#424242;--ink:#fff;--sub:#c9c9c9;--p1:#5e5e5e;--p2:#4d4d4d;--line:#a2a2a2;--ghost:#6e6e6e;--b1:#fff;--b2:#d6d6d6;--bi:#111;--v2:#2e2e2e}
+:root:not([data-theme=light]) .night{--bg:#0b0b0b;--p1:#2a2a2a;--p2:#161616}
+:root:not([data-theme=light]) .frame{border-image:linear-gradient(90deg,#d0d0d0,#fff) 1!important}
+:root:not([data-theme=light]) .home{--bg:#333;--h1:#5c5c5c;--h2:#262626;--ink:#f4f4f4;--sub:#f4f4f4;--p1:#1f1f1f;--p2:#191919;--line:#8a8a8a;--b1:#fff;--b2:#cfcfcf;--bi:#111}}
+.sheet input,.sheet textarea,.sheet button{font:inherit;color:inherit;margin:0;border:0;background:none;border-radius:0}
+.sheet textarea{display:block;width:100%;resize:none;word-break:keep-all;overflow-wrap:anywhere;field-sizing:content;overflow:hidden}
+.sheet button{cursor:pointer}
+.sheet input:focus,.sheet textarea:focus{outline:0}
+.t{font-family:'Diphylleia','Gowun Batang',serif;font-weight:400}
+
+/* 두 사람 줄: 흰 면과 검은 면이 이음매에서 회색으로 만난다. 가운데 줄은 검정 · 흰색 · 검정 세 겹 */
+.world{position:relative}
+.duo{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.duo>div{background:var(--bg);color:var(--ink);padding:0 28px 0 30px}
+.duo>div:first-child{background:linear-gradient(90deg,var(--bg) 91%,var(--mid))}
+.duo>div:nth-child(2){background:linear-gradient(270deg,var(--bg) 91%,var(--mid));padding:0 30px 0 28px}
+.duo::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:linear-gradient(90deg,#000 1px,#fff 1px 3px,#000 3px)}
+/* 안쪽 테두리: 면이 바뀌는 곳에서 색도 뒤집힌다 */
+.frame{position:absolute;inset:150px 14px 0;pointer-events:none;z-index:1;border:solid;border-width:0 1px;border-image:linear-gradient(90deg,#111 47%,#8b8b8b 50%,#fff 53%) 1}
+.world.flip .frame{border-image:linear-gradient(270deg,#111 47%,#8b8b8b 50%,#fff 53%) 1}
+
+/* 제목: 깨진 유리면은 그라데이션만으로 */
+.sky{position:relative;z-index:2;height:150px}
+.sky .duo{height:100%}.sky .duo::after{display:none}
+.facet{position:absolute;inset:0;background:
+  linear-gradient(112deg,transparent 14%,rgba(128,128,128,.34) 14.1%,transparent 33%),
+  linear-gradient(68deg,transparent 27%,rgba(128,128,128,.26) 27.1%,transparent 44%),
+  linear-gradient(133deg,transparent 41%,rgba(128,128,128,.4) 41.1%,transparent 56%),
+  linear-gradient(57deg,transparent 58%,rgba(128,128,128,.34) 58.1%,transparent 74%),
+  linear-gradient(109deg,transparent 73%,rgba(128,128,128,.4) 73.1%,transparent 92%),
+  linear-gradient(75deg,transparent 83%,rgba(128,128,128,.24) 83.1%,transparent 97%)}
+.sky h1{position:absolute;left:0;right:0;top:44px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:56px;font-size:72px;line-height:1;font-weight:400;letter-spacing:.04em}
+.sky h1 span{color:var(--ink)}.sky h1 span:first-child{text-align:right}
+.orna{position:absolute;left:0;right:0;bottom:-2px;height:4px;background:linear-gradient(#000,#000) 0 0/100% 1px no-repeat,linear-gradient(#fff,#fff) 0 1px/100% 2px no-repeat,linear-gradient(#000,#000) 0 3px/100% 1px no-repeat}
+.orna i{position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;transform:rotate(45deg);background:#fff;border:1px solid #000;box-shadow:0 0 0 3px #000,0 0 0 4px #fff,0 0 0 5px #000}
+.orna i::after{content:"";position:absolute;inset:5px;background:#000}
+.orna i:nth-child(n+2){width:8px;height:8px;margin:-4px 0 0 -4px;box-shadow:0 0 0 1px #fff,0 0 0 2px #000}.orna i:nth-child(n+2)::after{display:none}
+.orna i:nth-child(2){left:26%}.orna i:nth-child(3){left:74%}
+
+/* 모서리를 깎고 마름모를 끼운 테두리 */
+.orn{position:relative;display:block;--c:11px}
+.orn::before,.orn::after{content:"";position:absolute;inset:0;background:var(--line);clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.orn::after{inset:1px;background:linear-gradient(150deg,var(--p1),var(--p2))}
+.orn>*{position:relative;z-index:1}
+.orn>i{position:absolute;width:5px;height:5px;transform:rotate(45deg);background:var(--ink)}
+.orn>i:nth-of-type(1){left:0;top:0}.orn>i:nth-of-type(2){right:0;top:0}.orn>i:nth-of-type(3){left:0;bottom:0}.orn>i:nth-of-type(4){right:0;bottom:0}
+.orn:focus-within::before{background:var(--ink)}
+
+/* 인물 */
+.who{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:18px;padding-top:32px!important}
+.duo>.who:nth-child(2){grid-template-columns:180px minmax(0,1fr)}
+.duo>.who:nth-child(2) .art{order:-1}
+.who>.col{display:flex;flex-direction:column;justify-content:space-between}
+.art{height:248px;--c:16px}
+.art::before{background:var(--ink)}
+.art>i{width:8px;height:8px}
+.art>span{position:absolute;inset:8px;background:var(--line);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+.art>span::after{content:"";position:absolute;inset:1px;background:linear-gradient(118deg,transparent 28%,rgba(128,128,128,.34) 28.2%,transparent 54%),linear-gradient(62deg,transparent 46%,rgba(128,128,128,.28) 46.2%,transparent 72%),linear-gradient(160deg,var(--p1),var(--p2));clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+.role{display:flex;justify-content:space-between}
+.role label{position:relative;display:flex;align-items:center;gap:3px;font-size:17px;line-height:1.5;white-space:nowrap;cursor:pointer}
+.role b{font-weight:400;color:var(--sub)}.role input:checked~b{color:var(--ink)}
+/* 마름모 체크: input + i (뒤따르는 형제는 ~ 로 바뀐다) */
+.sheet .ck{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1}
+.ck+i{display:block;flex:none;width:16px;height:16px;margin:3px;transform:rotate(45deg);background:var(--p1);border:1px solid var(--line);transition:background .25s,box-shadow .25s}
+.ck:checked+i{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+.ck:focus-visible+i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.dia{position:relative;display:block}
+.fd{display:block}
+.fd span,.cap{display:block;font-size:14px;line-height:1.35;color:var(--sub)}
+.fd input{width:100%;height:30px;font-size:15px;border-bottom:3px double var(--line)}
+.fd.name input{font-size:23px;height:38px}
+.fd input:focus{border-bottom-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role .ck+i{width:14px;height:14px}
+.memo{padding-top:14px!important;padding-bottom:6px!important;display:flex;flex-direction:column}
+.pane{margin-top:4px;flex:1}
+.pane textarea{padding:10px 14px;min-height:72px;height:100%}
+
+/* 판정 */
+.judge>div{padding-top:28px!important;padding-bottom:28px!important;display:flex;align-items:center}
+.judge>div:nth-child(2){justify-content:flex-end}
+.go{display:flex!important;align-items:center;justify-content:center;gap:12px;width:calc(100% - 11px);height:56px;background:linear-gradient(100deg,var(--b1),var(--b2))!important;color:var(--bi)!important;font-size:20px!important;position:relative;clip-path:polygon(0 0,100% 0,calc(100% - 28px) 50%,100% 100%,0 100%,10px 50%);padding:0 28px 0 10px!important}
+.go::after{content:"";position:absolute;left:18px;right:34px;top:5px;bottom:5px;border:solid var(--bi);border-width:1px 0;opacity:.45}
+.judge>div:nth-child(2) .go{clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,28px 50%);padding:0 10px 0 28px!important;background:linear-gradient(260deg,var(--b1),var(--b2))!important}
+.judge>div:nth-child(2) .go::after{left:34px;right:18px}
+.go svg{width:26px;height:26px;flex:none;transition:transform .2s}.go:hover svg{transform:rotate(-18deg)}
+.go:focus-visible{outline:0;text-decoration:underline;text-underline-offset:5px}
+.duo>.depth{background:none;padding:0;position:absolute;z-index:2;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111}
+.depth::before{content:"";position:absolute;inset:19px;transform:rotate(45deg);background:linear-gradient(135deg,#fff 40%,#d9d9d9);border:1px solid #000;box-shadow:0 0 0 3px #fff,0 0 0 4px #000}
+.depth label{position:relative;font-size:14px;line-height:1.1;margin-top:-4px}
+.depth input{position:relative;width:52px;text-align:center;font-size:32px;line-height:1;height:36px;appearance:textfield;-moz-appearance:textfield}
+.depth input::-webkit-inner-spin-button,.depth input::-webkit-outer-spin-button{appearance:none;margin:0}
+.depth:focus-within::before{box-shadow:0 0 0 3px #fff,0 0 0 6px #000}
+
+/* 프래그먼트: 한 장의 유리가 금을 따라 둘로 나뉜다 */
+.fh>div{display:grid;grid-template-columns:30px 53fr 47fr;font-size:17px;line-height:1.5;padding-bottom:4px!important}
+.fh span:first-child{font-size:14px;line-height:26px;margin-left:-3px;white-space:nowrap}
+.fh span:nth-child(2){padding-left:6px}.fh span:nth-child(3){padding-left:8px}
+.fr>div{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:1fr 1fr;padding-bottom:9px!important}
+.fr>div>.ck{position:relative;grid-area:1/1;width:26px;height:26px;align-self:end}
+.fr>div>.ck+i{grid-area:1/1;align-self:end;margin-bottom:6px}
+.fr>div>.say{grid-area:2/1;align-self:start;margin-top:4px!important}
+.fr>div>.glass{grid-area:1/2/3/3}
+.say{width:22px;height:20px;padding:0!important;color:var(--sub)!important;display:block}
+.say svg{width:18px;height:18px;display:block;margin:auto}
+.say:hover,.say:focus-visible{color:var(--ink)!important;outline:0}
+.say:focus-visible{box-shadow:0 0 0 1px var(--ink)}
+.glass{display:grid;grid-template-columns:53fr 47fr;min-height:62px}
+.sh{position:relative;display:grid;padding:1px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sh::before,.sh::after{content:"";position:absolute;inset:0}
+.sh::after{inset:1px}
+.sh textarea{position:relative;z-index:1;align-self:center;transition:color .45s}
+.f::before{background:var(--line)}.f::after{background:linear-gradient(112deg,var(--p1) 55%,var(--p2))}
+.f textarea{padding:8px 24px 8px 13px}
+.v{margin-left:-15px}
+.v::before{background:var(--ghost)}.v::after{background:var(--bg)}
+.v textarea{padding:8px 11px 8px 26px;color:var(--sub)}
+.a .f::before,.a .f::after{clip-path:polygon(0 5px,100% 0,calc(100% - 13px) 46%,calc(100% - 5px) 55%,calc(100% - 20px) 100%,5px 100%)}
+.a .v::before,.a .v::after{clip-path:polygon(20px 0,100% 3px,calc(100% - 4px) 100%,0 100%,15px 55%,7px 46%)}
+.b .f::before,.b .f::after{clip-path:polygon(4px 0,calc(100% - 16px) 0,calc(100% - 3px) 38%,calc(100% - 14px) 47%,100% 100%,0 calc(100% - 4px))}
+.b .v::before,.b .v::after{clip-path:polygon(4px 0,calc(100% - 3px) 0,100% calc(100% - 5px),20px 100%,6px 47%,17px 38%)}
+.c .f::before,.c .f::after{clip-path:polygon(0 0,calc(100% - 4px) 3px,calc(100% - 18px) 62%,calc(100% - 7px) 70%,calc(100% - 12px) 100%,3px calc(100% - 3px))}
+.c .v::before,.c .v::after{clip-path:polygon(16px 0,calc(100% - 5px) 4px,100% 100%,8px 100%,13px 70%,2px 62%)}
+/* 망각: 조각이 빛을 잃고 밀려나며, 베리언트가 반대편 색으로 뒤집힌다 */
+.ck:checked~.glass .f{transform:translate(-3px,2px) rotate(-1.1deg)}
+.ck:checked~.glass .f::before{background:var(--ghost)}
+.ck:checked~.glass .f::after{background:var(--bg)}
+.ck:checked~.glass .f textarea{color:var(--sub)}
+.ck:checked~.glass .v{transform:translate(2px,-1px) rotate(.5deg)}
+.ck:checked~.glass .v::before{background:var(--vi)}
+.ck:checked~.glass .v::after{background:linear-gradient(112deg,var(--v1) 30%,var(--v2))}
+.ck:checked~.glass .v textarea{color:var(--vi)}
+.sh:focus-within::before{background:var(--ink)!important}
+
+/* 프래그먼트 효과: 가운데 줄에 꿴 마름모 */
+.eff>div{padding-top:20px!important;padding-bottom:26px!important}
+.eff p{margin:0 0 8px;font-size:17px;line-height:1.4;display:flex;align-items:baseline;gap:10px}
+.eff p span{font-size:15px;color:var(--sub)}
+.knots{position:relative;display:grid;justify-content:space-between;align-items:center;height:52px}
+.k6{grid-template-columns:repeat(6,32px)}.k12{grid-template-columns:repeat(12,22px)}
+.eff .knots::before{content:"";position:absolute;top:50%;height:4px;margin-top:-2px;background:linear-gradient(#000 1px,#fff 1px 3px,#000 3px)}
+.eff>div:first-child .knots::before{left:0;right:-28px}.eff>div:nth-child(2) .knots::before{right:0;left:-28px}
+.knots .ck+i{position:relative;box-shadow:0 0 0 2px var(--bg)}
+.knots .ck:checked+i{box-shadow:0 0 0 2px var(--bg),inset 0 0 0 2px var(--bg)}
+.knots .ck:focus-visible+i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.k12 .ck+i{box-shadow:none}.k12 .ck:checked+i{box-shadow:inset 0 0 0 2px var(--bg)}
+.k6 .ck+i{width:22px;height:22px;margin:5px}
+.eff.duo::after{bottom:auto;height:calc(100% - 52px)}
+.eff.duo::before{content:"";position:absolute;z-index:1;left:50%;bottom:45px;width:12px;height:12px;margin-left:-7px;transform:rotate(45deg);background:#000;border:1px solid #fff;box-shadow:0 0 0 1px #000}
+
+/* 귀환 */
+.home{position:relative;background:linear-gradient(180deg,var(--h1),var(--h2) 46%);color:var(--ink);padding:24px 30px 34px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.home::before{content:"";position:absolute;inset:0 14px 14px;border:1px solid var(--line);border-top:0;pointer-events:none}
+.home .bar{grid-column:1/-1;display:flex;justify-content:center}
+.home .go{clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%,10px 50%);padding:0!important;width:290px;height:50px;font-size:19px!important}
+.home .go::after{left:18px;right:18px}
+.box{display:flex;flex-direction:column}
+.box .cap{font-size:17px}
+.box .pane textarea{min-height:96px}
+
+/* ───────── 채팅 ───────── */
+.chat{position:sticky;top:20px}
+h2{font:400 21px/1.3 'Diphylleia',serif;margin:0 0 10px}
+.log{display:grid;gap:14px}
+.card{width:270px;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5;border:1px solid var(--ink);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 4px var(--line)}
+.chat .log .card.day{--bg:#fff;--ink:#111;--sub:#5a5a5a;--p1:#fff;--p2:#e6e6e6;--line:#a5a5a5;--b1:#3a3a3a;--b2:#000;--bi:#fff;--v1:#000;--v2:#4b4b4b;--vi:#fff}
+.chat .log .card.night{--bg:#111;--ink:#f6f6f6;--sub:#b4b4b4;--p1:#3a3a3a;--p2:#1c1c1c;--line:#6a6a6a;--b1:#fff;--b2:#cfcfcf;--bi:#111;--v1:#fff;--v2:#b5b5b5;--vi:#111}
+.chat .log .card.dusk{--bg:#d9d9d9;--ink:#111;--sub:#444;--p1:#fff;--p2:#f0f0f0;--line:#8a8a8a}
+.ct{position:relative;margin:4px 4px 0;padding:8px 12px 9px;font-size:18px;line-height:1.3;display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:linear-gradient(100deg,var(--p2),var(--bg));border-bottom:3px double var(--ink)}
+.ct::after{content:"";position:absolute;left:50%;bottom:-6px;width:7px;height:7px;margin-left:-4px;transform:rotate(45deg);background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.ct span{font-size:13px;font-family:'Gowun Dodum',sans-serif}
+.cb{padding:12px 16px 16px}
+.res{display:flex;align-items:center;gap:8px}
+.die{width:34px;height:34px;display:grid;place-items:center;background:linear-gradient(135deg,var(--p1),var(--p2));border:1px solid var(--ink);font-size:18px;line-height:1}
+.die.ten{clip-path:polygon(50% 0,100% 40%,86% 82%,50% 100%,14% 82%,0 40%);border:0;width:42px;height:42px;background:linear-gradient(135deg,var(--b1),var(--b2));color:var(--bi)}
+.sum{margin-left:auto;font-size:42px;line-height:1}
+.sum small{font-size:19px;color:var(--sub);margin-right:7px}
+.vs{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.vs b{font-size:19px;line-height:1.2;font-weight:400;padding:3px 14px;color:var(--bi,var(--ink));background:var(--b2,transparent);border:1px solid var(--ink)}
+.vs.fail b{color:var(--sub);background:none;border:1px dashed var(--sub)}
+.dusk .vs b{border:0;padding:3px 0}
+.plus{display:block;width:100%;margin-top:11px;min-height:40px;border:0;background:linear-gradient(100deg,var(--b1),var(--b2));color:var(--bi);font:15px/1.2 'Gowun Dodum',sans-serif;cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%)}
+.plus:hover,.plus:focus-visible{outline:0;text-decoration:underline;text-underline-offset:4px}.plus:disabled{background:var(--p2);color:var(--sub);cursor:default;text-decoration:none}
+.shard{padding:12px 14px;background:linear-gradient(112deg,var(--p1) 55%,var(--p2));border:1px solid var(--line);font-size:16px}
+.shard.lost{color:var(--sub);background:none;border:0;padding-block:0 8px}
+.shard.var{color:var(--vi);background:linear-gradient(112deg,var(--v1) 30%,var(--v2));border:0;clip-path:polygon(0 4px,100% 0,calc(100% - 6px) 100%,4px 100%)}
+
+.notes{grid-column:1/-1;max-width:830px;border-top:1px solid var(--pline);padding-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px}
+.notes p{margin:0 0 6px}.notes .s{color:var(--psub)}
+@media(max-width:1120px){.page{grid-template-columns:minmax(0,830px)}.chat{position:static}.log{grid-template-columns:repeat(auto-fill,270px)}}
+@media(max-width:640px){.notes{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="view"><div class="sheet" id="sheet">
+  <div class="world" id="world">
+  <header class="sky">
+    <div class="duo"><div class="day" data-s="0"></div><div class="night" data-s="1"></div></div>
+    <div class="facet"></div>
+    <h1 class="t"><span class="day" data-s="0">언성</span><span class="night" data-s="1">듀엣</span></h1>
+    <div class="orna" aria-hidden="true"><i></i><i></i><i></i></div>
+  </header>
+  <div id="rows"></div>
+  <div class="frame" aria-hidden="true"></div>
+  </div>
+  <section class="home">
+    <div class="bar"><button type="button" class="go t" data-act="resist"><svg viewBox="0 0 24 24"><use href="#d6"/></svg>베리언트 저항</button></div>
+    <label class="box"><span class="cap t">「망각」한 프래그먼트</span><span class="pane orn"><i></i><i></i><i></i><i></i><textarea>처음 만난 날의 날씨</textarea></span></label>
+    <label class="box"><span class="cap t">스토리 프래그먼트</span><span class="pane orn"><i></i><i></i><i></i><i></i><textarea>막차가 끊긴 역에서 함께 아침을 기다렸다
+우산 하나로 돌아온 길</textarea></span></label>
+    <label class="box"><span class="cap t">소중한 추억</span><span class="pane orn"><i></i><i></i><i></i><i></i><textarea>네가 내 이름을 잊었던 3분</textarea></span></label>
+  </section>
+</div></div>
+
+<aside class="chat"><h2>채팅 카드</h2><div class="log" id="log" aria-live="polite"></div></aside>
+
+<section class="notes">
+  <div><h2>용어</h2>
+    <p>바인더, 시프터, 프래그먼트, 베리언트, 망각, 프래그먼트 효과, 스토리 프래그먼트, 소중한 추억</p><p class="s">홈페이지 언성듀엣 틀에 쓰신 그대로</p></div>
+  <div><h2>확인이 필요한 용어</h2>
+    <p>이계심도, 이계화, 베리언트 저항, 설정 메모, 「망각」한 프래그먼트</p><p class="s">일본어 공식 시트와 룰 요약에서 옮긴 것. 인물과 적힌 값은 모두 예시</p></div>
+</section>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="d6" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="d10" viewBox="0 0 24 24"><path d="M12 2 22 11v3l-10 8L2 14v-3z M12 2 7 13l5 3 5-3zM2 11l5 2M22 11l-5 2M12 16v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="say" viewBox="0 0 24 24"><path d="M4 4h16v11h-8l-5 5v-5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ── 예시 값 ── */
+const P = [
+  { role: 0, name: '서윤재', age: '29', sex: '남', org: '시립도서관 야간 사서', memo: '폐관 뒤의 서가에서 이레를 처음 찾아냈다.\n이레가 어디로 떨어지든 데리러 간다.',
+    f: [['이레가 고른 촌스러운 열쇠고리', ''], ['비 오는 날의 두통', ''], ['식은 커피를 좋아한다', '혀끝이 유리처럼 투명하다', 1], ['왼손 약지의 흉터', ''], ['약속에 늦지 않는다', ''], ['이레의 보호자라는 자각', '']] },
+  { role: 1, name: '문이레', age: '19', sex: '여', org: '휴학생', memo: '눈을 감으면 가끔 모르는 도시에 서 있다.\n돌아오는 길은 늘 윤재의 목소리가 나는 쪽.',
+    f: [['노란 우산', '그림자에서 비가 내린다', 1], ['윤재에게만 하는 반말', ''], ['밤바다를 무서워한다', ''], ['어릴 때 치던 피아노', '손가락 사이로 건반 소리가 샌다', 1], ['언니의 목소리', ''], ['단것을 먹을 때의 표정', '']] }];
+const ROLE = ['바인더', '시프터'], th = r => r ? 'night' : 'day';
+const ck = (attr, label) => `<input class="ck" ${attr} aria-label="${label}"><i></i>`, dia = (a, l) => `<span class="dia">${ck(a, l)}</span>`;
+const duo = (cls, fn) => `<div class="duo ${cls}">${[0, 1].map(s => `<div class="${th(P[s].role)} ${fn(s)[0]}" data-s="${s}">${fn(s)[1]}</div>`).join('')}${cls === 'judge' ? '<div class="depth t"><label for="depth">이계심도</label><input id="depth" type="number" value="8"></div>' : ''}</div>`;
+const fd = (n, l, v, c = '') => `<label class="fd ${c}"><span class="t">${l}</span><input type="text" data-k="${n}" value="${esc(v)}"></label>`;
+$('#rows').innerHTML =
+  duo('', s => { const p = P[s]; return ['who', `<div class="col"><div class="role t">${ROLE.map((r, i) => `<label>${ck(`type="radio" name="role${s}" value="${i}"${p.role === i ? ' checked' : ''}`, r)}<b>${r}</b></label>`).join('')}</div>${fd('name', '이름', p.name, 'name t')}<div class="two">${fd('age', '나이', p.age)}${fd('sex', '성별', p.sex)}</div>${fd('org', '소속', p.org)}</div><div class="art orn"><i></i><i></i><i></i><i></i><span></span></div>`]; }) +
+  duo('', s => ['memo', `<span class="cap t">설정 메모</span><div class="pane orn">${"<i></i>".repeat(4)}<textarea aria-label="설정 메모">${P[s].memo}</textarea></div>`]) +
+  duo('judge', s => ['', `<button type="button" class="go t" data-act="judge"></button>`]) +
+  duo('fh t', () => ['', '<span>망각</span><span>프래그먼트</span><span>베리언트</span>']) +
+  P[0].f.map((_, i) => duo('fr ' + 'abc'[(i * 2) % 3], s => { const f = P[s].f[i]; return ['abc'[(i + s) % 3], `${ck(`type="checkbox"${f[2] ? ' checked' : ''}`, `프래그먼트 ${i + 1} 망각`)}<button type="button" class="say" data-act="say" aria-label="프래그먼트 ${i + 1} 채팅에 출력"><svg viewBox="0 0 24 24"><use href="#say"/></svg></button><div class="glass"><div class="sh f"><textarea rows="1" aria-label="프래그먼트 ${i + 1}">${f[0]}</textarea></div><div class="sh v"><textarea rows="1" aria-label="베리언트 ${i + 1}">${f[1]}</textarea></div></div>`]; }).replace(/fr [abc]/, 'fr')).join('') +
+  duo('eff', s => ['', s ? `<p class="t">이계화<span>7개째부터</span></p><div class="knots k12">${Array.from({ length: 12 }, (_, i) => dia('type="checkbox" data-e', `이계화 ${i + 7}`)).join('')}</div>` : `<p class="t">프래그먼트 효과<span>판정 +2</span></p><div class="knots k6">${Array.from({ length: 6 }, (_, i) => dia(`type="checkbox" data-e${i < 2 ? ' checked' : ''}`, `프래그먼트 효과 ${i + 1}`)).join('')}</div>`]);
+
+/* ── 역할 바꾸기 ── */
+const paint = () => { $$('.duo,.sky h1').forEach(d => [...d.children].forEach(c => { if (c.dataset.s) { c.classList.toggle('day', !P[c.dataset.s].role); c.classList.toggle('night', !!P[c.dataset.s].role); } }));
+  $('#world').classList.toggle('flip', P[0].role === 1 && P[1].role === 0);
+  $$('[data-act=judge]').forEach(b => { const r = P[b.parentElement.dataset.s].role; b.innerHTML = `<svg viewBox="0 0 24 24"><use href="#${r ? 'd10' : 'd6'}"/></svg>${ROLE[r]} 판정`; }); };
+document.addEventListener('change', e => { const m = /^role(\d)$/.exec(e.target.name); if (!m) return; P[m[1]].role = +e.target.value; paint(); });
+paint();
+
+/* ── 굴림 → 채팅 카드 ── */
+const d = n => 1 + Math.floor(Math.random() * n), log = $('#log');
+const nameOf = s => $$('[data-k=name]')[s].value || ROLE[P[s].role];
+const put = (cls, title, sub, body) => { const c = document.createElement('div'); c.className = 'card ' + cls; c.innerHTML = `<div class="ct t">${title}<span>${esc(sub)}</span></div><div class="cb">${body}</div>`; log.prepend(c); while (log.children.length > 6) log.lastElementChild.remove(); return c; };
+const verdict = (v, dep) => `<div class="vs ${v >= dep ? '' : 'fail'}"><span>이계심도 ${dep}</span><b class="t">${v >= dep ? '성공' : '실패'}</b></div>`;
+const plus = (c, s, v, dep) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'plus'; b.textContent = '프래그먼트 효과 +2'; c.querySelector('.cb').append(b);
+  b.onclick = () => { const k = $$('[data-e]').find(x => !x.checked); if (!k) return; k.checked = true; b.disabled = true; effect(s, v, dep); }; };
+const effect = (s, v, dep) => { const used = $$('[data-e]:checked').length, c = put(th(P[s].role), '프래그먼트 효과', `${used}번째`, `<div class="res"><span>${esc(nameOf(s))}</span><span class="sum t"><small>${v}</small>${v + 2}</span></div>${verdict(v + 2, dep)}`); plus(c, s, v + 2, dep); };
+const judge = (s, fix) => { const r = P[s].role, dep = +$('#depth').value || 0, ds = fix || (r ? [d(10)] : [d(6), d(6)]), v = ds.reduce((a, b) => a + b, 0);
+  const c = put(th(r), `${ROLE[r]} 판정`, nameOf(s), `<div class="res">${ds.map(x => `<span class="die t${r ? ' ten' : ''}">${x}</span>`).join('')}<span class="sum t">${v}</span></div>${verdict(v, dep)}`); if (!r) plus(c, s, v, dep); };
+const say = b => { const cell = b.closest('[data-s]'), s = cell.dataset.s, lost = cell.querySelector('.ck').checked, [f, v] = [...cell.querySelectorAll('textarea')].map(t => t.value);
+  put(th(P[s].role), lost ? '베리언트' : '프래그먼트', nameOf(s), lost ? `<div class="shard lost">${esc(f)}</div><div class="shard var">${esc(v)}</div>` : `<div class="shard">${esc(f)}</div>`); };
+const resist = fix => { const v = fix || d(6); put('dusk', '베리언트 저항', '귀환', `<div class="res"><span class="die t">${v}</span><span class="sum t">${v}</span></div><div class="vs"><span>되찾는 프래그먼트</span><b class="t">${v}개까지</b></div>`); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const s = b.closest('[data-s]')?.dataset.s;
+  ({ judge: () => judge(+s), say: () => say(b), resist: () => resist() })[b.dataset.act](); });
+judge(0, [2, 4]); say($$('.say')[1]); judge(1, [9]);
+
+/* 좁은 화면에서는 시트를 줄여 보여 준다 */
+const view = $('.view'), fit = () => { $('#sheet').style.zoom = Math.max(.6, Math.min(1, view.clientWidth / 830)); };
+const ro = new ResizeObserver(fit); ro.observe(view); fit();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[
+  [".ud .rl b", ".rl", "t"],
+  [".ud .rl .ck + i", ".rl", "b"],
+  [".ud .go b", ".go", "t", ".ud .go .d6,.ud .go .d10"],
+  [".ud .go .d6,.ud .go .d10", ".go", "b"],
+  [".ud .depth span", ".depth", "h"],
+  [".ud .sh .at", ".sh", "t"],
+  [".ud .say .bub", ".say", "b+h"]
+]

@@ -1,0 +1,23 @@
+<!-- 채팅 카드: 바인더 = 흰 카드 · 시프터 = 검은 카드(night) · 귀환 = 회색 카드(dusk). 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     computed 칸(ok · total)은 매크로 앞쪽에 있어야 하므로 워커가 맨 앞에 넣는다.
+     판정: d1 d2 (2D6) 또는 t1 (1D10) = total, 효과: who · before → total | ok 1 성공 · 2 실패 (이계심도가 비면 0)
+     plus = 채팅 단추 [프래그먼트 효과 +2](~캐릭터|plus) — 시트의 숨은 act_plus 를 누른다. 저항: r1 = 되찾는 수. 출력: frag (망각이면 lost + vari). -->
+<rolltemplate class="sheet-rolltemplate-unsungduet">
+  <div class="sheet-card">{{#night}}<i class="sheet-nt"></i>{{/night}}{{#dusk}}<i class="sheet-dk"></i>{{/dusk}}
+    <div class="sheet-in">
+      <div class="sheet-ct"><b>{{title}}</b><span>{{sub}}</span></div>
+      <div class="sheet-cb">
+        {{#d1}}<div class="sheet-res"><span class="sheet-die">{{d1}}</span><span class="sheet-die">{{d2}}</span><span class="sheet-sum">{{computed::total}}</span></div>{{/d1}}
+        {{#t1}}<div class="sheet-res"><span class="sheet-die sheet-ten">{{t1}}</span><span class="sheet-sum">{{computed::total}}</span></div>{{/t1}}
+        {{#before}}<div class="sheet-res"><span class="sheet-who">{{who}}</span><span class="sheet-sum"><small>{{before}}</small>{{computed::total}}</span></div>{{/before}}
+        {{#depth}}<div class="sheet-vs"><span>이계심도 {{depth}}</span>{{#rollTotal() computed::ok 1}}<b>성공</b>{{/rollTotal() computed::ok 1}}{{#rollTotal() computed::ok 2}}<b class="sheet-ng">실패</b>{{/rollTotal() computed::ok 2}}</div>{{/depth}}
+        {{#plus}}<div class="sheet-plus">{{plus}}</div>{{/plus}}
+        {{#r1}}<div class="sheet-res"><span class="sheet-die">{{r1}}</span><span class="sheet-back">되찾는 프래그먼트</span><span class="sheet-sum">{{computed::total}}</span></div>{{/r1}}
+        {{#frag}}<div class="sheet-shard">{{frag}}</div>{{/frag}}
+        {{#lost}}<div class="sheet-lost">{{lost}}</div>{{/lost}}
+        {{#vari}}<div class="sheet-vari">{{vari}}</div>{{/vari}}
+        {{#plain}}<div class="sheet-plain">{{plain}}</div>{{/plain}}
+      </div>
+    </div>
+  </div>
+</rolltemplate>

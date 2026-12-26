@@ -106,5 +106,6 @@
 - 2026-12-22: 시노비가미 · 피카부 · 적과 흑 · 아마데우스 · 비기닝 아이돌 · 사무라이 블레이드에 실음 (`<시트>-min-width` — 최소 폭 + 위의 둘 + 12-19 CSS 정리). 본문은 `pr/*-min-width.md`.
 - 2026-12-22: 둘이서 수사(`futari-sousa-cleanup`) · 킬 데스 비즈니스(`kill-death-business-cleanup`) · 블러드패스(`bloodpath-cleanup`) · 드라크루주(`dracrouge-worker`)도 실음 → 올린 시트는 모두 저장소와 같음
 - 2026-12-24: 새 시트 양키&요그=소토스(`yankee-yog-sothoth` · 폴더 `Yankee and Yog-Sothoth`) · 다크 데이즈 드라이브(`dark-days-drive` · 폴더 `Dark Days Drive`)를 포크에 올림. 본문은 `pr/yankee-yog-sothoth.md` · `pr/dark-days-drive.md`
+- 2026-12-26: 새 시트 언성듀엣(`unsung-duet` · 폴더 `Unsung Duet`)을 포크에 올림. 본문은 `pr/unsung-duet.md`
 - compare 링크 뒤에 `&title=…&body=…` 를 붙이면 제목 · 본문이 채워진 채 열린다 (Roll20 저장소 API 는 쓰기 권한이 있어야 해서 Claude 가 PR 을 직접 못 연다)
 
