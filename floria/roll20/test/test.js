@@ -30,6 +30,7 @@ const painted = (s, k) => [...s.attrs].filter(([n, v]) => new RegExp(`^${k}_\\d+
   for (const b of acts) {
     const k = (b.match(/^(c|m1|m2)(up|dn|lt|rt|ok|no)$/) || [])[1];
     s = await start({ dice: Array(40).fill(3) }); if (k) await click(s, `${k}dmg`);
+    const w = (b.match(/^(c|m1|m2)wipe(ok|no)$/) || [])[1]; if (w) await click(s, `${w}wipe`);
     const n = s.rolls.length, before = JSON.stringify([...s.attrs]); await click(s, b);
     if (s.rolls.length === n && JSON.stringify([...s.attrs]) === before) dead.push(b);
   }
@@ -84,6 +85,14 @@ const painted = (s, k) => [...s.attrs].filter(([n, v]) => new RegExp(`^${k}_\\d+
   await click(s, 'crt'); r = await click(s, 'cok'); has('outside', r.macro, '{{p1=캔버스 밖}} {{n1x=색칠 없음}}'); eq('no paint outside', painted(s, 'c'), []);
   s = await start({ dice: [1, 1, 6, 6] }); await click(s, 'cdmg'); await click(s, 'cno'); eq('cancel', [...g(s, 'c_cand', 'c_wait'), painted(s, 'c').length], ['', '0', 0]);
   const m = s.rolls.length; await click(s, 'cok'); eq('confirm without candidates', s.rolls.length, m);
+  // 칠한 칸 모두 지우기: 한 번 더 눌러야 지워지고, 그 캔버스만 · 생명점은 그대로
+  s = await start({ dice: [3, 4, 2, 3, 3, 3, 4, 4] }, { c_2x2: '1', c_12x12: '1', c_7x5: '1', m1_1x1: '1', hp: '4' });
+  await click(s, 'cwipeok'); eq('wipe needs the first press', painted(s, 'c').length, 3);
+  await click(s, 'cwipe'); eq('first press only asks', [painted(s, 'c').length, g(s, 'c_wait')], [3, ['2']]);
+  await click(s, 'cwipeno'); await click(s, 'cwipeok'); eq('keep', [painted(s, 'c').length, g(s, 'c_wait')], [3, ['0']]);
+  await click(s, 'cwipe'); await click(s, 'cwipeok'); eq('wiped', [painted(s, 'c'), painted(s, 'm1'), g(s, 'c_wait', 'hp')], [[], ['1x1'], ['0', '4']]); eq('no card', s.rolls.length, 0);
+  s.set('c_7x5', '1'); await s.settle(); await click(s, 'cwipe'); await click(s, 'cdmg'); eq('rolling drops the question', g(s, 'c_wait', 'c_cand'), ['1', '7.5']);
+  await click(s, 'cwipe'); await click(s, 'cwipeok'); eq('blocked while candidates wait', [painted(s, 'c'), g(s, 'c_wait', 'c_cand')], [['7x5'], ['1', '7.5']]);
   // 간이 캔버스: 축마다 1D6, 두 개체가 따로
   s = await start({ dice: [2, 5, 6, 1] }, { sheet_type: 'mob', m1_name: 'A', m2_name: 'B', m1_risk: '7' });
   r = await click(s, 'm1dmg'); eq('1d6 per axis', [r.results.y1.expression, g(s, 'm1_cand', 'm2_cand')], ['1d6', ['2.5', '']]); await click(s, 'm2dmg'); await click(s, 'm1ok'); eq('separate', [painted(s, 'm1'), painted(s, 'm2'), g(s, 'm2_cand')], [['2x5'], [], ['6.1']]);

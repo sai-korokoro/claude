@@ -105,7 +105,8 @@ def panel(k, cls=''):
     return (f'<div class="dmg{cls}"><input type="hidden" name="attr_{k}_cand" value="">{hid("wt", f"{k}_wait", 0)}'
             f'<div class="dr d1"><select name="attr_{k}_pts" title="대미지 점수">{pts}</select>{act("main", f"{k}dmg", "대미지 칸 굴리기", "대미지")}</div>'
             f'<div class="pad">{pad}<span>밀기</span></div>'
-            f'<div class="dr d2">{act("go", f"{k}ok", "대미지 칸 확정", "확정")}{act("", f"{k}no", "대미지 칸 취소", "취소")}</div></div>')
+            f'<div class="dr d2">{act("go", f"{k}ok", "대미지 칸 확정", "확정")}{act("", f"{k}no", "대미지 칸 취소", "취소")}</div>'
+            f'<div class="dr d3">{act("ask", f"{k}wipe", "이 캔버스의 칠한 칸 모두 지우기", "칠한 칸 모두 지우기")}{act("main yes", f"{k}wipeok", "정말 모두 지우기", "정말 모두 지우기")}{act("yes", f"{k}wipeno", "지우지 않기", "취소")}</div></div>')
 
 
 def minis():

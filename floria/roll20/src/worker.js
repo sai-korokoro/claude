@@ -116,6 +116,13 @@ Object.entries(CV).forEach(([k, c]) => {
     if (list.length) setAttrs(shown(k, list.map(p => ({ y: p.y + dy, x: p.x + dx }))), { silent: true });
   }));
   press(`${k}no`, [cand], v => { if (parse(v[cand]).length) setAttrs(shown(k, []), { silent: true }); });
+  // 칠한 칸 모두 지우기: 되돌릴 수 없어 한 번 더 묻는다 (<k>_wait 2 = 묻는 중). 대미지 확정을 기다리는 동안은 막는다
+  const wait = `${k}_wait`;
+  press(`${k}wipe`, [cand], v => { if (!parse(v[cand]).length) setAttrs({ [wait]: '2' }, { silent: true }); });
+  press(`${k}wipeno`, [wait], v => { if (String(v[wait]) === '2') setAttrs({ [wait]: '0' }, { silent: true }); });
+  press(`${k}wipeok`, [wait, ...cells], v => {
+    if (String(v[wait]) === '2') setAttrs({ [wait]: '0', ...Object.fromEntries(cells.filter(id => on1(v[id])).map(id => [id, '0'])) }, { silent: true });
+  });
   // 확정: 빈칸은 칠하고 맵에서 직선 수를 센다. 칠한 칸 · 겹친 칸은 1D6. 생명점은 손으로 줄인다
   press(`${k}ok`, [cand, c.name, ...cells], v => {
     const list = parse(v[cand]);

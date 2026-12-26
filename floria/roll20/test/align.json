@@ -27,5 +27,6 @@
   [".flo .cv > i", "", "th"],
   [".flo .hp button:nth-last-of-type(-n+3)", "", "t"],
   [".flo .pad span", "", "th"],
-  [".flo .hz .d1 button", "", "th"]
+  [".flo .hz .d1 button", "", "th"],
+  [".flo .d3 .ask", "", "th"]
 ]

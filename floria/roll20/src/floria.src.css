@@ -197,6 +197,7 @@ body.sheet-darkmode .flo input[type=text],body.sheet-darkmode .flo input[type=nu
 .flo .dr{display:grid;gap:8px}
 .flo .d1{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
 .flo .d2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.flo .d3{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .flo .dmg select{height:40px;border:1px solid var(--line);text-align:center;text-align-last:center}
 .flo .dmg button[type=action]{height:40px;padding:0 6px var(--lift);border:1px solid var(--ink);background:var(--paper);font-weight:700;font-size:13.5px;line-height:1}
 .flo .dmg button[type=action]:hover{border-color:var(--accent)}
@@ -209,9 +210,16 @@ body.sheet-darkmode .flo input[type=text],body.sheet-darkmode .flo input[type=nu
 .flo .plt{grid-area:2/1}
 .flo .prt{grid-area:2/3}
 .flo .pdn{grid-area:3/2}
-.flo .wt[value="1"] ~ .d1,.flo .wt:not([value="1"]) ~ .pad,.flo .wt:not([value="1"]) ~ .d2{opacity:.38;pointer-events:none}
-.flo .dmg.hz{flex-direction:row;align-items:center}
+/* wipe all painted cells: the first press only asks, value 2 shows the real buttons */
+.flo .d3 button[type=action]{height:32px}
+.flo .d3 button[type=action].ask{grid-column:1/-1;padding-bottom:0;border-color:var(--line);color:var(--sub);font-weight:500}
+.flo .wt:not([value="2"]) ~ .d3 .yes,.flo .wt[value="2"] ~ .d3 .ask{display:none}
+.flo .wt[value="1"] ~ .d3,.flo .wt[value="1"] ~ .d1,.flo .wt:not([value="1"]) ~ .pad,.flo .wt:not([value="1"]) ~ .d2{opacity:.38;pointer-events:none}
+.t-type[value="en"] ~ .flo .o-big .dmg{gap:8px;padding:10px 12px}
+.t-type[value="en"] ~ .flo .o-big .pad{grid-template-rows:repeat(3,42px)}
+.flo .dmg.hz{flex-flow:row wrap;align-items:center}
 .flo .hz .dr{flex:1;grid-template-columns:minmax(0,1fr)}
+.flo .hz .d3{flex:1 0 100%;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .flo .hz .pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,32px);gap:2px}
 /* generated: struck life points, places of the damage markers */
 /*@GEN*/
