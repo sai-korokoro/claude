@@ -1,0 +1,19 @@
+<!-- 채팅 카드: 검은 머리띠(픽셀 · 제목 · 누구) + 흰 본문. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     tgt 대상 (bye = 픽셀로 부서지는 띠: 1 회상 · 2 고별) | k1~k6 · v1~v6 값 | l1~l3 · w1~w3 세이브 안 한 줄 수
+     chk → d1~d3 눈 (안 고른 주사위는 눈 + 10, 없으면 0) · ok 1 성공 2 실패 3 자동 성공 · got 아이템 표 횟수 · tot 달성치
+     sav → pc 쓴 전력 · pa → pb | f1~f6 · e1~e6 FBE 와 효과 (qst = 퀘스트 항목). @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-lostrecord">
+  <div class="sheet-card">
+    <div class="sheet-hd"><span class="sheet-bit"></span><span class="sheet-ttl">{{title}}</span>{{#who}}<span class="sheet-who">{{who}}</span>{{/who}}</div>
+    <div class="sheet-bd">
+      {{#tgt}}<div class="sheet-tg">{{tgt}}{{#recall}}<span class="sheet-du sheet-du1"></span>{{/recall}}{{#bye}}<span class="sheet-du sheet-du2"></span>{{/bye}}</div>{{/tgt}}
+      {{#k1}}<div class="sheet-sub"><!--@KV--></div>{{/k1}}
+      {{#sav}}{{#rollGreater() computed::pc 0}}<div class="sheet-sub"><span class="sheet-kv">전력<b>{{computed::pa}} → {{computed::pb}}</b></span></div>{{/rollGreater() computed::pc 0}}{{/sav}}
+      {{#l1}}<div class="sheet-tx"><div>세이브 안 한 줄</div><div class="sheet-sub"><!--@LOST--></div></div>{{/l1}}
+      {{#chk}}<div class="sheet-dr"><!--@DICE--></div>
+      <div class="sheet-sc"><span>달성치</span>{{#rollTotal() computed::ok 1}}<em class="sheet-ok">성공</em>{{/rollTotal() computed::ok 1}}{{#rollTotal() computed::ok 2}}<em>실패</em>{{/rollTotal() computed::ok 2}}{{#rollTotal() computed::ok 3}}<em class="sheet-ok">자동 성공</em>{{/rollTotal() computed::ok 3}}{{#rollGreater() computed::got 0}}<span>아이템 표 {{computed::got}}회</span>{{/rollGreater() computed::got 0}}<b>{{computed::tot}}</b></div>{{/chk}}
+      {{#qst}}<div class="sheet-qs"></div>{{/qst}}
+      {{#f1}}<div class="sheet-fx"><!--@FX--></div>{{/f1}}
+    </div>
+  </div>
+</rolltemplate>

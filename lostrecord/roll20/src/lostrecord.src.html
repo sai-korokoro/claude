@@ -1,0 +1,81 @@
+<!-- 로스트 레코드 (한국어) — 세로 830px. 공식 「캐릭터 시트」 · 「퀘스트 시트」 · 「에리어 시트」 세 장을 한 시트에.
+     @ 표시 자리는 build.py 가 채운다. @sec 열쇠|제목|class|접었을 때 보이는 값 … @end = 접는 구역 (체크칸 attr_fo_열쇠).
+     .lrc 앞의 숨은 칸은 시트 종류 · 판정에 쓸 레코드 · 전력의 거울 (형제 선택자용).
+     o-ch = 캐릭터 시트, o-qu = 퀘스트 시트, o-ar = 에리어 시트 -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="ch">
+<input type="hidden" class="t-rec" name="attr_rec" value="0">
+<input type="hidden" class="t-pow" name="attr_power" value="">
+<input type="hidden" name="attr_last" value="">
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="lrc">
+
+  <div class="tb"><div class="tt"><b>로스트 레코드</b>
+    <select name="attr_sheet_type" title="시트 종류"><option value="ch" selected>캐릭터 시트</option><option value="qu">퀘스트 시트</option><option value="ar">에리어 시트</option></select></div><i class="du"></i></div>
+
+  <!--@sec p|프로필|o-ch|names character_name class-->
+  <div class="pro">
+    <div class="ls">
+<!--@PROFILE-->
+    </div>
+    <div class="pt"><i class="hd"></i><i class="bo"></i><img name="attr_character_avatar" alt=""></div>
+  </div>
+  <!--@end-->
+
+  <!--@sec s|능력치|o-ch|nums 투쟁=fight 조화=harmony 생존=survival 전력=power/power_max-->
+  <div class="stt">
+<!--@ABILITIES-->
+    <div class="aw"><div class="r1"><b>전력</b><input type="number" class="big" name="attr_power" title="전력 현재값"><span class="mx">/<input type="number" name="attr_power_max" title="전력 최대값"></span>
+      <div class="bat"><input type="hidden" class="xm" name="attr_power_max" value=""><input type="hidden" class="xc" name="attr_power" value=""><!--@BATTERY--></div>
+      <span class="pm"><button type="action" name="act_powdn" title="전력 -1">−</button><button type="action" name="act_powup" title="전력 +1">+</button></span></div>
+      <div class="bt"><button type="action" class="tx" name="act_rest" title="휴식 · 전력 전부 회복">휴식</button><button type="action" class="tx" name="act_save" title="세이브 · 전력 1">세이브</button><button type="action" class="tx ld" name="act_load" title="로드">로드</button></div></div>
+  </div>
+  <div class="opt">
+    <div><b>수정치</b><input type="number" name="attr_mod" value="0" title="다음 판정의 수정치"></div><div><b>난이도</b><input type="number" name="attr_diff" title="다음 판정의 난이도"></div>
+    <div class="rc"><span class="r2">2D6</span><span class="r3">레코드<b><span name="attr_rec_name"></span></b>3D6 · 전력 1</span><button type="action" name="act_recoff" title="레코드 사용 취소">×</button></div>
+    <div><b>회상</b><input type="checkbox" class="sq" name="attr_recall" value="1" title="회상"></div><div><b>고별</b><input type="checkbox" class="sq" name="attr_farewell" value="1" title="고별"></div>
+  </div>
+  <!--@end-->
+
+  <!--@sec u|미련|o-ch|names u1 u2 u3 u4 u5 u6-->
+  <div class="tbx">
+    <div class="tr un th"><b>세이브</b><b>대상</b><b>내용</b><b>리롤</b><b>고별</b></div>
+<!--@REGRETS-->
+  </div>
+  <!--@end-->
+
+  <!--@sec r|레코드|o-ch|names r1_fbe r2_fbe r3_fbe r4_fbe r5_fbe r6_fbe-->
+  <div class="tbx">
+    <div class="tr rd th"><b>세이브</b><b>키워드</b><b>내용</b><div class="c"><b>FBE</b><input type="checkbox" class="sq" name="attr_fbe_used" value="1" title="FBE 사용"></div><b>효과 · 참조</b><b>사용</b></div>
+<!--@RECORDS-->
+    <div class="fbe">
+<!--@FBE-->
+    </div>
+  </div>
+  <!--@end-->
+
+  <div class="g2 o-ch">
+    <!--@sec m|메모||-->
+    <div class="tbx">
+      <div class="tr me th"><b>세이브</b><b>내용</b></div>
+<!--@MEMOS-->
+    </div>
+    <!--@end-->
+    <!--@sec i|아이템||names items-->
+    <div class="tbx it"><textarea name="attr_items" title="아이템"></textarea></div>
+    <!--@end-->
+  </div>
+
+  <div class="qs o-qu">
+    <div class="q1"><b>퀘스트명</b><input type="text" name="attr_q_name" title="퀘스트명"><div class="c"><button type="action" class="ic bub" name="act_quest" title="퀘스트 설명 보내기"></button></div></div>
+<!--@QUEST-->
+  </div>
+<!--@STEPS-->
+
+  <div class="tbx o-ar">
+    <div class="tr ea th"><b>에리어명</b><b>NPC</b><b>아이템</b><b>기타</b></div>
+<!--@AREAS-->
+  </div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->
