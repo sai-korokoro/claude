@@ -1,0 +1,22 @@
+[
+  [".emk .pl b,.emk .pl input", ".pl", "t"],
+  [".emk .lvb input", "", "t"],
+  [".emk .ctl > span:not(.sp),.emk .ctl input,.emk .ctl select", ".ctl", "t"],
+  [".emk .go", ".ctl", "b"],
+  [".emk .go .d10", ".go", "b"],
+  [".emk .nm b,.emk .nm input", ".nm", "t"],
+  [".emk .pf b,.emk .pf input,.emk .pf textarea", ".pf", "t"],
+  [".emk .tb span", ".tb", "t"],
+  [".emk .pt span", ".hd", "t"],
+  [".emk .hd .pls", ".hd", "b"],
+  [".emk .er:not(.eh) textarea", ".auto", "t"],
+  [".emk .er:not(.eh) .ck span", ".er", "b"],
+  [".emk .ab b,.emk .ab input", ".ab", "t"],
+  [".emk .md span,.emk .md input", ".md", "t", "", 2],
+  [".emk .gh b", ".gh", "t"],
+  [".emk .xt .pls", ".gh", "b"],
+  [".emk .nb span", ".rw", "t"],
+  [".emk .n textarea", ".rw", "t"],
+  [".emk .a > span,.emk .a select", ".rw", "t"],
+  [".emk .tg span", ".rw", "t"]
+]

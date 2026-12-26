@@ -1,0 +1,14 @@
+<!-- 채팅 카드: 오른쪽 아래가 둥근 검은 머리(제목 · 누구) + 흰 본문. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     ds(굴림) → d1~d20 눈 · s1~s20 모양, mo/mr 그리고 남은 주사위, nm 결과 이름, su 성공수
+     공명 판정: reso · from(굴리기 전 레벨) → hw 하울링 · up 올랐는지 · to 지금 레벨. @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-emoklore">
+  <div class="sheet-card">
+    <div class="sheet-hd"><span class="sheet-ttl">{{title}}</span>{{#who}}<span class="sheet-who">{{who}}</span>{{/who}}</div>
+    <div class="sheet-bd">
+      <div class="sheet-sub"><!--@KV--></div>
+      <div class="sheet-dr"><!--@DICE--></div>{{#rollGreater() computed::mo 0}}<div class="sheet-mr">+ {{computed::mr}}</div>{{/rollGreater() computed::mo 0}}
+      <div class="sheet-rs"><b>{{computed::nm}}</b>{{#rollTotal() computed::hw 1}}<em>하울링</em>{{/rollTotal() computed::hw 1}}<span class="sheet-to">성공수</span><strong>{{computed::su}}</strong></div>
+      {{#reso}}<div class="sheet-rs"><b>∞공명</b><span class="sheet-to">{{#rollTotal() computed::up 1}}{{from}} &rarr;{{/rollTotal() computed::up 1}}</span><strong>{{computed::to}}</strong></div>{{/reso}}
+    </div>
+  </div>
+</rolltemplate>

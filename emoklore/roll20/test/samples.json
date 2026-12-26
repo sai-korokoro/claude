@@ -1,0 +1,16 @@
+[
+  {"name": "공명자 (예시)", "attrs": {"character_name": "서유진", "player_name": "한겨울", "age": "27", "sex": "여", "job": "괴담 잡지 기자",
+    "body": "3", "dex": "3", "spirit": "4", "sense": "5", "intel": "4", "charm": "3", "social": "3", "luck": "4", "hp": "11", "mp": "6", "resonance": "4", "res_power": "5", "res_rise": "1", "res_match": "2",
+    "emo_outer": "호기심", "emo_inner": "고독", "emo_root": "동경", "memo": "녹음기, 필름 카메라, 취재 수첩\n막차에서 들은 이름을 적어 둘 것",
+    "sk_observe": "2", "sk_informed": "2", "sk_expert": "2", "kind_expert": "민속학", "sk_psychic": "1", "sk_search": "1", "sk_insight": "1", "sk_intuition": "1", "sk_listen": "1", "sk_danger": "1", "sk_psychology": "1", "sk_speed": "1", "sk_grit": "1",
+    "sk_industry": "1", "kind_industry": "출판", "sk_art": "1", "kind_art": "사진", "ab_art": "sense", "sk_pilot": "1", "kind_pilot": "오토바이", "sheet_version": "1"},
+   "rows": {"extra": [{"skill": "expert", "ability": "intel", "level": "1", "kind": "오컬트"}, {"skill": "industry", "ability": "social", "level": "1", "kind": "지역 방송국"}],
+     "echo": [{"name": "안개역의 마지막 손님", "emotion": "그리움", "used": "1"}, {"name": "붉은 우산", "emotion": "죄책감"}, {"name": ""}, {"name": ""}, {"name": ""}]}},
+  {"name": "긴 글 · 이탈 (예시)", "attrs": {"character_name": "크리스티나 하이데거", "player_name": "겨울밤의 여행자", "age": "102", "sex": "없음", "job": "오래된 산속 도서관의 사서 겸 무명 번역가",
+    "body": "6", "dex": "6", "spirit": "6", "sense": "6", "intel": "6", "charm": "1", "social": "1", "luck": "6", "hp": "16", "mp": "12", "resonance": "10", "res_up": "2", "res_power": "8", "res_rise": "1D3", "res_match": "1",
+    "emo_outer": "자기 과시", "emo_inner": "죄책감", "emo_root": "열등감", "memo": "첫 줄\n둘째 줄\n셋째 줄 — 길게 이어지는 메모가 칸의 끝에서 다음 줄로 넘어가는지 본다",
+    "sk_expert": "3", "kind_expert": "근대 유럽 신비주의 결사의 역사", "sk_shooting": "3", "kind_shooting": "대구경 저격소총", "sk_secret": "2", "kind_secret": "비전 거합 달그림자 베기", "sk_martial": "1", "kind_martial": "전통 검술 유파", "mod_dice": "-1", "mod_target": "+2", "sheet_version": "1"},
+   "rows": {"extra": [{"skill": "shooting", "ability": "sense", "level": "2", "kind": "수제 석궁과 화살"}, {"skill": "secret", "ability": "dex", "level": "3", "kind": "그림자 묶기"}, {"skill": "art", "ability": "spirit", "level": "0", "kind": ""}],
+     "echo": [{"name": "이름이 아주 긴 시나리오의 첫 번째 이야기와 그 뒷이야기", "emotion": "열등감과 죄책감", "used": "1"}, {"name": "둘째", "emotion": "기쁨", "used": "0"}]}},
+  {"name": "새 캐릭터", "attrs": {}}
+]
