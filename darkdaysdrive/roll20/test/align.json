@@ -6,6 +6,7 @@
   [".dd .hb b input", ".hb", "b"],
   [".dd .hb b input", "", "th"],
   [".dd .ln:not(.gs) em", ".ln", "t"],
+  [".dd .ms .om em,.dd .ms .om textarea", ".ln", "t"],
   [".dd .ln:not(.gs) input[type=text],.dd .ln:not(.gs) input[type=number]", ".ln", "t"],
   [".dd .ln .tb", ".ln", "b"],
   [".dd .trk em", ".trk", "t"],
