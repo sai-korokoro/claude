@@ -1,0 +1,102 @@
+<!-- 취록의 플로리아 (한국어) — 세로 830px. 한국어판 권말의 캐릭터 시트 · 스킬 시트 · 에너미 시트 · 간이 에너미 시트를 한 시트에. 목업: ../mockup.html
+     @ 표시 자리는 build.py 가 채운다. .flo 앞의 숨은 칸은 시트 종류를 가르는 거울(형제 선택자용).
+     o-pc = 캐릭터, o-en = 에너미, o-mob = 간이 에너미, o-big = 캐릭터 · 에너미(11×11 캔버스), o-foe = 에너미 · 간이 에너미
+     구역(.sec)은 제목 줄을 덮은 체크 칸(.fx)으로 접고 편다 — 워커를 거치지 않는다 -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
+<input type="hidden" name="attr_sheet_version" value="0">
+<input type="hidden" name="attr_hp_max" value="10">
+<div class="flo">
+
+  <div class="top">
+    <b class="ttl">취록의 플로리아</b>
+    <select name="attr_sheet_type" title="시트 종류"><option value="pc" selected>캐릭터 시트</option><option value="en">에너미 시트</option><option value="mob">간이 에너미 시트</option></select>
+    <span class="seg" title="공개 범위"><label class="sgk"><input type="radio" name="attr_roll_display_to" value=" " checked><span>모두에게</span></label><label class="sgk"><input type="radio" name="attr_roll_display_to" value="/w gm "><span>GM에게</span></label></span>
+    <div class="hud"><div class="o-big">생명점<span name="attr_hp"></span></div><div class="o-pc">조화<span name="attr_harmony"></span></div><div class="o-mob">생명점<span name="attr_m1_hp"></span>/<span name="attr_m2_hp"></span></div></div>
+  </div>
+
+  <div class="sec o-pc">
+    <input type="checkbox" class="fx" name="attr_fold_char" value="1" title="캐릭터 접기"><div class="bar">캐릭터</div>
+    <div class="pane">
+      <div class="two">
+        <div class="col">
+          <div class="bx">
+            <div class="kv"><b>이름</b><input type="text" class="nm" name="attr_character_name" title="이름"></div>
+            <div class="kv"><b>PL 이름</b><input type="text" name="attr_player_name" title="PL 이름"></div>
+            <div class="kv"><b>성별</b><div class="dup"><input type="text" name="attr_gender" title="성별"><b>나이</b><input type="text" name="attr_age" title="나이"></div></div>
+            <div class="kv"><b>종족</b><input type="text" name="attr_race" title="종족"></div>
+            <div class="kv"><b>몸에 심은<br>마법 식물</b><textarea class="pl" name="attr_plant" title="몸에 심은 마법 식물"></textarea></div>
+          </div>
+          <div class="abs">
+<!--@ABILITIES-->
+          </div>
+          <div class="bx">
+            <div class="rl"><b>탐색 판정</b><span>【요령】+【지혜】=</span><span class="tg" name="attr_t_look"></span><button type="action" class="dic" name="act_look" title="탐색 판정 굴리기"></button></div>
+            <div class="rl"><b>행위 판정</b><!--@ACTPICK--><input type="number" name="attr_act_mod" title="수정치"><button type="action" class="dic" name="act_deed" title="행위 판정 굴리기"></button></div>
+          </div>
+          <div class="grp"><div class="hd"><b>친밀도</b></div><div class="bx">
+<!--@BONDS-->
+          </div></div>
+        </div>
+        <div class="col">
+          <div class="memo"><b>메모 · 일러스트</b><img name="attr_character_avatar" alt=""><textarea name="attr_memo" title="메모"></textarea></div>
+          <div class="grp"><div class="hd"><b>소지품</b><span class="lb">소지 한계 :<input type="text" name="attr_item_limit" title="소지 한계"></span></div><div class="bx">
+            <div class="it ih"><span>레어도</span><span>아이템 이름</span></div>
+<!--@ITEMS-->
+          </div></div>
+          <div class="st one"><div class="sv"><b>경험점</b><input type="number" name="attr_exp" title="경험점" value="0"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec o-pc">
+    <input type="checkbox" class="fx" name="attr_fold_skill" value="1" title="스킬 · 마법 접기"><div class="bar">스킬 · 마법</div>
+    <div class="pane">
+      <div class="grp"><div class="hd"><b>습득 스킬</b><span class="lb">라이프 스타일 :<input type="text" name="attr_lifestyle" title="라이프 스타일"></span><span class="lb">종족 :<input type="text" name="attr_race" title="종족"></span></div>
+        <div class="tbl">
+          <div class="tr th"><span class="a">스킬 이름</span><span class="t">타이밍</span><span class="u"></span><span class="e">효과</span></div>
+<!--@SKILLS-->
+        </div></div>
+      <div class="grp"><div class="hd"><b>습득 마법</b><span class="lb">매직 스타일 :<input type="text" name="attr_magicstyle" title="매직 스타일"></span></div>
+        <div class="tbl">
+          <div class="tr th"><span class="a">마법 이름</span><span class="b">코스트</span><span class="c">진영</span><span class="g"></span><span class="e">효과</span></div>
+<!--@SPELLS-->
+        </div></div>
+    </div>
+  </div>
+
+  <div class="sec o-big">
+    <input type="checkbox" class="fx" name="attr_fold_canvas" value="1" title="마법맥 캔버스 접기"><div class="bar">마법맥 캔버스</div>
+    <div class="pane"><div class="cvw">
+<!--@CANVAS-->
+      <div class="col">
+<!--@PANEL-->
+        <div class="bx o-pc">
+          <div class="rl"><b>마법 행사 판정</b><select name="attr_cast_stat" title="매직 스타일의 능력치"><option value="knack" selected>정신 + 요령</option><option value="body">정신 + 육체</option><option value="wisdom">정신 + 지혜</option></select><span class="tg" name="attr_t_cast"></span><button type="action" class="dic" name="act_cast" title="마법 행사 판정 굴리기"></button></div>
+          <div class="rl"><b>조화</b><span>생명점 1D6 회복</span><button type="action" class="dic" name="act_heal" title="생명점 회복 1D6"></button></div>
+        </div>
+        <div class="bx o-en"><div class="kv"><b>에너미 이름</b><input type="text" class="nm" name="attr_character_name" title="에너미 이름"></div></div>
+        <div class="st o-en"><div class="sv"><b>위험도</b><input type="number" name="attr_risk" title="위험도"><button type="action" class="dic" name="act_risk" title="마법 행사 판정 굴리기"></button></div><div class="sv"><b>민첩성</b><input type="text" name="attr_en_agility" title="민첩성"></div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="sec o-mob">
+    <input type="checkbox" class="fx" name="attr_fold_mini" value="1" title="간이 마법맥 캔버스 접기"><div class="bar">간이 마법맥 캔버스</div>
+    <div class="pane"><div class="two">
+<!--@MINIS-->
+    </div></div>
+  </div>
+
+  <div class="sec o-foe">
+    <input type="checkbox" class="fx" name="attr_fold_foe" value="1" title="습득 스킬과 마법 접기"><div class="bar">습득 스킬과 마법</div>
+    <div class="pane">
+      <div class="tbl">
+        <div class="tr th"><span class="a">스킬 · 마법 이름</span><span class="b">코스트</span><span class="c">진영</span><span class="g"></span><span class="e">효과</span></div>
+<!--@FOES-->
+      </div>
+    </div>
+  </div>
+</div>
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->

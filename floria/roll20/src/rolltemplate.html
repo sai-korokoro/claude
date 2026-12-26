@@ -1,0 +1,27 @@
+<!-- 채팅 카드: 겹테두리 + 검은 머리띠. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     computed 칸(ok · total · s1~s5 · sum)은 매크로 앞쪽에 있어야 하므로 워커가 맨 앞에 넣는다.
+     판정: d1 + d2 = 합 | 도장 ok 1 성공 · 2 펌블 · 3 실패 (0 이면 도장 없음). line = 코스트 · 진영 · 타이밍, eff = 효과, sub = 능력치와 목표치. n1 = 생명점 회복 1D6
+     대미지: y1 x1 ~ y5 x5 = 후보 칸, s1~s5 = 빈칸 · 칠한 칸 · 겹친 칸. 확정: p1~p5 = 칸, n1x~n5x = 안내 또는 r1~r5 = 1D6, sum = 1D6 합계 -->
+<rolltemplate class="sheet-rolltemplate-floria">
+  <div class="sheet-card">
+    {{#title}}<div class="sheet-hd">{{title}}</div>{{/title}}
+    <div class="sheet-bd">
+      {{#line}}<div class="sheet-sub">{{line}}</div>{{/line}}
+      {{#d1}}<div class="sheet-roll"><span class="sheet-die">{{d1}}</span><span class="sheet-die">{{d2}}</span><span class="sheet-eq">=</span><span class="sheet-tot">{{computed::total}}</span>{{#rollTotal() computed::ok 1}}<span class="sheet-stp">성공</span>{{/rollTotal() computed::ok 1}}{{#rollTotal() computed::ok 2}}<span class="sheet-stp sheet-ng">펌블</span>{{/rollTotal() computed::ok 2}}{{#rollTotal() computed::ok 3}}<span class="sheet-stp sheet-ng">실패</span>{{/rollTotal() computed::ok 3}}</div>{{/d1}}
+      {{#n1}}<div class="sheet-roll"><span class="sheet-die">{{n1}}</span><span class="sheet-eq">점 회복</span></div>{{/n1}}
+      {{#sub}}<div class="sheet-sub">{{sub}}</div>{{/sub}}
+      {{#y1}}<div class="sheet-ps"><b>①</b><span>세로 {{y1}}, 가로 {{x1}}</span><em>{{computed::s1}}</em></div>{{/y1}}
+      {{#y2}}<div class="sheet-ps"><b>②</b><span>세로 {{y2}}, 가로 {{x2}}</span><em>{{computed::s2}}</em></div>{{/y2}}
+      {{#y3}}<div class="sheet-ps"><b>③</b><span>세로 {{y3}}, 가로 {{x3}}</span><em>{{computed::s3}}</em></div>{{/y3}}
+      {{#y4}}<div class="sheet-ps"><b>④</b><span>세로 {{y4}}, 가로 {{x4}}</span><em>{{computed::s4}}</em></div>{{/y4}}
+      {{#y5}}<div class="sheet-ps"><b>⑤</b><span>세로 {{y5}}, 가로 {{x5}}</span><em>{{computed::s5}}</em></div>{{/y5}}
+      {{#p1}}<div class="sheet-ps"><b>①</b><span>{{p1}}</span><em>{{n1x}}{{#r1}}<span class="sheet-die">{{r1}}</span>{{/r1}}</em></div>{{/p1}}
+      {{#p2}}<div class="sheet-ps"><b>②</b><span>{{p2}}</span><em>{{n2x}}{{#r2}}<span class="sheet-die">{{r2}}</span>{{/r2}}</em></div>{{/p2}}
+      {{#p3}}<div class="sheet-ps"><b>③</b><span>{{p3}}</span><em>{{n3x}}{{#r3}}<span class="sheet-die">{{r3}}</span>{{/r3}}</em></div>{{/p3}}
+      {{#p4}}<div class="sheet-ps"><b>④</b><span>{{p4}}</span><em>{{n4x}}{{#r4}}<span class="sheet-die">{{r4}}</span>{{/r4}}</em></div>{{/p4}}
+      {{#p5}}<div class="sheet-ps"><b>⑤</b><span>{{p5}}</span><em>{{n5x}}{{#r5}}<span class="sheet-die">{{r5}}</span>{{/r5}}</em></div>{{/p5}}
+      {{#sum}}<div class="sheet-roll sheet-sum"><span class="sheet-eq">1D6 합계</span><span class="sheet-tot">{{computed::sum}}</span></div>{{/sum}}
+      {{#eff}}<div class="sheet-eff">{{eff}}</div>{{/eff}}
+    </div>
+  </div>
+</rolltemplate>

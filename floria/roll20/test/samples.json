@@ -1,0 +1,9 @@
+[
+  {"name": "캐릭터 (예시)", "attrs": {"character_name": "예시 마법사", "player_name": "예시", "gender": "여성", "age": "17", "race": "예시 종족", "plant": "시험용 마법 식물", "body": "3", "mind": "4", "knack": "5", "wisdom": "2", "activity": "2", "agility": "5",
+    "bond1_name": "예시 이름", "bond1_value": "2", "bond1_used": "1", "bond2_name": "예시 이름 2", "bond2_value": "1", "it1_rank": "2", "it1_name": "예시 아이템", "item_limit": "3", "memo": "시험용 메모",
+    "lifestyle": "예시 스타일", "magicstyle": "예시 마법사", "sk1_name": "예시 스킬", "sk1_timing": "판정 직전", "sk1_effect": "시험용 효과 글. 두 줄로 넘어갈 만큼 길게 적어서 칸이 늘어나는지 보는 글이다. 한 번 더 길게 적는다.",
+    "mg2_name": "예시 마법", "mg2_cost": "△3", "mg2_camp": "어디라도", "mg2_effect": "시험용 효과", "hp": "8", "c_2x10": "1", "c_2x11": "1", "c_2x12": "1", "c_3x11": "1", "c_3x12": "1", "c_4x12": "1", "c_7x5": "1",
+    "c_cand": "7.5,6.8,9.7,6.8", "c_wait": "1", "c_d1y": "7", "c_d1x": "5", "c_d1t": "①", "c_d2y": "6", "c_d2x": "8", "c_d2t": "②④", "c_d3y": "9", "c_d3x": "7", "c_d3t": "③"}},
+  {"name": "에너미 (예시)", "attrs": {"sheet_type": "en", "character_name": "예시 에너미", "risk": "10", "en_agility": "6, 3, 1", "hp": "17", "hp_max": "20", "foe1_name": "예시 공격", "foe1_cost": "없음", "foe1_camp": "어디라도", "foe1_effect": "시험용 효과"}},
+  {"name": "간이 에너미 (예시)", "attrs": {"sheet_type": "mob", "m1_name": "예시 A", "m2_name": "예시 B", "m1_risk": "7", "m2_risk": "8", "m1_agility": "2", "m1_hp": "3", "m1_3x4": "1", "foe1_name": "예시 공격", "foe1_effect": "시험용 효과"}}
+]

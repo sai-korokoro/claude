@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>취록의 플로리아 시트 목업</title>
+<meta name="claude:search" content="TRPG 「취록의 플로리아」 Roll20 캐릭터 시트의 목업. 캐릭터 · 에너미 · 간이 에너미 시트를 바꿔 보고, 판정과 대미지 칸 굴림을 눌러 채팅 카드를 볼 수 있다. 흰 종이에 검은 띠, 초록 강조색. 마법맥 캔버스 칸을 눌러 색칠하고, 구역마다 접고 펼 수 있다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Gowun+Batang:400,700|Noto+Sans+KR:400,500,700,900&display=swap">
+<style>
+/* 한국어판 권말 시트(캐릭터 · 스킬 · 에너미 · 간이 에너미)의 칸을 그대로 옮긴 목업.
+   시트 안쪽(.sheet)은 Roll20 제약대로 @media 없이 auto-fit · flex-wrap 으로만 접힌다. @media 는 목업 바깥 틀에만 쓴다. */
+:root{color-scheme:light dark;
+  --page:light-dark(#dfe7df,#101511);--paper:light-dark(#fff,#1b211d);--ink:light-dark(#161616,#ecefec);--sub:light-dark(#575757,#a9b2ab);
+  --line:light-dark(#b9b9b9,#465048);--cell:light-dark(#f4f4f4,#242b26);--bar:light-dark(#161616,#060807);--barink:#fff;
+  --accent:light-dark(#14713f,#62cf93);--soft:light-dark(#dcefe3,#1f3a2a);--fill:light-dark(#4b4b4b,#8b958d);--onfill:light-dark(#fff,#111);
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--hand:'Gowun Batang','Noto Sans KR',serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:13.5px/1.5 var(--sans);overflow-x:clip}
+.pg{max-width:1180px;margin:auto;padding:18px 16px 40px}
+h1{font:700 26px/1.05 var(--hand);margin:0 0 4px}
+.pg>p{margin:0 0 14px;color:var(--sub);max-width:64ch;font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,830px) minmax(0,290px);gap:18px;align-items:start}
+input,select,textarea,button{font:inherit;color:inherit;margin:0}
+input,textarea{border:0;background:transparent;width:100%;padding:3px 5px;border-radius:0;outline-offset:-2px}
+textarea{display:block;resize:none;field-sizing:content}
+input[type=number]{-moz-appearance:textfield;text-align:center}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--accent)}
+
+/* 시트 */
+.sheet{background:var(--paper);border:3px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;margin:4px}
+.top{background:var(--bar);color:var(--barink);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:7px 12px}
+.top b{font:700 18px/1.1 var(--hand)}
+.top select{background:#fff;color:#161616;border:0;padding:4px 6px;font-weight:500}
+.hud{margin-left:auto;display:flex;gap:14px;font-size:13px}.hud i{font:700 17px/1 var(--hand);margin-left:4px}
+.sec+.sec{border-top:2px solid var(--ink)}
+.fold{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:var(--cell);padding:6px 14px;font:700 17px/1.2 var(--hand);text-align:left}
+.fold::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-5px 4px 0 auto}
+.fold[aria-expanded=false]::after{transform:rotate(-45deg);margin-top:0}
+.fold:hover{color:var(--accent)}.fold[aria-expanded=false]+.pane{display:none}
+.pane{border-top:1px solid var(--line);padding:14px;display:grid;gap:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}
+.col{display:flex;flex-direction:column;gap:14px}.grow{flex:1;display:flex;flex-direction:column}
+h2{font:700 17px/1.1 var(--hand);margin:0 0 5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+h2 label{font-size:14px;display:flex;align-items:center;flex:1 1 130px;white-space:nowrap}
+h2 input{font:500 14px var(--sans);border-bottom:1px solid var(--line)}
+.bx{border:2px solid var(--ink)}
+.kv{display:grid;grid-template-columns:92px 1fr;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+.kv>b{background:var(--bar);color:var(--barink);font:700 14px/1.15 var(--hand);display:grid;place-items:center;text-align:center;padding:5px 4px}
+.kv .dup{display:grid;grid-template-columns:1fr 70px 1fr}.kv .dup b{background:var(--bar);color:var(--barink);font:700 14px/1 var(--hand);display:grid;place-items:center}
+.ab{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.ab label{display:flex;align-items:center;border-bottom:4px solid var(--fill);font:700 16px/1.2 var(--hand);padding:3px 2px 1px}
+.ab label:last-child{grid-column:1/-1}.ab input{font:700 18px/1 var(--hand);width:56px;margin-left:auto}
+.rl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;border-bottom:1px solid var(--line)}.rl:last-child{border:0}
+.rl b{font:700 14.5px/1.1 var(--hand);margin-right:auto}
+.rl select,.dmg select{border:1px solid var(--line);background:var(--paper);padding:4px 3px}
+.rl output{font:700 18px/1 var(--hand);min-width:26px;text-align:center}
+.rl input{width:44px;border:1px solid var(--line)}
+.memo{position:relative;border:2px solid var(--ink);padding:8px;flex:1;display:flex;flex-direction:column;min-height:170px}
+.memo::before,.memo::after{content:"";position:absolute;width:9px;height:9px;border:2px solid var(--ink);background:var(--paper);top:-6px}
+.memo::before{left:-6px}.memo::after{right:-6px}
+.memo span{font:700 14px var(--hand)}.memo textarea{flex:1}
+.fr{display:grid;grid-template-columns:26px 1fr auto 50px;align-items:center;border-bottom:1px solid var(--line)}.fr:last-child{border:0}
+.fr input[type=checkbox],.ck{appearance:none;width:15px;height:15px;border:1.5px solid var(--ink);padding:0;margin:auto;cursor:pointer}
+.fr input:checked{background:var(--accent);box-shadow:inset 0 0 0 2px var(--paper)}
+.fr span{font-size:13px;color:var(--sub);padding-right:6px}.fr input[type=number]{border-left:1px solid var(--line);font:700 15.5px var(--hand);padding:3px}
+.it{display:grid;grid-template-columns:62px 1fr;border-top:1px dashed var(--line);flex:1;align-items:center}.it>*+*{border-left:1px dashed var(--line);align-self:stretch}
+.it.h{font-weight:700;text-align:center;flex:none;border-top:1px solid var(--ink)}.it.h span{padding:3px}
+.sum{border:3px double var(--ink);padding:8px 10px;font-size:13px}.sum b{display:block;font:700 15px var(--hand)}.sum p{margin:3px 0}
+
+/* 표: 좁으면 효과 칸이 아랫줄로 내려간다 */
+.tb{border:1.5px solid var(--ink);background:var(--line);display:grid;gap:1px}
+.tr{display:flex;flex-wrap:wrap;gap:1px}.tr>*{background:var(--paper);display:flex;align-items:center}
+.tr>.a{flex:2 1 112px}.tr>.b{flex:1 1 76px}.tr>.c{flex:1 1 58px}.tr>.g{flex:0 0 58px;justify-content:center;gap:7px}.tr>.e{flex:6 1 270px}
+.tr.h>*{background:var(--bar);color:var(--barink);justify-content:center;font-weight:700;font-size:13px;padding:2px}
+.fx{padding:4px 6px}.a input{font-weight:700}
+
+/* 아이콘 단추: 주사위 · 말풍선 (CSS 로 그림) */
+.dic,.bub{position:relative;border:1.6px solid currentColor;background-color:transparent;color:var(--sub);padding:0;flex:none}
+.dic{width:21px;height:21px;border-radius:4px;background-image:radial-gradient(circle at 28% 28%,currentColor 2px,transparent 2.5px),radial-gradient(circle at 72% 72%,currentColor 2px,transparent 2.5px),radial-gradient(circle at 50% 50%,currentColor 2px,transparent 2.5px)}
+.bub{width:21px;height:15px;border-radius:5px;background-image:radial-gradient(circle at 28% 50%,currentColor 1.1px,transparent 1.6px),radial-gradient(circle at 50% 50%,currentColor 1.1px,transparent 1.6px),radial-gradient(circle at 72% 50%,currentColor 1.1px,transparent 1.6px)}
+.dic::before,.bub::before{content:"";position:absolute;inset:-11px -5px}
+.dic:hover,.bub:hover{color:var(--accent)}
+
+/* 마법맥 캔버스 */
+.cvb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:stretch}
+.cv{display:grid;grid-template-columns:22px repeat(var(--n),1fr);grid-template-rows:22px repeat(var(--n),1fr);aspect-ratio:1;position:relative}
+.cv i{font:700 14.5px/1 var(--hand);display:grid;place-items:center}
+.cv button{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;padding:0;font:700 14px/1 var(--sans);position:relative}
+.cv button.on{background:var(--fill);color:var(--onfill)}
+.cv button.cd{z-index:1;box-shadow:inset 0 0 0 3px var(--accent);background:var(--soft);color:var(--accent)}
+.cv button.on.cd{background:var(--fill);color:var(--onfill)}
+.cv button:hover{background-color:var(--soft)}.cv button.on:hover{background:var(--fill)}
+.cv::after{content:"";position:absolute;inset:22px 0 0 22px;border:3px double var(--ink);pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - .9px),var(--ink) calc(50% - .9px) calc(50% + .9px),transparent calc(50% + .9px))}
+.hp{display:grid;grid-auto-flow:column;grid-template-rows:auto repeat(var(--r),1fr);border:2px solid var(--ink);align-self:stretch;margin-top:22px}
+.hp button{border:0;border-bottom:1px solid var(--line);background:transparent;font:700 clamp(14px,3vw,18px)/1 var(--hand);width:clamp(30px,7vw,46px);padding:0}
+.hp button.x{color:var(--line);background:linear-gradient(to top right,transparent 48%,var(--fill) 48% 52%,transparent 52%)}
+.hw{display:flex;flex-direction:column}.hw>b{font:700 15.5px/1 var(--hand);text-align:center;margin-bottom:-22px;height:22px;white-space:nowrap}.hw .hp{flex:1;grid-template-rows:repeat(var(--r),1fr)}
+.dmg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;border:2px solid var(--ink);padding:10px}
+.dmg>div{display:grid;gap:6px}.dmg .pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,32px);gap:2px}
+.dmg .pad button:nth-of-type(1){grid-area:1/2}.dmg .pad button:nth-of-type(2){grid-area:2/1}.dmg .pad button:nth-of-type(3){grid-area:2/3}.dmg .pad button:nth-of-type(4){grid-area:3/2}
+.dmg .pad span{grid-area:2/2;display:grid;place-items:center;font:700 13px/1 var(--hand)}
+.dmg button{border:1.5px solid var(--ink);background:var(--paper);min-height:36px;padding:0 6px;font-weight:700}.dmg .pad button{min-height:0}
+.dmg button.go{background:var(--accent);border-color:var(--accent);color:var(--paper)}.dmg button.main{background:var(--bar);color:var(--barink)}
+.dmg select{height:36px;text-align:center}
+.cvw{display:flex;flex-wrap:wrap;gap:14px}.cvw>.cvb{flex:1 1 min(100%,470px)}.cvw>.col{flex:1 1 250px}.cvw .sum,.cvw .nm{flex:1}.nm .kv{height:100%;min-height:44px}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:12px}.st label{display:flex;align-items:center;font:700 15.5px/1.1 var(--hand);border-bottom:4px solid var(--fill);white-space:nowrap;gap:4px}.st input{font:700 17px var(--hand);text-align:right}
+
+/* 채팅 · 맵 (시트 밖) */
+.side{display:grid;gap:16px;position:sticky;top:10px}
+.side h3{font:700 15.5px/1 var(--hand);margin:0 0 6px}
+.chat{background:light-dark(#fff,#161a17);border:1px solid var(--line);padding:9px;display:flex;flex-direction:column;gap:9px;height:min(50vh,430px);overflow-y:auto}
+.card{border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:2px;margin:3px;background:var(--paper)}
+.card>b{display:block;background:var(--bar);color:var(--barink);font:700 15px/1.2 var(--hand);text-align:center;padding:4px 8px}
+.card>div{padding:7px 9px;border-top:1px solid var(--line)}
+.r{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.d{width:27px;height:27px;border:1.6px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.r strong{font:700 22px/1 var(--hand)}.stp{border:2px solid var(--accent);color:var(--accent);font-weight:900;padding:1px 7px}.stp.ng{border-color:var(--sub);color:var(--sub)}
+.card .t{font-size:13px;color:var(--sub);text-align:center}
+.ps{display:grid;grid-template-columns:22px 1fr auto;gap:2px 6px;align-items:center}.ps em{font-style:normal;color:var(--sub);font-size:13px}.ps b{color:var(--accent)}
+.map{background:var(--paper);border:1px solid var(--line);padding:8px}.map svg{display:block;width:100%}.map p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+#fold{display:none}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static}.map{max-width:420px}
+  .chatw{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--page);border-top:2px solid var(--ink);padding:0 12px 10px}
+  .chatw h3{display:none}#fold{display:block;width:100%;border:0;background:transparent;padding:9px;font-weight:700}
+  .chat{height:auto;max-height:44vh;border:0;background:transparent;padding:0}.chatw.off .chat,.chat .card:not(:last-child){display:none}.pg{padding-bottom:130px}}
+@media(max-width:480px){.pg{padding-inline:8px}.pane{padding:9px}.cv{grid-template-columns:17px repeat(var(--n),1fr);grid-template-rows:17px repeat(var(--n),1fr)}.cv::after{inset:17px 0 0 17px}.cv i{font-size:12.5px}.cvb{gap:7px}.hp{margin-top:17px}.hw>b{font-size:12px;letter-spacing:-.04em;margin-bottom:-17px;height:17px}.cv button{font-size:13px}}
+</style></head><body>
+<div class="pg">
+<h1>취록의 플로리아 시트 목업</h1>
+<p>적힌 값은 예시예요. 시트 종류를 바꿔 보고, 대미지 후보를 화살표로 민 다음 「확정」을 눌러 보세요.</p>
+<div class="wrap">
+ <main class="sheet" id="sheet"></main>
+ <aside class="side">
+  <div class="chatw" id="chatw"><h3>채팅 카드</h3><button id="fold" aria-expanded="true">채팅 접기</button><div class="chat" id="chat" aria-live="polite"></div></div>
+  <div class="map"><h3>맵 (손으로 그리는 쪽)</h3><svg id="map" viewBox="-1 -1 12.1 12.1" role="img" aria-label="마법맥 직선, 코스트로 칠한 삼각형, 대미지 토큰이 있는 맵 예시"></svg>
+  <p>직선과 코스트는 그리기 도구로, 대미지 칸(초록)은 한 칸짜리 반투명 토큰으로 올려요. 이 그림은 고정된 예시라 시트를 눌러도 바뀌지 않아요.</p></div>
+ </aside>
+</div></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),d6=()=>1+Math.floor(Math.random()*6);
+const no='①②③④⑤',AB=['육체','정신','요령','지혜'];
+const ab={육체:3,정신:4,요령:5,지혜:2,활동성:2,민첩성:5,조화:3};
+let kind='pc',magic='요령',shown='';
+const shut=new Set(); // 접어 둔 구역
+const sec=(id,t,h)=>`<section class="sec"><button class="fold" data-a="fold:${id}" aria-expanded="${!shut.has(id)}">${t}</button><div class="pane">${h}</div></section>`;
+// 캔버스: n 칸 수, off 첫 눈, max 생명점, on 칠한 칸, cd 대미지 후보
+const mk=(n,off,max,hp,on=[])=>({n,off,max,hp,on:new Set(on),cd:[]});
+const cv={pc:mk(11,2,10,9,['2,10','2,11','2,12','3,11','3,12','4,12','7,5']),en:mk(11,2,20,20),m1:mk(6,1,5,5),m2:mk(6,1,5,5)};
+const nm={pc:'리프',en:'가시덤불 주인',m1:'가시 새싹 A',m2:'가시 새싹 B'},risk={en:10,m1:7,m2:7};
+const skill=[['약초 지식','판정 직전','효과를 적는 칸'],['숲길 걷기','탐색 페이즈','효과를 적는 칸'],['',"",""],['','','']];
+const spell=[['검의 가지','△3','어디라도','효과를 적는 칸'],['가시나무의 술렁거림','△2','어디라도','효과를 적는 칸'],['','','',''],['','','','']];
+const foe=[['일반 공격Ⅰ','없음','어디라도','효과를 적는 칸']];
+
+const inp=(v='',l='')=>`<input type="text" value="${esc(v)}" aria-label="${l}">`;
+const area=(v='',l='')=>`<textarea rows="1" aria-label="${l}">${esc(v)}</textarea>`;
+const dic=(a,l)=>`<button class="dic" data-a="${a}" aria-label="${l} 굴리기" title="${l} 굴리기"></button>`;
+const bub=a=>`<button class="bub" data-a="${a}" aria-label="채팅에 출력" title="채팅에 출력"></button>`;
+
+function canvas(k){const c=cv[k],r=[...Array(c.n)].map((_,i)=>i+c.off),wait=c.cd.length;
+ let g='<i></i>'+r.map(x=>`<i>${x}</i>`).join('');
+ for(const y of r){g+=`<i>${y}</i>`;for(const x of r){const id=y+','+x,h=c.cd.map((p,i)=>p.y==y&&p.x==x?no[i]:'').join('');
+  g+=`<button data-a="cell:${k}:${id}" class="${c.on.has(id)?'on':''}${h?' cd':''}" aria-pressed="${c.on.has(id)}" aria-label="세로 ${y} 가로 ${x}">${h.length>1?h[0]+'+':h}</button>`}}
+ const cols=c.max>10?[[10,1],[20,11]]:[[c.max,1]],hp=cols.map(([a,b])=>{let s='';for(let v=a;v>=b;v--)s+=`<button data-a="hp:${k}:${v}" class="${v>c.hp?'x':''}" aria-label="생명점 ${v}">${v}</button>`;return s}).join('');
+ const off=wait?'':'disabled',mv=[['↑',-1,0,'위'],['←',0,-1,'왼'],['→',0,1,'오른'],['↓',1,0,'아래']];
+ return {box:`<div class="cvb"><div class="cv" style="--n:${c.n}">${g}</div><div class="hw"><b>생명점</b><div class="hp" style="--r:${Math.min(c.max,10)}">${hp}</div></div></div>`,
+ pan:`<div class="dmg"><div><select id="pt-${k}" aria-label="대미지 점수" ${wait?'disabled':''}>${[1,2,3,4,5].map(v=>`<option value="${v}">${v}점</option>`).join('')}</select><button class="main" data-a="dmg:${k}" ${wait?'disabled':''}>대미지</button></div>
+ <div class="pad">${mv.map(([t,y,x,l])=>`<button data-a="mv:${k}:${y}:${x}" ${off} aria-label="${l}쪽으로 1칸 밀기">${t}</button>`).join('')}<span>밀기</span></div>
+ <div><button class="go" data-a="ok:${k}" ${off}>확정</button><button data-a="no:${k}" ${off}>취소</button></div></div>`}}
+
+const table=(rows,n,k)=>`<div class="tb"><div class="tr h"><span class="a">${k=='pc'?'마법':'스킬 · 마법'} 이름</span><span class="b">코스트</span><span class="c">진영</span><span class="g"></span><span class="e">효과</span></div>${[...Array(n)].map((_,i)=>{const r=rows[i]||['','','',''];
+ return `<div class="tr"><span class="a">${inp(r[0],'이름')}</span><span class="b">${inp(r[1],'코스트')}</span><span class="c">${inp(r[2],'진영')}</span><span class="g">${dic(`cast:${k}`,'마법 행사 판정')}${bub('say')}</span><span class="e">${area(r[3],'효과')}</span></div>`}).join('')}</div>`;
+
+const big=(k,x)=>{const c=canvas(k);return `<div class="cvw">${c.box}<div class="col">${c.pan}${x}</div></div>`};
+const pageC=()=>`<div class="two"><div class="col">
+ <div class="bx"><div class="kv"><b>이름</b>${inp(nm.pc,'이름')}</div><div class="kv"><b>PL 이름</b>${inp('','PL 이름')}</div><div class="kv"><b>성별</b><div class="dup">${inp('','성별')}<b>나이</b>${inp('','나이')}</div></div><div class="kv"><b>종족</b>${inp('수인','종족')}</div><div class="kv"><b>몸에 심은<br>마법 식물</b><textarea rows="3" aria-label="몸에 심은 마법 식물">귀 뒤에 핀 은방울꽃</textarea></div></div>
+ <div class="ab">${Object.keys(ab).map(k=>`<label>${k}<input type="number" data-ab="${k}" value="${ab[k]}"></label>`).join('')}</div>
+ <div class="bx"><div class="rl"><b>탐색 판정</b><span>【요령】+【지혜】=</span><output id="o1"></output>${dic('j1','탐색 판정')}</div>
+ <div class="rl"><b>행위 판정</b>${[0,1].map(i=>`<select id="s${i}" aria-label="능력치 ${i+1}">${AB.map((a,j)=>`<option ${j==i?'selected':''}>${a}</option>`).join('')}</select>`).join('+')}<input id="mod" type="number" value="0" aria-label="수정치">${dic('j2','행위 판정')}</div></div>
+ <div><h2>친밀도</h2><div class="bx">${[['세이지',2],['마리',1],['',''],['',''],['',''],['','']].map((f,i)=>`<div class="fr"><input type="checkbox" aria-label="지원 체크 ${i+1}">${inp(f[0],'상대 이름')}<span>에 대한 친밀도</span><input type="number" value="${f[1]}" aria-label="친밀도"></div>`).join('')}</div></div>
+ </div><div class="col">
+ <div class="memo"><span>메모 · 일러스트</span><textarea aria-label="메모"></textarea></div>
+ <div class="bx"><div class="rl"><b>마법 행사 판정</b><span>【정신】+</span><select id="mg" aria-label="더할 능력치">${AB.map(a=>`<option ${a==magic?'selected':''}>${a}</option>`).join('')}</select>=<output id="o2"></output>${dic('cast:pc','마법 행사 판정')}</div></div>
+ <div class="grow"><h2>소지품<label>소지 한계 : ${inp('3','소지 한계')}</label></h2><div class="bx grow"><div class="it h"><span>레어도</span><span>아이템 이름</span></div>${[['2','햇살 열매'],['','']].concat(Array(6).fill(['',''])).map(r=>`<div class="it">${inp(r[0],'레어도')}${inp(r[1],'아이템 이름')}</div>`).join('')}</div></div>
+ <div class="st" style="grid-template-columns:1fr"><label>경험점<input type="text" value="0"></label></div>
+ </div></div>`;
+const sum=''; // 공식 시트의 간단 규칙 요약 자리. 인쇄된 문장이라 올린 목업과 시트에서는 뺐다
+const pageS=()=>`<div><h2>습득 스킬<label>라이프 스타일 : ${inp('크래프터','라이프 스타일')}</label><label>종족 : ${inp('수인','종족')}</label></h2>
+ <div class="tb"><div class="tr h"><span class="a">스킬 이름</span><span class="b" style="flex-basis:120px">타이밍</span><span class="g" style="flex-basis:34px"></span><span class="e">효과</span></div>${skill.map(r=>`<div class="tr"><span class="a">${inp(r[0],'스킬 이름')}</span><span class="b" style="flex-basis:120px">${inp(r[1],'타이밍')}</span><span class="g" style="flex-basis:34px">${bub('say')}</span><span class="e">${area(r[2],'효과')}</span></div>`).join('')}</div></div>
+ <div><h2>습득 마법<label>매직 스타일 : ${inp('예리한 가시의 마법사','매직 스타일')}</label></h2>${table([['기본 마법','△1 또는 □1','어디라도','대상 하나 · 대미지 1점'],...spell],5,'pc')}</div>
+ `;
+const pageV=()=>`${big('pc',`<div class="bx"><div class="rl"><b>조화</b><span>생명점 1D6 회복</span>${dic('heal','생명점 회복 1D6')}</div></div>${sum}`)}`;
+const pageE=()=>sec('en1','마법맥 캔버스',big('en',`<div class="bx nm"><div class="kv"><b>에너미 이름</b>${inp(nm.en,'에너미 이름')}</div></div><div class="st"><label>위험도<input type="number" data-rk="en" value="${risk.en}">${dic('cast:en','마법 행사 판정')}</label><label>민첩성<input type="text" value="6, 3, 1"></label></div>`))+sec('en2','습득 스킬과 마법',table(foe,5,'en'));
+const pageM=()=>sec('m1','간이 마법맥 캔버스',`<div class="two">${['m1','m2'].map(k=>`<div class="col">${canvas(k).box}${canvas(k).pan}<div class="bx"><div class="kv"><b>에너미 이름</b>${inp(nm[k],'에너미 이름')}</div></div><div class="st"><label>위험도<input type="number" data-rk="${k}" value="${risk[k]}">${dic('cast:'+k,'마법 행사 판정')}</label><label>민첩성<input type="text" value="2"></label></div></div>`).join('')}</div>`)+sec('m2','습득 스킬과 마법',table(foe,8,'m1').replace(/<button class="dic".*?<\/button>/g,''));
+
+function hud(){const h=$('#hud');if(h)h.innerHTML=kind=='mob'?`<span>생명점<i>${cv.m1.hp}</i> / <i>${cv.m2.hp}</i></span>`:`<span>생명점<i>${cv[kind].hp}</i></span>`+(kind=='pc'?`<span>조화<i>${ab.조화}</i></span>`:'');
+ if($('#o1')){$('#o1').value=ab.요령+ab.지혜;$('#o2').value=ab.정신+ab[magic]}}
+function draw(){const q=()=>[...document.querySelectorAll('#sheet input,#sheet textarea,#sheet select')],old=shown==kind?q().map(e=>[e.value,e.checked]):[],f=document.activeElement?.dataset?.a;
+ $('#sheet').innerHTML=`<div class="top"><b>취록의 플로리아</b><select id="kind" aria-label="시트 종류"><option value="pc">캐릭터 시트</option><option value="en">에너미 시트</option><option value="mob">간이 에너미 시트</option></select><span class="hud" id="hud"></span></div>${kind=='en'?pageE():kind=='mob'?pageM():sec('c','캐릭터',pageC())+sec('s','스킬 · 마법',pageS())+sec('v','마법맥 캔버스',pageV())}`;
+ $('#kind').value=kind;q().forEach((e,i)=>{if(old[i]){e.value=old[i][0];e.checked=old[i][1]}});shown=kind;hud();if(f)$(`#sheet [data-a="${f}"]`)?.focus({preventScroll:true})}
+
+function card(h){const c=$('#chat');c.insertAdjacentHTML('beforeend',`<div class="card">${h}</div>`);while(c.children.length>12)c.firstChild.remove();c.scrollTop=c.scrollHeight;$('#chatw').classList.remove('off');$('#fold').textContent='채팅 접기'}
+const die=v=>`<span class="d">${v}</span>`;
+// 판정: 2D6 합이 목표치 이하면 성공, 1·1 은 펌블
+function judge(t,goal,sub='',extra='',a=d6(),b=d6()){const s=a+b,f=s==2;card(`<b>${esc(t)}</b>${extra}<div class="r">${die(a)}${die(b)}<span>=</span><strong>${s}</strong><span class="stp ${f||s>goal?'ng':''}">${f?'펌블':s<=goal?'성공':'실패'}</span></div><div class="t">${sub?esc(sub)+' ':''}목표치 ${goal}</div>`)}
+const pos=(p,c)=>p.y<c.off||p.x<c.off||p.y>=c.off+c.n||p.x>=c.off+c.n?null:p.y+','+p.x;
+function roll(k,pts){const c=cv[k],two=c.n==11,r=()=>two?d6()+d6():d6();c.cd=pts||[...Array(+$('#pt-'+k).value)].map(()=>({y:r(),x:r()}));
+ card(`<b>${esc(nm[k])} 대미지 ${c.cd.length}점</b><div class="ps">${c.cd.map((p,i)=>`<b>${no[i]}</b><span>세로 ${p.y}, 가로 ${p.x}</span><em>${c.on.has(p.y+','+p.x)?'칠한 칸':'빈칸'}</em>`).join('')}</div>`)}
+// 확정: 칠한 칸(같은 마법에서 겹친 칸 포함)은 1D6, 빈칸은 맵에서 직선 수를 센다
+function commit(k){const c=cv[k];let sum=0;const rows=c.cd.map((p,i)=>{const id=pos(p,c);if(!id)return`<b>${no[i]}</b><span>캔버스 밖</span><em>색칠 없음</em>`;
+  const w=`<b>${no[i]}</b><span>세로 ${p.y}, 가로 ${p.x}</span>`;if(c.on.has(id)){const v=d6();sum+=v;return w+die(v)}c.on.add(id);return w+'<em>직선 수만큼</em>'}).join('');
+ c.cd=[];card(`<b>${esc(nm[k])} 대미지 확정</b><div class="ps">${rows}</div>${sum?`<div class="r">칠한 칸 1D6 합계 <strong>${sum}</strong></div>`:''}`)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const [a,k,x,y]=b.dataset.a.split(':');
+ const row=b.closest('.tr'),val=l=>row?.querySelector(`[aria-label="${l}"]`)?.value||'';
+ const info=()=>{const m=[['코스트',val('코스트')],['진영',val('진영')],['타이밍',val('타이밍')]].filter(v=>v[1]).map(v=>v[0]+' '+esc(v[1])).join(' / ');return(m?`<div class="t">${m}</div>`:'')+(val('효과')?`<div>${esc(val('효과'))}</div>`:'')};
+ if(a=='fold'){const o=!shut.delete(k);if(o)shut.add(k);b.setAttribute('aria-expanded',!o)}
+ else if(a=='cell'){const c=cv[k];if(c.cd.length)return;c.on.has(x)?c.on.delete(x):c.on.add(x);draw()}
+ else if(a=='hp'){const v=+x,c=cv[k];c.hp=v<=c.hp?v-1:v;draw()}
+ else if(a=='dmg'){roll(k);draw()}
+ else if(a=='mv'){cv[k].cd.forEach(p=>{p.y+=+x;p.x+=+y});draw()}
+ else if(a=='ok'){commit(k);draw()}
+ else if(a=='no'){cv[k].cd=[];draw()}
+ else if(a=='j1')judge('탐색 판정',ab.요령+ab.지혜,'【요령】+【지혜】');
+ else if(a=='j2'){const p=$('#s0').value,q=$('#s1').value,m=+$('#mod').value||0;judge('행위 판정',ab[p]+ab[q]+m,`【${p}】+【${q}】${m?(m>0?'+':'')+m:''}`)}
+ else if(a=='cast'){const pc=k=='pc';judge(val('이름')||'마법 행사 판정',pc?ab.정신+ab[magic]:risk[k],pc?`【정신】+【${magic}】`:'【위험도】',row?info():'')}
+ else if(a=='heal'){const v=d6();card(`<b>생명점 회복</b><div class="r">${die(v)}<span>점 회복</span></div>`)}
+ else if(a=='say')card(`<b>${esc(val('이름')||val('스킬 이름')||'이름 없음')}</b>${info()}`)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ab){ab[t.dataset.ab]=+t.value||0;hud()}else if(t.dataset.rk)risk[t.dataset.rk]=+t.value||0;else if(t.id=='mg'){magic=t.value;hud()}else if(t.id=='kind'){kind=t.value;draw()}});
+$('#fold').onclick=()=>{const o=$('#chatw').classList.toggle('off');$('#fold').textContent=o?'채팅 펼치기':'채팅 접기';$('#fold').setAttribute('aria-expanded',!o)};
+
+// 맵 예시 그림: 칸 좌표(0~11) 그대로 그린다
+{let s='';const L=(a,b,c,d,w,k)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--${k})" stroke-width="${w}"/>`;
+ s+='<polygon points="8,0 11,0 11,3" fill="var(--fill)"/><rect x="3" y="5" width="1" height="1" fill="var(--accent)" opacity=".6"/>';
+ for(let i=0;i<=11;i++)s+=L(i,0,i,11,.02,'line')+L(0,i,11,i,.02,'line');
+ for(let i=0;i<11;i++)s+=`<text x="${i+.5}" y="-.25" font-size=".62" text-anchor="middle" fill="var(--ink)">${i+2}</text><text x="-.5" y="${i+.7}" font-size=".62" text-anchor="middle" fill="var(--ink)">${i+2}</text>`;
+ for(const p of[[0,0,11,11],[4,4,4,9],[4,9,1,7],[1,7,4,4],[8,0,8,8],[8,8,11,3],[8,0,11,3],[4,9,10,10]])s+=L(...p,.09,'ink');
+ $('#map').innerHTML=s+'<rect width="11" height="11" fill="none" stroke="var(--ink)" stroke-width=".12"/>'}
+
+// 처음 화면: 대미지 후보가 떠 있는 상태
+draw();
+judge('검의 가지',9,'【정신】+【요령】','<div class="t">코스트 △3 / 진영 어디라도</div>',3,4);
+$('#pt-pc').value=3;roll('pc',[{y:7,x:5},{y:6,x:8},{y:9,x:7}]);draw();if(innerWidth<=1020)$('#fold').click();
+}
+</script></body></html>
