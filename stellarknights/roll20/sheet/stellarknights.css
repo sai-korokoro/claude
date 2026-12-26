@@ -116,6 +116,7 @@ body.sheet-darkmode .stl .sq input[type=number]{background-color:var(--paper)}
 .stl .vl{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:center}
 .stl .vl input[type=number].v1{flex:1;width:auto;font:700 32px/1 var(--sans);padding-bottom:5px}
 .stl .hp{height:104px}
+.stl .hp > b{position:absolute;left:0;top:0}
 .stl .hp .vl{gap:8px}
 .stl .hp input[type=number].v1{position:relative;top:-2px;font-size:50px;text-align:right}
 .stl .hp input[type=number].v2{flex:1;width:auto;font:500 22px/1 var(--sans);color:var(--sub);text-align:left;padding-bottom:5px}

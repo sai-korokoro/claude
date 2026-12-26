@@ -10,7 +10,7 @@
   [".stl .fd .hd", ".fd", "t"],
   [".stl .fd input", ".fd", "t"],
   [".stl .bx > b", "", "th"],
-  [".stl .hp input.v1", ".vl", "t"],
+  [".stl .hp input.v1", ".vl", "t", ".stl .hp > b"],
   [".stl .two .bx:first-child input.v1", ".vl", "t"],
   [".stl .chg input.v1", ".vl", "t"],
   [".stl .chg input.v3", ".vl", "t"],
