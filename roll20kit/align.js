@@ -1,11 +1,12 @@
 // 글자 · 아이콘이 칸 한가운데에 있는지 재기 (2026-12-24): 가상 Roll20(view.js) 화면을 크게 찍어 실제로 칠해진 자리(잉크)의 가운데와 칸의 가운데를 견준다
-//   node roll20kit/align.js <시트> [화면 배율=4] [--all]     → 벗어난 것이 있으면 1 로 끝난다. --all = 잰 것 모두 적기
+//   node roll20kit/align.js <시트> [화면 배율=4] [--all] [--text=0.83]     → 벗어난 것이 있으면 1 로 끝난다. --all = 잰 것 모두 적기
+// --text = 폰의 글자 크기 설정 흉내: 글자와 px 줄 높이만 그 배로 바뀌고 칸은 그대로다. 줄 높이로 자리를 잡은 글자가 여기서 드러난다 (2026-12-26 아니마 아니무스 제목)
 // 배율은 브라우저를 그 배율의 화면으로 띄워서 잰다 — deviceScaleFactor 흉내는 글자가 놓이는 자리가 실제 화면과 다르다 (2026-12-26)
 // 재는 것은 <시트>/roll20/test/align.json — 한 줄에 [무엇, 어느 칸 안, 표시, 숨길 것, 일부러 벗어나게 한 px]
 //   어느 칸 = 가까운 조상 선택자 ('' 이면 자기 자신) · 숨길 것 = 잴 동안 감출 것 (같은 칸의 아이콘 등)
 //   표시: t 글자 (칸마다 높이가 다른 글자를 '한글' · '38' 로 바꿔 세로로 잰다) · b 테두리까지 한 덩이 (단추 · 체크 칸 · 아이콘, 꼬리가 아래로 나온 것은 b+) · h 가로도 잰다 (원래 글자로)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const [n, sc] = process.argv.slice(2).filter(a => !a.startsWith('--')), ALL = process.argv.includes('--all'), SCALE = +(sc || 4), LIMIT = { v: SCALE >= 2 ? 0.5 : 0.9, h: 0.75 };   // 배율 1 은 글자가 온 픽셀에만 놓인다 · 가로는 글자마다 옆 여백이 달라 조금 넉넉히
+const [n, sc] = process.argv.slice(2).filter(a => !a.startsWith('--')), ALL = process.argv.includes('--all'), TEXT = +(process.argv.find(a => a.startsWith('--text=')) || '=1').split('=')[1], SCALE = +(sc || 4), LIMIT = { v: SCALE >= 2 ? 0.5 : 0.9, h: 0.75 };   // 배율 1 은 글자가 온 픽셀에만 놓인다 · 가로는 글자마다 옆 여백이 달라 조금 넉넉히
 const dir = path.join(__dirname, '..', n || '', 'roll20'), list = n && fs.existsSync(`${dir}/test/align.json`) && JSON.parse(fs.readFileSync(`${dir}/test/align.json`, 'utf8'));
 if (!list) { console.error('쓰는 법: node roll20kit/align.js <시트> [화면 배율] [--all]  (<시트>/roll20/test/align.json 이 있어야 한다)'); process.exit(2); }
 const out = path.join(__dirname, 'out', 'align'); fs.mkdirSync(out, { recursive: true });
@@ -40,6 +41,7 @@ const ink = async ([png, rows, S, axis]) => {   // 시트 안에서 돈다: 줄�
     if (axis === 'v') await fr.evaluate(() => { const w = document.createTreeWalker(document.querySelector('.charsheet'), NodeFilter.SHOW_TEXT), t = []; while (w.nextNode()) t.push(w.currentNode);
       t.forEach(x => { const s = x.nodeValue.trim(); if (s && !x.parentElement.closest('.mir')) x.nodeValue = /^[-\u2212+]?\d+$/.test(s) ? '38' : '한글'; });
       document.querySelectorAll('input[type=text],textarea').forEach(e => { e.value = '한글'; }); document.querySelectorAll('input[type=number]').forEach(e => { e.value = '38'; }); });
+    if (TEXT !== 1) await fr.evaluate(k => { const l = [...document.querySelectorAll('.charsheet *')].map(e => { const c = getComputedStyle(e); return [e, parseFloat(c.fontSize) * k, parseFloat(c.lineHeight) * k]; }); l.forEach(([e, f, h]) => { e.style.setProperty('font-size', f + 'px', 'important'); if (h) e.style.setProperty('line-height', h + 'px', 'important'); }); }, TEXT);
     await fr.evaluate(() => document.fonts.ready);
     const h = await fr.evaluate(() => Math.ceil(document.querySelector('.charsheet').getBoundingClientRect().height) + 20); await p.evaluate(h => { document.querySelector('#sheet').style.height = h + 'px'; }, h); await size(870, h);
     for (const hide of ['', hides]) {
@@ -53,5 +55,5 @@ const ink = async ([png, rows, S, axis]) => {   // 시트 안에서 돈다: 줄�
     await p.close(); return lines; };
   const jobs = (types.length ? types : ['']).flatMap(t => [one(t, 'v'), one(t, 'h')]); for (const j of await Promise.all(jobs)) if (j.length) console.log(j.join('\n'));
   list.forEach((l, i) => { if (!hit.has(i)) { bad++; console.log('X 화면에 없음:', l[0]); } });
-  console.log(`${n} 배율 ${SCALE}: ${seen}곳 가운데 ${bad}곳이 벗어남 — 세로 ${LIMIT.v}px · 가로 ${LIMIT.h}px 넘게 (세로 + 는 아래로, 가로 + 는 오른쪽으로 치우침)`); await b.close(); process.exit(bad ? 1 : 0);
+  console.log(`${n} 배율 ${SCALE}${TEXT !== 1 ? ' 글자 ' + TEXT : ''}: ${seen}곳 가운데 ${bad}곳이 벗어남 — 세로 ${LIMIT.v}px · 가로 ${LIMIT.h}px 넘게 (세로 + 는 아래로, 가로 + 는 오른쪽으로 치우침)`); await b.close(); process.exit(bad ? 1 : 0);
 })();

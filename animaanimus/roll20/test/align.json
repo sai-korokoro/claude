@@ -10,6 +10,7 @@
   [".anm .ab input", "", "t"],
   [".anm .k span", ".k", "t"],
   [".anm .gn", "", "t", ".anm .k", 0.7],
+  [".anm .gl span", ".gl", "t", "", -0.5],
   [".anm .skb span", ".sk", "t"],
   [".anm .skb .d10", ".sk", "b"],
   [".anm .lv span", ".sk", "t"],

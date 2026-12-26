@@ -4,6 +4,7 @@
    through the old css address, no data addresses, no at-rules besides the import, chat card rules first.
    Built by src/build.py from src/anima.src.css (ring, d10, person and pencil shapes are generated).
    Text position: Hahmlet sits 0.09em and Noto Sans KR 0.065em below the middle of the line box, so --h and --n lift it as bottom padding.
+   Center text with flex, not with a line height as tall as the box: phones with a text size setting scale line heights but not boxes.
    Line heights are whole pixels, otherwise every line rounds differently (test/align.js checks all of it) */
 
 /* Chat card (roll template). A marker element before the head and body carries the accent color of the initiative */
@@ -117,8 +118,8 @@ body.sheet-darkmode .anm .md input[type=number]{background-color:var(--paper);co
 .anm .gb{display:flex;flex-direction:column}
 .anm .gh{position:relative;height:56px}
 .anm .k{position:absolute;left:0;top:0;width:52px;height:54px;border:2px solid var(--ink);background:var(--paper);z-index:1;display:flex;align-items:center;justify-content:center;font:800 31px/1 var(--head);padding-bottom:4px}
-.anm .gn{display:block;height:33px;padding-left:62px;background:var(--ink);color:var(--paper);font:800 21px/31px var(--head)}
-.anm .gl{display:grid;grid-template-columns:repeat(3,32px);justify-content:end;height:23px;padding-right:3px;text-align:center;font:500 12px/21px var(--sans);color:var(--sub)}
+.anm .gn{display:flex;align-items:center;height:33px;padding:0 0 2px 62px;background:var(--ink);color:var(--paper);font:800 21px/1 var(--head)}
+.anm .gl{display:grid;grid-template-columns:repeat(3,32px);justify-content:end;align-items:center;height:23px;padding:0 3px 2px 0;text-align:center;font:500 12px/1 var(--sans);color:var(--sub)}
 .anm .sk{flex:1 0 27px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .anm button[type=action].skb{flex:1;align-self:stretch;display:flex;align-items:center;gap:7px;padding-left:3px;font:600 15px/1 var(--head)}
 .anm .skb span{padding-bottom:var(--h)}
