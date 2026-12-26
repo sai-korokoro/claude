@@ -32,7 +32,7 @@ const us = fs.readFileSync(process.env.US || require('path').join(__dirname, '..
     // Roll20 흉내: +Add 는 조금 뒤에 줄을 만든다
     const row = () => `<div class="repitem"><input type="text" name="attr_name"><input type="text" name="attr_type"><input type="text" name="attr_cost"><textarea name="attr_eff"></textarea></div>`;
     const card = (k, i) => `<div class="mg"><input type="text" name="attr_${k}${i}_name"><input type="number" name="attr_${k}${i}_lv"><input type="text" name="attr_${k}${i}_boot"><textarea name="attr_${k}${i}_text"></textarea></div>`;
-    document.body.innerHTML = `<div class="futari" id="ft" style="position:absolute;left:20px;top:20px;width:600px">
+    document.body.innerHTML = `<div class="futari" id="ft" style="position:absolute;left:20px;top:20px;width:600px"><select name="attr_sheet_type"><option value="det" selected>탐정</option></select>
         <input type="text" name="attr_cls"> <input type="text" name="attr_background">
         <div class="repcontainer" data-groupname="repeating_acts">${row()}</div><div class="repcontrol" data-groupname="repeating_acts"><button class="btn repcontrol_add">+Add</button></div></div>
       <div class="rb" id="rb" style="position:absolute;left:660px;top:20px;width:600px">

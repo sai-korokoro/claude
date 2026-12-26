@@ -29,3 +29,23 @@
 | `roll_display_to` | 공개 범위 | `" "` 모두에게 · `"/w gm "` GM 에게 |
 
 공격 판정(어빌리티 주사위)의 펌블치는 그 어빌리티의 리스크 + `fumble_adj` (룰북 확인, 2026-11-22).
+
+## 올인원이 받는 목록 (홈페이지 데이터 주소, 올인원 1.166.0 부터)
+
+값이 없는 칸은 빈 글자(`""`)로 온다 → 올인원은 시트의 그 칸을 비운다. 룰북 글은 이 저장소에 두지 않는다.
+
+| 목록 | 넣는 칸 | 시트 |
+|---|---|---|
+| `killdeath_ability` | `ab1`~`ab7` `_name` · `_effect`. 줄 번호가 리스크라 `risk` 가 맞는 것만: `1~2` → 1 · 2, `3~4` → 3 · 4, `5~6` → 5 · 6, `7` → 7 | 모두 (`호위천…` 묶음은 데이터 고르기에서 tg 에만 보임) |
+| `killdeath_cyber` | `cy1`~`cy5` `_name` · `_effect` (`cost` 는 칸이 없어 효과 첫 줄 `소비 헬 슬러그 n`) | pc |
+| `killdeath_subplot` | `sub_name` · `sub_clear` · `sub_reward` (`detail` · `field` · `rel` 은 데이터 고르기에서 보기만) | pc |
+| `killdeath_style` · `killdeath_attr` | `battle_style` · `char_attr`(pc). 스타일의 `dice` 는 `홀수 11` 꼴 (1D6 홀짝 + D66) | 모두 |
+
+`killdeath_ref` (표 — `group` 이 표 이름, `dice` 가 눈)는 표마다 (모두 데이터 고르기에서만):
+
+| 표 | 넣는 칸 |
+|---|---|
+| 이름표 · 호위천사 이름표 | `character_name` (pc · tg) |
+| 소원표 · ○○ | `wish` |
+
+표의 `effect` 는 `칸 이름 값 · 칸 이름 값` 꼴. 넣을 칸이 없는 표는 일괄 편집기의 새 굴림표에서 고른다.

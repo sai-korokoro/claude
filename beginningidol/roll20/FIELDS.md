@@ -37,3 +37,29 @@
 | `roll_display_to` | 공개 범위 | `" "` 모두에게 · `"/w gm "` GM 에게 |
 
 퍼포먼스 판정의 주사위는 최대 6개 (능력치 7 이상은 익스텐션 +능력치−6) — OPEN_QUESTIONS.md.
+
+## 올인원이 받는 목록 (홈페이지 데이터 주소, 올인원 1.166.0 부터)
+
+값이 없는 칸은 빈 글자(`""`)로 온다 → 올인원은 시트의 그 칸을 비운다. 룰북 글은 이 저장소에 두지 않는다.
+
+| 목록 | 넣는 칸 | 시트 (`route`) |
+|---|---|---|
+| `idol_skill` | `sk1`~`sk6` `_name` · `_type` · `_skill` · `_effect` | tiara · crown |
+| `idol_class` | `idol_class` · `kosei_target`(= `goal`, 숫자가 아니면 비움) · 멘탈을 아직 안 골랐으면 `mental` | tiara · crown |
+| `idol_background` | `background`(= `title`, 없으면 `name`) | tiara · crown |
+| `idol_link` | `link1`~`link6` `_name` · `_text` | tiara · crown |
+| `idol_costume` | `cos1`~`cos3` `_brand` · `_effect` | tiara · crown |
+| `idol_power` | `up1`~`up5` `_name` · `_type` · `_effect`(= `조건: cond` · `effect` · `특수 룰: rule` 줄마다) | unit |
+
+`idol_ref` (표 — `group` 이 표 이름, `dice` 가 눈)는 표마다:
+
+| 표 | 넣는 칸 |
+|---|---|
+| 이미지 컬러 결정표 · 특징 결정표 · 좋아하는 것 · 싫어하는 것 표 | `image_color` · `feature1` `feature2` · `likes` `dislikes` (빈 칸부터) |
+| 공백표 | `D7_name`(캐릭터) · `E7_name`(취미) |
+| 나이표 | `age` (데이터 고르기에서만) |
+| 유닛 이름 낱말표 | `unit_name` 에 이어 적음 (unit, 데이터 고르기에서만) |
+
+값 하나에 `／` 로 여럿이면 따로 고른다. 좋아하는 것 · 싫어하는 것 표의 `effect` 는 줄마다 `칸 이름: 글`.
+
+표의 `effect` 는 `칸 이름 값 · 칸 이름 값` 꼴. 넣을 칸이 없는 표는 일괄 편집기의 새 굴림표에서 고른다.

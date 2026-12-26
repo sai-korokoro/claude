@@ -103,3 +103,27 @@ Roll20 시트 `Futari Sousa` 의 속성(attribute) 이름 · 값 형식. 홈페�
 | `confess` (고백 효과) | 없음 — 시트에 인쇄된 고정 글 |
 | `repeating_acts` 첫 줄 = 기본 액션 | 기본 액션은 인쇄 · `repeating_acts` 는 습득한 액션만 |
 | — | 새로 생김: `background` · 사전 조사 `pre_*` · 다툼 `fight_*` · 규격 외 `ex_*` · `confessed` · `repeating_exdet/exasi` · `heart_open` · 카드 · 괴도 시트 |
+
+## 올인원이 받는 목록 (홈페이지 데이터 주소, 올인원 1.166.0 부터)
+
+값이 없는 칸은 빈 글자(`""`)로 온다 → 올인원은 시트의 그 칸을 비운다. 룰북 글은 이 저장소에 두지 않는다.
+
+| 목록 | 넣는 칸 | 시트 |
+|---|---|---|
+| `futari_action` | `repeating_acts` · (칸에 칠 때) `repeating_exdet` · `repeating_exasi` | det · asi · base |
+| `futari_class` | `cls` + `act`(또는 `actions`) 이름의 액션을 `repeating_acts` 에. ` / ` 로 둘이면 하나를 고르게 | det · asi |
+| `futari_background` | `background`. `group`(또는 `class`)이 지금 클래스와 같은 것만 | det · asi |
+| `futari_guest` | `repeating_guests` `name` · `skill` · `rel` · `memo`(= 나이 · 직업 · 1인칭 · 2인칭 · 소개를 한 줄로) | asi |
+
+`futari_ref` (표 — `group` 이 표 이름, `dice` 가 눈)는 표마다. `가 / 나` 는 한 눈에 값이 둘이라 따로 고른다:
+
+| 표 | 넣는 칸 |
+|---|---|
+| 한자 · 외래어 · 영국 성 표 / 일본인 · 외래어 · 영국 이름 표 | `character_name` (성은 새로 적고 이름은 뒤에 이음, 데이터 고르기에서만) |
+| 기벽 · ○○ 표 | `quirk_1`~`quirk_6` (det) |
+| 나이 · 신장 · 패션 특징 · 좋아하는 것/싫어하는 것 · 직업 표 | `age` · `height` · `fashion` · `like` `dislike` · `job` (det · asi · thief) |
+| 호칭 표 · 감정 표 · 추가 감정 표 | `call` · `repeating_plike` `text` (안 드는 점은 칸에 쳐서) |
+| 아지트 표 · 추억의 물품 표 · 다툼의 원인 표 | `agit_about` · `repeating_keeps` `name` · `fight_cause` (base) |
+| 조사 방해 요인 표 · 괴도 배경 표 | `block` (case) · `background` (thief) |
+
+표의 `effect` 는 `칸 이름 값 · 칸 이름 값` 꼴. 넣을 칸이 없는 표는 일괄 편집기의 새 굴림표에서 고른다.

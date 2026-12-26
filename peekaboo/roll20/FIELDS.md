@@ -26,3 +26,26 @@
 | `fumble_adj` · `special_adj` | 펌블치 · 스페셜치 손 수정 | 숫자 |
 | `fumble` · `special` | 펌블치 · 스페셜치 (워커가 계산, 기본 2 · 12) | 숫자 |
 | `roll_display_to` | 공개 범위 | `" "` 모두에게 · `"/w gm "` GM 에게 |
+
+## 올인원이 받는 목록 (홈페이지 데이터 주소, 올인원 1.166.0 부터)
+
+값이 없는 칸은 빈 글자(`""`)로 온다 → 올인원은 시트의 그 칸을 비운다. 룰북 글은 이 저장소에 두지 않는다.
+
+| 목록 | 넣는 칸 | 시트 |
+|---|---|---|
+| `peekaboo_talent` · `peekaboo_weak` | `talent` · `weakness` | in |
+| `peekaboo_body` | `body_name`(= `title`, 없으면 `name`) · `body_effect` | sp |
+| `peekaboo_costume` | `cos1` · `cos2` `_name` · `_effect` | sp |
+| `peekaboo_magic` | `mg1`~`mg3` `_name` · `_cost` · `_effect` | sp |
+| `peekaboo_item` | 시트에 칸이 없음 → 새 굴림표에서 | |
+| `peekaboo_enemy` | 시트에 칸이 없음 (안 씀) | |
+
+`peekaboo_ref` (표 — `group` 이 표 이름, `dice` 가 눈)는 표마다 (모두 데이터 고르기에서만):
+
+| 표 | 넣는 칸 |
+|---|---|
+| 일반 · 픽션 · 신기한 성씨표 / 일반 · 픽션 · 반짝반짝 이름표 | `character_name` (in, 성은 새로 적고 이름은 뒤에 이음 · 괄호 속 한자는 뗌) |
+| 성격표 · 가족표 · 만남표 | `setting` 에 ` · ` 로 이어 적음 (in, 표마다 하나) |
+| 오바케 키워드표 | `character_name` 에 이어 적음 (sp) |
+
+표의 `effect` 는 `칸 이름 값 · 칸 이름 값` 꼴. 넣을 칸이 없는 표는 일괄 편집기의 새 굴림표에서 고른다.
