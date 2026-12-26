@@ -21,8 +21,8 @@ CARD_USED = 8
 PIPS = {1: ['50% 50%'], 2: ['14% 14%', '86% 86%'], 3: ['9% 9%', '50% 50%', '91% 91%'], 4: ['14% 14%', '86% 14%', '14% 86%', '86% 86%'],
         5: ['9% 9%', '91% 9%', '50% 50%', '9% 91%', '91% 91%'], 6: ['14% 5%', '86% 5%', '14% 50%', '86% 50%', '14% 95%', '86% 95%']}
 # 머리의 빛 조각: 오른쪽, 위, 너비, 높이, 투명도, 색, 모양
-SHARDS = [(4, -3, 46, 38, 1, '--pl', '46% 0,100% 38%,62% 100%,0 60%'), (46, 3, 20, 23, .9, '#ffffff', '70% 0,100% 55%,30% 100%,0 40%'), (64, -2, 17, 15, .8, '--lit', '0 20%,100% 0,55% 100%'),
-          (71, 15, 14, 11, .8, '#ffffff', '30% 0,100% 45%,0 100%'), (91, 6, 8, 14, .5, '#ffffff', '60% 0,100% 100%,0 60%'), (104, 17, 7, 6, .8, '--lit', '0 0,100% 40%,40% 100%'), (118, 9, 4, 6, .4, '#ffffff', '50% 0,100% 80%,0 100%')]
+SHARDS = [(4, -3, 46, 38, 1, '--pk', '46% 0,100% 38%,62% 100%,0 60%'), (46, 3, 20, 23, .9, '#ffffff', '70% 0,100% 55%,30% 100%,0 40%'), (64, -2, 17, 15, .8, '--pk', '0 20%,100% 0,55% 100%'),
+          (71, 15, 14, 11, .8, '#ffffff', '30% 0,100% 45%,0 100%'), (91, 6, 8, 14, .5, '#ffffff', '60% 0,100% 100%,0 60%'), (104, 17, 7, 6, .8, '--pk', '0 0,100% 40%,40% 100%'), (118, 9, 4, 6, .4, '#ffffff', '50% 0,100% 80%,0 100%')]
 
 
 def field(name, title, kind='text', cls=''):
@@ -161,7 +161,7 @@ def gen_css():
     out += [f'.rvt .xm[value="{n}"] ~ {b}.sb:nth-of-type(-n+{n})' for n in range(1, 13)]
     broken = ',\n'.join(out[-12:]); out = out[:-12]
     out.append(broken + '{pointer-events:auto;border-color:var(--sub);background:linear-gradient(42deg,transparent 46%,var(--sub) 46% 54%,transparent 54%),linear-gradient(-42deg,transparent 46%,var(--sub) 46% 54%,transparent 54%)}')
-    out.append(',\n'.join(f'.rvt .xc[value="{n}"] ~ {b}.sb:nth-of-type(-n+{n})' for n in range(1, 13)) + '{pointer-events:auto;border-color:var(--ac);background:var(--ac)}')
+    out.append(',\n'.join(f'.rvt .xc[value="{n}"] ~ {b}.sb:nth-of-type(-n+{n})' for n in range(1, 13)) + '{pointer-events:auto;border-color:var(--ink);background:var(--pk)}')
     return '\n'.join(out)
 
 
