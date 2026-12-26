@@ -107,5 +107,6 @@
 - 2026-12-22: 둘이서 수사(`futari-sousa-cleanup`) · 킬 데스 비즈니스(`kill-death-business-cleanup`) · 블러드패스(`bloodpath-cleanup`) · 드라크루주(`dracrouge-worker`)도 실음 → 올린 시트는 모두 저장소와 같음
 - 2026-12-24: 새 시트 양키&요그=소토스(`yankee-yog-sothoth` · 폴더 `Yankee and Yog-Sothoth`) · 다크 데이즈 드라이브(`dark-days-drive` · 폴더 `Dark Days Drive`)를 포크에 올림. 본문은 `pr/yankee-yog-sothoth.md` · `pr/dark-days-drive.md`
 - 2026-12-26: 은검의 스텔라나이츠(`stellarknights/`) 시트를 만듦. **다른 새 시트들도 마저 만든 뒤 한꺼번에** 올린다 (사용자 결정) — 아직 포크에 없음
+- 2026-12-26: 아니마 아니무스(`animaanimus/`) 시트를 만듦. 위와 같이 한꺼번에 올린다 — 아직 포크에 없음
 - compare 링크 뒤에 `&title=…&body=…` 를 붙이면 제목 · 본문이 채워진 채 열린다 (Roll20 저장소 API 는 쓰기 권한이 있어야 해서 Claude 가 PR 을 직접 못 연다)
 

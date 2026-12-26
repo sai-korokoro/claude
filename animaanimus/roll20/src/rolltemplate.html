@@ -1,0 +1,18 @@
+<!-- 채팅 카드: 검은 머리띠(제목 · 누구) + 흰 본문. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     col = 주도권(1 주 · 2 종) → 강조색. 표시 칸 뒤의 형제가 받는다 (sheet-c1 · sheet-c2)
+     판정: ds(굴림) → d1~d14 눈 · s1~s14 모양, mo/mr 그리고 남은 주사위, res 0 실패 · 1 성공 · 2 크리티컬, ach 달성치 | 소울 웨폰은 atk · pow(위력치) → dmg 대미지
+     이능력: eff · soul(남은 혼) · from(쓰기 전 혼, 모자라면 lack). @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-anima">
+  <div class="sheet-card"><!--@COLOR-->
+    <div class="sheet-hd"><span class="sheet-ttl">{{title}}</span>{{#who}}<span class="sheet-who">{{who}}</span>{{/who}}</div>
+    <div class="sheet-bd">
+      {{#k1}}<div class="sheet-sub"><!--@KV--></div>{{/k1}}
+      {{#ds}}<div class="sheet-dr"><!--@DICE--></div>{{#rollGreater() computed::mo 0}}<div class="sheet-mr">+ {{computed::mr}}</div>{{/rollGreater() computed::mo 0}}
+      {{#rollTotal() computed::res 0}}<div class="sheet-rs"><b>실패</b></div>{{/rollTotal() computed::res 0}}
+      {{#rollGreater() computed::res 0}}<div class="sheet-rs"><b>{{#rollTotal() computed::res 1}}성공{{/rollTotal() computed::res 1}}{{#rollTotal() computed::res 2}}크리티컬{{/rollTotal() computed::res 2}}</b><span class="sheet-to">달성치</span><strong>{{computed::ach}}</strong></div>
+      {{#atk}}<div class="sheet-rs"><b>대미지</b><span>달성치 {{computed::ach}} + 위력치 {{pow}}</span><strong class="sheet-to">{{computed::dmg}}</strong></div>{{/atk}}{{/rollGreater() computed::res 0}}{{/ds}}
+      {{#eff}}<div class="sheet-tx">{{eff}}</div>{{/eff}}
+      {{#soul}}<div class="sheet-rs"><b>혼</b>{{#from}}<span class="sheet-to">{{from}} &rarr;</span>{{/from}}{{#lack}}<span class="sheet-to">부족</span>{{/lack}}<strong>{{soul}}</strong></div>{{/soul}}
+    </div>
+  </div>
+</rolltemplate>

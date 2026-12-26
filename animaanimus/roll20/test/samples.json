@@ -1,0 +1,15 @@
+[
+  {"name": "주 (예시)", "attrs": {"character_name": "윤재하", "player_name": "리본", "exp_used": "0", "exp_total": "20", "level": "1", "str": "9", "agi": "15", "int": "13", "sen": "17", "wil": "13", "cha": "11",
+    "sk_athletics": "7", "sk_perceive": "7", "sk_negotiate": "1", "works": "사진가", "origin": "항구 마을", "tragedy": "돌아오지 않은 형", "wish": "형이 떠난 날의 진실을 안다", "ring": "흑요석\n넝쿨이 감긴 은반지", "ring_hand": "왼", "ring_finger": "약",
+    "look": "한쪽만 회색인 눈", "look_etc": "검은 더벅머리, 마른 체격.\n늘 낡은 카메라를 메고 다닌다.", "age": "24", "sex": "남", "height": "178", "weight": "61", "partner_target": "한서윤", "partner_pos": "신뢰", "partner_neg": "불안", "partner_emo": "n",
+    "initiative": "1", "relation": "소꿉친구", "conflict": "상대가 형의 마지막을 알고 있다는 것을 눈치챘지만 묻지 못했다.", "relation_etc": "사는 곳이 같다. 아침은 번갈아 차린다.",
+    "fuse_name": "하나의 그림자", "fuse_timing": "셋업 프로세스", "fuse_target": "듀오", "fuse_cost": "각 2", "fuse_effect": "시험용 효과 글", "weapon_name": "검은 우산", "weapon_target": "단일", "weapon_atk": "3", "weapon_pow": "1", "weapon_def": "2",
+    "atk_total": "5", "pow_total": "2", "def_total": "2", "cost_total": "3", "hp": "9", "soul": "28", "bs_exhaust": "1", "memo": "카메라에 남은 마지막 사진 — 찍은 날짜를 확인할 것", "sheet_version": "1"},
+   "rows": {"memoria": [{"name": "출신", "target": "외할머니", "pos": "그리움", "neg": "죄책감", "emo": "p", "used": "1"}, {"name": "비극", "target": "윤재오", "pos": "동경", "neg": "원망", "emo": "p"}],
+     "powers": [{"name": "유리 파편", "timing": "명중 판정 직전", "target": "자신", "cost": "2", "effect": "시험용 효과 글"}, {"name": "역류", "timing": "명중 판정 직전", "target": "자신", "cost": "1", "effect": "시험용 효과 글"}]}},
+  {"name": "종 · 긴 글 (예시)", "attrs": {"character_name": "한서윤", "initiative": "2", "str": "17", "agi": "13", "int": "11", "sen": "9", "wil": "15", "cha": "13", "omen": "1", "loss_on": "1", "loss": "약속한 이름", "hp": "13", "soul": "3", "bs_bind": "2",
+    "atk_total": "17", "pow_total": "3", "weapon_name": "긴 이름을 가진 소울 웨폰", "weapon_effect": "시험용 효과 글. 글이 길어지면 칸도 같이 늘어나고, 같은 줄의 칸은 높이가 함께 맞는다.", "relation": "글이 길어지면 칸도 같이 늘어나는지 본다. 글이 길어지면 칸도 같이 늘어나는지 본다. 글이 길어지면 칸도 같이 늘어나는지 본다.",
+    "fuse_name": "두 사람분의 새벽", "fuse_cost": "편 4", "fuse_effect": "시험용 효과 글. 글이 길어지면 칸도 같이 늘어나는지 본다. 글이 길어지면 칸도 같이 늘어나는지 본다.", "sheet_version": "1"},
+   "rows": {"memoria": [{"name": "출신"}, {"name": "비극"}, {"name": "성장"}, {"name": "성장"}], "powers": [{"name": "이름이 아주 길어서 두 줄이 되는 이능력", "timing": "자신이 공격을 받기 직전", "target": "자신", "cost": "5", "effect": "시험용 효과 글. 글이 길어지면 칸도 같이 늘어나고, 같은 줄의 칸은 높이가 함께 맞는다. 글이 길어지면 칸도 같이 늘어난다."}, {"name": "작은 등불", "cost": "2"}, {"name": "셋째 줄"}]}},
+  {"name": "새 캐릭터", "attrs": {}}
+]

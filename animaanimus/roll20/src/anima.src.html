@@ -1,0 +1,101 @@
+<!-- 아니마 아니무스 (한국어) — 세로 830px. 배치는 공식 「캐릭터 시트」 ver.1.0, 메모리아 · 합체 이능력의 사용 체크와 배드 스테이터스 · 메모는 「레코드 시트」에서.
+     @ 표시 자리는 build.py 가 채운다. .anm 앞의 숨은 칸은 주도권(1 주 · 2 종)의 거울 — 강조색과 제목의 반지가 따라간다 (형제 선택자용) -->
+<input type="hidden" class="t-lead" name="attr_initiative" value="">
+<input type="hidden" name="attr_sheet_version" value="0">
+<input type="hidden" name="attr_soul_max" value="30">
+<div class="anm">
+
+  <!-- 머리 -->
+  <div class="hdr">
+    <div class="tl">
+      <div class="tb"><b>아니마 아니무스</b><div class="rings"><i class="rg ra"></i><i class="rg rb"></i></div></div>
+      <div class="hr"><div class="lf ln"><b>캐릭터 이름</b><input type="text" name="attr_character_name" title="캐릭터 이름"></div><div class="lf n"><b>사용 경험점</b><input type="number" name="attr_exp_used" title="사용 경험점"></div><div class="lf n"><b>누계 경험점</b><input type="number" name="attr_exp_total" title="누계 경험점"></div></div>
+      <div class="hr"><div class="lf ln"><b>플레이어 이름</b><input type="text" name="attr_player_name" title="플레이어 이름"></div><div class="lf n w"><b>캐릭터 레벨</b><input type="number" name="attr_level" title="캐릭터 레벨"></div></div>
+    </div>
+    <div class="por"><i></i><img name="attr_character_avatar" alt=""></div>
+  </div>
+
+  <div class="bdy">
+    <!-- 왼쪽: 능력치 · 혼백치 · 기능 -->
+    <div class="cl">
+      <div class="hd3"><div class="hb">능력치</div><div class="hb">혼백치</div><div class="hb"><span>기능</span><!--@MODS--></div></div>
+<!--@GROUPS-->
+      <div class="dth"><label class="tg"><span class="tx">죽음의 예감</span><input type="checkbox" name="attr_omen" value="1"><span class="sq"></span></label><label class="tg"><span class="tx">상실</span><input type="checkbox" name="attr_loss_on" value="1"><span class="sq"></span></label><input type="text" name="attr_loss" title="상실한 것"></div>
+    </div>
+
+    <!-- 오른쪽: 라이프 패스 · 외견 · 메모리아 · 릴레이션 -->
+    <div class="cl">
+      <div class="bx">
+        <div class="hb"><span>라이프 패스</span><span class="rt">반지</span></div>
+        <div class="lp">
+          <div class="lb">워크스</div><div class="v"><input type="text" name="attr_works" title="워크스"></div>
+          <div class="lb">출신</div><div class="v"><input type="text" name="attr_origin" title="출신"></div>
+          <div class="lb">비극</div><div class="v"><input type="text" name="attr_tragedy" title="비극"></div>
+          <div class="lb">소망</div><div class="v all"><input type="text" name="attr_wish" title="소망"></div>
+          <div class="ring"><textarea name="attr_ring" title="보석 · 형태"></textarea><div><input type="text" name="attr_ring_hand" title="반지를 낀 손"><span>손</span><input type="text" name="attr_ring_finger" title="반지를 낀 손가락"><span>손가락</span></div></div>
+        </div>
+      </div>
+      <div class="lk">
+        <div class="lb g1">특징적인 외견</div><div class="v g2"><input type="text" name="attr_look" title="특징적인 외견"></div>
+        <div class="lb g3">그 밖의 외견</div><div class="v g4"><textarea name="attr_look_etc" title="그 밖의 외견"></textarea></div>
+        <div class="lb k1">나이</div><div class="v w1"><input type="text" name="attr_age" title="나이"></div>
+        <div class="lb k2">성별</div><div class="v w2"><input type="text" name="attr_sex" title="성별"></div>
+        <div class="lb k3">키</div><div class="v w3"><input type="text" name="attr_height" title="키"></div>
+        <div class="lb k4">몸무게</div><div class="v w4"><input type="text" name="attr_weight" title="몸무게"></div>
+      </div>
+      <div class="bx">
+        <div class="hb"><span>메모리아</span><button type="action" class="pls" name="act_addmemoria" title="메모리아 더하기"></button></div>
+        <div class="th mr"><span>이름</span><span>대상</span><span>감정(긍정)</span><span>감정(부정)</span><span class="c">사용</span></div>
+        <fieldset class="repeating_memoria">
+          <!--@MEMORIA-->
+        </fieldset>
+        <!--@PARTNER-->
+      </div>
+      <div class="rel">
+        <div class="hb"><span>릴레이션</span><div class="ld"><span>주도권</span><input type="radio" class="none" name="attr_initiative" value="" checked><label class="tg"><input type="radio" name="attr_initiative" value="1"><span class="sq"></span><span class="tx">주</span></label><label class="tg"><input type="radio" name="attr_initiative" value="2"><span class="sq"></span><span class="tx">종</span></label></div></div>
+        <div class="rl"><b>관계</b><textarea name="attr_relation" title="관계"></textarea></div>
+        <div class="rl"><b>갈등</b><textarea name="attr_conflict" title="갈등"></textarea></div>
+        <div class="rl gr"><b>기타</b><textarea name="attr_relation_etc" title="기타"></textarea></div>
+        <div class="th xr"><span>합체 이능력</span><span>타이밍</span><span class="c">대상</span><span class="c">대가</span><span class="c">사용</span></div>
+        <div class="tr xr"><input type="hidden" class="uf" name="attr_fuse_used" value="0"><div class="nm"><textarea name="attr_fuse_name" title="합체 이능력"></textarea><button type="action" class="bub" name="act_usefuse" title="합체 이능력 사용"></button></div><div><textarea name="attr_fuse_timing" title="타이밍"></textarea></div><div class="c"><input type="text" name="attr_fuse_target" title="대상"></div><div class="c"><input type="text" name="attr_fuse_cost" title="대가"></div><div class="c us"><label class="ck" title="합체 이능력 사용함"><input type="checkbox" name="attr_fuse_used" value="1"><span></span></label></div></div>
+        <div class="xf"><b>효과</b><textarea name="attr_fuse_effect" title="효과"></textarea><div class="pg"><b>쪽</b><input type="text" name="attr_fuse_page" title="참조 쪽"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 이능력 · 소울 웨폰 · 합계 | 내구력 · 혼 -->
+  <div class="bot">
+    <div class="cl">
+      <div class="bx an">
+        <div class="th pr"><span class="ad"><span>이능력</span><button type="action" class="pls" name="act_addpower" title="이능력 더하기"></button></span><span>타이밍</span><span class="c">대상</span><span class="c">대가</span><span>효과</span><span class="c">쪽</span></div>
+        <fieldset class="repeating_powers">
+          <!--@POWER-->
+        </fieldset>
+      </div>
+      <div class="bx">
+        <div class="th wr"><span>소울 웨폰</span><span class="c">대상</span><span class="c">공격치</span><span class="c">위력치</span><span class="c">방어치</span><span>효과</span><span class="c">쪽</span></div>
+        <div class="tr wr"><div class="nm"><textarea name="attr_weapon_name" title="소울 웨폰"></textarea></div><div class="c"><input type="text" name="attr_weapon_target" title="대상"></div><div class="c"><input type="number" name="attr_weapon_atk" title="공격치"></div><div class="c"><input type="number" name="attr_weapon_pow" title="위력치"></div><div class="c"><input type="number" name="attr_weapon_def" title="방어치"></div><div><textarea name="attr_weapon_effect" title="효과"></textarea></div><div class="c"><input type="text" name="attr_weapon_page" title="참조 쪽"></div></div>
+      </div>
+      <div class="sum">
+        <div class="tot"><b>공격치 합계</b><input type="number" name="attr_atk_total" title="공격치 합계"></div>
+        <div class="hit"><button type="action" class="hbt" name="act_weapon" title="소울 웨폰 판정"><i class="d10"></i><span>소울 웨폰</span><em>능숙</em><strong>7</strong></button><!--@MODS--></div>
+        <div class="tot"><b>위력치 합계</b><input type="number" name="attr_pow_total" title="위력치 합계"></div>
+        <div class="tot"><b>방어치 합계</b><input type="number" name="attr_def_total" title="방어치 합계"></div>
+        <div class="tot"><b>대가 합계</b><input type="number" name="attr_cost_total" title="대가 합계"></div>
+      </div>
+    </div>
+    <div class="cl">
+      <div class="vt"><b>내구력</b><input type="number" name="attr_hp" title="내구력"><div class="mx"><span>/</span><span name="attr_hp_max"></span></div></div>
+      <div class="vt"><b>혼</b><input type="number" name="attr_soul" title="혼"><div class="mx"><span>/</span><span name="attr_soul_max"></span></div></div>
+    </div>
+  </div>
+
+  <!-- 배드 스테이터스 · 메모 -->
+  <div class="ft">
+    <div class="bx"><div class="hb">배드 스테이터스</div><div class="bs"><b>소모</b><input type="number" name="attr_bs_exhaust" title="소모"><b>주박</b><input type="number" name="attr_bs_bind" title="주박"><b>붕괴</b><input type="number" name="attr_bs_collapse" title="붕괴"></div></div>
+    <div class="bx"><div class="hb">메모</div><textarea name="attr_memo" title="메모"></textarea></div>
+  </div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->
