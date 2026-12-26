@@ -196,10 +196,15 @@ def backpack(l, attr):
             f'<div class="bp1"><div class="ht">{ARROW}<span>크기</span></div><div class="hl">{ARROW}<span>무게</span></div>{grid(l, "b", 4)}</div>')
 
 
+def reward():
+    """효과는 룰북 글이라 직접 적는다"""
+    return ''.join(f'<div class="r"><span>{i}포인트</span>{long(f"rp{i}_effect", f"{i}포인트 효과")}</div>' for i in (1, 2, 3))
+
+
 def upkeep(pre, n, first, title, total):
     rows = '\n'.join(f'<div class="ur"><b>{i}</b><div>{inp(f"{pre}{i}_name", f"{i} {title}")}</div><div>{inp(f"{pre}{i}_cost", f"{i} 유지 코스트", "nu")}</div><div>{inp(f"{pre}{i}_memo", f"{i} 메모")}</div></div>' for i in range(1, n + 1))
     return (f'<div class="up"><div class="ur h"><span>{title}</span><span>유지 코스트</span><span>메 모</span></div>\n{first}\n{rows}\n'
-            f'<div class="ur t">{k("유지 코스트 합계")}{out(total, "o")}<span class="p">※[브리핑] 때에 왼쪽의 유지 코스트 합계 금액을 낸다.</span></div></div>')
+            f'<div class="ur t">{k("유지 코스트 합계")}{out(total, "o")}</div></div>')
 
 
 def armor(i):
@@ -292,10 +297,10 @@ def fill(text, parts, mark):
 
 def build():
     life = f'<div class="ur l"><div class="k"><span>생활 랭크</span>{inp("life_rank", "생활 랭크")}</div><div>{inp("life_cost", "생활 랭크 유지 코스트", "nu")}</div><div>{inp("life_memo", "생활 랭크 메모")}</div></div>'
-    price = f'<div class="ur l"><div class="k"><span>차량 가격</span>{inp("v_price", "차량 가격")}</div>{out("v_cost", "o")}<span class="p">유지 코스트는 차량 가격의 1%</span></div>'
+    price = f'<div class="ur l"><div class="k"><span>차량 가격</span>{inp("v_price", "차량 가격")}</div>{out("v_cost", "o")}<div>{inp("v_price_memo", "차량 가격 메모")}</div></div>'
     html = fill((SRC / 'gundog.src.html').read_text(encoding='utf-8'), {
         'IDENT': ident(), 'ABILITIES': abilities(), 'CAREERS': careers(), 'ARTS': arts(), 'GROUPS1': '\n'.join(group(*x) for x in GROUPS[:4]), 'GROUPS2': '\n'.join(group(*x) for x in GROUPS[4:]),
-        'MODES': modes(), 'RATE': rate_mod(), 'DAMAGE': damage_mod(), 'WEAPON': weapon(), 'VWEAPON1': weapon('vw1_', 'vx'), 'VWEAPON2': weapon('vw2_', 'vy'),
+        'REWARD': reward(), 'MODES': modes(), 'RATE': rate_mod(), 'DAMAGE': damage_mod(), 'WEAPON': weapon(), 'VWEAPON1': weapon('vw1_', 'vx'), 'VWEAPON2': weapon('vw2_', 'vy'),
         'ARMORS': armor(1) + '\n' + armor(2), 'ITEMS': items('i', True), 'VITEMS': items('j', False), 'CP': cp_table('i', True), 'VCP': cp_table('j', False), 'PACK': backpack('i', 'backpack'), 'VPACK': backpack('j', 'v_backpack'),
         'UPKEEP': upkeep('upkeep', 16, life, '아이템 이름', 'upkeep_total'), 'CONVERT': upkeep('convert', 9, price, '개조명', 'convert_total'),
         'NABILITIES': npc_abilities(), 'NBASES': npc_bases(), 'NSKILLS': npc_skills(), 'NQUICK': npc_quick(), 'NWEAPONS': npc_weapons(),

@@ -46,7 +46,7 @@
   [".gd .bz span", "", "t"],
   [".gd .ur > b,.gd .ur > div input,.gd .ur > .o", ".ur", "t"],
   [".gd .ur > .k input", "", "t"],
-  [".gd .ur.l > .p", "", "t"],
+  [".gd .rp .r > div textarea", ".r", "t"],
   [".gd .mn b,.gd .mn .nu", ".mn", "t"],
   [".gd .vh .wn", "", "t"],
   [".gd .pcn span,.gd .pcn input", ".pcn", "t"],

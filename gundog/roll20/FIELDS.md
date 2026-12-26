@@ -18,6 +18,7 @@
 | `sk_<스킬>` · `sk_<스킬>_note` | 스킬 LV · 비고 (`-10` · `+10` 은 판정에 더해진다) | 숫자, 글 |
 | `hp` · `damage_log` · `penalty_log` | 내구력 · 대미지 기록란 · 페널티 기록란 | 숫자, 글, 글 |
 | `rp_max` · `rp` · `exp_total` · `exp_left` | 리워드 포인트 상한치 · 현재치, 경험점 누계 · 미사용 | 숫자 |
+| `rp1_effect` · `rp2_effect` · `rp3_effect` | 리워드 포인트 1 · 2 · 3포인트의 효과 | 글 (여러 줄) |
 | `mod_rate` · `mod_dmg` · `mod_mode` | 다음 판정의 성공률 ±, 다음 대미지의 ±D6, `1` DR · `2` 달성치 판정 (굴리면 지워짐) | 숫자 |
 
 `<스킬>`: `handgun` 핸드건 · `rifle` 라이플 · `smg` SMG · `heavy` 중화기 · `snipe` 저격 / `brawl` 격투 · `armed` 무기전투 · `throw` 투척 · `tough` 강인함 / `athletics` 운동 · `urban` 시가지행동 · `field` 국지행동 / `aware` 상황파악 · `sense` 감지 · `mental` 정신력 / `bargain` 교섭술 · `psych` 심리학 · `procure` 조달 / `tactics` 전술 · `info` 정보처리 · `survival` 서바이벌 · `knowledge` 지식 · `language` 언어 · `art` 예술 / `sleight` 손감각 · `mechanic` 메카닉 · `explosive` 폭발물 · `medical` 의료 · `comm` 통신 · `drive` 조종
@@ -36,7 +37,7 @@
 | `money` · `deposit` · `memo` | 소지금 · 저금 · 메모 | 글 |
 | `v_name` · `v_size` · `v_size_mod` · `v_category` · `v_crew` · `v_load` | 차량 이름 · 사이즈 · 사이즈 수정 · 카테고리 · 정원 · 적재량 (`1V` · `5×10` 이면 CP 틀이 그려진다) | 글 |
 | `v_hp` · `v_hp_max` · `v_armor` · `v_guard` · `v_handling` · `v_limit` · `v_speed` | 내구력 · 최대 · 장갑치 · 방어치 · 조작성 · 제한 스피드 · 일반 스피드 | 숫자 |
-| `v_price`, `convert1_name` · `convert1_cost` · `convert1_memo` … `convert9_…`, `v_memo` | 차량 가격, 개조: 개조명 · 유지 코스트 · 메모, 메모 | 숫자, 글 |
+| `v_price` · `v_price_memo`, `convert1_name` · `convert1_cost` · `convert1_memo` … `convert9_…`, `v_memo` | 차량 가격 · 그 메모, 개조: 개조명 · 유지 코스트 · 메모, 메모 | 숫자, 글 |
 
 ## NPC
 | 속성 | 뜻 | 값 |

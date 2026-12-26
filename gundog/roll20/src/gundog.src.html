@@ -32,7 +32,7 @@
         </div>
         <div class="cl">
 <!--@GROUPS2-->
-          <div class="rpw"><div class="bar"><b>리워드 포인트</b><em>Reward Point</em></div><div class="rp"><div class="a"><div><span>상한치 :</span><input type="number" class="nu" name="attr_rp_max" title="리워드 포인트 상한치"></div><div><span>현재치 :</span><input type="number" class="nu" name="attr_rp" title="리워드 포인트 현재치"></div></div><div class="r h"><span>소비 포인트</span><span>효 과</span></div><div class="r"><span>1포인트</span><span>사용 완료한 자신의 클래스 아츠 1개를 재사용 가능</span></div><div class="r"><span>2포인트</span><span>자신의 클래스 아츠와 공용 클래스 아츠 중에서 임의로 선택한 클래스 아츠를 즉시 사용 가능</span></div><div class="r"><span>3포인트</span><span>모든 클래스 아츠 중에서 임의로 선택한 클래스 아츠를 즉시 사용 가능</span></div></div></div>
+          <div class="rpw"><div class="bar"><b>리워드 포인트</b><em>Reward Point</em></div><div class="rp"><div class="a"><div><span>상한치 :</span><input type="number" class="nu" name="attr_rp_max" title="리워드 포인트 상한치"></div><div><span>현재치 :</span><input type="number" class="nu" name="attr_rp" title="리워드 포인트 현재치"></div></div><div class="r h"><span>소비 포인트</span><span>효 과</span></div><!--@REWARD--></div></div>
           <div class="xp"><b>경험점</b><span><i>누</i><i>계</i></span><input type="number" class="nu" name="attr_exp_total" title="경험점 누계"><span class="x2"><i>미</i><i>사</i><i>용</i></span><input type="number" class="nu" name="attr_exp_left" title="경험점 미사용"></div>
         </div>
       </div>
@@ -50,7 +50,7 @@
       <div class="lft"><div><div class="bar"><b>방어구 데이터</b><em>Armors</em></div>
 <!--@ARMORS--></div><div class="stk gr"><!--@ITEMS--></div></div>
       <div><!--@CP--></div>
-      <div class="rgt"><p>※CP 틀에서 빠져나온 1열마다 〈사격계〉〈격투계〉〈운동계〉의 성공률에 -10%의 수정을 받습니다.</p><input type="hidden" class="cpv" name="attr_cp_mod" value="0"><div class="pn"><span name="attr_cp_text"></span></div>
+      <div class="rgt"><div class="stk gr"><div class="k mk"><span>성공률 수정</span></div><input type="hidden" class="cpv" name="attr_cp_mod" value="0"><div class="pn"><span name="attr_cp_text"></span></div></div>
 <!--@PACK--></div>
       <div class="stk"><div class="bar"><b>유지 아이템</b><em>Upkeep Item</em></div><!--@UPKEEP--></div>
       <div class="stk gp"><div><div class="bar"><b>소지금</b><em>Money</em></div><div class="mn"><b>$</b><input type="text" class="nu" name="attr_money" title="소지금"></div></div><div><div class="bar"><b>저금</b><em>Deposit</em></div><div class="mn"><b>$</b><input type="text" class="nu" name="attr_deposit" title="저금"></div></div><div class="stk gr"><div class="k mk"><span>메모</span></div><div class="me"><textarea name="attr_memo" title="메모"></textarea></div></div></div>
@@ -71,10 +71,8 @@
     <div class="ig">
       <div class="lft"><div class="stk gr"><!--@VITEMS--></div></div>
       <div><!--@VCP--></div>
-      <div class="rgt"><p><b>●1VCP</b><br>【체격】 5 이상인 사람 한 명과 해당 장비, 혹은 「5×10CP」까지의 짐.<br><b>●0.5VCP</b><br>【체격】 4 이하인 사람 한 명과 해당 장비, 혹은 「5×5CP」까지의 짐.</p><div class="gr"></div>
-<!--@VPACK--></div>
+      <div class="rgt all"><!--@VPACK--><div class="stk gr"><div class="k mk"><span>메모</span></div><div class="me"><textarea name="attr_v_memo" title="메모"></textarea></div></div></div>
       <div class="stk"><div class="bar"><b>개조</b><em>Conversion</em></div><!--@CONVERT--></div>
-      <div class="stk gp"><div class="stk gr"><div class="k mk"><span>메모</span></div><div class="me"><textarea name="attr_v_memo" title="메모"></textarea></div></div><p class="ds"><b>●차량 사이의 거리</b><br>· 같은 [트랙]: [지근거리]<br>· 같은 [레인지]의 다른 [트랙]: [근거리]<br>· 1 [레인지] 차이: [중거리]<br>· 2 [레인지] 차이: [장거리]<br>· 3~4 [레인지] 차이: 사격 불가</p></div>
     </div>
   </div>
 
