@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.167.0
+// @version      1.168.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.167.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.168.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -18765,7 +18765,7 @@ addFeature("attrWatch", attrWatch);
 //   shinobigami_background · _ogimod · _etc · magicalogia_item · _cook · _relic (shape 가 시트 줄에 맞춰 나눠 담는다) · 표 shinobigami_table · magicalogia_table (일괄 편집기의 새 굴림표) ·
 //   nechronica_skill · _part · _fetter · _memory · _enemy · _ref (네크로니카 — Roll20 공식 시트 Nechronica) ·
 //   yankee_skill · _weapon · _class · _style · _facility · _god · _npc · _ref (양키&요그=소토스) · darkdays_ability · _item · _custom · _car · _trouble · _enemy · _ref (다크 데이즈 드라이브) ·
-//   idol_… (비기닝 아이돌) · samurai_… (사무라이 블레이드) · killdeath_… (킬데스 비즈니스) · peekaboo_… (피카부) · stratoshout_… (스트라토 샤우트 — Roll20 공개 시트) · futari_guest · _ref (둘이서 수사) · bloodpath_… (블러드패스) … }
+//   idol_… (비기닝 아이돌) · samurai_… (사무라이 블레이드) · killdeath_… (킬데스 비즈니스) · peekaboo_… (피카부) · stratoshout_… (스트라토 샤우트 — Roll20 공개 시트) · futari_guest · _ref (둘이서 수사) · bloodpath_… (블러드패스) · dnd5_… (던전앤드래곤 5판 2014 — Roll20 공식 시트 D&D 5E Classic) … }
 //   레코드에 enemy:1 이 있으면 에너미 전용 (같은 목록 · 같은 주소 — 고르는 목록에 표시만)
 //   (홈페이지 쪽 입력기 · 내보내는 주소는 homepage/PROMPT-ruledata-npc.md)
 //   — @require 로 들어오거나 설정의 '데이터 주소'에서 받아 오고, '파일'로 고른 데이터 파일(여러 개)은 브라우저에 넣어 둔다. 둘 다 있으면 합친다
@@ -18842,6 +18842,12 @@ const autofill = (() => {
         bloodpath_enemy_skill: { name: "name", type: "timing", target: "target", gain: "gain", cond: "cond", effect: "text", flavor: "ov" }, bloodpath_factor: { name: "" },
         bloodpath_past: { name: "past" }, bloodpath_circ: { name: "circ" }, bloodpath_loss: { name: "loss" }, bloodpath_look: { name: "look" }, bloodpath_home: { name: "home" }, bloodpath_weapon: { name: "weapon" }, bloodpath_surname: { name: "character_name" }, bloodpath_given: { name: "character_name" },
         bloodpath_pos: { name: "pos", rel: "emo1" }, bloodpath_shape: { name: "shape", rel: "emo2" }, bloodpath_promise: { name: "promise" }, bloodpath_pact: { name: "promise" }, bloodpath_theme: { name: "text" },
+        // 던전앤드래곤 5판 (Roll20 공식 시트 D&D 5E Classic): 레코드는 shape 가 dndSpell · dndGear 로 칸마다 나눠 둔다. open = 줄의 고치기 상자 (0 = 닫음). 끝에 붙이는 줄(숙련 · 언어)은 dndRace · dndClass · dndBack
+        dnd5_spell: { name: "spellname", schoolEn: "spellschool", ritual: "spellritual", time: "spellcastingtime", range: "spellrange", v: "spellcomp_v", s: "spellcomp_s", m: "spellcomp_m", mat: "spellcomp_materials", conc: "spellconcentration", dur: "spellduration", cls: "spellclass", text: "spelldescription", higher: "spellathigherlevels", open: "options-flag" },
+        dnd5_feature: { name: "name", source: "source", from: "source_type", effect: "description", open: "options-flag" },
+        dnd5_gear: { name: "itemname", weight: "itemweight", props: "itemproperties", mods: "itemmodifiers", effect: "itemcontent", attack: "hasattack" },         // 공격 줄은 시트가 만든다 (hasattack 을 켜면) → 맨 끝에
+        dnd5_race: { name: "race", size: "size", feet: "speed" }, dnd5_class: { name: "class" }, dnd5_background: { name: "background" }, dnd5_align: { name: "alignment" }, dnd5_lang: { name: "name", open: "options-flag" }, dnd5_org: { name: "allies_and_organizations" },
+        dnd5_trait: { name: "personality_traits" }, dnd5_ideal: { name: "ideals" }, dnd5_bond: { name: "bonds" }, dnd5_flaw: { name: "flaws" },
         // 더블크로스 3rd (Roll20 공식 시트 DoubleCross3rd): 반복 줄 칸 이름은 앞머리(DX_ROW)가 붙는다 · 한 칸짜리(DX_ONE)는 이름만
         doublecross_effect:  { name: "tit", lv_max: "lv_max", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", cost: "reu", limit: "lim", effect: "eff" },
         doublecross_easy:    { name: "tit", lv_max: "lv_max", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", cost: "reu", limit: "lim", effect: "eff" },
@@ -18854,11 +18860,12 @@ const autofill = (() => {
         doublecross_works: { name: "works" }, doublecross_birth: { name: "birth_txt" }, doublecross_past: { name: "experience_txt" }, doublecross_meet: { name: "reunion" },
         doublecross_awaken: { name: "awaken" }, doublecross_urge: { name: "compulsion" }, doublecross_good: { name: "emot_good" }, doublecross_bad: { name: "emot_bad" }
     };
-    // 한 목록을 줄마다 나눠 보는 것: [원본, 가르는 칸, 값 …] — 적은 차례로. 네크로니카 파츠(그 부위 → 임의 → 수하 전용) · 사무라이 장비(시트의 다섯 줄) · 킬데스 어빌리티(줄 번호가 리스크) · 블러드패스 팩터(칸 둘)
+    // 한 목록을 줄마다 나눠 보는 것: [원본, 가르는 칸, 값 …] — 적은 차례로. 네크로니카 파츠(그 부위 → 임의 → 수하 전용) · 사무라이 장비(시트의 다섯 줄) · 킬데스 어빌리티(줄 번호가 리스크) · 블러드패스 팩터(칸 둘) · 던전앤드래곤 주문(레벨마다 묶음)
     const SUB = { nechronica_parthead: ["nechronica_part", "group", "머리", "임의", "수하 전용"], nechronica_partarm: ["nechronica_part", "group", "팔", "임의", "수하 전용"], nechronica_partbody: ["nechronica_part", "group", "몸통", "임의", "수하 전용"], nechronica_partleg: ["nechronica_part", "group", "다리", "임의", "수하 전용"],
         samurai_eq1: ["samurai_equip", "group", "무기"], samurai_eq2: ["samurai_equip", "group", "보조무기"], samurai_eq3: ["samurai_equip", "group", "방어구"], samurai_eq4: ["samurai_equip", "group", "보조방어구"], samurai_eq5: ["samurai_equip", "group", "장식품"],
         killdeath_r1: ["killdeath_ability", "risk", "1~2"], killdeath_r3: ["killdeath_ability", "risk", "3~4"], killdeath_r5: ["killdeath_ability", "risk", "5~6"], killdeath_r7: ["killdeath_ability", "risk", "7"],
-        bloodpath_f1: ["bloodpath_factor", "kind", "신념", "기원"], bloodpath_f2: ["bloodpath_factor", "kind", "직능", "유파"] };
+        bloodpath_f1: ["bloodpath_factor", "kind", "신념", "기원"], bloodpath_f2: ["bloodpath_factor", "kind", "직능", "유파"],
+        ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ["dnd5_lv" + i, ["dnd5_spell", "level", i ? i + "레벨" : "소마법"]])) };
     FIELDS.nechronica_part = FIELDS.nechronica_skill;
     Object.entries(SUB).forEach(([k, [from]]) => { FIELDS[k] = FIELDS[from]; });
     const NC_RE = /^attr_(?:((skill|part(?:head|arm|body|leg))\d?_)name|(mind\d?_)cate|(memory\d?)|order)$/;
@@ -18871,7 +18878,7 @@ const autofill = (() => {
     const DR_ONE = { bloodline: "heresy", epithet: "epithet", house: "house", eye: "eye", hair: "hair", color: "color", trait1: "trait", trait2: "trait", sign: "sign", origin: "origin", dub: "dub", after: "after" };
     const RB_ONE = { lineage: "lineage", gender_age: "gender", origin: "from", disguise: "disguise", principle: "principle" };
     // 시트의 칸 → 목록. 열쇠: 칸 이름(숫자는 #) · 반복 줄이면 '묶음.칸' · 시트 종류마다 다르면 { 종류: 목록 }. LN_SIG: 그 시트의 뿌리(클래스)와 그 시트에만 있는 칸 (클래스가 다른 시트의 부품 이름과 겹쳐서 칸까지 본다)
-    const LN_SIG = { yy: "yankee_class", dd: "car_name", bi: "idol_class", sbd: "konpaku", kd: "char_attr", pk: "ring", futari: "cls", bp: "scar_name", ss: "position_product" };
+    const LN_SIG = { yy: "yankee_class", dd: "car_name", bi: "idol_class", sbd: "konpaku", kd: "char_attr", pk: "ring", futari: "cls", bp: "scar_name", ss: "position_product", dnd: "npc_hpformula" }, LN_BARE = ["ss", "dnd"];          // LN_BARE: 뿌리 클래스가 없는 Roll20 시트 (시트 전체가 뿌리)
     const LN = {
         yy: { "sk#_name": "yankee_skill", "wp#_name": "yankee_weapon", "fc#_kind": "yankee_facility", "npc#_kind": "yankee_npc", yankee_class: "yankee_class", battle_style: "yankee_style", evil_god: "yankee_god", fashion: "yankee_fashion", alias: { pc: "yankee_alias", by: "yankee_evil" }, alias_mod: "yankee_tale", reason: "yankee_reason", dream_wish: "yankee_dream",
             town_name: "yankee_town", town_people: "yankee_people", town_trend: "yankee_trend", town_industry: "yankee_industry" },
@@ -18885,14 +18892,16 @@ const autofill = (() => {
         futari: { "repeating_acts.name": "futari_action", "repeating_exdet.name": "futari_action", "repeating_exasi.name": "futari_action", "repeating_guests.name": "futari_guest", "repeating_keeps.name": "futari_keep", cls: "futari_class", background: { det: "futari_background", asi: "futari_background", thief: "futari_thief" },
             "quirk_#": "futari_quirk", age: "futari_age", height: "futari_height", fashion: "futari_fashion", like: "futari_like", dislike: "futari_like", job: "futari_job", call: "futari_call", "repeating_plike.text": "futari_feel", "repeating_pdislike.text": "futari_feel", agit_about: "futari_agit", fight_cause: "futari_fight", block: "futari_block" },
         bp: { "sk#_name": "bloodpath_skill", "bl#_name": "bloodpath_blood", "ek#_name": "bloodpath_enemy_skill", f1: "bloodpath_f1", f2: "bloodpath_f2", past: "bloodpath_past", circ: "bloodpath_circ", loss: "bloodpath_loss", look: "bloodpath_look", home: "bloodpath_home", weapon: "bloodpath_weapon",
-            "m#_pos": "bloodpath_pos", "m#_shape": "bloodpath_shape", m1_promise: "bloodpath_promise", m2_promise: { h: "bloodpath_promise", v: "bloodpath_pact" }, bp2_text: "bloodpath_theme", bp3_text: "bloodpath_theme" }
+            "m#_pos": "bloodpath_pos", "m#_shape": "bloodpath_shape", m1_promise: "bloodpath_promise", m2_promise: { h: "bloodpath_promise", v: "bloodpath_pact" }, bp2_text: "bloodpath_theme", bp3_text: "bloodpath_theme" },
+        dnd: { "repeating_spell-cantrip.spellname": "dnd5_lv0", ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`repeating_spell-${i + 1}.spellname`, "dnd5_lv" + (i + 1)])), "repeating_spell-npc.spellname": "dnd5_spell", "repeating_traits.name": "dnd5_feature", "repeating_inventory.itemname": "dnd5_gear", "repeating_proficiencies.name": "dnd5_lang",
+            race: "dnd5_race", background: "dnd5_background", alignment: "dnd5_align" }
     };
-    // 시트 종류: 캐릭터 · 배드 양키 … (비기닝 아이돌은 노선)
-    const kindOf = root => (fieldIn(root, "sheet_type") || fieldIn(root, "route"))?.value;
+    // 시트 종류: 캐릭터 · 배드 양키 … (비기닝 아이돌은 노선 · 던전앤드래곤은 NPC 칸이 켜졌는지)
+    const kindOf = root => { const n = fieldIn(root, "npc"); return n?.type === "checkbox" ? (n.checked ? "npc" : "pc") : (fieldIn(root, "sheet_type") || fieldIn(root, "route"))?.value; };
     const lnCtx = el => {
         const n = el.name?.match(/^attr_(.+)$/)?.[1], row = n && el.closest(".repitem"), key = row ? `${row.closest(".repcontainer")?.dataset.groupname}.${n}` : n;
         for (const k in n ? LN : {}) {
-            const hit = [key, key.replace(/\d+/, "#")].find(x => Object.hasOwn(LN[k], x)), root = hit && (k === "ss" ? el.closest(".charsheet") || el.ownerDocument.body : el.closest("." + k));
+            const hit = [key, key.replace(/\d+/, "#")].find(x => Object.hasOwn(LN[k], x)), root = hit && (LN_BARE.includes(k) ? el.closest(".charsheet") || el.ownerDocument.body : el.closest("." + k));
             if (!root?.querySelector(`[name="attr_${LN_SIG[k]}"]`)) continue;
             const v = LN[k][hit], sys = typeof v === "string" ? v : v[kindOf(root)], f = sys && FIELDS[sys].name;
             return sys ? { base: f == null ? "" : n.slice(0, n.length - f.length), row: row || root, sys } : null;
@@ -18911,7 +18920,7 @@ const autofill = (() => {
     const normCache = new Map();
     // 표(홈페이지의 참고 자료)를 시트 칸마다 한 목록으로: [원본, 표 이름, { col: 여러 칸 표의 몇째 칸(-1 = 모두), own: 칸마다 따로 굴리는 표, lines: 칸이 줄마다 '칸 이름: 글', bare: 넣을 때 괄호 속 한자를 뗌(함수면 그 결과), split: 값 하나에 이 글자로 여럿 }]
     // 원본 꼴: { name, group: 표 이름, dice | card, rel, effect } — 값이 이름뿐이 아닌 표는 name 이 '표 이름 + 눈' 이고 effect 에 '칸 이름 값 · 칸 이름 값 …'
-    const DRF = "dracurouge_ref", RBF = "redblack_ref", YYF = "yankee_ref", DDF = "darkdays_ref", IDF = "idol_ref", SMF = "samurai_ref", KDF = "killdeath_ref", PKF = "peekaboo_ref", SSF = "stratoshout_ref", FTF = "futari_ref", BPF = "bloodpath_ref", REF = {
+    const DRF = "dracurouge_ref", RBF = "redblack_ref", YYF = "yankee_ref", DDF = "darkdays_ref", IDF = "idol_ref", SMF = "samurai_ref", KDF = "killdeath_ref", PKF = "peekaboo_ref", SSF = "stratoshout_ref", FTF = "futari_ref", BPF = "bloodpath_ref", DNF = "dnd5_ref", REF = {
         dracurouge_name: [DRF, /이름표\(/, { col: -1 }], dracurouge_epithet: [DRF, /이명표$/, { col: -1 }], dracurouge_house: [DRF, /^가문명표$/, { col: -1 }],
         dracurouge_eye: [DRF, /^외견표$/, { col: 0 }], dracurouge_hair: [DRF, /^외견표$/, { col: 1 }], dracurouge_color: [DRF, /^외견표$/, { col: 2 }], dracurouge_trait: [DRF, /^특징표$/],
         dracurouge_origin: [DRF, /^(원풍경|까마득한 과거|원죄)표$/], dracurouge_dub: [DRF, /^(서훈|수난)표$/], dracurouge_after: [DRF, /^(서훈후|근황)표$/], dracurouge_sign: [DRF, /조짐표$|^추가 이상표/],
@@ -18931,7 +18940,8 @@ const autofill = (() => {
         futari_quirk: [FTF, /^기벽 · /], futari_age: [FTF, /^나이 표$/], futari_height: [FTF, /^신장 표$/], futari_fashion: [FTF, /패션 특징 표/, { split: " / " }], futari_like: [FTF, /좋아하는 것\/싫어하는 것 표/, { split: " / " }], futari_job: [FTF, /직업 표/, { split: " / " }],
         futari_surname: [FTF, /^(한자|외래어|영국) 성 표/], futari_given: [FTF, /^(일본인|외래어|영국) 이름 표/, { split: " / " }], futari_call: [FTF, /^호칭 표/], futari_feel: [FTF, /감정 표/], futari_agit: [FTF, /아지트 표$/], futari_keep: [FTF, /추억의 물품/], futari_fight: [FTF, /^다툼의 원인 표/], futari_block: [FTF, /^조사 방해 요인 표$/], futari_thief: [FTF, /^괴도 배경 표$/],
         bloodpath_past: [BPF, /^과거표/], bloodpath_circ: [BPF, /^경위표/], bloodpath_loss: [BPF, /^(상실|결핍)표/], bloodpath_look: [BPF, /^외견적 특징표/], bloodpath_home: [BPF, /^거처표/], bloodpath_weapon: [BPF, /^사용 무기 예$/, { col: 0, split: ", " }], bloodpath_surname: [BPF, /이름표/, { bare: true }], bloodpath_given: [BPF, /이름표/, { col: -1, bare: true }],
-        bloodpath_pos: [BPF, /^흔인 위치표$/], bloodpath_shape: [BPF, /^흔인 형태표$/], bloodpath_promise: [BPF, /^약속표/], bloodpath_pact: [BPF, /^협정표/], bloodpath_theme: [BPF, /^턴 테마표/]
+        bloodpath_pos: [BPF, /^흔인 위치표$/], bloodpath_shape: [BPF, /^흔인 형태표$/], bloodpath_promise: [BPF, /^약속표/], bloodpath_pact: [BPF, /^협정표/], bloodpath_theme: [BPF, /^턴 테마표/],
+        dnd5_align: [DNF, /^성향$/], dnd5_lang: [DNF, /^(표준|특이한) 언어$/], dnd5_org: [DNF, /^오대 조직$/]
     };
     // 그 표의 주사위: 1 부터면 그 면 수(10 · 100 — 00 은 100), 아니면 2D6 · 3D6 · D66
     const faceNo = v => v === "00" ? 100 : parseInt(v, 10) || 0;
@@ -18965,7 +18975,7 @@ const autofill = (() => {
     //   시노비가미 · 마기카로기아는 한 줄이 표 하나(effect 가 '눈: 글' 줄들), 드라크루쥬 · 적과 흑의 참고 자료는 한 줄이 한 눈
     const TB_RULE = { shinobigami_table: "시노비가미", magicalogia_table: "마기카로기아", dracurouge_ref: "드라크루쥬", redblack_ref: "적과 흑", nechronica_ref: "네크로니카", nechronica_fetter: "네크로니카", nechronica_memory: "네크로니카", yankee_ref: "양키&요그=소토스", darkdays_ref: "다크 데이즈 드라이브", darkdays_trouble: "다크 데이즈 드라이브",
         idol_ref: "비기닝 아이돌", idol_background: "비기닝 아이돌", idol_link: "비기닝 아이돌", samurai_ref: "사무라이 블레이드", killdeath_ref: "킬데스 비즈니스", killdeath_subplot: "킬데스 비즈니스", peekaboo_ref: "피카부", peekaboo_talent: "피카부", peekaboo_weak: "피카부", peekaboo_item: "피카부", peekaboo_body: "피카부", peekaboo_costume: "피카부", peekaboo_magic: "피카부",
-        stratoshout_ref: "스트라토 샤우트", stratoshout_history: "스트라토 샤우트", futari_ref: "둘이서 수사", futari_background: "둘이서 수사", bloodpath_ref: "블러드패스" };
+        stratoshout_ref: "스트라토 샤우트", stratoshout_history: "스트라토 샤우트", futari_ref: "둘이서 수사", futari_background: "둘이서 수사", bloodpath_ref: "블러드패스", dnd5_ref: "던전앤드래곤", dnd5_trait: "던전앤드래곤", dnd5_ideal: "던전앤드래곤", dnd5_bond: "던전앤드래곤", dnd5_flaw: "던전앤드래곤" };
     const tbKey = n => n.replace(/\s*[:：]\s*/g, "-").replace(/[[\]{}|,]/g, "").replace(/\s+/g, "");
     // 조커 2장을 넣은 54장 중 c 번째 → 표에 적힌 꼴로, 먼저 볼 것부터: 흑-7 · 7 · 흑-홀수 (A 는 1 이라 홀수) · 스페이드 · 6-7. 맨 끝은 화면에 보일 말
     const CARD2 = ["2-3", "4-5", "6-7", "8-9", "10-J", "Q-K", "A-Joker"];
@@ -19030,6 +19040,30 @@ const autofill = (() => {
     let status = window.NIRE_RULEDATA ? "ok" : "none";     // 주소 쪽: none · loading · ok · badkey · fail
     const getUrl = () => aioPref.get(URL_KEY) || "";
     // 홈페이지의 목록 → 시트 줄에 맞춘 목록. 넣을 칸이 없는 값(운도 · 유지 공적점 · 강도 …)은 효과 첫 줄에, 빈 줄 뒤의 마지막 문단은 개요로
+    // 던전앤드래곤: 한국어 낱말 → 시트의 값
+    const DND_CLASS = { 바바리안: "Barbarian", 바드: "Bard", 클레릭: "Cleric", 드루이드: "Druid", 파이터: "Fighter", 몽크: "Monk", 팔라딘: "Paladin", 레인저: "Ranger", 로그: "Rogue", 소서러: "Sorcerer", 워락: "Warlock", 위저드: "Wizard" };
+    const DND_SCHOOL = { 방호계: "abjuration", 조형계: "conjuration", 예지계: "divination", 환혹계: "enchantment", 방출계: "evocation", 환영계: "illusion", 사령계: "necromancy", 변환계: "transmutation" };
+    const DND_SKILL = { 곡예: "acrobatics", "동물 조련": "animal_handling", 비전학: "arcana", 운동: "athletics", 기만: "deception", 역사학: "history", 통찰: "insight", 위협: "intimidation", 수사: "investigation", 의학: "medicine", 자연학: "nature", 감지: "perception", 공연: "performance", 설득: "persuasion", 종교학: "religion", 손속임: "sleight_of_hand", 은신: "stealth", 생존: "survival" };
+    const DND_ABIL = { 근력: "strength", 민첩: "dexterity", 건강: "constitution", 지능: "intelligence", 지혜: "wisdom", 매력: "charisma" };
+    // 주문: 앞 세 줄('시전 시간 … · 사거리 …' / '구성요소 … · 지속 시간 …' / '클래스 …( · 의식)')과 '고레벨:' 줄을 칸마다 (앞 줄이 없는 주문은 빈 칸)
+    const dndSpell = r => {
+        const L = String(r.effect || "").split("\n"), at = L.findIndex(l => l.startsWith("클래스 ")), rest = L.slice(at + 1), hi = rest.filter(l => l.startsWith("고레벨: "));
+        const [, time = "", range = ""] = String(L[0]).match(/^시전 시간 (.+?) · 사거리 (.+)$/) || [], [, comp = "", dur = ""] = String(L[1]).match(/^구성요소 (.+) · 지속 시간 (.+)$/) || [], has = w => comp.split("(")[0].includes(w) ? 1 : 0, cls = at < 0 ? "" : L[at].slice(4);
+        const o = { schoolEn: DND_SCHOOL[r.school] || "", time, range, dur, v: has("음성"), s: has("동작"), m: has("물질"), mat: comp.match(/물질\((.+)\)$/)?.[1] || "", conc: dur.startsWith("집중") ? 1 : 0, ritual: / · 의식$/.test(cls) ? 1 : 0, cls: cls.replace(/ · 의식$/, ""), text: rest.filter(l => !hi.includes(l)).join("\n"), higher: hi.map(l => l.slice(5)).join("\n") };
+        return { ...r, ...o, effect: rest.join("\n"), group: r.level, comp: [o.v && "음성", o.s && "동작", o.m && "물질"].filter(Boolean).join(" · "), tag: [o.ritual && "의식", o.conc && "집중"].filter(Boolean).join(", ") };
+    };
+    // 장비: 무기 · 갑옷 · 물건 · 마법 물건 · 잡동사니를 한 목록으로. mods 는 시트가 읽는 글(영어) — 무기는 공격 줄, 갑옷은 AC 를 시트가 스스로 셈한다 (교묘함은 시트가 finesse 라는 낱말로 찾는다)
+    const dndGear = d => {
+        const lb = v => String(v || "").match(/^[\d.,]+(?=lb)/)?.[0].replace(",", "") || "", won = v => v && "가격 " + v, join = (...v) => v.filter(Boolean).join("\n"), row = (k, f) => (d["dnd5_" + k] || []).map(r => ({ ...r, group: "", ...f(r) }));
+        return [...row("weapon", r => {
+            const ps = String(r.note || "").split(" · "), w = ps.find(x => /^[\d.,]+lbs?$/.test(x)), price = ps.find(x => /^[\d,]+[csegp]p$/.test(x)), rest = ps.filter(x => x !== w && x !== price), props = [w, price].includes(ps[0]) ? "" : rest.shift(), [dmg, kind] = String(r.damage || "").split(" "), far = props.match(/거리 ([\d/]+)/)?.[1];
+            return { cat: "무기", type: r.group, price, weight: lb(w), stat: r.damage, props: props.replace("교묘함", "교묘함(finesse)"), attack: 1, effect: join(rest.join(" · "), won(price)), mods: [`Item Type: ${/장거리/.test(r.group) ? "Ranged" : "Melee"} Weapon`, dmg && "Damage: " + dmg, kind && "Damage Type: " + kind, far && `Range: ${far}ft`].filter(Boolean).join(", ") };
+        }), ...row("armor", r => ({ cat: "갑옷", stat: "AC " + r.ac, weight: lb(r.weight), props: [r.str && r.str + " 필요", r.stealth && "은신 " + r.stealth].filter(Boolean).join(", "), effect: won(r.price) || "",
+            mods: `Item Type: ${{ "경장 갑옷": "Light Armor", "평장 갑옷": "Medium Armor", "중장 갑옷": "Heavy Armor", 방패: "Shield" }[r.type] || r.type}, AC: ${String(r.ac).match(/\d+/)?.[0] || 0}` })),
+        ...row("item", r => ({ cat: "물건", weight: lb(r.weight), props: r.type, mods: "", effect: join(r.effect, won(r.price)) })),
+        ...row("magic", r => ({ cat: "마법 물건", weight: "", props: [r.rarity, r.attune].filter(Boolean).join(" · "), mods: "", effect: join(r.type, r.effect) })),
+        ...(d.dnd5_ref || []).filter(r => r.group === "잡동사니").map(r => ({ ...r, group: "", name: r.effect, effect: "", cat: "잡동사니", weight: "", props: "", mods: "" }))];
+    };
     const shape = d => {
         const { shinobigami_etc: etc, shinobigami_ogimod: mod } = d;
         const part = r => { const [, eff, flavor = ""] = String(r.effect || "").match(/^([^]*?)(?:\n\n((?:(?!\n\n)[^])*))?$/); return { ...r, effect: [r.spec, eff].filter(Boolean).join("\n"), flavor }; };
@@ -19061,7 +19095,11 @@ const autofill = (() => {
         if (d.futari_guest) d.futari_guest = d.futari_guest.map(r => ({ ...r, memo: [[r.age, r.job].filter(Boolean).join(" · "), (r.first || r.second) && `1인칭 ${r.first || "-"} · 2인칭 ${r.second || "-"}`, r.effect].filter(Boolean).join(" · ") }));
         // 블러드패스: 사용 무기 예는 줄 이름이 팩터 → 갈래(rel)로 (bpFit 이 내 팩터 것만 보인다)
         if (d.bloodpath_ref) d.bloodpath_ref = d.bloodpath_ref.map(r => r.group === "사용 무기 예" ? { ...r, rel: r.name } : r);
-        ["nechronica_fetter", "nechronica_memory", "darkdays_trouble", "idol_background", "idol_link", "killdeath_style", "killdeath_subplot", "peekaboo_talent", "peekaboo_weak", "peekaboo_body", "peekaboo_costume", "peekaboo_magic", "stratoshout_history", "futari_background"].forEach(k => { const dies = {}, l = d[k]; if (l) d[k] = l.map(r => r.dice || r.card ? { ...r, die: dies[r.group] ??= dieOf(l.filter(x => x.group === r.group)), roll: rollOf(r) } : r); });
+        if (d.dnd5_spell) d.dnd5_spell = d.dnd5_spell.map(dndSpell);
+        if (d.dnd5_weapon || d.dnd5_armor || d.dnd5_item || d.dnd5_magic) { d.dnd5_gear = dndGear(d); ["weapon", "armor", "item", "magic"].forEach(k => delete d["dnd5_" + k]); }
+        if (d.dnd5_feature) d.dnd5_feature = d.dnd5_feature.map(r => ({ ...r, source: { "종족 특성": "racial", "클래스 요소": "class", "섬뜩한 영창": "class", 재주: "feat", "배경 요소": "background" }[r.group] || "other" }));
+        Object.entries({ trait: "인격 특성", ideal: "이상", bond: "유대", flaw: "단점" }).forEach(([k, l]) => { if (d["dnd5_" + k]) d["dnd5_" + k] = d["dnd5_" + k].map(r => ({ ...r, group: `${l} · ${r.background}` })); });
+        ["dnd5_trait", "dnd5_ideal", "dnd5_bond", "dnd5_flaw", "nechronica_fetter", "nechronica_memory", "darkdays_trouble", "idol_background", "idol_link", "killdeath_style", "killdeath_subplot", "peekaboo_talent", "peekaboo_weak", "peekaboo_body", "peekaboo_costume", "peekaboo_magic", "stratoshout_history", "futari_background"].forEach(k => { const dies = {}, l = d[k]; if (l) d[k] = l.map(r => r.dice || r.card ? { ...r, die: dies[r.group] ??= dieOf(l.filter(x => x.group === r.group)), roll: rollOf(r) } : r); });
         return d;
     };
     const merge = () => {
@@ -19205,14 +19243,16 @@ const autofill = (() => {
     const FOES = [
         { sys: "doublecross_enemy", root: el => dxRoot(el), show: r => ({ kind: r.raw.종별, group: r.raw.신드롬 }), fill: (...a) => dxEnemy(...a) },
         { sys: "nechronica_enemy", root: el => ncRoot(el), show: r => ({ note: "악의 " + r.malice }), fill: (...a) => ncEnemy(...a) },
-        { sys: "bloodpath_enemy", root: el => { const r = el.closest(".bp"); return r && kindOf(r) === "e" ? r : null; }, show: r => ({ note: "위협도 " + r.threat }), fill: (...a) => bpEnemy(...a) }
+        { sys: "bloodpath_enemy", root: el => { const r = el.closest(".bp"); return r && kindOf(r) === "e" ? r : null; }, show: r => ({ note: "위협도 " + r.threat }), fill: (...a) => bpEnemy(...a) },
+        { sys: "dnd5_enemy", root: el => { const r = el.closest(".charsheet"); return r?.querySelector(`[name="attr_${LN_SIG.dnd}"]`) ? r : null; }, show: r => ({ note: "도전 지수 " + r.cr }), fill: (...a) => dndEnemy(...a) }
     ];
     const ctx = el => {
         if (el.dataset?.ac === "tables") return { sys: "tables" };          // 일괄 편집기의 새 굴림표 — 이름 칸
-        // 시트 이름 칸: NPC 보관소에서 골라 시트 통째로 불러오기 (홈페이지 주소 · 열쇠가 있는 GM 만 · homeExport) · 더블크로스 · 네크로니카 · 블러드패스 시트면 적도(FOES)
-        if (el.name === "attr_character_name") {
+        // 시트 이름 칸: NPC 보관소에서 골라 시트 통째로 불러오기 (홈페이지 주소 · 열쇠가 있는 GM 만 · homeExport) · 더블크로스 · 네크로니카 · 블러드패스 · 던전앤드래곤 시트면 적도(FOES)
+        const mon = el.name === "attr_npc_name";            // 던전앤드래곤 NPC 시트의 이름 칸 — 적만
+        if (mon || el.name === "attr_character_name") {
             if (el.disabled || el.closest(".repitem")) return null;
-            const npc = !!FEAT.homeExport?.npcReady?.(), foe = window.is_gm && FOES.find(f => getList(f.sys) && f.root(el));
+            const npc = !mon && !!FEAT.homeExport?.npcReady?.(), foe = window.is_gm && FOES.find(f => getList(f.sys) && f.root(el));
             return npc || foe ? { sys: "npc", npc, foe } : null;
         }
         if (!el.disabled && window.NIRE_RULEDATA?.doublecross_effect) { const dx = dxCtx(el); if (dx) return dx; }
@@ -19324,6 +19364,7 @@ const autofill = (() => {
         const opts = [...select.options];
         return opts.find(o => norm(o.textContent) === want)
             || opts.find(o => norm(o.value) === want || norm(o.value) === `@{${want}}`)
+            || opts.find(o => norm(o.dataset.i18n) === want)            // 값이 없는 고르기는 Roll20 이 글자를 번역한다 (던전앤드래곤의 출처)
             || null;
     };
 
@@ -19408,7 +19449,73 @@ const autofill = (() => {
         });
         if (did.length) aioToast(`팩터 「${d.name}」 — ${did.join(" · ")}도 넣었어요`, { kind: "ok", id: "af-bp" });
     };
-    const FIT = { dracurouge: drFit, bloodpath: bpFit };         // 룰 → 이 시트에 맞는 레코드만
+    // ── 던전앤드래곤: 배경의 표(인격 특성 · 이상 · 유대 · 단점)는 시트에 적은 배경 것만
+    const dndFit = root => { const v = norm(fieldIn(root, "background")?.value), bg = v && (getList("dnd5_background") || []).find(r => norm(r.name) === v)?.name; return r => !bg || !r.background || r.background === bg; };
+    // 특징의 출처 '로그: 시프 3레벨' · '드워프, 엘프' → ["로그", "시프"] · ["드워프"] … (섬뜩한 영창은 워락의 것)
+    const dndWho = r => r.group === "섬뜩한 영창" ? [["워락"]] : String(r.from || "").split(/, */).map(x => x.replace(/\(.*?\)/g, "").replace(/ ?\d+레벨.*$/, "").split(": ").map(y => y.trim()).filter(Boolean)).filter(x => x.length);
+    // 이 캐릭터의 것: 종족('언덕 드워프'면 드워프도) · 클래스(시트 값은 영어) · 서브클래스(적었을 때만 가린다) · 배경 → 주문은 클래스만 본다
+    const dndMine = root => {
+        const v = n => fieldIn(root, n)?.value.trim() || "", race = v("race"), cls = [v("class"), ...[1, 2, 3].map(i => fieldIn(root, `multiclass${i}_flag`)?.checked ? v("multiclass" + i) : "")], me = Object.keys(DND_CLASS).filter(k => cls.includes(DND_CLASS[k])), subs = [v("subclass"), ...[1, 2, 3].map(i => v(`multiclass${i}_subclass`))].map(norm).filter(Boolean), one = [race, ...race.split(" "), v("background")].map(norm).filter(Boolean);
+        return r => r.cls != null ? r.cls.split(/, */).some(c => me.includes(c)) : dndWho(r).some(([a, b]) => one.includes(norm(a)) || (me.includes(a) && (!b || !subs.length || subs.includes(norm(b)))));
+    };
+    // 반복 줄 여럿: 같은 이름 줄 → 빈 줄 → +Add. 값은 { 칸: 값 } (name 이 이름 칸)
+    const dndRows = async (root, grp, list) => {
+        for (const r of list) {
+            const rs = [...root.querySelectorAll(`.repcontainer[data-groupname="${grp}"] > .repitem`)], nm = x => norm(fieldIn(x, "name")?.value), row = rs.find(x => nm(x) === norm(r.name)) || rs.find(x => !nm(x)) || await addRep(root, grp);
+            if (!row) { aioToast("시트에 줄을 더하지 못해 중간에 멈췄어요 — 나머지는 직접 적어 주세요", { kind: "err", id: "af-dnd" }); return false; }
+            Object.entries(r).forEach(([k, v]) => dxSet(row, k, k === "prof_type" ? fieldIn(row, k)?.options[v]?.value : v));
+        }
+        return true;
+    };
+    // 숙련 · 언어 줄 (종류: 0 언어 · 1 무기 · 2 갑옷 · 3 기타). '없음' 은 빼고, '선택 1' 처럼 골라야 하는 것은 돌려주어 알린다
+    const dndProf = async (root, ...kinds) => {
+        const all = kinds.flatMap(([t, v]) => String(v || "").replace(/\(드루이드는.*?\)/, "").split(/, */).map(x => x.trim()).filter(x => x && x !== "없음").map(name => ({ name, prof_type: t, "options-flag": 0 }))), pick = r => /^선택 \d/.test(r.name);
+        await dndRows(root, "repeating_proficiencies", all.filter(r => !pick(r)));
+        return all.filter(pick).map(r => "언어 " + r.name);
+    };
+    // 종족 · 클래스 · 배경을 한 번에 넣으면 알림 하나에 모은다 (알림은 셋까지만 보인다)
+    let dndSaid = ["", 0];
+    const dndTell = (name, did, todo) => {
+        const t = `「${name}」 — ${did}도 넣었어요` + (todo.length ? `. 직접 할 것: ${todo.join(" · ")}` : "");
+        dndSaid = [Date.now() - dndSaid[1] < 5000 ? [dndSaid[0], t].join("\n") : t, Date.now()];
+        aioToast(dndSaid[0], { kind: "ok", id: "af-dnd-tell", ms: 12000 });
+    };
+    const dndRace = async (root, d) => { if (/하플링/.test(d.name)) dxSet(root, "halflingluck_flag", 1); dndTell(d.name, "크기 · 이동속도 · 언어", ["능력치 " + d.ability, ...await dndProf(root, [0, d.lang])]); };
+    // 클래스: 히트 다이스 · 내성 · 주문 슬롯은 시트가 스스로 넣는다
+    const dndClass = async (root, d) => { const line = k => String(d.effect || "").match(new RegExp(`^${k}: (.+)$`, "m"))?.[1]; dndTell(d.ko, "숙련", ["기술 " + d.skill, ...await dndProf(root, [2, line("갑옷")], [1, line("무기")], [3, line("도구")])]); };
+    const dndBack = async (root, d) => { String(d.skill || "").split(/, */).forEach(k => { if (DND_SKILL[k]) dxSet(root, DND_SKILL[k] + "_prof", 1); }); dndTell(d.name, "기술 · 숙련", await dndProf(root, [3, d.tool], [0, d.lang])); };
+    // 괴물의 행동 '근접 +3, 간격 5ft, 4(1d6+1) 타격 + 2(1d4) 냉기. 나머지 글' → 명중 · 거리 · 피해 칸 + 나머지 글. 피해가 없는 공격(붙잡기 …)은 명중 · 거리만
+    const dndAct = text => {
+        const m = text.match(/^(근접 또는 장거리|근접|장거리) ([+-]\d+)(\([^)]*\))?, (?:간격 )?([^,.]*?ft)(?=[,.])/);
+        if (!m) return { description: text };
+        const rest = text.slice(m[0].length), h = rest.match(/^(?:, ((?!근접이면)[^\d][^]*?))?, (?:근접이면 )?(\d+)(?:\((\d+d\d+(?:[+-]\d+)?)\))? ([가-힣]+?나 [가-힣]+|[가-힣]+)(?: \+ (\d+)(?:\((\d+d\d+(?:[+-]\d+)?)\))? ([가-힣]+))?/);
+        return { attack_flag: 1, attack_type: m[1] === "장거리" ? "Ranged" : "Melee", attack_tohit: m[2].replace("+", ""), attack_range: m[4], attack_target: h?.[1] || "", attack_damage: h ? h[3] || h[2] : "", attack_damagetype: h?.[4] || "", attack_damage2: h?.[6] || h?.[5] || "", attack_damagetype2: h?.[7] || "", description: [m[3], (h ? rest.slice(h[0].length) : rest).replace(/^[.,]? */, "")].filter(Boolean).join(" ") };
+    };
+    // 괴물: 이름 칸에서 고르면 NPC 시트로 바꾸고 통째로. 한 줄 = '이름: 글' · '반응행동 — 이름: 글' · '전설적 행동(3회, …) — 이름: 글 / 이름: 글' · '본거지 행동 — 글'(특성에)
+    const dndEnemy = async (inp, root, rec) => {
+        const split = l => { const [, n, t] = l.match(/^([^:]{1,60}): ([^]+)$/) || [, l.slice(0, 30), l]; return [n, t]; }, lines = v => String(v || "").split("\n").filter(Boolean), acts = lines(rec.act), of = h => acts.filter(l => l.startsWith(h + " — ") || l.startsWith(h + "(")).map(l => l.slice(l.indexOf(" — ") + 3));
+        const lair = of("본거지 행동"), react = of("반응행동").map(split), legend = of("전설적 행동").flatMap(l => l.split(" / ")).map(split), act = acts.filter(l => !/^(본거지 행동|반응행동|전설적 행동)( — |\()/.test(l)).map(split), traits = [...lines(rec.effect).map(split), ...lair.map(t => ["본거지 행동", t])];
+        if (!await aioAsk({ title: "괴물 불러오기", msg: `「${rec.name}」 (${rec.src}) 데이터로 이 시트를 채울까요?`, warn: `NPC 시트로 바뀌고, 능력치 · AC · HP · 내성 · 기술은 이 괴물의 것으로 바뀌어요. 특성 ${traits.length}개 · 행동 ${act.length + react.length + legend.length}개는 줄을 더해요.`, ok: "채우기" })) return;
+        const st = aioToast(`「${rec.name}」 불러오는 중…`, { kind: "busy", id: "af-dnd" }), set = (n, v) => { const f = fieldIn(root, n); if (f && (f.type === "checkbox" ? f.checked !== !!v : f.value !== String(v ?? ""))) dxSet(root, n, v ?? ""); };
+        set("npc", 1); ["character_name", "npc_name"].forEach(n => set(n, rec.name));
+        const [, ac, acType] = String(rec.ac).match(/^(\d+)(?: \((.*)\))?$/) || [, String(rec.ac).match(/\d+/)?.[0] || "", rec.ac], [, hp, dice] = String(rec.hp).match(/^(\d+) \((.+)\)$/) || [, "", rec.hp];
+        Object.entries({ npc_type: rec.kind, npc_ac: ac, npc_actype: acType, hp_max: hp, npc_hpformula: dice, npc_speed: rec.speed, npc_senses: rec.sense, npc_languages: rec.lang, npc_challenge: /\d/.test(rec.cr) ? rec.cr : "", npc_xp: String(rec.xp || "").replace(/\D/g, "") }).forEach(([n, v]) => set(n, v));
+        for (const [, k, v] of String(rec.ability || "").matchAll(/(근력|민첩|건강|지능|지혜|매력) (\d+)/g)) set(DND_ABIL[k] + "_base", v);
+        // '내성 민첩 +4, … · 기술 감지 +3, …' — 적히지 않은 것은 비운다
+        const bonus = {}, res = {};
+        for (const part of String(rec.save || "").split(" · ")) for (const [, k, v] of part.replace(/^(내성|기술) /, "").replace(/\(.*?\)/g, "").matchAll(/([가-힣][가-힣 ]*?) ([+-]\d+)/g)) { const n = part.startsWith("내성") ? DND_ABIL[k] && DND_ABIL[k].slice(0, 3) + "_save" : DND_SKILL[k]; if (n) bonus[n] = v.replace("+", ""); }
+        [...Object.values(DND_ABIL).map(n => n.slice(0, 3) + "_save"), ...Object.values(DND_SKILL)].forEach(n => set(`npc_${n}_base`, bonus[n] || ""));
+        for (const part of String(rec.resist || "").split(" · ")) { const [, k, v] = part.match(/^(취약|저항|피해 면역|상태 면역) (.+)$/) || []; if (k) res[k] = v; }
+        Object.entries({ 취약: "vulnerabilities", 저항: "resistances", "피해 면역": "immunities", "상태 면역": "condition_immunities" }).forEach(([k, n]) => set("npc_" + n, res[k] || ""));
+        if (react.length) set("npcreactionsflag", 1);
+        if (legend.length) set("npc_legendary_actions", String(rec.act).match(/전설적 행동\((\d+)회/)?.[1] || 3);
+        const done = await dndRows(root, "repeating_npctrait", traits.map(([name, desc]) => ({ name: name + ".", desc }))) && await dndRows(root, "repeating_npcaction", act.map(([name, t]) => ({ name, ...dndAct(t), "npc_options-flag": 0 })))
+            && await dndRows(root, "repeating_npcreaction", react.map(([name, desc]) => ({ name: name + ".", desc }))) && await dndRows(root, "repeating_npcaction-l", legend.map(([name, description]) => ({ name, description, "npc_options-flag": 0 })));
+        set("npc_options-flag", 0);
+        st?.close?.();
+        if (done) aioToast(`「${rec.name}」을 불러왔어요`, { kind: "ok", id: "af-dnd" });
+    };
+    const FIT = { dracurouge: drFit, bloodpath: bpFit, dnd5: dndFit };         // 룰 → 이 시트에 맞는 레코드만
     const d6s = n => Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 6));
     const rollExpr = x => x.split("+").reduce((a, t) => a + t.split("×").reduce((b, f) => { const m = f.match(/^(\d+)D(6+)$/); return b * (!m ? +f || 0 : m[2] === "6" ? d6s(+m[1]).reduce((p, q) => p + q) : +d6s(m[2].length).join("")); }, 1), 0);
     const drAfter = (root, d) => {
@@ -19481,6 +19588,7 @@ const autofill = (() => {
         killdeath_cyber: d => { d.effect = rows2(d.cost && "소비 헬 슬러그 " + d.cost, d.effect); },
         peekaboo_body: bare,
         bloodpath_skill: d => { d.flavor = ""; }, bloodpath_blood: d => { d.flavor = ""; },        // 플레이어 쪽 줄에는 개요 칸이 없다 (에너미 특기에만)
+        dnd5_spell: d => { d.open = 0; }, dnd5_feature: d => { d.open = 0; }, dnd5_lang: d => { d.open = 0; }, dnd5_race: d => { d.feet = parseInt(d.speed, 10) || ""; }, dnd5_class: d => { d.ko = d.name; d.name = DND_CLASS[d.name] || d.name; },
         // 지정 특기 칸은 시트가 특기 목록에 없는 글을 지운다 → 여럿 중에 고르는 것은 비우고 효과 앞에
         stratoshout_skill: d => { if (!(getList("stratoshout_specialty") || []).some(r => r.name === d.skill)) { d.effect = rows2(d.skill && d.skill !== "없음" && "지정 특기: " + d.skill, d.effect); d.skill = ""; } }
     };
@@ -19633,7 +19741,7 @@ const autofill = (() => {
         if (c.sys === "bloodmoon_follower" && data.upper && (parseInt(el("lv")?.value, 10) || 0) >= 6) data.special = [data.special, "상위특수능력: " + data.upper].filter(Boolean).join("\n");
         filling = true;
         for (const [key, field] of Object.entries(map)) {
-            if (data[key] == null || (data[key] === "" && !/^(doublecross|redblack|dracurouge|nechronica|yankee|darkdays|idol|samurai|killdeath|peekaboo|stratoshout|futari_guest|bloodpath|shinobigami$)/.test(c.sys))) continue;        // 이 룰들의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
+            if (data[key] == null || (data[key] === "" && !/^(doublecross|redblack|dracurouge|nechronica|yankee|darkdays|idol|samurai|killdeath|peekaboo|stratoshout|futari_guest|bloodpath|dnd5|shinobigami$)/.test(c.sys))) continue;        // 이 룰들의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
             // 같은 name 의 표시용 <span> 이 앞에 있는 시트가 있어 입력 요소만 고른다
             const f = el(field);
             if (!f) continue;
@@ -19650,6 +19758,8 @@ const autofill = (() => {
         if (c.sys === "futari_class") return ftClass(c, data, inp);
         if (c.sys === "yankee_class") return yySkill(c, data, inp);
         if (SUB[c.sys]?.[0] === "bloodpath_factor") return bpFactor(c, data, inp);
+        const dnd = { dnd5_race: dndRace, dnd5_class: dndClass, dnd5_background: dndBack }[c.sys];
+        if (dnd) return dnd(c.row, data);
         // 아이돌 클래스: 처음 멘탈은 아직 고르지 않았을 때만
         if (c.sys === "idol_class") { const ms = [...c.row.querySelectorAll('[name="attr_mental"]')], m = ms.find(e => e.value === data.mental); if (m && !ms.some(e => e.checked && e.value)) quiet(() => setField(m, data.mental)); }
         if (c.sys === "doublecross_works") return dxWorks(c.row, data);
@@ -19752,7 +19862,7 @@ const autofill = (() => {
     document.addEventListener("focusin", e => { if (e.target.tagName === "IFRAME") hookFrame(e.target); });
 
     const setEnabled = on => { if (!on) close(); };
-    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, tables, cardOf, norm, fieldIn, addRep, fill, put: dxSet, FIT, bpLine, showRows, kindOf, diag };
+    return { close, inject, getUrl, setUrl, setFile, dropFile, fileList, statusText, setEnabled, ctx, FIELDS, watch: "iframe", getList, tables, cardOf, norm, fieldIn, addRep, fill, put: dxSet, FIT, bpLine, dndWho, dndMine, showRows, kindOf, diag };
 })();
 
 addCss(`
@@ -19820,7 +19930,7 @@ const dataPick = (() => {
     const SG_MOD = at => ({ in: { shinobigami_strong: { at, nm: "강점" }, shinobigami_weak: { at, nm: "결점" } }, col: { type: "장단", target: ["추가 가능 오의", r => (r.target || "").replace(/\s*\n\s*/g, "")] }, by: { target: ["추가 가능 오의", r => (r.target || "").replace(/\s*\n\s*/g, "")], book: BOOK } });
     // 시트 → 탭. in: 목록 키 → { at: 줄을 더할 반복 묶음, nm: 갈래 이름, one: 시트에 한 칸뿐(하나만 담음 · "group" 이면 표마다 하나), split: 표 이름마다 목차 줄(pre: 그 앞에 붙일 말), cell: 자동완성이 안 뜨는 칸(이름 · # 은 줄 번호)에 넣기, no: 줄이 정해진 것(레코드 → 몇째 줄), add: 적힌 것 뒤에 이 글자로 이어 적기, on: 그 목록을 쓰는 시트 종류(autofill.kindOf), only: 시트 → 볼 레코드 } · col: 표의 칸 · by: 거르는 칸
     //   each: 갈래마다 같은 레코드가 들어 있어 '전체' 없이 하나씩만 봄 (네크로니카 파츠의 '임의')
-    //   n: 줄 수가 정해진 시트의 줄 수 칸(n_n)과 + 단추(act_n+add) — 숨은 줄에 넣을 때 그 줄이 보이게 · lv: 레벨을 정해 넣음 · many: 같은 것을 여러 줄 두어도 됨 · mine: '내 것만' 칩 [이름, 시트 → [적힌 이름들, 누구나 쓰는 묶음]] · sum: 담은 것의 합
+    //   n: 줄 수가 정해진 시트의 줄 수 칸(n_n)과 + 단추(act_n+add) — 숨은 줄에 넣을 때 그 줄이 보이게 · lv: 레벨을 정해 넣음 · many: 같은 것을 여러 줄 두어도 됨 · mine: '내 것만' 칩 [이름, 시트 → [적힌 이름들, 누구나 쓰는 묶음] 또는 (레코드 → 맞는지)] · sum: 담은 것의 합
     const DX_EFF = { col: { group: "신드롬", type: "타이밍", skill: "기능", target: ["대상 · 사정거리", join("target", "range")], cost: "침식", lv_max: "최대" }, by: { group: "신드롬", type: "타이밍", skill: "기능", limit: "제한", book: BOOK }, lv: true,
         mine: ["내 신드롬만", d => { const n = [1, 2, 3].map(i => autofill.fieldIn(d, `syndrome_0${i}`)?.selectedOptions?.[0]?.textContent.trim()).filter(x => x && x !== "-"); return [n, "일반"]; }] };
     const tbl = (on, o) => ({ one: true, split: true, on, ...o }), NM = { cell: "character_name" }, NM2 = { ...NM, add: " " }, TB = { col: { kind: "갈래", roll: "주사위" }, by: { kind: "갈래" } };         // 표 탭
@@ -19897,6 +20007,13 @@ const dataPick = (() => {
             "표": { in: { bloodpath_surname: tbl("h v", { ...NM, pre: "성 · " }), bloodpath_given: tbl("h v", { ...NM2, pre: "이름 · " }), ...Object.fromEntries(["past", "circ", "loss", "look", "home", "weapon", "pos", "shape", "promise", "pact"].map(k => ["bloodpath_" + k, tbl(k === "pact" ? "v" : "h v")])), bloodpath_theme: tbl("h v", { one: false }) },
                 col: { kind: "갈래", roll: "카드", rel: "팩터 · 감정" }, by: { kind: "갈래" }, only: d => autofill.FIT.bloodpath(d) }
         },
+        dnd5: {
+            "주문": { in: Object.fromEntries(Array.from({ length: 10 }, (_, i) => ["dnd5_lv" + i, { at: "repeating_spell-" + (i || "cantrip"), nm: i ? i + "레벨" : "소마법" }])), col: { school: "학파", time: "시전 시간", range: "사거리", dur: "지속 시간", comp: "구성요소", cls: "클래스" }, by: { school: "학파", cls: "클래스", tag: "의식 · 집중", book: BOOK }, mine: ["내 클래스만", d => autofill.dndMine(d)] },
+            "특징": { in: { dnd5_feature: { at: "repeating_traits", on: "pc" } }, col: { group: "갈래", from: "출처" }, by: { group: "갈래", who: ["종족 · 클래스", r => autofill.dndWho(r).map(x => x[0]).join(", ")] }, mine: ["내 종족 · 클래스만", d => autofill.dndMine(d)] },
+            "장비": { in: { dnd5_gear: { at: "repeating_inventory", on: "pc" } }, col: { type: "종류", stat: "피해 · AC", props: "속성", weight: ["무게", r => r.weight && r.weight + "lb"] }, by: { cat: "갈래", type: "종류", rarity: "희귀도" }, many: true },
+            "캐릭터": { in: { dnd5_race: { nm: "종족", one: true, on: "pc" }, dnd5_class: { nm: "클래스", one: true, on: "pc", cell: "class" }, dnd5_background: { nm: "배경", one: true, on: "pc" }, dnd5_align: tbl("pc"), dnd5_trait: tbl("pc", { one: false, cell: "personality_traits", add: "\n" }), dnd5_ideal: tbl("pc", { cell: "ideals" }), dnd5_bond: tbl("pc", { cell: "bonds" }), dnd5_flaw: tbl("pc", { cell: "flaws" }), dnd5_lang: { split: true, at: "repeating_proficiencies", on: "pc" }, dnd5_org: tbl("pc", { one: false, cell: "allies_and_organizations", add: "\n" }) },
+                col: { roll: "주사위", ability: "능력치", hd: "히트 다이스", save: "내성", skill: "기술", size: "크기", speed: "이동속도", lang: "언어", tool: "도구", feature: "요소" }, by: {}, only: d => autofill.FIT.dnd5(d) }
+        },
         doublecross: {
             "이펙트": { in: { doublecross_effect: { at: "repeating_effect" } }, ...DX_EFF },
             "이지": { in: { doublecross_easy: { at: "repeating_easyeffect" } }, ...DX_EFF },
@@ -19954,7 +20071,7 @@ const dataPick = (() => {
                 col: { kind: "갈래", roll: "주사위", rel: "연령 · 햇수", mark: "각인", power: "이능", base: "기본 이상" }, by: { kind: "갈래" }, only: d => autofill.FIT.dracurouge(d) }
         }
     };
-    const SHEET = { doublecross: '[name="attr_chk_syndrome_type"]', bloodmoon: ".bm", shinobigami: '.sg [name="attr_clan"], [name="attr_Ninpo_01_Clan"]', magicalogia: '[name="attr_Magic_01_Name"]', redblack: ".rb", dracurouge: '.dr [name="attr_a1r1_name"]', nechronica: '[name="attr_parthead1_name"]', yankee: '.yy [name="attr_yankee_class"]', darkdays: '.dd [name="attr_car_name"]', idol: '.bi [name="attr_idol_class"]', samurai: '.sbd [name="attr_konpaku"]', killdeath: '.kd [name="attr_char_attr"]', peekaboo: '.pk [name="attr_ring"]', futari: '.futari [name="attr_cls"]', stratoshout: '[name="attr_position_product"]', bloodpath: '.bp [name="attr_scar_name"]' };       // 그 시트에만 있는 것 (.sg 만으로는 안 됨 — 드라크루쥬 · 둘이서 수사 · 아마데우스 시트의 고르기 단추도 .sg)
+    const SHEET = { doublecross: '[name="attr_chk_syndrome_type"]', bloodmoon: ".bm", shinobigami: '.sg [name="attr_clan"], [name="attr_Ninpo_01_Clan"]', magicalogia: '[name="attr_Magic_01_Name"]', redblack: ".rb", dracurouge: '.dr [name="attr_a1r1_name"]', nechronica: '[name="attr_parthead1_name"]', yankee: '.yy [name="attr_yankee_class"]', darkdays: '.dd [name="attr_car_name"]', idol: '.bi [name="attr_idol_class"]', samurai: '.sbd [name="attr_konpaku"]', killdeath: '.kd [name="attr_char_attr"]', peekaboo: '.pk [name="attr_ring"]', futari: '.futari [name="attr_cls"]', stratoshout: '[name="attr_position_product"]', bloodpath: '.bp [name="attr_scar_name"]', dnd5: '[name="attr_npc_hpformula"]' };       // 그 시트에만 있는 것 (.sg 만으로는 안 됨 — 드라크루쥬 · 둘이서 수사 · 아마데우스 시트의 고르기 단추도 .sg)
     const TEXT = [["effect", ""], ["special", "특수능력 : "], ["upper", "상위특수능력 : "], ["recite", "주구 : "], ["lv2", "LV2 : "], ["lv3", "LV3 : "]];
 
     let win = null, id = "", busy = false;
@@ -19996,7 +20113,9 @@ const dataPick = (() => {
     // 내 것만 (시트에 적힌 이름이 데이터에 있을 때만 — 없으면 null)
     const mineOf = () => {
         if (!T().mine) return null;
-        const [ns, all] = T().mine[1](docOf(id)), n = new Set(ns.map(autofill.norm)), g = r => autofill.norm(r.group);
+        const m = T().mine[1](docOf(id));
+        if (typeof m === "function") return pool().some(([, r]) => m(r)) ? m : null;
+        const [ns, all] = m, n = new Set(ns.map(autofill.norm)), g = r => autofill.norm(r.group);
         return pool().some(([, r]) => n.has(g(r))) ? r => n.has(g(r)) || !!all && g(r).startsWith(all) : null;
     };
     const rows = () => {
@@ -20252,7 +20371,7 @@ const abTok = (() => {
     const hide = () => { chip?.remove(); chip = null; };
     const over = e => {
         if (!btnVisible.abtok || !isGM() || pop) return;
-        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc"].includes(x0?.sys) || /^(doublecross|dracurouge|yankee_(?!skill)|darkdays_(?!ability)|idol_(?!skill|power)|samurai_(?!ability)|killdeath_(?!r\d)|peekaboo_(?!magic)|stratoshout_(?!skill)|futari_(?!action)|bloodpath_(?!skill|blood|enemy_skill)|redblack_(lineage|gender|from|disguise|principle))/.test(x0?.sys) ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
+        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc"].includes(x0?.sys) || /^(doublecross|dracurouge|yankee_(?!skill)|darkdays_(?!ability)|idol_(?!skill|power)|samurai_(?!ability)|killdeath_(?!r\d)|peekaboo_(?!magic)|stratoshout_(?!skill)|futari_(?!action)|bloodpath_(?!skill|blood|enemy_skill)|dnd5_(?!lv|spell|feature)|redblack_(lineage|gender|from|disguise|principle))/.test(x0?.sys) ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
         if (!x) { if (chip && !hideT) hideT = setTimeout(() => { hideT = 0; hide(); }, 350); return; }
         clearTimeout(hideT); hideT = 0;
         const c = charOf(inp), nm = String(inp.value || "").trim();

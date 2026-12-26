@@ -15,6 +15,7 @@ const DATA = {
   darkdays_ref: [1, 2, 3, 4, 5, 6].map(k => R('길표', k, '길목' + k)), darkdays_trouble: [1, 2, 3, 4, 5, 6].map(k => ({ name: '소동' + k, group: '골목 소동', dice: String(k), appear: '멈춤', omen: k > 1 ? '《발》' : '', effect: '시끄럽다.', src: '지어낸 책 8쪽' })),
   peekaboo_costume: Array.from({ length: 16 }, (_, i) => ({ name: '모자' + (i + 3), group: '모자 모음', dice: String(i + 3), effect: '', src: '지어낸 책 9쪽' })), idol_link: [1, 2, 3, 4, 5, 6].map(k => ({ name: '손뼉' + k, dice: String(k), effect: '짝.', src: '지어낸 책 9쪽' })),
   redblack_ref: [['흑-A', '검은 하나'], ['흑-그림', '검은 얼굴'], ['흑-짝수', '검은 짝'], ['흑-홀수', '검은 홀'], ['적-짝수', '붉은 짝'], ['적-홀수', '붉은 홀'], ['적-그림', '붉은 얼굴'], ['JOKER', '광대']].map(([card, name]) => ({ name, group: '카드표', card, effect: '', rel: '', src: '지어낸 책 9쪽' })),
+  dnd5_trait: ['우물지기', '빵집 아이'].flatMap(background => [1, 2, 3, 4].map(k => ({ name: background + '의 버릇 ' + k, group: background, background, dice: String(k), src: '지어낸 책 9쪽' }))), dnd5_ref: [{ name: '느긋한 선', group: '성향', effect: '천천히.', dice: '', src: '지어낸 책 9쪽' }],
   bloodpath_ref: [...['등대지기', '우체부'].flatMap(rel => ['스페이드', '클로버', '하트', '다이아', 'Joker'].map(card => ({ name: rel + ' ' + card, group: '옛일표: 바다', card, effect: '', rel, src: '지어낸 책 9쪽' }))), ...['2-3', '4-5', '6-7', '8-9', '10-J', 'Q-K', 'A-Joker'].map(card => ({ name: '물건 ' + card, group: '물건표', card, effect: '', rel: '', src: '지어낸 책 9쪽' }))]
 };
 (async () => {
@@ -55,10 +56,11 @@ const DATA = {
 
   // ── 룰북 표: 룰 · 책 · 찾기 · 있음 표시 · 읽지 못하는 표는 뺌
   await open(); await mode('룰북 표');
-  ok('룰마다 표', [await p.$$eval(D + 'select[aria-label="룰"] option', o => o.map(x => x.value)), await p.inputValue(D + 'select[aria-label="룰"]')], [['시노비가미', '드라크루쥬', '적과 흑', '네크로니카', '양키&요그=소토스', '다크 데이즈 드라이브', '비기닝 아이돌', '피카부', '블러드패스'], '드라크루쥬']);
+  ok('룰마다 표', [await p.$$eval(D + 'select[aria-label="룰"] option', o => o.map(x => x.value)), await p.inputValue(D + 'select[aria-label="룰"]')], [['시노비가미', '드라크루쥬', '적과 흑', '네크로니카', '양키&요그=소토스', '다크 데이즈 드라이브', '비기닝 아이돌', '피카부', '블러드패스', '던전앤드래곤'], '드라크루쥬']);
   ok('마지막에 쓴 룰부터 · 눈이 이상한 표는 뺌', await txt('.r20be-mlist label > span'), ['산책표', '바람표']);
   await p.click(row('바람표') + ' input'); ok('미리보기 (딸린 값은 괄호로)', (await prev()).slice(0, 2), ['2 동풍 (햇수 3)|1', '3 바람3|2']);
   await p.selectOption(D + 'select[aria-label="룰"]', '적과 흑'); ok('카드 비중 (54장 · A 는 홀수)', await prev(), ['흑-A 검은 하나|2', '흑-그림 검은 얼굴|6', '흑-짝수 검은 짝|10', '흑-홀수 검은 홀|8', '적-짝수 붉은 짝|10', '적-홀수 붉은 홀|10', '적-그림 붉은 얼굴|6', 'JOKER 광대|2']);
+  await p.selectOption(D + 'select[aria-label="룰"]', '던전앤드래곤'); { const names = await txt('.r20be-mlist label > span'); await p.click(row('인격 특성 · 빵집 아이') + ' input'); ok('배경마다 한 표 (주사위 없는 묶음은 뺌)', [names, (await prev())[1]], [['인격 특성 · 우물지기', '인격 특성 · 빵집 아이'], '2 빵집 아이의 버릇 2|1']); await p.click(row('인격 특성 · 빵집 아이') + ' input'); }
   await p.selectOption(D + 'select[aria-label="룰"]', '블러드패스'); { const names = await txt('.r20be-mlist label > span'); await p.click(row('물건표') + ' input'); const two = await prev(); await p.click(row('물건표') + ' input'); await p.click(row('옛일표: 바다 - 우체부') + ' input'); ok('무늬 · 두 끗 카드 · 갈래마다 같은 눈이면 갈래마다 한 표', [names, two, await prev()], [['옛일표: 바다 - 등대지기', '옛일표: 바다 - 우체부', '물건표'], ['2-3 물건 2-3|8', '4-5 물건 4-5|8', '6-7 물건 6-7|8', '8-9 물건 8-9|8', '10-J 물건 10-J|8', 'Q-K 물건 Q-K|8', 'A-Joker 물건 A-Joker|6'], ['스페이드 우체부 스페이드|13', '클로버 우체부 클로버|13', '하트 우체부 하트|13', '다이아 우체부 다이아|13', 'Joker 우체부 Joker|2']]); await p.click(row('옛일표: 바다 - 우체부') + ' input'); }
   await p.selectOption(D + 'select[aria-label="룰"]', '네크로니카'); await p.click(row('졸음 표') + ' input'); const nk = [await txt('.r20be-mlist label'), await prev()]; await p.click(row('졸음 표') + ' input'); await p.click(row('조각 모음') + ' input'); nk.push((await prev()).filter((x, i) => i < 2 || i > 98), (await prev()).length); await p.click(row('조각 모음') + ' input');
   ok('1D10 · 1D100 (00 = 100) · 겹치는 이름은 본디 이름 · 발광도', nk, [['구간표1D10', '졸음 표1D2', '조각 모음1D100'], ['1 졸림 — 하품: 잔다.|1', '2 배고픔 — 먹는다.|1'], ['01 조각1|1', '02 조각2 — 반짝.|1', '00 조각100 — 반짝.|1'], 100]);
