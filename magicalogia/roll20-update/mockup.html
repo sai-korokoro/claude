@@ -101,7 +101,7 @@ header p{margin:0 0 16px;max-width:64ch}
 <h1>기존 시트에 우리 기능을 넣은 모습</h1>
 <p id="d"></p>
 <div class="bar" id="b"></div>
-<p class="note" style="margin:12px 0 0">특기 이름을 누르면 새 판정 카드가 나옵니다. 영역 이름(1.별 등)을 누르면 자기 영역이 됩니다.<span class="swipe">좁은 화면에서는 시트를 옆으로 밀어 보세요.</span></p>
+<p class="note" style="margin:12px 0 0">특기 이름을 누르면 판정 카드가 나옵니다.<span class="swipe">좁은 화면에서는 시트를 옆으로 밀어 보세요.</span></p>
 </header>
 <div class="scroll" tabindex="0" aria-label="시트 목업"><div id="s"></div></div>
 <div id="card" role="status" hidden></div>
@@ -110,7 +110,7 @@ header p{margin:0 0 16px;max-width:64ch}
 <h2>기존 시트에만 있어서 그대로 두는 기능</h2><table class="cmp" id="c2"><thead><tr><th>기능</th><th>내용</th></tr></thead><tbody></tbody></table>
 <h2>두 시트에 모두 있어서 건드리지 않는 기능</h2><p id="c3"></p>
 <h2>넣지 않는 것</h2><table class="cmp" id="c4"><thead><tr><th>기능</th><th>이유</th></tr></thead><tbody></tbody></table>
-<p class="note">시트에 적힌 이름과 값은 모두 예시입니다. 목업에서 움직이는 것은 특기와 혼의 특기 판정, 마력 결정, 장서와 주사위 굴림, 자기 영역, 능력치 보정, 에이드, 원형 저항 목표치이고, 나머지 단추는 모양만 있습니다. 장서의 효과와 주구 칸은 지금 시트처럼 줄을 펼쳐 적습니다.</p>
+<p class="note">시트에 적힌 이름과 값은 모두 예시입니다. 목업에서 움직이는 것은 특기와 혼의 특기 판정, 마력 결정, 장서와 주사위 굴림, 능력치 보정, 에이드, 원형 저항 목표치이고, 나머지 단추는 모양만 있습니다. 장서의 효과와 주구 칸은 지금 시트처럼 줄을 펼쳐 적습니다.</p>
 </div>
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -121,11 +121,9 @@ app:'일상, 일상 특기, 타락치, 소양 표가 생깁니다. 진정한 모
 en:'단장 목록과 마법별 단장 번호가 생깁니다. 시나리오, NPC, 핸드아웃은 시나리오 탭에 있습니다.'};
 const FN=[
 ['시트 종류','일반 하나','로고 아래에서 서적경, 예행자, 에너미를 고름'],
-['판정 카드','나온 눈과 수정치만 보임','합계와 더블릿을 표시'],
-['자기 영역','갭을 하나씩 체크','영역 이름을 누르면 양옆 갭이 자동으로 체크됨. 직접 체크도 계속 가능'],
 ['능력치 보정','적은 숫자뿐','허약, 병마, 차단을 체크하면 숫자 옆에 작게 -1을 표시'],
 ['혼의 특기 차감 마력','직접 뺌','굴리면 적은 만큼 마력이 줄어듦'],
-['마력 결정','근원력 + 1D6을 채팅에 표시','기관이 아방궁이면 1개, 불안정을 체크하면 1개를 더 굴려 가장 낮은 눈으로 계산. 채팅에 보여 주기만 하고 마력 칸은 바꾸지 않음'],
+['마력 결정','근원력 + 1D6을 채팅에 표시','기관이 아방궁이면 한 번, 불안정을 체크하면 한 번 더 굴려 결과를 나란히 표시. 장정이 있으면 옆에 +2. 마력 칸은 바꾸지 않음'],
 ['의무','메모 액자의 원래 이름이 의무(한국어만 메모로 번역됨)','사회적 신분 아래에 의무 칸을 따로 추가. 예행자는 불행'],
 ['에이드','직접 계산','충전 옆 단추로 충전 1점을 마력 1점으로'],
 ['주구 영창','낭독 체크칸만 있음','굴릴 때 효과를 묻고, 고르면 낭독이 체크됨'],
@@ -137,7 +135,6 @@ const FN=[
 ['채팅으로 보내기','없음','관계, 진정한 모습, 배경, 핸드아웃에 단추 추가'],
 ['상태이상 회복','하나씩 끔','회복 단추로 한 번에 끔'],
 ['D66','없음','주사위 칸의 D6 옆에서 골라 굴림'],
-['지정특기 「가변(자기 영역)」','전체와 여섯 영역만 고를 수 있음','목록에 자기 영역을 더함'],
 ['에너미용','없음','단장과 금서의 마력, 시나리오, NPC별 사건 표, 핸드아웃'],
 ['예행자용','없음','소양 판정, 일상 특기 판정, 타락치. 관계의 속성에 장서라고 적으면 장서 이름이 채워지고, 소양의 특기를 적으면 속성이 채워짐']];
 const FK=[['충전 자동 소모','마법을 쓰면 코스트의 숫자만큼 충전이 줄어듦'],['선언 뒤 굴리기','마법 카드를 먼저 내고, 카드의 특기 단추로 판정'],['회색 주사위','마법을 주사위 3개로 판정'],['많은 주사위','20개까지 작은 눈부터 정렬해 보임'],['여러 언어','영어, 일본어, 한국어 등 번역'],['테마 색상','설정 탭에서 고름'],['특기표 수정치, 장서별 수정치','굴릴 때 더함']];
@@ -177,16 +174,16 @@ const ownD=()=>S.v[S.t+'.dom']??({pc:3,book:3,app:1,en:5})[S.t];
 const list=()=>S.v[S.t+'.sk']??(S.v[S.t+'.sk']=got[S.t].split(' '));
 const scars=()=>{const r=new Set;for(let i=0;i<10;i++){const a=val(`a${i}/1`).trim(),b=val(`a${i}/2`).trim(),k=['별','짐승','힘','노래','꿈','어둠'];const d=a=='상흔'?k.indexOf(b):b=='상흔'?k.indexOf(a):-1;if(d>=0)r.add(d)}return r};
 function target(x,y){const g=gapsOf(ownD()),h=list().map(find).filter(Boolean);return h.length?Math.min(12,5+Math.min(...h.map(p=>hc(p[0],x,g)+Math.abs(p[1]-y)))):12}
-function skills(){const g=gapsOf(ownD()),h=list(),z=scars();return `<b></b>`+DOM.map((n,x)=>`<button type="button" class="hd nw ${x==ownD()?'me':''} ${z.has(x)?'scar':''}" data-dom="${x}" aria-pressed="${x==ownD()}">${n}${z.has(x)?' 상흔':''}</button>`).join('')+R(11,y=>`<b>${y+2}</b>`+SK.map((c,x)=>`<label class="${y%2?'z':''} ${g[x]?'gap':''} ${z.has(x)?'lost':''}"><input type="checkbox" aria-label="${c[y]} 습득" data-s="${c[y]}" ${h.includes(c[y])?'checked':''}><button type="button" data-roll="${c[y]}">${c[y]}</button><i>${target(x,y)}</i></label>`).join(''))}
-function card(t,sub,tg,mod){const r=()=>1+Math.floor(Math.random()*6),a=r(),b=r(),n=a+b,m=num(mod),q=[];
-if(a==b)q.push(`더블릿 ${DOM[a-1].slice(2)}`);
-$('card').innerHTML=`<button type="button" class="x" aria-label="카드 닫기">×</button><small>${E(val('name'))}</small><h3>${E(t)}</h3><small>${E(sub)}</small><div class="rs">${a}+${b}${m?(m>0?'+':'')+m:''} = ${n+m}</div>${q.map(x=>`<span class="tg">${x}</span>`).join('')}`;$('card').hidden=false}
+function skills(){const g=gapsOf(ownD()),h=list(),z=scars();return `<b></b>`+DOM.map((n,x)=>`<b class="hd ${z.has(x)?'scar nw':''}">${n}${z.has(x)?' 상흔':''}</b>`).join('')+R(11,y=>`<b>${y+2}</b>`+SK.map((c,x)=>`<label class="${y%2?'z':''} ${g[x]?'gap':''} ${z.has(x)?'lost':''}"><input type="checkbox" aria-label="${c[y]} 습득" data-s="${c[y]}" ${h.includes(c[y])?'checked':''}><button type="button" data-roll="${c[y]}">${c[y]}</button><i>${target(x,y)}</i></label>`).join(''))}
+const fix=m=>m?` <span style="color:#1a3a8c">${m>0?'+':''}${m}</span>`:'';
+function card(t,sub,tg,mod){const r=()=>1+Math.floor(Math.random()*6),a=r(),b=r(),m=num(mod);
+$('card').innerHTML=`<button type="button" class="x" aria-label="카드 닫기">×</button><small>${E(val('name'))}</small><h3>${E(t)}</h3><small>${E(sub)}</small><div class="rs">${a}, ${b}${fix(m)}</div>`;$('card').hidden=false}
 function show(h){$('card').innerHTML=`<button type="button" class="x" aria-label="카드 닫기">×</button><small>${E(val('name'))}</small>${h}`;$('card').hidden=false}
 const go=(n,t)=>`<button type="button" class="go" data-roll="${n}" data-ti="${E(t)}">《${n}》 판정 (목표치 ${target(...find(n))})</button>`,d6=()=>1+Math.floor(Math.random()*6);
 function magicCard(i){const n=val(`m${i}/0`).trim()||'—',k=val(`m${i}/2`).replace(/\s/g,''),m=k.match(/^가변(?:\((.*)\))?$/),q=(m?.[1]||'').replace(/영역$/,'');
 if(!m)return show(`<h3>${E(n)}</h3><small>지정특기 ${E(k||'없음')}</small>${find(k)?'<div>'+go(k,n)+'</div>':''}`);
-const f=['별','짐승','힘','노래','꿈','어둠'].indexOf(q),dm=f>=0?f:q=='자기'&&ownD()>=0?ownD():d6()-1,a=d6(),b=d6(),z=SK[dm][a+b-2];
-show(`<h3>${E(n)}</h3><small>지정특기 ${E(k)}</small><div class="rs">${DOM[dm].slice(2)} 《${z}》</div><small>${f>=0||q=='자기'&&ownD()>=0?'':`영역 ${dm+1}, `}특기 ${a}+${b} = ${a+b}</small><div>${go(z,n)}</div>`)}
+const f=['별','짐승','힘','노래','꿈','어둠'].indexOf(q),dm=f>=0?f:d6()-1,a=d6(),b=d6(),z=SK[dm][a+b-2];
+show(`<h3>${E(n)}</h3><small>지정특기 ${E(k)}</small><div class="rs">${DOM[dm].slice(2)} 《${z}》</div><small>${f>=0?'':`영역 ${dm+1}, `}특기 ${a}+${b} = ${a+b}</small><div>${go(z,n)}</div>`)}
 function draw(){const t=S.t,b=t=='book',a=t=='app',e=t=='en',st=stats();
 $('d').textContent=DD[t];document.body.classList.toggle('hl',S.hl);
 $('b').innerHTML=Object.entries(T).map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${k==t}">${n}</button>`).join('')+`<label><input type="checkbox" id="hl" ${S.hl?'checked':''}>새로 생기는 곳 표시</label>`;
@@ -233,10 +230,9 @@ addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;con
 if(d.t){S.t=d.t;draw();foc(`[data-t="${d.t}"]`)}else if(d.dt){S.memo=+d.dt;draw();foc(`[data-dt="${d.dt}"]`)}else if(d.tab){S.tab=d.tab;draw();foc(`[data-tab="${d.tab}"]`)}else if(d.add){S.n[S.t+d.add]=cnt(d.add)+1;draw();foc(`[data-add="${d.add}"]`)}
 else if(d.c){const q=S.t+'.c'+d.c;S.v[q]=!S.v[q];x.classList.toggle('on',S.v[q]);x.setAttribute('aria-pressed',S.v[q]);tot()}
 else if(d.rec){for(const k in S.v)if(k.startsWith(S.t+'.c')&&/[가-힣]$/.test(k))delete S.v[k];draw();foc('[data-rec]')}
-else if(d.dom){const n=+d.dom;S.v[S.t+'.dom']=ownD()==n?-1:n;draw();foc(`[data-dom="${n}"]`)}
 else if(d.aid){const k=`m${d.aid}/5`,c=num(val(k)),m=num(val('mp')),M=num(val('mpm'));if(c>0&&m<M){S.v[S.t+'.'+k]=String(c-1);S.v[S.t+'.mp']=String(m+1);draw();foc(`[data-aid="${d.aid}"]`)}}
-else if(d.mg)magicCard(+d.mg);else if(d.mp){const w=[S.t!='book'&&val('org').includes('아방궁')&&'아방궁',on('uns')&&'불안정'].filter(Boolean),a=Array.from({length:1+w.length},d6),lo=Math.min(...a),p=a.indexOf(lo),b=stats().src;
-show(`<h3>마력 결정</h3><small>${w.length?w.join(', ')+': 가장 낮은 눈':'근원력 + 1D6'}</small><div class="ds">${a.map((n,i)=>`<i class="${i==p?'on':''}">${n}</i>`).join('')}</div><div class="rs">${b}+${lo} = ${b+lo}</div>`)}
+else if(d.mg)magicCard(+d.mg);else if(d.mp){const n=1+(S.t!='book'&&val('org').includes('아방궁'))+on('uns'),b=stats().src,j=R(10,i=>val(`m${i}/0`)+' ').includes('장정');
+show(`<h3>마력 결정</h3><div class="rs">${Array.from({length:n},()=>b+d6()).join(', ')}${fix(j?2:0)}</div>`)}
 else if(d.dice){if(val('dk')=='66'){const a=[d6(),d6()].sort();show(`<h3>D66</h3><div class="rs">${a.join('')}</div>`)}else{const a=Array.from({length:Math.min(20,num(val('dn'))||2)},d6).sort();show(`<h3>${a.length}D6</h3><div class="rs">${a.join(' ')}</div>`)}}
 else if(d.roll){e.preventDefault();const p=find(d.roll),g=target(...p);card(d.ti?`${d.ti} 《${d.roll}》`:`《${d.roll}》`,`목표치 ${g}`,g,val('mod'))}
 else if(d.soul){const a=S.t=='app',g=a?num(val('dt')):6,c=a?0:num(val('sc'));if(c){S.v[S.t+'.mp']=String(Math.max(0,num(val('mp'))-c));draw()}card(`${a?'일상':'혼의'} 특기 《${val(a?'dskill':'soul')}》`,`목표치 ${g}`+(c?`, 마력 -${c}`:''),g,val('mod'))}

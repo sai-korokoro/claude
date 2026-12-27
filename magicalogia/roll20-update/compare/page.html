@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>현행 시트와 최종안 비교</title>
-<meta name="claude:search" content="마기카로기아 Roll20 시트의 현행판과 기능을 더한 최종안을 나란히 놓고 비교하는 페이지. 특기 탭, 설정 탭, 채팅카드 10종을 비교하고, 원래 있던 칸이 움직였는지 잰 결과를 보여 준다.">
+<meta name="claude:search" content="마기카로기아 Roll20 시트의 현행판과 기능을 더한 최종안을 나란히 놓고 비교하는 페이지. 특기 탭, 설정 탭, 채팅카드를 비교하고, 원래 있던 칸이 움직였는지 잰 결과를 보여 준다.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17151a);--ink:light-dark(#17151a,#f2eef6);--dim:light-dark(#5d5767,#b0a8bd);--ln:light-dark(#cfc9d8,#443e50);--ac:light-dark(#3a1f3d,#ffd97a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;
 @media(max-width:600px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--ln)}td{display:block;border:0;padding:1px 0;width:auto!important}}
 </style></head><body>
 <header><div class="in"><h1>원래 있던 칸 @SHOWN개 중 @STAY개는 1px도 움직이지 않습니다</h1>
-<p>현행 시트의 실제 HTML과 CSS에 새 칸만 끼워서 특기 탭을 비교했습니다. 채팅카드는 굴림 값이 같으면 예전 모양 그대로이고, 새 단추로 굴릴 때만 줄이 붙습니다.</p></div></header>
+<p>현행 시트의 실제 HTML과 CSS에 새 칸만 끼워서 특기 탭을 비교했습니다. 채팅카드의 틀과 디자인은 고치지 않고, 마력 결정에서 장정이나 아방궁, 불안정일 때만 표시되는 값이 늘어납니다.</p></div></header>
 <main>
 <h2>시트 화면</h2><p class="dim">같은 캐릭터를 두 시트에 넣은 모습입니다. 「번갈아 보기」를 고르고 현행과 최종을 오가면 달라지는 곳만 깜빡여 보입니다.</p>
 <div class="bar" id="tab"></div><div class="bar" id="mode"></div><div class="pair" id="pair"></div>
@@ -29,11 +29,12 @@ table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;
 <tr><td>주사위 개수 칸</td><td>D6이 목록으로 바뀌면서 왼쪽으로 12px 움직입니다.</td><td>눈에 거의 띄지 않음</td></tr>
 <tr><td>설정 탭의 장서와 관계</td><td>배경 10칸이 들어간 만큼 384px 내려갑니다. 특기 탭에서는 그대로입니다.</td><td>배경을 접어 두고 눌러야 펼쳐지게</td></tr>
 </tbody></table>
-<h2>채팅카드</h2><p class="dim">실제 카드 그림과 CSS로 그렸습니다. 왼쪽이 현행, 오른쪽이 최종입니다. 눈과 글은 예시입니다. 10종 모두 예전 방식의 값을 새 템플릿에 넣으면 현행과 픽셀까지 같았습니다.</p>
+<h2>채팅카드</h2><p class="dim">실제 카드 그림과 CSS로 그렸습니다. 왼쪽이 현행, 오른쪽이 최종입니다. 눈과 글은 예시입니다. 「같음」은 픽셀까지 같다는 뜻입니다.</p>
 <div class="cards" id="cards"></div>
 <h2>그림으로는 안 보이는 차이</h2>
 <table><thead><tr><th>곳</th><th>무엇이 달라지나</th><th>남기는 것</th></tr></thead><tbody>
-<tr><td>특기 굴림 단추</td><td>합계를 내려면 보이는 단추의 종류를 바꿔야 합니다. 이번 변경에서 가장 조심할 곳이고, 실제 방에서 확인해야 합니다. 위 그림의 특기 단추는 아직 현행 단추입니다.</td><td>예전 단추는 숨겨서 남기므로 매크로와 지난 카드의 단추는 계속 작동하게 합니다.</td></tr>
+<tr><td>특기 굴림 단추</td><td>바꾸지 않습니다. 66칸 모두 현행 단추를 그대로 씁니다.</td><td>전부</td></tr>
+<tr><td>혼의 특기, 마력 결정 단추</td><td>차감 마력을 빼고 장정과 아방궁을 반영하려고 새 단추로 바꿉니다. 겉모양은 같게 합니다.</td><td>예전 단추는 숨겨서 남기므로 매크로는 계속 작동하게 합니다.</td></tr>
 <tr><td>저장된 값</td><td>칸이 새로 늘어납니다.</td><td>있던 속성 395개의 이름은 바꾸거나 지우지 않습니다.</td></tr>
 </tbody></table>
 <h2>이 비교의 한계</h2>
