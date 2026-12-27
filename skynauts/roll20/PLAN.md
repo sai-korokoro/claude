@@ -1,12 +1,12 @@
 # 톱니바퀴 탑의 탐공사 Roll20 시트 — 구현 계획
 
-목업: https://claude.ai/artifact/TV1KN2PF2Qfe3MBveoiXfB (배치 확정 2026-12-27, 그림 없는 CSS 판은 사용자 확인 대기, 사본 `mockup.html`)
+목업: https://claude.ai/artifact/TV1KN2PF2Qfe3MBveoiXfB (배치 확정 2026-12-27, 그림 없는 CSS 판과 D1~D5 추천안 확정 2026-12-27, 사본 `mockup.html`)
 함께 지킬 문서: [PROCESS](../../roll20kit/PROCESS.md) · [LESSONS](../../roll20kit/LESSONS.md) · [SUBMIT](../../roll20kit/SUBMIT.md)
 틀은 양키 · 킬데스와 같다: `src/` 에서 쓰고 `build.py` 로 `sheet/` 를 만든다.
 
-## 0. 정할 것
+## 0. 정한 것
 
-| # | 정할 것 | 추천 | 이유 |
+| # | 정한 것 | 결정 | 이유 |
 |---|---|---|---|
 | D1 | 폴더 이름 | `Skynauts` | 공식 영문 표기. `(Korean)` 은 붙이지 않는다 (SUBMIT 3장). 같은 룰의 시트는 approved.yaml 에서 못 찾음 |
 | D2 | 목업에 있는 규칙 문장 (경과 라운드 · 경과 씬 · 실마리 · 내구도 설명, 전투 레인지 효과, 페이즈 액션 설명) | 뺀다. 칸 이름과 액션 이름(수리 · 교류 · 휴식 · 파츠 효과)만 둔다 | Roll20 리뷰어 요청으로 앞의 6개 시트에서도 뺐다 (SUBMIT 3장) |
@@ -36,7 +36,7 @@
 | `light-dark()` · `@media` | at-rule 은 채팅 카드 CSS 를 통째로 빠지게 한다 | 색은 변수로 두고 다크 모드 선택자에서 다시 정한다 |
 | 채팅 카드 (JS) | — | `rolltemplate` + `startRoll` → `finishRoll` 의 `computed::` |
 | 포격 카드의 작은 맵 66칸 | class 를 계산값으로 못 붙인다 | 칸마다 `{{#rollTotal() computed::cYX 1}}` 갈래를 빌드에서 생성. 가상 Roll20 에서 무겁거나 깨지면 좌표 목록만 남긴다 |
-| 클래스 이름 · 한글 CSS 주석 | Bootstrap 충돌 · ASCII | 앞에 `sn-`, CSS 는 ASCII 만 |
+| 클래스 이름 · 한글 CSS 주석 | Bootstrap 충돌 · ASCII | 모든 규칙을 `.sn` 아래에 두고 Bootstrap 이름은 피함 (lint 가 검사), CSS 는 ASCII 만 |
 
 글꼴: Noto Serif KR · Crimson Pro · Manufacturing Consent · Noto Sans KR (`/css?family=` 옛 주소).
 폭: 830px 기준, `min-width` 760px, `max-width` 1400px.
@@ -64,7 +64,7 @@
 
 | 단계 | 만드는 것 | 확인 (어긋나면 멈춤) |
 |---|---|---|
-| 1 뼈대 | `build.py`, 제목 판, 시트 종류 전환, 공통 부품 (겹선 칸 · 머리줄 · 깎은 모서리), `sheet.json` | lint 0/0, 종류 5개 전환 |
+| 1 뼈대 | `build.py`, 제목 판, 시트 종류 전환, 공통 부품 (겹선 칸 · 머리줄 · 깎은 모서리), `sheet.json` | lint 0/0, 종류 5개 전환 (`test/types.js`) — 끝남 2026-12-27 |
 | 2 캐릭터 | 캐릭터 시트 전체 | 목업과 나란히 비교, 밝은 · 다크 |
 | 3 나머지 네 장 | 비공정 (맵 66칸) · 퀘스트 · 플라이트 (75칸) · 트로피 | 맵 66/66 · 지도 75/75 눌림, 합친 칸이 목업과 같음 |
 | 4 굴림 · 카드 | 워커 굴림 · `rolltemplate.html` | `test/test.js` 전부 통과, 카드 폭 270px |

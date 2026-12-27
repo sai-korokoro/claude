@@ -1,0 +1,69 @@
+<!-- 톱니바퀴 탑의 탐공사 (한국어). 다섯 장을 한 시트에 담고 제목 판에서 고른다.
+     @ 표시 자리는 build.py 가 채운다. .sn 앞의 숨은 칸은 시트 종류를 가르는 거울 (형제 선택자용) -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
+<div class="sn">
+
+  <div class="top0">
+    <div class="pl"><select name="attr_sheet_type" title="시트 종류"><option value="pc" selected>캐릭터 시트</option><option value="ship">비공정 시트</option><option value="quest">퀘스트 시트</option><option value="flight">플라이트 시트</option><option value="trophy">트로피 시트</option></select></div>
+    <div class="tk"><i class="gr"></i></div>
+    <b>톱니바퀴 탑의 탐공사</b>
+  </div>
+
+  <!-- 캐릭터 시트 -->
+  <div class="pg p-pc">
+    <div class="who">
+      <div class="idg">
+        <div class="bx tp big s6"><div class="h o"><span>캐릭터명</span><u>Character's Name</u></div><input type="text" name="attr_character_name" title="캐릭터명"></div>
+        <div class="bx tp s3"><div class="h o k"><span>종족</span><u>Race</u></div><input type="text" name="attr_race" title="종족"></div>
+        <div class="bx tp "><div class="h "><span>성별</span></div><input type="text" name="attr_sex" title="성별"></div>
+        <div class="bx tp "><div class="h "><span>나이</span></div><input type="text" name="attr_age" title="나이"></div>
+        <div class="bx tp "><div class="h "><span>이동력</span></div><input type="number" name="attr_move" title="이동력"></div>
+        <div class="f s6"><span>종족 특징</span><input type="text" name="attr_race_trait" title="종족 특징"></div>
+        <div class="bx tp s6"><div class="h o"><span>비고칸</span></div><div class="auto"><span class="mir" name="attr_note"></span><textarea class="at" name="attr_note" title="비고칸" rows="1"></textarea></div></div>
+      </div>
+      <div class="pt"><b>초상화</b><img name="attr_character_avatar" alt=""></div>
+    </div>
+    <div class="hp">
+      <div class="nch lb"><span>생명점</span><input type="number" name="attr_hp_max" title="최대 생명점"></div>
+    </div>
+  </div>
+
+  <!-- 비공정 시트 -->
+  <div class="pg p-ship">
+    <div class="g g2">
+      <div class="bx nm">
+        <div class="h o"><span>선명</span><u>Ship's Name</u></div>
+        <input type="text" name="attr_ship_model" title="모델">
+        <div class="ho"><input type="text" name="attr_ship_name" title="선명"><b>호</b></div>
+      </div>
+      <div class="bx tp "><div class="h o"><span>선장</span><u>Captain</u></div><input type="text" name="attr_captain" title="선장"></div>
+    </div>
+  </div>
+
+  <!-- 퀘스트 시트 -->
+  <div class="pg p-quest">
+    <div class="g g3">
+      <div class="bx tp big"><div class="h o"><span>퀘스트명</span></div><input type="text" name="attr_quest_name" title="퀘스트명"></div>
+      <div class="bx tp "><div class="h o"><span>시나리오명</span></div><input type="text" name="attr_quest_scenario" title="시나리오명"></div>
+      <div class="bx tp "><div class="h "><span>리미트</span></div><input type="number" name="attr_quest_limit" title="리미트"></div>
+    </div>
+    <div class="tk"><i class="gr"></i></div>
+  </div>
+
+  <!-- 플라이트 시트 -->
+  <div class="pg p-flight">
+    <div class="g g3">
+      <div class="bx tp big"><div class="h o"><span>플라이트 에리어명</span></div><input type="text" name="attr_flight_name" title="플라이트 에리어명"></div>
+      <div class="bx tp "><div class="h o"><span>시나리오명</span></div><input type="text" name="attr_flight_scenario" title="시나리오명"></div>
+      <div class="bx tp "><div class="h "><span>리미트</span></div><div class="un"><input type="number" name="attr_flight_limit" title="리미트"><span>씬</span></div></div>
+    </div>
+  </div>
+
+  <!-- 트로피 시트: 선명 · 선장은 비공정 시트와 같은 칸 -->
+  <div class="pg p-trophy">
+    <div class="g g2">
+      <div class="bx tp big"><div class="h o"><span>선명</span></div><input type="text" name="attr_ship_name" title="선명"></div>
+      <div class="bx tp big"><div class="h o"><span>선장</span></div><input type="text" name="attr_captain" title="선장"></div>
+    </div>
+  </div>
+</div>

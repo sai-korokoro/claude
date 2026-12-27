@@ -1,0 +1,69 @@
+<!-- 톱니바퀴 탑의 탐공사 (한국어). 다섯 장을 한 시트에 담고 제목 판에서 고른다.
+     @ 표시 자리는 build.py 가 채운다. .sn 앞의 숨은 칸은 시트 종류를 가르는 거울 (형제 선택자용) -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
+<div class="sn">
+
+  <div class="top0">
+    <div class="pl"><select name="attr_sheet_type" title="시트 종류"><!--@TYPES--></select></div>
+    <div class="tk"><i class="gr"></i></div>
+    <b>톱니바퀴 탑의 탐공사</b>
+  </div>
+
+  <!-- 캐릭터 시트 -->
+  <div class="pg p-pc">
+    <div class="who">
+      <div class="idg">
+        <!--@CELL 캐릭터명|Character's Name ; character_name ; o ; big s6-->
+        <!--@CELL 종족|Race ; race ; o k ; s3-->
+        <!--@CELL 성별 ; sex-->
+        <!--@CELL 나이 ; age-->
+        <!--@CELL 이동력 ; move ; ; ; number-->
+        <div class="f s6"><span>종족 특징</span><input type="text" name="attr_race_trait" title="종족 특징"></div>
+        <!--@CELL 비고칸 ; note ; o ; s6 ; area-->
+      </div>
+      <div class="pt"><b>초상화</b><img name="attr_character_avatar" alt=""></div>
+    </div>
+    <div class="hp">
+      <div class="nch lb"><span>생명점</span><input type="number" name="attr_hp_max" title="최대 생명점"></div>
+    </div>
+  </div>
+
+  <!-- 비공정 시트 -->
+  <div class="pg p-ship">
+    <div class="g g2">
+      <div class="bx nm">
+        <div class="h o"><span>선명</span><u>Ship's Name</u></div>
+        <input type="text" name="attr_ship_model" title="모델">
+        <div class="ho"><input type="text" name="attr_ship_name" title="선명"><b>호</b></div>
+      </div>
+      <!--@CELL 선장|Captain ; captain ; o-->
+    </div>
+  </div>
+
+  <!-- 퀘스트 시트 -->
+  <div class="pg p-quest">
+    <div class="g g3">
+      <!--@CELL 퀘스트명 ; quest_name ; o ; big-->
+      <!--@CELL 시나리오명 ; quest_scenario ; o-->
+      <!--@CELL 리미트 ; quest_limit ; ; ; number-->
+    </div>
+    <div class="tk"><i class="gr"></i></div>
+  </div>
+
+  <!-- 플라이트 시트 -->
+  <div class="pg p-flight">
+    <div class="g g3">
+      <!--@CELL 플라이트 에리어명 ; flight_name ; o ; big-->
+      <!--@CELL 시나리오명 ; flight_scenario ; o-->
+      <!--@CELL 리미트 ; flight_limit ; ; ; number ; 씬-->
+    </div>
+  </div>
+
+  <!-- 트로피 시트: 선명 · 선장은 비공정 시트와 같은 칸 -->
+  <div class="pg p-trophy">
+    <div class="g g2">
+      <!--@CELL 선명 ; ship_name ; o ; big-->
+      <!--@CELL 선장 ; captain ; o ; big-->
+    </div>
+  </div>
+</div>
