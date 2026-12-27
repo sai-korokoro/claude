@@ -23,18 +23,18 @@ header p{margin:0 0 16px;max-width:64ch}
 #s textarea{resize:none;display:block}
 #s input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:#111;flex:none}
 .hl .nw{background:#ffe1a1!important;box-shadow:0 0 0 2px #e89a00}
-.top{display:grid;grid-template-columns:298px 1fr 298px;gap:0 24px;min-height:200px}
+.top{margin-top:16px;display:grid;grid-template-columns:298px 1fr 298px;gap:0 24px;min-height:200px}
 .fl{display:flex;align-items:center;height:31px;border-bottom:1px dashed #333;gap:4px}
 .fl>b{font-weight:400;color:#666;flex:none;padding-left:18px;background:radial-gradient(circle at 6px 50%,#111 2.5px,transparent 3px),linear-gradient(#111,#111) 5.2px 50%/1.6px 13px no-repeat,linear-gradient(#111,#111) 0 50%/12px 1.6px no-repeat}
 .fl>input{flex:1}.fl .o{width:14px;height:14px;border:2px solid #111;border-radius:50%;flex:none}
 .two,.three{display:grid;grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}
 .logo{text-align:center;padding-top:8px}
 .logo strong{display:block;font:800 27px/1.1 "Nanum Myeongjo","AppleMyungjo",Batang,serif;letter-spacing:-1px}
-.logo small{font:12px serif;letter-spacing:1px}
 .pts{display:flex;justify-content:center;gap:6px;margin:6px 0 8px}
 .pts label{width:68px;height:68px;border-radius:50%;border:3px double #111;background:linear-gradient(#111 40%,#fff 40%);color:#fff;font-size:12px;padding-top:7px;text-align:center}
 .pts input{text-align:center;margin-top:8px}
-#s .pick{display:block;width:100%;height:32px;border:2px solid #111;font-weight:700;text-align:center;background:#fff;cursor:pointer}
+#s .pick{display:block;width:176px;height:28px;margin:2px auto 0;border-bottom:1px solid #111;font:15px serif;letter-spacing:.5px;text-align:center;text-align-last:center;background:#fff;cursor:pointer}
+#s{position:relative}#s .chg{position:absolute;top:0;right:0;height:28px;padding:0 14px;border:0;background:#111;color:#fff;font:600 13px/1 sans-serif;cursor:pointer}.hl #s .chg.nw{color:#111}#s iframe{display:block;width:100%;border:0;height:1500px;margin-top:14px}
 .mid{display:grid;grid-template-columns:300px 1fr;gap:0 48px;margin-top:22px}
 .duty{height:271px;padding:44px 42px;background:url(@FRAME) 0 0/100% 100%;text-align:center}
 .duty b{display:block;margin-bottom:6px}.duty textarea{height:150px;line-height:1.6!important}
@@ -85,16 +85,16 @@ header p{margin:0 0 16px;max-width:64ch}
 <div class="scroll" tabindex="0" aria-label="시트 목업"><div id="s"></div></div>
 <div class="after">
 <h2>기존 사용자에게 달라지는 것</h2>
-<ul><li>로고 아래에 시트 종류를 고르는 칸이 하나 생깁니다. 처음 값은 ‘일반’이고, 일반 화면의 나머지는 지금과 같습니다.</li>
+<ul><li>로고 아래의 CHARACTER SHEET 글자가 시트 종류를 고르는 칸이 되고, 오른쪽 위에 CHANGE LAYOUT이 생깁니다. 둘 다 누르지 않으면 지금 화면 그대로입니다.</li>
 <li>기존 칸은 이름을 바꾸거나 지우지 않습니다. 종류를 바꾸면 안 쓰는 칸을 숨기기만 하므로, 되돌리면 적어 둔 값이 다시 보입니다.</li></ul>
 <h2>이번에 넣지 않는 것</h2>
-<ul><li>원형 관리와 세계 법칙은 다음 PR로 미룹니다.</li><li>장비 장서의 효과를 자동으로 더하는 기능은 나중에 따로 검토합니다.</li></ul>
+<ul><li>원형 관리, 세계 법칙, 장비 장서 자동 적용은 기존 화면에 넣지 않습니다. CHANGE LAYOUT으로 바꾼 화면에는 들어 있습니다.</li></ul>
 <p class="note">적힌 이름과 값은 모두 예시입니다. 특기 목표치는 모양만 보여 주는 간단한 계산이고, 주사위 단추는 눌리지 않습니다. 로고는 글자로 대신했습니다.</p>
 </div>
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const T={pc:'일반',book:'서적경',app:'예행자',en:'에너미'};
-const D={pc:'지금 시트와 같은 화면입니다. 새로 생기는 것은 로고 아래의 종류 고르기 칸뿐입니다.',
+const O4={pc:'CHARACTER SHEET',book:'서적경 시트',app:'예행자 시트',en:'에너미 시트'},T={pc:'일반',book:'서적경',app:'예행자',en:'에너미'};
+const D={pc:'지금 시트와 같은 화면입니다. 새로 생기는 것은 로고 아래의 종류 고르기와 구석의 CHANGE LAYOUT입니다.',
 book:'경력과 기관 자리가 학파와 신조로 바뀌고, 특기 사항 칸이 생깁니다. 나머지는 일반 시트와 같습니다.',
 app:'일상, 일상 특기와 목표치, 타락치, 불행, 소양 표가 생깁니다. 진정한 모습과 충전 칸은 숨기고, 관계는 6줄만 보입니다.',
 en:'단장 목록과 금서의 마력 합계가 생기고, 마법마다 단장을 적습니다. 아래에 시나리오, NPC, 핸드아웃이 붙습니다.'};
@@ -110,7 +110,7 @@ sn:'잿빛 서고',sl:'3',si:'겨울 방학 첫날, 도서관의 책이 모두 �
 h0:'시라토리 유키',ho0:'당신은 대도서관의 견습 서경이다. 어느 밤, 서고 깊은 곳에서 재가 흩날리는 소리를 들었다.',hs0:'당신의 언니는 단장에 빙의되어 있다.',h1:'사서 레이',ho1:'대도서관의 사서. 유키의 스승.',hs1:''}};
 const got={pc:'이야기 치유 태양 방황',book:'이야기 치유 태양 방황',app:'꽃 미소',en:'숲 혼돈 추억 죽음'};
 const N={app:{t:3},en:{l:4,n:3,h:2}};
-let S={t:'book',hl:true,v:{},n:{}};
+let S={t:'book',hl:true,v:{},n:{},l:0};
 const cnt=k=>S.n[S.t+k]??N[S.t]?.[k]??10;
 const val=k=>{const q=S.t+'.'+k;if(q in S.v)return S.v[q];const[a,i]=k.split('/');const r=own[S.t][a]??(S.t=='app'||S.t=='en'?(/^[ma]\d/.test(a)&&!(a in own[S.t])&&S.t=='en'?'':base[a]):base[a])??'';return i===undefined?r:(r.split('|')[i]??'')};
 const I=(k,l,c='')=>`<input type="text" class="${c}" data-k="${k}" aria-label="${l}" value="${E(val(k))}">`;
@@ -135,8 +135,10 @@ const lg='16px 1fr 44px 30px',lead=e?B('단장',52,1)+`<div class="box nw"><div 
 const ng='22px 170px 1fr 90px 90px 56px 56px 56px 56px',bottom=e?B('시나리오',60,1)+`<div class="scn nw"><div>${F('시나리오','sn')}<span class="t">도입 · 줄거리</span>${A('si','도입과 줄거리')}</div><div>${F('리미트','sl')}<span class="t">마스터 장면 · 이벤트 · 클라이맥스</span>${A('sm','마스터 장면 메모')}</div></div>`+
 B('NPC',60,1)+`<div class="box nw"><div class="r h" ${G(ng)}><span></span><b>이름</b><span>설정</span><span>빙의된 단장</span><span>상태</span>${R(4,i=>`<span>PC${i+1}</span>`)}</div>`+R(cnt('n'),i=>`<div class="r" ${G(ng)}>${dice}${I('n'+i+'/0','NPC 이름')}${I('n'+i+'/1','NPC 설정')}${I('n'+i+'/2','빙의된 단장','c')}${I('n'+i+'/3','NPC 상태','c')}${R(4,j=>I(`np${i}${j}`,`PC${j+1}에 대한 운명`,'c'))}</div>`)+add('n','NPC')+'</div>'+
 B('핸드아웃',60,1)+`<div class="ho">`+R(cnt('h'),i=>`<div class="nw">${I('h'+i,'핸드아웃 이름')}개요${A('ho'+i,'개요')}</div><div class="bk nw">${I('h'+i,'핸드아웃 이름')}비밀${A('hs'+i,'비밀')}</div>`)+`</div>`+add('h','핸드아웃'):'';
-$('s').innerHTML=`<div class="top"><div>${F('임시 이름','name')}${F('마법명','magic')}${F('플레이어','player')}<div class="two">${F('성별','gender')}${F('연령','age')}</div>${a?F('타락치','fall',1):F('계제','lev')}<div class="three">${F('공격력','atk')}${F('방어력','def')}${F('근원력','src')}</div></div>
-<div class="logo"><strong>마기카로기아</strong><small>CHARACTER SHEET</small><div class="pts"><label>공적점${I('merit','공적점')}</label><label>마화${I('money','마화')}</label></div><select class="pick nw" id="pick" aria-label="시트 종류">${Object.entries(T).map(([k,n])=>`<option value="${k}" ${k==t?'selected':''}>${n}${k=='pc'?' 시트':''}</option>`).join('')}</select></div>
+const chg='<button type="button" class="chg nw" id="chg">CHANGE LAYOUT</button>';
+if(S.l){$('d').textContent='우리가 만든 시트의 화면입니다. 오른쪽 위 CHANGE LAYOUT을 다시 누르면 기존 화면으로 돌아갑니다.';$('s').innerHTML=chg+`<iframe id="f" title="우리가 만든 시트" src="new-layout.html#${t}"></iframe>`;return}
+$('s').innerHTML=chg+`<div class="top"><div>${F('임시 이름','name')}${F('마법명','magic')}${F('플레이어','player')}<div class="two">${F('성별','gender')}${F('연령','age')}</div>${a?F('타락치','fall',1):F('계제','lev')}<div class="three">${F('공격력','atk')}${F('방어력','def')}${F('근원력','src')}</div></div>
+<div class="logo"><strong>마기카로기아</strong><select class="pick nw" id="pick" aria-label="시트 종류">${Object.entries(O4).map(([k,n])=>`<option value="${k}" ${k==t?'selected':''}>${n}</option>`).join('')}</select><div class="pts"><label>공적점${I('merit','공적점')}</label><label>마화${I('money','마화')}</label></div></div>
 <div>${b?F('학파','school',1)+F('신조','creed',1):F('경력','clan')+F('기관','org')}${a?F('일상','cover',1):F('사회적 신분','cover')+F('진정한 모습','true')+F('효과','eff',0,O+O)}${b?F('특기 사항','notes',1):''}</div></div>
 <div class="mid"><div class="duty"><b class="${a?'nw':''}">${a?'불행':'메모'}</b>${A('memo',a?'불행':'메모')}</div><div><div class="mps"><div class="mp">마력 ${I('mp','현재 마력')}/${I('mpm','최대 마력')}${dice}</div><div class="mp">일시적 마력 ${I('tmp','일시적 마력')}</div></div>
 <div class="st">상태이상 ${'봉인 타짐 허약 병마 차단 불운 사망 소멸'.split(' ').map(n=>`<button type="button" data-c="${n}" aria-pressed="${!!S.v[t+'.c'+n]}" class="${S.v[t+'.c'+n]?'on':''}">${n}</button>`).join('')}</div>
@@ -148,6 +150,7 @@ function tot(){const x=$('sum');if(!x)return;const v=R(cnt('l'),i=>','+(parseInt
 const go=(t)=>{S.t=t;draw()};
 addEventListener('input',e=>{const x=e.target,k=x.dataset?.k;if(!k)return;S.v[S.t+'.'+k]=x.type=='checkbox'?x.checked:x.value;document.querySelectorAll(`[data-k="${k}"]`).forEach(y=>{if(y!==x&&y.type!='checkbox')y.value=x.value});tot()});
 addEventListener('change',e=>{const x=e.target;if(x.id=='pick'){go(x.value);$('pick').focus()}else if(x.id=='hl'){S.hl=x.checked;document.body.classList.toggle('hl',S.hl)}else if(x.dataset?.s){const q=S.v[S.t+'.sk'],s=x.dataset.s;S.v[S.t+'.sk']=x.checked?[...q,s]:q.filter(n=>n!=s);draw();document.querySelector(`[data-s="${s}"]`).focus()}});
-addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const d=x.dataset;if(d.t){go(d.t);document.querySelector(`[data-t="${d.t}"]`).focus()}else if(d.add){S.n[S.t+d.add]=cnt(d.add)+1;draw();document.querySelector(`[data-add="${d.add}"]`).focus()}else if(d.c){const q=S.t+'.c'+d.c;S.v[q]=!S.v[q];x.classList.toggle('on',S.v[q]);x.setAttribute('aria-pressed',S.v[q])}});
+addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const d=x.dataset;if(x.id=='chg'){S.l=S.l?0:1;draw();$('chg').focus()}else if(d.t){go(d.t);document.querySelector(`[data-t="${d.t}"]`).focus()}else if(d.add){S.n[S.t+d.add]=cnt(d.add)+1;draw();document.querySelector(`[data-add="${d.add}"]`).focus()}else if(d.c){const q=S.t+'.c'+d.c;S.v[q]=!S.v[q];x.classList.toggle('on',S.v[q]);x.setAttribute('aria-pressed',S.v[q])}});
+addEventListener('message',e=>{const f=$('f');if(!f||e.source!==f.contentWindow||!e.data)return;if(e.data.h>0)f.style.height=Math.min(9000,e.data.h)+'px';if(T[e.data.t]&&e.data.t!=S.t){S.t=e.data.t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==S.t))}});
 const h=window.claude?.hot,start=d=>{if(d?.t)S=d;draw()};h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
 }</script></body></html>
