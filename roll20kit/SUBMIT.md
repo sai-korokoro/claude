@@ -106,7 +106,7 @@
 - 2026-12-22: 시노비가미 · 피카부 · 적과 흑 · 아마데우스 · 비기닝 아이돌 · 사무라이 블레이드에 실음 (`<시트>-min-width` — 최소 폭 + 위의 둘 + 12-19 CSS 정리). 본문은 `pr/*-min-width.md`.
 - 2026-12-22: 둘이서 수사(`futari-sousa-cleanup`) · 킬 데스 비즈니스(`kill-death-business-cleanup`) · 블러드패스(`bloodpath-cleanup`) · 드라크루주(`dracrouge-worker`)도 실음 → 올린 시트는 모두 저장소와 같음
 - 2026-12-24: 새 시트 양키&요그=소토스(`yankee-yog-sothoth` · 폴더 `Yankee and Yog-Sothoth`) · 다크 데이즈 드라이브(`dark-days-drive` · 폴더 `Dark Days Drive`)를 포크에 올림. 본문은 `pr/yankee-yog-sothoth.md` · `pr/dark-days-drive.md`
-- 2026-12-27: 새 시트 미궁 킹덤(`make-you-kingdom` · 폴더 `Make You Kingdom`) · 가든 오더(`garden-order` · 폴더 `Garden Order`) · 엔젤기어(`angel-gear` · 폴더 `Angel Gear`)를 포크에 올림. 본문은 `pr/make-you-kingdom.md` · `pr/garden-order.md` · `pr/angel-gear.md`
+- 2026-12-27: 새 시트 미궁 킹덤(PR #15897 · `make-you-kingdom` · 폴더 `Meikyu Kingdom`, 처음엔 `Make You Kingdom` 이었는데 출판 쪽이 쓰는 이름으로 바꿈) · 가든 오더(#15898 · `garden-order` · 폴더 `Garden Order`) · 엔젤기어(#15899 · `angel-gear` · 폴더 `Angel Gear`)를 포크에 올림. 본문은 `pr/meikyu-kingdom.md` · `pr/garden-order.md` · `pr/angel-gear.md`
 - compare 링크 뒤에 `&title=…&body=…` 를 붙이면 제목 · 본문이 채워진 채 열린다 (Roll20 저장소 API 는 쓰기 권한이 있어야 해서 Claude 가 PR 을 직접 못 연다)
 
 
