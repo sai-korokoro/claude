@@ -35,7 +35,9 @@ header p{margin:0 0 16px;max-width:64ch}
 .pts input{text-align:center;margin-top:8px}
 #s .pick{display:block;width:176px;height:28px;margin:2px auto 0;border-bottom:1px solid #111;font:15px serif;letter-spacing:.5px;text-align:center;text-align-last:center;background:#fff;cursor:pointer}
 .mid{display:grid;grid-template-columns:300px 1fr;gap:0 48px;margin-top:22px}
-.duty{height:271px;padding:44px 42px;background:url(@FRAME) 0 0/100% 100%;text-align:center}
+.duty{height:271px;padding:44px 42px;background:url(@FRAME) 0 0/100% 100%;text-align:center;position:relative}
+.dtab{display:flex;justify-content:center;gap:4px;margin-bottom:6px}#s .dtab button{border:1px solid #111;background:#fff;color:#111;font:13px/1 inherit;font-family:inherit;height:22px;padding:0 10px;cursor:pointer}#s .dtab button[aria-selected=true]{background:#111!important;color:#fff;font-weight:700}.pt{height:164px;display:flex;justify-content:center}.pt svg{height:100%;width:auto}
+.cfg{display:grid;grid-template-columns:195px 1fr 270px;gap:10px;margin-bottom:22px}.cfg h4{margin:0 14px 8px;background:#111;color:#fff;text-align:center;font-size:15px;line-height:32px}.cfg>div>div{border:1px solid #111;height:150px;padding:14px;font-size:13px}.cfg label{display:inline-flex;gap:4px;align-items:center;margin-right:10px}.cfg i{display:inline-block;width:18px;height:18px;border-radius:50%;margin:3px}
 .duty b{display:block;margin-bottom:6px}.duty textarea{height:150px;line-height:1.6!important}
 .mps{display:grid;grid-template-columns:285px 1fr;gap:6px}
 .mp{height:40px;border:1px solid #111;outline:1px solid #111;outline-offset:2px;display:flex;align-items:center;justify-content:center;gap:4px}
@@ -108,10 +110,10 @@ header p{margin:0 0 16px;max-width:64ch}
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const O4={pc:'CHARACTER SHEET',book:'서적경 시트',app:'예행자 시트',en:'에너미 시트'},T={pc:'일반',book:'서적경',app:'예행자',en:'에너미'};
-const DD={pc:'시트를 켜면 지금과 거의 같은 화면이 나오고, 노란 칸만 새로 생깁니다. 원형과 배경은 특기 옆의 탭에 들어 있습니다.',
+const DD={pc:'시트를 켜면 지금과 거의 같은 화면이 나오고, 노란 칸만 새로 생깁니다. 원형은 특기 옆의 탭에, 배경은 설정 탭 아래쪽에 있습니다.',
 book:'일반 시트에서 경력과 기관이 학파와 신조로 바뀌고, 특기 사항 칸이 생깁니다.',
 app:'일상, 일상 특기, 타락치, 불행, 소양 표가 생깁니다. 진정한 모습과 충전 칸은 숨기고, 관계는 6줄만 보입니다.',
-en:'단장 목록과 마법별 단장 번호가 생깁니다. 시나리오, NPC, 핸드아웃은 배경 대신 시나리오 탭에 들어 있습니다.'};
+en:'단장 목록과 마법별 단장 번호가 생깁니다. 시나리오, NPC, 핸드아웃은 시나리오 탭에 있습니다.'};
 const FN=[
 ['시트 종류','일반 하나','로고 아래에서 서적경, 예행자, 에너미를 고름'],
 ['판정 카드','나온 눈과 수정치만 보임','합계, 펌블, 스페셜, 더블릿을 표시. 펌블이면 펌블 표 단추'],
@@ -126,7 +128,8 @@ const FN=[
 ['주구 영창','낭독 체크칸만 있음','굴릴 때 효과를 묻고, 고르면 낭독이 체크됨'],
 ['상흔','영역마다 직접 고름','관계에 상흔을 적으면 그 영역이 자동으로 표시됨'],
 ['원형 관리','없음','원형 탭: 상태, 내구력, 부스트, 저항 목표치, 사역 수'],
-['배경','메모 칸 하나','배경 탭: 외견, 생활, 사건 등 10칸'],
+['포트레이트','없음','메모 액자에 캐릭터 그림이 먼저 나오고, 메모 탭을 누르면 메모가 나옴. 메모에 글이 있으면 탭에 점 표시'],
+['배경','메모 칸 하나','설정 탭 아래쪽: 외견, 생활, 사건 등 10칸'],
 ['채팅으로 보내기','없음','관계, 진정한 모습, 배경, 핸드아웃에 단추 추가'],
 ['상태이상 회복','하나씩 끔','회복 단추로 한 번에 끔'],
 ['D66','없음','표의 빈칸에 추가'],
@@ -192,20 +195,21 @@ B('핸드아웃',60,1)+`<div class="ho">`+R(cnt('h'),i=>`<div class="nw">${I('h'
 
 const jg='74px 30px 1fr 66px 34px 34px 34px 50px 40px 34px 34px 40px 48px 34px 44px',JH=['상태','상시','원형','특기','레벨','블록','추가','부스트','캐스트','워드','마나','플러스','마이너스','스펠','저항'];
 const arc=`<div class="pane nw"><div class="jk"><span>사역 <b id="jon"></b> / 근원력 <b>${st.src}</b></span><span>저항할 주문의 지정특기 ${I('jsp','주문의 지정특기')}</span></div><div class="box"><div class="r h" ${G(jg).replace('columns:','columns:').replace('style="','style="gap:2px 3px;')}>${JH.map((x,i)=>i==2?`<b>${x}</b>`:`<span>${x}</span>`).join('')}</div>`+R(cnt('j'),i=>{const q='j'+i,s=val(q+'/0');return`<div class="r" ${G(jg).replace('style="','style="gap:2px 3px;')}><select data-k="${q}/0" aria-label="원형 상태">${['미소환','소환중','파괴됨','소멸함'].map(x=>`<option ${x==s?'selected':''}>${x}</option>`).join('')}</select><span class="c">${C('jp'+i,'상시')}</span>`+R(6,k=>I(`${q}/${k+1}`,JH[k+2],k?'c':''))+`<span class="c">${C('jc'+i,'캐스트')}</span>`+R(5,k=>I(`${q}/${k+7}`,JH[k+9],'c'))+`<button type="button" class="fin" data-res="${i}" aria-label="저항 판정"></button></div>`})+add('j','원형')+'</div></div>';
+const PT=`<svg viewBox="0 0 120 160" role="img" aria-label="예시 포트레이트"><rect width="120" height="160" fill="#2b3350"/><circle cx="88" cy="34" r="17" fill="#f3e6b0"/><path d="M14 160c2-40 20-54 46-54s44 14 46 54z" fill="#12141f"/><path d="M34 74c0-26 52-26 52 0 2 26 6 40 4 50H30c-2-10 2-24 4-50z" fill="#c9cfdd"/><ellipse cx="60" cy="80" rx="17" ry="21" fill="#f1d9c8"/><path d="M42 76c4-16 32-18 36 0-10-6-24-6-36 0z" fill="#c9cfdd"/><path d="M20 62c24-12 56-12 80 0-10 4-70 4-80 0zM36 56 62 14l22 42c-14-5-34-5-48 0z" fill="#12141f"/><path d="M53 82h4M64 82h4M57 92h6" stroke="#3a2a30" stroke-width="2"/></svg>`;
 const BG=[['bn','이름에 대해'],['bs','혼의 특기에 대해'],['bt','진정한 모습에 대해'],['bl','주권에 대해'],['bc','사회적 신분에 대해'],['bv','외견에 대해'],['bh','생활에 대해'],['be','태어난 시대, 마법사가 된 나이'],['bw','사건'],['br','관계자와 물건']];
-const bg=`<div class="pane bg nw">${BG.map(([k,n])=>`<div><b>${n}</b> ${say(n+' 채팅에')}${A(k,n)}</div>`).join('')}</div>`;
-const TB=[['sk','특기'],['jk','원형'],e?['sc','시나리오']:['bg','배경'],['cf','설정']];if(!TB.some(x=>x[0]==S.tab))S.tab='sk';
+const bg=`<div class="bg nw">${BG.map(([k,n])=>`<div><b>${n}</b> ${say(n+' 채팅에')}${A(k,n)}</div>`).join('')}</div>`;
+const TB=[['sk','특기'],['jk','원형'],...(e?[['sc','시나리오']]:[]),['cf','설정']];if(!TB.some(x=>x[0]==S.tab))S.tab='sk';
 const skill=`<div class="sk"><div class="sg">${skills()}</div><div class="soul"><b class="${a?'nw':''}">${a?'일상 특기':'혼의 특기'}</b>${I(a?'dskill':'soul',a?'일상 특기':'혼의 특기')}<span class="nw">${a?'목표치 '+I('dt','일상 특기 목표치','n'):'차감 마력 '+I('sc','차감 마력','n')}</span>${btn(a?'일상 특기 판정':'혼의 특기 판정','data-soul="1"')}<span class="nw">펌블 ${I('fum','펌블치','n')} 스페셜 ${I('spc','스페셜치','n')}</span>수정치${I('mod','특기표 수정치','n')}</div></div>`;
-const pane={sk:skill,jk:arc,bg,sc:`<div class="pane">${scen}</div>`,cf:'<div class="pane">지금 시트의 설정 탭 그대로입니다. 테마 색상, 마법 이미지, 임의 특기 연결 등이 들어 있습니다.</div>'}[S.tab];
+const pane={sk:skill,jk:arc,sc:`<div class="pane">${scen}</div>`,cf:`<div class="pane cfg"><div><h4>롤템플릿</h4><div>&amp;{template:Magic}{{title=}}{{desc=}}{{comment=}}</div></div><div><h4>이미지 표시 설정</h4><div>개별 이미지가 없는 마법에는 기본 마법이미지가 표시됩니다.<br><br><b>마법이미지 사용</b> <label>○ 사용함</label><label>● 사용 안함</label><br><b>기본 마법이미지</b> https://...</div></div><div><h4>테마 색상 설정</h4><div>${'333333 999999 4492b0 7d0c02 b2a7d3 8ab2fe 5584e3 203581 1e1f54 d8ad2b e3bf95 897050 473a2a 9ece8b 516948 7fb550 7f57a5 ff869a'.split(' ').map(c=>`<i style="background:#${c}"></i>`).join('')}</div></div></div>${e?'':B('배경',60,1)+bg}`}[S.tab];
 const SF=(l,k)=>`<div class="fl"><b>${l}</b>${I(k,l)}<button type="button" class="fin nw" aria-label="${l} 최종치로 D6 굴림">${st[k]}</button></div>`;
 $('s').innerHTML=`<div class="top"><div>${F('임시 이름','name')}${F('마법명','magic')}${F('플레이어','player')}<div class="two">${F('성별','gender')}${F('연령','age')}</div>${a?F('타락치','fall',1):F('계제','lev')}<div class="three">${SF('공격력','atk')}${SF('방어력','def')}${SF('근원력','src')}</div></div>
 <div class="logo"><strong>마기카로기아</strong><select class="pick nw" id="pick" aria-label="시트 종류">${Object.entries(O4).map(([k,n])=>`<option value="${k}" ${k==t?'selected':''}>${n}</option>`).join('')}</select><div class="pts"><label>공적점${I('merit','공적점')}</label><label>마화${I('money','마화')}</label></div></div>
 <div>${b?F('학파','school',1)+F('신조','creed',1):F('경력','clan')+F('기관','org')}${a?F('일상','cover',1):F('사회적 신분','cover')+F('진정한 모습','true')+F('효과','eff',0,O+O+'<button type="button" class="ic nw" aria-label="진정한 모습을 채팅에">…</button>')}${b?F('특기 사항','notes',1):''}</div></div>
-<div class="mid"><div class="duty"><b class="${a?'nw':''}">${a?'불행':'메모'}</b>${A('memo',a?'불행':'메모')}</div><div><div class="mps"><div class="mp">마력 ${I('mp','현재 마력')}/${I('mpm','최대 마력')}<span class="nw" style="display:flex">${btn('마력 결정')}</span></div><div class="mp">일시적 마력 ${I('tmp','일시적 마력')}</div></div>
+<div class="mid"><div class="duty"><div class="dtab nw" role="tablist"><button type="button" role="tab" data-dt="0" aria-selected="${!S.memo}">포트레이트</button><button type="button" role="tab" data-dt="1" aria-selected="${!!S.memo}">${a?'불행':'메모'}${val('memo').trim()&&!S.memo?' •':''}</button></div>${S.memo?A('memo',a?'불행':'메모'):`<div class="pt">${PT}</div>`}</div><div><div class="mps"><div class="mp">마력 ${I('mp','현재 마력')}/${I('mpm','최대 마력')}<span class="nw" style="display:flex">${btn('마력 결정')}</span></div><div class="mp">일시적 마력 ${I('tmp','일시적 마력')}</div></div>
 <div class="st">상태이상 ${'봉인 타짐 허약 병마 차단 불운 사망 소멸'.split(' ').map(n=>`<button type="button" data-c="${n}" aria-pressed="${!!S.v[t+'.c'+n]}" class="${S.v[t+'.c'+n]?'on':''}">${n}</button>`).join('')}<button type="button" class="act nw" data-rec="1">회복</button></div>
 <div class="st nw" style="margin-top:4px">세계 법칙 ${[['wuns','불안정'],['will','흉운 공간'],['wbat','전투 활성'],['wsum','소환 저해'],['wspl','주문 저해']].map(([k,n])=>`<label>${C(k,n)}${n}</label>`).join('')}</div>
 ${B('주사위 및 각종 표',86)}<div class="dt"><b>가변특기</b><b>상태이상 표</b><b>운명 변전 표</b><b>장면 표</b><span>가변(전체) ${btn('가변특기')}</span><span>${btn('상태이상 표')}</span><span>${btn('운명 변전 표')}</span><span>${btn('장면 표')}</span><b>주사위</b><b>펌블 표</b><b>사건 표</b><b class="nw" style="color:#111">D66</b><span>D6 ${btn('주사위')}</span><span>${btn('펌블 표')}</span><span>${btn('사건 표')}</span><span class="nw">${btn('D66')}</span></div></div></div>
-<div class="tabs" role="tablist">${TB.map(([k,n])=>`<button type="button" role="tab" class="${/jk|bg|sc/.test(k)?'nw':''}" data-tab="${k}" aria-selected="${k==S.tab}">${n}</button>`).join('')}</div>${pane}
+<div class="tabs" role="tablist">${TB.map(([k,n])=>`<button type="button" role="tab" class="${/jk|sc/.test(k)?'nw':''}" data-tab="${k}" aria-selected="${k==S.tab}">${n}</button>`).join('')}</div>${pane}
 <div class="low"><div>${traits}${B(e?'마법':'장서',70)}${magic}</div><div>${lead}${B('관계',52)}${rel}</div></div>`;tot()}
 function tot(){const st=stats();let i=0;document.querySelectorAll('.three .fin').forEach(x=>x.textContent=st[['atk','def','src'][i++]]);
 if($('eq'))$('eq').textContent=st.f.tx.length?'자동 적용 중: '+st.f.tx.join(', '):'자동 적용 중인 장비 없음';
@@ -215,7 +219,7 @@ const foc=q=>document.querySelector(q)?.focus();
 addEventListener('input',e=>{const x=e.target,k=x.dataset?.k;if(!k)return;const q=k.split('/');S.v[S.t+'.'+k]=x.type=='checkbox'?x.checked:x.value;tot()});
 addEventListener('change',e=>{const x=e.target;if(x.id=='pick'){S.t=x.value;draw();$('pick').focus()}else if(x.id=='hl'){S.hl=x.checked;document.body.classList.toggle('hl',S.hl)}else if(x.dataset?.s){const q=list(),s=x.dataset.s;S.v[S.t+'.sk']=x.checked?[...q,s]:q.filter(n=>n!=s);draw();foc(`[data-s="${s}"]`)}});
 addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const d=x.dataset;
-if(d.t){S.t=d.t;draw();foc(`[data-t="${d.t}"]`)}else if(d.tab){S.tab=d.tab;draw();foc(`[data-tab="${d.tab}"]`)}else if(d.add){S.n[S.t+d.add]=cnt(d.add)+1;draw();foc(`[data-add="${d.add}"]`)}
+if(d.t){S.t=d.t;draw();foc(`[data-t="${d.t}"]`)}else if(d.dt){S.memo=+d.dt;draw();foc(`[data-dt="${d.dt}"]`)}else if(d.tab){S.tab=d.tab;draw();foc(`[data-tab="${d.tab}"]`)}else if(d.add){S.n[S.t+d.add]=cnt(d.add)+1;draw();foc(`[data-add="${d.add}"]`)}
 else if(d.c){const q=S.t+'.c'+d.c;S.v[q]=!S.v[q];x.classList.toggle('on',S.v[q]);x.setAttribute('aria-pressed',S.v[q]);tot()}
 else if(d.rec){for(const k in S.v)if(k.startsWith(S.t+'.c')&&/[가-힣]$/.test(k))delete S.v[k];draw();foc('[data-rec]')}
 else if(d.dom){const n=+d.dom;S.v[S.t+'.dom']=ownD()==n?-1:n;draw();foc(`[data-dom="${n}"]`)}
