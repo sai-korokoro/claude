@@ -1,0 +1,22 @@
+<!-- 채팅 카드: 겹선 테두리 + 검은 머리띠(제목 · 이름). 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     computed 칸(ok · total · gN · cYX · tres)은 매크로 앞쪽에 있어야 하므로 워커가 맨 앞에 넣는다.
+     판정: d1~d10 (gN 1 = 합에 넣은 큰 눈 둘. 눈은 그림이고 숫자는 투명하게 위에 덮어 굴림 말풍선이 뜬다) | ok 1 스페셜 · 2 펌블 · 3 성공 · 4 실패 | total 합
+     포격: yN 세로 · xN 가로 (한 발마다), cYX = 그 칸을 맞힌 발 번호 (0 = 안 맞음). 항행표: vy → tres
+     txt 는 이름 · 값보다 먼저, eff 는 뒤에 오는 글. DICE · VOY · MAP · SHOTS 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-skynauts">
+  <div class="sheet-card">
+    <div class="sheet-hd"><i></i><b>{{title}}</b>{{#by}}<span>{{by}}</span>{{/by}}</div>
+    <div class="sheet-bd">
+      {{#txt}}<div class="sheet-eff">{{txt}}</div>{{/txt}}
+      {{#k1}}<div class="sheet-kv"><span>{{k1}} <b>{{v1}}</b></span>{{#k2}}<span>{{k2}} <b>{{v2}}</b></span>{{/k2}}{{#k3}}<span>{{k3}} <b>{{v3}}</b></span>{{/k3}}</div>{{/k1}}
+      {{#d1}}<div class="sheet-dice"><!--@DICE--></div>
+      <div class="sheet-res">{{#rollTotal() computed::ok 1}}<em class="sheet-ok">스페셜</em>{{/rollTotal() computed::ok 1}}{{#rollTotal() computed::ok 2}}<em>펌블</em>{{/rollTotal() computed::ok 2}}{{#rollTotal() computed::ok 3}}<em class="sheet-ok">성공</em>{{/rollTotal() computed::ok 3}}{{#rollTotal() computed::ok 4}}<em>실패</em>{{/rollTotal() computed::ok 4}}<strong>{{computed::total}}</strong></div>{{/d1}}
+      {{#y1}}<div class="sheet-map"><!--@MAP--></div>
+      <div class="sheet-kv"><!--@SHOTS--></div>{{/y1}}
+      {{#vy}}<div class="sheet-dice"><!--@VOY--></div>
+      <div class="sheet-res"><em>{{computed::tres}}</em></div>{{/vy}}
+      {{#eff}}<div class="sheet-eff">{{eff}}</div>{{/eff}}
+      {{#warn}}<div class="sheet-warn">{{warn}}</div>{{/warn}}
+    </div>
+  </div>
+</rolltemplate>

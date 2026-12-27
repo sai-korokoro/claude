@@ -22,6 +22,7 @@ ABILITIES = ['기술', '감각', '교양', '신체']
 CHECKS = [('포격', 1, 2), ('수리', 1, 3), ('조타', 2, 3), ('백병', 4, 1), ('침입', 4, 1), ('정찰', 4, 2), ('진동', 4, 2), ('소화', 4, 3)]
 BAD_STATUS = ['배멀미', '감기', '숙취', '부상', '열병']
 HP_PIPS, USES = 18, 4
+DICE_MAX, SHOTS = 10, 9   # 채팅 카드가 그리는 주사위 · 발 수. worker.js 와 같아야 한다 (test.js 가 견줌)
 MAP_ROWS, MAP_COLS = range(1, 7), range(2, 13)   # 선내 맵: 세로 1~6 (1D6) · 가로 2~12 (2D6)
 RANGES = ['난전', '근거리', '중거리', '원거리']
 ROUNDS, SCENES, WRECKS, CLUES, STAGES, TROPHIES = 8, 6, 5, 6, 5, 4
@@ -184,6 +185,24 @@ def trophies():
     return '\n<i class="gr mini"></i>\n'.join(one(i) for i in range(1, TROPHIES + 1))
 
 
+def either(cond, yes, no):
+    """롤 템플릿의 두 갈래: computed 칸이 어떤 수이면 yes, 아니면 no"""
+    return f'{{{{#{cond}}}}}{yes}{{{{/{cond}}}}}{{{{#^{cond}}}}}{no}{{{{/^{cond}}}}}'
+
+
+def rolltemplate():
+    face = lambda key: ''.join(f'{{{{#rollTotal() {key} {n}}}}}<i class="sheet-p{n}"></i>{{{{/rollTotal() {key} {n}}}}}' for n in range(1, 7))
+    die6 = lambda key, box: f'<span class="sheet-die">{box}{face(key)}{{{{{key}}}}}</span>'
+    # 늘 있는 것(주사위 둘 · 첫 발)은 {{#d1}} · {{#y1}} 묶음 안이라 다시 묶지 않는다: 같은 이름을 겹쳐 묶지 않으려고
+    when = lambda key, n, least, body: body if n <= least else f'{{{{#{key}{n}}}}}{body}{{{{/{key}{n}}}}}'
+    dice = ''.join(when('d', i, 2, die6(f'd{i}', either(f'rollTotal() computed::g{i} 1', '<b class="sheet-keep"></b>', '<b></b>'))) for i in range(1, DICE_MAX + 1))
+    grid = '<b></b>' + ''.join(f'<b>{x}</b>' for x in MAP_COLS) + ''.join(
+        f'<b>{y}</b>' + ''.join(either(f'rollTotal() computed::c{y}x{x} 0', '<i></i>', f'<i class="sheet-hit">{{{{computed::c{y}x{x}}}}}</i>') for x in MAP_COLS) for y in MAP_ROWS)
+    shots = ''.join(when('y', i, 1, f'<span>{i} <b>세로 {{{{y{i}}}}} · 가로 {{{{x{i}}}}}</b></span>') for i in range(1, SHOTS + 1))
+    t = (SRC / 'rolltemplate.html').read_text(encoding='utf-8').rstrip()
+    return t.replace('<!--@DICE-->', dice).replace('<!--@VOY-->', die6('vy', '<b class="sheet-keep"></b>')).replace('<!--@MAP-->', grid).replace('<!--@SHOTS-->', shots)
+
+
 def types():
     return ''.join(f'<option value="{v}"{" selected" if i == 0 else ""}>{n}</option>' for i, (v, n) in enumerate(TYPES))
 
@@ -229,6 +248,7 @@ def build():
                      'STAGES': stages(), 'ROUNDS': level('rd', 'quest_round', ROUNDS, '라운드'), 'HEAD_SCENE': head('경과 씬 수', 'o'), 'SCENES': level('scn', 'flight_scene', SCENES, '씬'),
                      'HEAD_CLUE': head('실마리', 'o'), 'CLUES': clues(), 'SPOTS': spots(), 'TROPHIES': trophies(),
                      'SEG_SPOT': seg('', 'flight_tool', [(i, n, t) for i, (n, t) in enumerate(SPOT)], 0),
+                     'ROLLTEMPLATE': rolltemplate(),
                      'WORKER': f'<script type="text/worker">\n{(SRC / "worker.js").read_text(encoding="utf-8").rstrip()}\n</script>'}.items():
         mark = f'<!--@{key}-->'
         assert mark in html, mark

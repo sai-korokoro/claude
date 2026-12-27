@@ -18,8 +18,9 @@ function setChanged(out) {
 // ── 행동 판정: 이름 · 능력 둘 (1 기술 · 2 감각 · 3 교양 · 4 신체). build.py 의 CHECKS 와 같아야 한다 (test.js 가 견줌)
 const CHECKS = [['포격', 1, 2], ['수리', 1, 3], ['조타', 2, 3], ['백병', 4, 1], ['침입', 4, 1], ['정찰', 4, 2], ['진동', 4, 2], ['소화', 4, 3]];
 const ABK = seq(4).flatMap(i => [`good${i}`, `bad${i}`]);
-// 주사위 수 = 2 + 특화한 능력 수 + 「주사위 +」. 둘 다 특화일 때 +2 인지는 확인 중 (PLAN.md R1)
-const diceOf = (v, a, b) => Math.max(2, 2 + (on1(v[`good${a}`]) ? 1 : 0) + (a !== b && on1(v[`good${b}`]) ? 1 : 0) + (num(v.dice_add) || 0));
+// 주사위 수 = 2 + 특화한 능력 수 + 「주사위 +」 (둘 다 특화면 4개 — 2026-12-27 사용자 확인). 2 ~ 10개
+const DICE_MAX = 10;
+const diceOf = (v, a, b) => clamp(2 + (on1(v[`good${a}`]) ? 1 : 0) + (a !== b && on1(v[`good${b}`]) ? 1 : 0) + (num(v.dice_add) || 0), 2, DICE_MAX);
 on([...ABK, 'dice_add'].map(k => `change:${k}`).join(' ') + ' sheet:opened', () => getAttrs([...ABK, 'dice_add'], v =>
   setChanged(Object.fromEntries(CHECKS.map(([, a, b], i) => [`dice${i + 1}`, String(diceOf(v, a, b))])))));
 // 한 능력은 특화 · 취약 가운데 하나만
@@ -94,4 +95,85 @@ seq(75).forEach(i => on(`clicked:sp${i}`, () => getAttrs(['flight_tool', 'flight
   if (!t) return setAttrs({ flight_at: num(v.flight_at) === i ? '' : String(i) });
   const n = num(v[`spot${i}`]) === t ? 0 : t;
   setAttrs({ [`spot${i}`]: String(n), [`spott${i}`]: SPOT[n] });
+})));
+
+// ════════ 굴림 — Custom Roll Parsing (startRoll → finishRoll) ════════
+// 채팅 카드 템플릿은 src/rolltemplate.html. 굴린 결과로 시트의 값을 바꾸지 않는다 (다시 굴릴 수 있어서)
+// 매크로에 넣는 글: 템플릿 · 인라인 굴림 · 속성 호출을 깨뜨리는 문자를 바꾼다. 줄바꿈은 Roll20 의 %NEWLINE% 로
+const clean = s => String(s == null ? '' : s).replace(/\r?\n/g, '%NEWLINE%').replace(/\{/g, '｛').replace(/\}/g, '｝')
+  .replace(/\[\[/g, '[ [').replace(/\]\]/g, '] ]').replace(/([@%&])\{/g, '$1 {').trim();
+const field = (k, v) => (v === '' || v == null ? '' : ` {{${k}=${clean(v)}}}`);
+const text = (v, k) => String(v[k] || '').trim();
+const shipName = v => (text(v, 'ship_name') ? `${text(v, 'ship_name')}호` : '');
+// o: title 제목 · by 이름 · txt 앞에 오는 글 · kv [[이름, 값] …] 셋까지 (빈 값은 뺀다) · eff 뒤에 오는 글 · warn 알림 | rolls 굴림 칸 | computed 결과 → computed 칸
+function post(o, rolls, computed) {
+  const kv = (o.kv || []).filter(([, x]) => x !== '' && x != null);
+  const s = `&{template:skynauts}${rolls || ''}${field('title', o.title)}${field('by', o.by)}${field('txt', o.txt)}${kv.map(([k, x], i) => field(`k${i + 1}`, k) + field(`v${i + 1}`, x)).join('')}${field('eff', o.eff)}${field('warn', o.warn)}`;
+  startRoll(s, r => finishRoll(r.rollId, computed ? computed(r.results) : {}));
+}
+
+// ── 행동 판정: 큰 눈 둘의 합 ≥ 난이도 (비우면 7). 6 이 둘 이상 = 스페셜, 모든 눈 ≤ 펌블치 = 펌블 (스페셜이 먼저)
+//   특화한 능력마다 주사위 +1, 취약한 능력마다 펌블치 1 → +1 (2026-12-27 사용자 확인). 식은 BCDice SkynautsBouken 의 nSNt#f 와 같다
+const AB = ['', '기술', '감각', '교양', '신체'];
+const fumbleOf = (v, a, b) => 1 + (on1(v[`bad${a}`]) ? 1 : 0) + (a !== b && on1(v[`bad${b}`]) ? 1 : 0);
+function check(v, title, a, b) {
+  const n = diceOf(v, a, b), fb = fumbleOf(v, a, b), df = num(v.difficulty), t = df === null ? 7 : df, ab = a === b ? AB[a] : `${AB[a]} · ${AB[b]}`;
+  const rolls = ` {{ok=[[0]]}} {{total=[[0]]}}${seq(n).map(i => ` {{g${i}=[[0]]}}`).join('')}${seq(n).map(i => ` {{d${i}=[[1d6]]}}`).join('')}`;
+  post({ title: `${title || ab} 판정`, by: text(v, 'character_name'), kv: [['능력', ab], ['난이도', String(t)], ['펌블치', String(fb)]] }, rolls, R => {
+    const d = seq(n).map(i => R[`d${i}`].result), top = d.map((_, i) => i).sort((x, y) => d[y] - d[x] || x - y).slice(0, 2), total = d[top[0]] + d[top[1]];
+    const out = { ok: total === 12 ? 1 : d.every(x => x <= fb) ? 2 : total >= t ? 3 : 4, total };
+    d.forEach((_, i) => { out[`g${i + 1}`] = top.includes(i) ? 1 : 0; });
+    return out;
+  });
+}
+const CHECK_KEYS = [...ABK, 'dice_add', 'difficulty', 'character_name'];
+CHECKS.forEach(([name, a, b], i) => on(`clicked:ro${i + 1}`, () => getAttrs(CHECK_KEYS, v => check(v, name, a, b))));
+on('clicked:free', () => getAttrs([...CHECK_KEYS, 'free_a', 'free_b'], v => check(v, '', num(v.free_a) || 1, num(v.free_b) || 4)));
+
+// ── 대미지: D46[화재]/2 = 두 발, 한 발마다 세로 1D6 · 가로 2D6 에 떨어져 그 칸과 4 · 6 방향 칸을 맞힌다
+//   숫자는 숫자판 방향 (8 위 · 2 아래 · 4 왼쪽 · 6 오른쪽). S = 진동, F = 화재 줄임말
+const SHOTS = 9;
+function readPower(s) {
+  const m = String(s || '').replace(/\s/g, '').replace(/／/g, '/').match(/^D([1-46-9]{0,8})(\[.+\]|SF|FS|S|F)?\/(\d{1,2})$/i);
+  if (!m || !+m[3]) return null;
+  const sp = !m[2] ? '' : m[2][0] === '[' ? m[2].slice(1, -1) : [...m[2].toUpperCase()].map(c => (c === 'S' ? '진동' : '화재')).join(' · ');
+  return { dirs: [5, ...[...m[1]].map(Number)], special: sp, shots: +m[3] };
+}
+const WP = i => ['name', 'power', 'effect'].map(k => `wp${i}_${k}`);
+seq(5).forEach(i => on(`clicked:hit${i}`, () => getAttrs([...WP(i), 'ship_name'], v => {
+  const [name, power, effect] = WP(i).map(k => text(v, k)), p = readPower(power), o = { title: name || '포격', by: shipName(v), kv: [['포격력', power]] };
+  if (!name && !power) return;
+  if (!p) return post({ ...o, eff: effect, warn: power ? '포격력 표기를 읽을 수 없음' : '포격력이 비어 있음' });
+  if (p.shots > SHOTS) return post({ ...o, warn: `한 번에 ${SHOTS}발까지` });
+  o.kv.push(['특수', p.special]);
+  const rolls = CELLS.map(([y, x]) => ` {{c${y}x${x}=[[0]]}}`).join('') + seq(p.shots).map(n => ` {{y${n}=[[1d6]]}} {{x${n}=[[2d6]]}}`).join('');
+  post(o, rolls, R => {
+    const out = Object.fromEntries(CELLS.map(([y, x]) => [`c${y}x${x}`, 0]));
+    seq(p.shots).forEach(n => new Set(p.dirs).forEach(k => {
+      const c = `c${R[`y${n}`].result + 1 - Math.floor((k - 1) / 3)}x${R[`x${n}`].result + (k - 1) % 3 - 1}`;
+      if (c in out) out[c] = out[c] * 10 + n;   // 두 발이 겹치면 12 처럼 이어 적는다
+    }));
+    return out;
+  });
+})));
+
+// ── 항행표
+on('clicked:voy', () => getAttrs(['flight_name'], v => post({ title: '항행표', by: text(v, 'flight_name') }, ' {{tres=[[0]]}} {{vy=[[1d6]]}}', R => {
+  const d = R.vy.result;
+  return { tres: `스폿 ${d < 4 ? 1 : d < 6 ? 2 : 3}개 전진` };
+})));
+
+// ── 말풍선: 적은 것을 채팅에 올린다. 빈 줄은 그대로 둔다
+seq(SKILL_ROWS).forEach(i => on(`clicked:so${i}`, () => getAttrs([...['name', 'timing', 'effect', 'max', 'used'].map(k => `sk${i}_${k}`), 'character_name'], v => {
+  const [name, timing, effect, max] = ['name', 'timing', 'effect', 'max'].map(k => text(v, `sk${i}_${k}`));
+  if (name || effect) post({ title: name || '스킬', by: text(v, 'character_name'), kv: [['타이밍', timing], ['사용횟수', num(max) ? `${num(v[`sk${i}_used`]) || 0} / ${num(max)}` : '']], eff: effect });
+})));
+[['se', 'eq', 5], ['sd', 'dk', 2], ['sw', 'wp', 5, [['포격력', 'power']]], ['sc', 'ct', 1], ['sg', 'en', 1, [['속력', 'speed'], ['연비', 'fuel']]]].forEach(([btn, pre, n, extra = []]) =>
+  seq(n).forEach(i => on(`clicked:${btn}${i}`, () => getAttrs([...['name', 'effect', ...extra.map(x => x[1])].map(k => `${pre}${i}_${k}`), 'ship_name'], v => {
+    const name = text(v, `${pre}${i}_name`), eff = text(v, `${pre}${i}_effect`), kv = extra.map(([t, k]) => [t, text(v, `${pre}${i}_${k}`)]);
+    if (name || eff || kv.some(x => x[1])) post({ title: name || '파츠', by: shipName(v), kv, eff });
+  }))));
+seq(5).forEach(i => on(`clicked:ss${i}`, () => getAttrs(['name', 'task', 'effect', 'desc'].map(k => `st${i}_${k}`), v => {
+  const [name, task, effect, desc] = ['name', 'task', 'effect', 'desc'].map(k => text(v, `st${i}_${k}`));
+  if (name || task || effect || desc) post({ title: name || `Stage ${i}`, by: name ? `Stage ${i}` : '', txt: desc, kv: [['대처 태스크', task], ['스테이지 이펙트', effect]] });
 })));

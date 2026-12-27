@@ -55,6 +55,55 @@ const DICE = [1, 2, 3, 4, 5, 6, 7, 8].map(i => `dice${i}`);
   await put(s, { flight_tool: '2' }); await click(s, 'sp7'); eq('조우계', g(s, 'flight_at', 'spot7', 'spott7'), ['7', '2', '◎']);
   await click(s, 'sp7'); eq('다시 누르면 지움', g(s, 'spot7', 'spott7'), ['0', '']);
   eq('놓는 것 = 화면', [...HTML.matchAll(/name="attr_flight_tool" value="(\d)"[^>]*><span>([^<]+)</g)].map(m => m[2]).slice(1), HTML.match(/const SPOT = \[(.*?)\]/)[1].replace(/[' ]/g, '').split(',').slice(1));
+  // ── 굴림
+  const last = x => x.rolls[x.rolls.length - 1];
+  const roll = async (attrs, btn, dice) => { const x = await start(attrs); x.dice.push(...dice); await click(x, btn); return last(x) || {}; };
+  const has = (n, r, ...subs) => subs.forEach(t => eq(`${n}: ${t}`, String(r.macro).includes(t), true));
+  let r = await roll({ character_name: '하윤', good1: '1' }, 'ro1', [2, 5, 4]);
+  has('포격', r, '{{title=포격 판정}}', '{{by=하윤}}', '{{v1=기술 · 감각}}', '{{v2=7}}', '{{v3=1}}', '&{template:skynauts} {{ok=[[0]]}} {{total=[[0]]}}');
+  eq('3D6 큰 둘', r.computed, { ok: 3, total: 9, g1: 0, g2: 1, g3: 1 });
+  const ok = async (a, b, d) => (await roll(a, b, d)).computed.ok;
+  eq('성공 7', await ok({}, 'ro1', [3, 4]), 3); eq('실패 6', await ok({}, 'ro1', [3, 3]), 4);
+  eq('난이도 9', await ok({ difficulty: '9' }, 'ro1', [4, 4]), 4);
+  eq('스페셜', await ok({ difficulty: '15' }, 'ro1', [6, 6]), 1);
+  eq('펌블 1·1', await ok({}, 'ro1', [1, 1]), 2);
+  eq('펌블은 난이도보다 먼저', await ok({ difficulty: '2' }, 'ro1', [1, 1]), 2);
+  eq('취약 하나 2·2', await ok({ bad1: '1' }, 'ro1', [2, 2]), 2);
+  eq('취약 둘 3·3', await ok({ bad1: '1', bad2: '1', difficulty: '2' }, 'ro1', [3, 3]), 2);
+  eq('취약과 상관없는 판정', await ok({ bad3: '1', difficulty: '2' }, 'ro1', [2, 2]), 3);
+  r = await roll({ good1: '1', good2: '1' }, 'ro1', [1, 1, 1, 2]); eq('특화 둘 = 4D6, 하나라도 넘으면 펌블 아님', [r.computed.ok, r.computed.total, Object.keys(r.computed).length], [4, 3, 6]);
+  r = await roll({ free_a: '3', free_b: '3', good3: '1', bad3: '0' }, 'free', [1, 2, 3]); has('같은 능력 둘', r, '{{title=교양 판정}}'); eq('특화는 한 번만', Object.keys(r.computed).length, 5);
+  r = await roll({ dice_add: '99' }, 'ro1', Array(10).fill(2)); eq('주사위 10개까지', Object.keys(r.computed).length, 12);
+  { const x = await start({ dice_add: '99' }); eq('요약본의 수도 10까지', g(x, 'dice1'), ['10']); }
+  // 대미지
+  const hits = c => Object.entries(c).filter(([, n]) => n).map(([k, n]) => `${k.slice(1)}:${n}`).sort();
+  r = await roll({ ship_name: '새', wp2_name: '화염포', wp2_power: 'D46[화재]/2' }, 'hit2', [2, 2, 3, 4, 4, 5]);
+  has('화염포', r, '{{title=화염포}}', '{{by=새호}}', '{{v2=화재}}'); eq('가로 셋씩 두 발', hits(r.computed), ['2x4:1', '2x5:1', '2x6:1', '4x10:2', '4x8:2', '4x9:2']);
+  r = await roll({ wp1_power: 'd19s/1' }, 'hit1', [1, 1, 1]); eq('1 · 9 방향, 맵 밖은 뺌', hits(r.computed), ['1x2:1']); has('줄임말', r, '{{v2=진동}}');
+  r = await roll({ wp1_power: 'D8/2' }, 'hit1', [3, 1, 1, 2, 1, 1]); eq('겹친 발', hits(r.computed), ['1x2:2', '2x2:12', '3x2:1']);
+  r = await roll({ wp1_name: '포', wp1_power: '없음' }, 'hit1', []); has('못 읽는 표기', r, '{{warn=포격력 표기를 읽을 수 없음}}');
+  r = await roll({ wp1_power: 'D/12' }, 'hit1', []); has('너무 많은 발', r, '{{warn=한 번에 9발까지}}');
+  // 항행표
+  for (const [d, n] of [[1, 1], [3, 1], [4, 2], [5, 2], [6, 3]]) eq(`항행표 ${d}`, (await roll({}, 'voy', [d])).computed.tres, `스폿 ${n}개 전진`);
+  // 말풍선
+  r = await roll({ sk4_name: '눈{{대}}중', sk4_timing: '판정 전', sk4_max: '2', sk4_effect: '한 줄\n두 줄 [[1d6]]' }, 'so4', []);
+  has('스킬', r, '{{title=눈｛｛대｝｝중}}', '{{v2=0 / 2}}', '한 줄%NEWLINE%두 줄 [ [1d6] ]');
+  r = await roll({ en1_name: '증기 기관', en1_speed: '5', en1_fuel: '4' }, 'sg1', []); has('기관', r, '{{k1=속력}} {{v1=5}} {{k2=연비}} {{v2=4}}');
+  r = await roll({ st2_desc: '묘사만' }, 'ss2', []); has('스테이지', r, '{{title=Stage 2}}', '{{txt=묘사만}}');
+  for (const b of ['so1', 'se1', 'sd1', 'sw1', 'sc1', 'sg1', 'ss1', 'hit1']) eq(`빈 줄 ${b}`, (await roll({}, b, [])).macro, undefined);
+  // 화면의 단추마다 워커에 받는 곳이 있다
+  const W = HTML.slice(HTML.indexOf('<script')), acts = [...HTML.matchAll(/name="act_([a-z0-9]+)"/g)].map(m => m[1]), evs = new Set(require('vm').runInNewContext(
+    `const _=[];const on=(e)=>_.push(...e.split(' '));const getAttrs=()=>{},setAttrs=()=>{},startRoll=()=>{},finishRoll=()=>{};(()=>{${W.replace(/<\/?script[^>]*>/g, '')}})();_`));
+  eq('받는 곳 없는 단추', acts.filter(a => !evs.has(`clicked:${a}`)), []);
+  // 카드가 그리는 수 = 워커
+  eq('주사위마다 여섯 눈', HTML.match(/<i class="sheet-p[1-6]"><\/i>/g).length, 6 * 11);
+  eq('카드 칸 수', [HTML.match(/<span class="sheet-die">/g).length - 1, HTML.match(/가로 \{\{x\d+\}\}/g).length, HTML.match(/<i class="sheet-hit">/g).length], [+HTML.match(/DICE_MAX = (\d+)/)[1], +HTML.match(/SHOTS = (\d+)/)[1], 66]);
+  // 롤 템플릿의 묶음은 차례대로 닫히고, 같은 이름을 겹쳐 묶지 않는다
+  const T = HTML.slice(HTML.indexOf('<rolltemplate'), HTML.indexOf('</rolltemplate>')), open = [], wrong = [];
+  for (const [, t] of T.matchAll(/\{\{([^}]+)\}\}/g)) {
+    if (t[0] === '#') { if (open.includes(t.slice(1))) wrong.push(`겹침 ${t}`); open.push(t.slice(1)); } else if (t[0] === '/' && open.pop() !== t.slice(1)) wrong.push(`닫힘 ${t}`);
+  }
+  eq('템플릿 묶음', [wrong, open], [[], []]);
   // 금지 사항
   eq('table · placeholder · act 의 _', [/<table/i.test(HTML), /placeholder=/.test(HTML), /name="act_[^"]*_/.test(HTML)], [false, false, false]);
   sims.forEach((x, i) => eq(`워커 오류 ${i}`, x.log.filter(l => l[0] === 'ERROR'), []));
