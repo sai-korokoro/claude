@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>벤탱글 시트 목업</title>
-<meta name="claude:search" content="벤탱글 Roll20 한국어 시트 목업. 플레이와 장비 두 화면, 오른쪽에 채팅 카드. 카르마 판정 여섯 가지와 무기별 레벨 판정, 대미지와 유지비 자동 계산. 아래에 용어표. 흰 종이와 검은 띠, 보라 강조색. Ventangle character sheet mock-up.">
+<meta name="claude:search" content="벤탱글 Roll20 한국어 시트 목업. 한 화면에 모든 칸, 오른쪽에 채팅 카드. 카르마 판정 여섯 가지와 무기별 레벨 판정, 대미지와 유지비 자동 계산. 아래에 용어표. 흰 종이와 검은 띠, 보라 강조색. Ventangle character sheet mock-up.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Do+Hyeon|Noto+Sans+KR:400,500,700&display=swap">
 <style>
 /* 공통: 무채색 종이 · 검은 띠 · 강조색 하나(--ac). 글꼴마다 글자가 줄 가운데에서 벗어난 만큼 여백으로 맞춘다 (--n = Noto 아래, --ht/--hb = 제목 글꼴 위/아래) */
@@ -143,7 +143,7 @@ button.ic:hover{color:var(--ac)}.bd button.ic:hover,.lb button:hover{color:var(-
 /* 벤탱글: 보라 하나. 제목 없이 플레이 중 쓰는 칸부터 */
 :root{--ac:light-dark(#5a32c8,#a993ff);--ab:#b9a7ff;--head:'Do Hyeon','Noto Sans KR',sans-serif;--hw:400;--ht:.06em;--hb:0px}
 .lb{font-size:15px}
-.id{grid-template-columns:74px minmax(0,1fr) 46px 90px 40px 48px}
+.id{grid-template-columns:74px minmax(0,1.6fr) 66px minmax(0,1fr) 46px 80px 40px 48px}
 .tri{grid-template-columns:minmax(0,252fr) minmax(0,262fr) minmax(0,288fr)}
 .rs1{grid-template-columns:74px repeat(3,minmax(0,1fr));grid-template-rows:19px minmax(30px,1fr) minmax(30px,1fr)}
 .rs2{grid-template-columns:repeat(3,minmax(0,1fr))}.rs3{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -161,21 +161,22 @@ button.ic:hover{color:var(--ac)}.bd button.ic:hover,.lb button:hover{color:var(-
 .w1:not(.hd1)>*{min-height:28px}.w1 .hh,.cu .hh,.pw .hh,.we .hh,.it .hh,.ct .hh{min-height:19px}.w2>*{min-height:26px}
 .hd1 .hh:nth-child(3){grid-column:span 2}.w1 .big{font-weight:700}.w2 .sb{font-size:12px;padding:0 2px var(--n);white-space:nowrap}.w2 textarea{padding-right:2px}
 .bd .rb{width:auto;padding:0 4px;gap:6px}.bd .rb:hover{color:var(--ab)}.bd .rb .d6{width:16px;height:16px}
-.cu{grid-template-columns:112px minmax(0,1fr) 44px 46px 34px;min-height:26px}
+.cu{grid-template-columns:104px minmax(0,1fr) 38px 42px 32px;min-height:26px}
 .w2+.cu{border-top:1.5px solid var(--edge)}
-.pw{grid-template-columns:150px 78px minmax(0,1fr) 38px 28px;min-height:27px}
-.we{grid-template-columns:150px minmax(0,1fr) 50px 50px 38px 28px;min-height:27px}
-.it{grid-template-columns:150px minmax(0,1fr) 54px 38px 28px;min-height:27px}
-.ct{grid-template-columns:130px 96px 130px minmax(0,1fr) 28px;min-height:27px}
+.pw{grid-template-columns:minmax(0,1fr) 84px 44px 30px}
+.we{grid-template-columns:minmax(0,1fr) 48px 52px 44px 30px}
+.it{grid-template-columns:minmax(0,1fr) 60px 44px 30px}
+.ct{grid-template-columns:minmax(0,1fr) 92px 122px 30px}
+.r_>.ef{grid-column:1/-1;padding:2px 9px 5px 17px;min-height:26px}.two>*{min-height:26px}.two>.nn,.two>input[type=text]{background-color:var(--paper)}.rows>.two+.two{border-top:1.5px solid var(--sub)}.two>input.nn{font-weight:700;padding-left:9px}
 .r_>input[type=number]{padding:0 0 var(--n)}.r_ textarea{min-height:26px;padding-left:8px}
 .cu textarea,.cu input[type=text]{padding-left:7px;padding-right:3px}
 .mo{grid-template-columns:repeat(7,auto)}
 .mo{display:flex;gap:0;background:none}.mo>div{flex:1 1 0;grid-template-rows:19px 30px}.mo>div+div{border-left:1px solid var(--line)}.mo>div:nth-child(4){border-left:1.5px solid var(--edge)}
 .mo>i{flex:none;width:18px;display:flex;align-items:center;justify-content:center;font:700 14px/1 var(--sans);border-left:1px solid var(--line)}.mo>i+div{border-left:1px solid var(--line)}
 .mo>.wd{flex-grow:1.6}.mo .tt output{color:var(--ac)}
-.pfl{grid-template-columns:138px minmax(0,1fr)}
-.pg3{display:grid;gap:1px;background:var(--line);grid-template-columns:78px minmax(0,1fr) 62px minmax(0,1.25fr) 78px minmax(0,1fr)}
-.pg3>*{background-color:var(--paper);min-height:28px}.pg3>input{padding-left:8px}.pg3 .w{grid-column:span 3}.pg3 .w5{grid-column:span 5}
+.pfl{grid-template-columns:112px minmax(0,1fr)}
+.pg3{flex:1;display:grid;gap:1px;background:var(--line);grid-template-columns:78px minmax(0,1.05fr) 54px minmax(0,1.15fr) 66px minmax(0,1fr) 54px minmax(0,1.1fr)}
+.pg3>*{background-color:var(--paper);min-height:27px}.pg3>input{padding-left:7px}.pg3 .w7{grid-column:span 7}
 .mw::before{content:"+ 무기";font:400 14px/20px var(--head)}.bd .ic:has(.mw){width:48px}
 .dc b{color:var(--ac)}
 </style>
@@ -186,8 +187,8 @@ button.ic:hover{color:var(--ac)}.bd button.ic:hover,.lb button:hover{color:var(-
 <div class="wrap"><div class="scroll"><main class="st" id="st"></main></div><aside class="chat" id="chat" aria-label="채팅 카드"><h2>Roll20 채팅</h2></aside></div>
 <section class="nt" id="spec"><h2>들어간 것</h2>
 <ul><li><b>기준:</b> 전자판에 들어 있는 공식 캐릭터 시트의 모든 칸.</li>
-<li><b>플레이:</b> 카르마와 프라이드, 판정, 무기 두 자루와 커스터마이즈, 파워. 무기 띠의 더하기를 누르면 네 자루까지 늘어난다.</li>
-<li><b>장비 · 신상:</b> 돈과 유지비, 웨어, 아이템, 인맥, 맨 아래에 신상과 초상.</li>
+<li><b>한 화면:</b> 탭 없이 전부 한 장에 넣었다. 판정, 무기, 파워와 웨어, 인맥과 아이템, 돈, 신상 순서다.</li>
+<li><b>줄 수:</b> 처음에는 몇 줄만 있고 띠의 더하기로 늘린다. 무기는 네 자루까지 펼친다.</li>
 <li><b>저절로 계산:</b> 프라이드 최대(기본 × 2), 펌블치(2 + BS 강도), 스페셜치, 이자(빚의 1할, 올림), 줄마다의 유지비(가격 ÷ 10), 유지비 합계.</li>
 <li><b>카르마 판정:</b> 2D6이 지금 카르마 이상이면 성공. 굴린 뒤 카르마가 1 오르고, 스페셜이면 오르지 않는다. 펌블이면 프라이드 대미지 1D6을 함께 굴려 보여 준다.</li>
 <li><b>레벨 판정:</b> 무기 띠의 단추. 상대 판정치를 적어 두면 성패와 갭 보너스까지 따져 대미지를 낸다. 비워 두면 판정치만 나온다.</li>
@@ -207,28 +208,27 @@ const FIRST='pl';
 const V={hn:'네온 까마귀',at:'인',lv:3,kc:4,kb:2,pc:11,pb:8,ba:1,ad:2,re:1,bs:1,sm:'',k0:1,k1:'',k2:'',k3:1,k4:'',k5:'',ua:'',um:'',tg:'',amb:false,of:false,more:false,
  w0n:'블레이드',w0r:'제로 레인지',w0a:'기절',w0d:2,w0u:0,w0p:100,w0m:'레인지 플러스',w0x:1,w0s:'',w1n:'핸드건',w1r:'제로~쇼트',w1a:'기절',w1d:2,w1u:5,w1p:102,w1m:'총, 레인지 플러스, 전투음',w1x:'',w1s:-1,
  mn:35,db:120,rn:'한서윤',age:'24',sex:'여',og:'프로페셔널',ogr:'빚을 갚으려고',a1:'파이터',a1r:'지하 격투장 출신',a2:'시커',a2r:'정보상 심부름꾼',fg:'',fn:'',p1:'투쟁',p2:'속세',ho:'폐역 옆 컨테이너',cl:'우비와 작업화',bo:'왼손 의수, 빛나는 눈동자',pl:'한겨울',day:'2026-12-27'};
-const L={c0:[{n:'균형추',e:'레벨 판정 +1',p:50,u:5},{n:'접이식 자루',e:'',p:20,u:2},{},{}],c1:[{n:'소음기',e:'전투음이 나지 않는다',p:50,u:5},{},{},{}],c2:[{},{}],c3:[{},{}],
- po:[{n:'빗속의 발걸음',t:'스펠',e:'이번 턴 이동에 판정이 필요 없다'},{n:'두 번째 숨',t:'기프트',e:'세션을 시작할 때 리로드 1점'},{n:'옛 의식',t:'리추얼',e:'한 시간 동안 준비한다'},{},{},{}],
- we:[{n:'강화 손목',e:'은밀 +1',p:50,u:5},{n:'야간 망막',e:'어두운 곳에서도 보인다',p:100,u:10},{},{},{},{},{}],
- it:[{n:'진정제',e:'프라이드를 조금 되찾는다',c:2},{n:'연막탄',e:'한 번 쓰면 사라진다',c:1},{},{},{}],
- ct:[{n:'우산 가게 주인',t:'정보상',r:'오래된 단골',e:'소문을 하나 들려준다'},{},{},{},{},{}]};
+const L={c0:[{n:'균형추',e:'레벨 판정 +1',p:50,u:5},{n:'접이식 자루',e:'',p:20,u:2},{}],c1:[{n:'소음기',e:'전투음이 나지 않는다',p:50,u:5},{},{}],c2:[{},{}],c3:[{},{}],
+ po:[{n:'빗속의 발걸음',t:'스펠',e:'이번 턴 동안 이동할 때 카르마 판정을 하지 않아도 된다. 비가 내리는 곳이라면 이동한 뒤에 은밀 상태가 된다.'},{n:'두 번째 숨',t:'기프트',e:'세션을 시작할 때 리로드 1점'},{n:'옛 의식',t:'리추얼',e:'한 시간 동안 준비한다'}],
+ we:[{n:'강화 손목',e:'은밀 +1',p:50,u:5},{n:'야간 망막',e:'어두운 곳에서도 보인다',p:100,u:10},{}],
+ it:[{n:'진정제',e:'프라이드를 조금 되찾는다',c:2},{n:'연막탄',e:'한 번 쓰면 사라진다',c:1}],
+ ct:[{n:'우산 가게 주인',t:'정보상',r:'오래된 단골',e:'소문을 하나 들려준다'},{}]};
 const NEW=Object.fromEntries(Object.keys(L).map(k=>[k,()=>({})]));
 const pg=k=>nu(k,'쪽');
 const say=(k,i)=>`<div>${ic(`say:${k}:${i}`,'채팅으로','bb')}</div>`;
 const crow=k=>i=>`<div class="r_ cu">${inp(`${k}.${i}.n`,'커스터마이즈명')}${area(`${k}.${i}.e`,'효과')}${nu(`${k}.${i}.p`,'가격')}${nu(`${k}.${i}.u`,'유지비')}${pg(`${k}.${i}.g`)}</div>`;
 const ROW={c0:crow('c0'),c1:crow('c1'),c2:crow('c2'),c3:crow('c3'),
- po:i=>`<div class="r_ pw">${area(`po.${i}.n`,'파워명','nn')}${sel(`po.${i}.t`,'타입',PT)}${area(`po.${i}.e`,'효과')}${pg(`po.${i}.g`)}${say('po',i)}</div>`,
- we:i=>`<div class="r_ we">${area(`we.${i}.n`,'웨어명','nn')}${area(`we.${i}.e`,'효과')}${nu(`we.${i}.p`,'가격')}${nu(`we.${i}.u`,'유지비')}${pg(`we.${i}.g`)}${say('we',i)}</div>`,
- it:i=>`<div class="r_ it">${area(`it.${i}.n`,'아이템명','nn')}${area(`it.${i}.e`,'효과')}${nu(`it.${i}.c`,'소지 수')}${pg(`it.${i}.g`)}${say('it',i)}</div>`,
- ct:i=>`<div class="r_ ct">${area(`ct.${i}.n`,'NPC 이름','nn')}${inp(`ct.${i}.t`,'타입')}${inp(`ct.${i}.r`,'관계')}${area(`ct.${i}.e`,'효과')}${say('ct',i)}</div>`};
+ po:i=>`<div class="r_ pw two">${inp(`po.${i}.n`,'파워명','nn')}${sel(`po.${i}.t`,'타입',PT)}${pg(`po.${i}.g`)}${say('po',i)}${area(`po.${i}.e`,'효과','ef')}</div>`,
+ we:i=>`<div class="r_ we two">${inp(`we.${i}.n`,'웨어명','nn')}${nu(`we.${i}.p`,'가격')}${nu(`we.${i}.u`,'유지비')}${pg(`we.${i}.g`)}${say('we',i)}${area(`we.${i}.e`,'효과','ef')}</div>`,
+ it:i=>`<div class="r_ it two">${inp(`it.${i}.n`,'아이템명','nn')}${nu(`it.${i}.c`,'소지 수')}${pg(`it.${i}.g`)}${say('it',i)}${area(`it.${i}.e`,'효과','ef')}</div>`,
+ ct:i=>`<div class="r_ ct two">${inp(`ct.${i}.n`,'NPC 이름','nn')}${inp(`ct.${i}.t`,'타입')}${inp(`ct.${i}.r`,'관계')}${say('ct',i)}${area(`ct.${i}.e`,'효과','ef')}</div>`};
 const cell=(n,x,c='')=>`<div class="${c}"><div class="hh">${n}</div>${x}</div>`;
 const weapon=i=>{const w='w'+i;return `<div class="box">${bd('무기 '+(i+1),(i==1?ic('more','무기 3 · 4 펼치기','mw'):'')+rb('atk:'+i,'레벨 판정')+ic('say:w:'+i,'채팅으로','bb')+add('c'+i,'커스터마이즈'))}
  <div class="r_ w1 hd1">${hh(['<무기명','사거리','대미지','유지비','쪽'])}</div><div class="r_ w1">${inp(w+'n','무기명','big')}${inp(w+'r','사거리')}${inp(w+'a','대미지 속성')}${nu(w+'d','대미지','v')}${nu(w+'u','유지비')}${pg(w+'p')}</div>
  <div class="r_ w2"><div class="sb">비고</div>${area(w+'m','비고')}<div class="sb">판정 수정</div>${nu(w+'x','판정 수정')}<div class="sb">스페셜치 수정</div>${nu(w+'s','스페셜치 수정')}</div>
  <div class="r_ cu" style="min-height:0">${hh(['<커스터마이즈','<효과','가격','유지비','쪽'])}</div>${rows('c'+i)}</div>`};
 const HTML=()=>`
-<div class="top"><div class="tabs"><button type="button" data-a="tab:pl">플레이</button><button type="button" data-a="tab:eq">장비 · 신상</button></div>
- <div class="t id"><div class="lb">헌터 네임</div>${inp('hn','헌터 네임','big')}<div class="lb">속성</div>${inp('at','속성')}<div class="lb">Lv</div>${nu('lv','레벨','v')}</div></div>
+<div class="top"><div class="t id"><div class="lb">헌터 네임</div>${inp('hn','헌터 네임','big')}<div class="lb">플레이어</div>${inp('pl','플레이어')}<div class="lb">속성</div>${inp('at','속성')}<div class="lb">Lv</div>${nu('lv','레벨','v')}</div></div>
 <div class="scr" data-n="pl">
 <section class="g2 tri"><div class="box"><div class="t rs1">${hh(['','현재','기본','최대'])}<div class="lb">카르마</div>${nu('kc','카르마 현재','v')}${nu('kb','카르마 기본','v')}${out('kx','v')}<div class="lb">프라이드</div>${nu('pc','프라이드 현재','v')}${nu('pb','프라이드 기본','v')}${out('px','v')}</div>
   <div class="t rs2 bx2">${cell('배리어',nu('ba','배리어','v'))}${cell('어드밴티지',nu('ad','어드밴티지','v'))}${cell('리로드',nu('re','리로드','v'))}</div></div>
@@ -238,15 +238,11 @@ const HTML=()=>`
   <div class="t rs3 bx2">${cell('BS 강도',nu('bs','BS 강도 합계','v'))}${cell('펌블치',out('fu','v'))}${cell('스페셜 수정',nu('sm','스페셜치 수정','v'))}${cell('스페셜치',out('sp','v'))}</div></div></section>
 <section class="g2 wp">${weapon(0)}${weapon(1)}</section>
 ${V.more?`<section class="g2 wp">${weapon(2)}${weapon(3)}</section>`:''}
-<section class="box">${bd('파워',add('po','파워'))}<div class="r_ pw" style="min-height:0">${hh(['<파워명','타입','<효과','쪽',''])}</div>${rows('po')}</section>
-</div>
-<div class="scr" data-n="eq">
+<section class="g2 wp"><div class="box">${bd('파워',add('po','파워'))}<div class="r_ pw" style="min-height:0">${hh(['<파워명 · 효과','타입','쪽',''])}</div>${rows('po')}</div><div class="box">${bd('웨어',add('we','웨어'))}<div class="r_ we" style="min-height:0">${hh(['<웨어명 · 효과','가격','유지비','쪽',''])}</div>${rows('we')}</div></section>
+<section class="g2 wp"><div class="box">${bd('인맥',add('ct','인맥'))}<div class="r_ ct" style="min-height:0">${hh(['<NPC 이름 · 효과','<타입','<관계',''])}</div>${rows('ct')}</div><div class="box">${bd('아이템',add('it','아이템'))}<div class="r_ it" style="min-height:0">${hh(['<아이템명 · 효과','소지 수','쪽',''])}</div>${rows('it')}</div></section>
 <section class="box"><div class="mo">${cell('소지금',nu('mn','소지금','v'))}${cell('빚',nu('db','빚','v'))}${cell('이자',out('it','v'))}${cell('Lv × 10',out('ul','v'))}<i>+</i>${cell('무기의 유지비',out('uw','v'))}<i>+</i>${cell('웨어 · 커스터마이즈',out('uc','v'),'wd')}<i>=</i>${cell('유지비',out('ut','v'),'tt')}</div></section>
-<section class="box">${bd('웨어',add('we','웨어'))}<div class="r_ we" style="min-height:0">${hh(['<웨어명','<효과','가격','유지비','쪽',''])}</div>${rows('we')}</section>
-<section class="box">${bd('아이템',add('it','아이템'))}<div class="r_ it" style="min-height:0">${hh(['<아이템명','<효과','소지 수','쪽',''])}</div>${rows('it')}</section>
-<section class="box">${bd('인맥',add('ct','인맥'))}<div class="r_ ct" style="min-height:0">${hh(['<NPC 이름','<타입','<관계','<효과',''])}</div>${rows('ct')}</section>
 <section class="g2 pfl"><div class="por" role="img" aria-label="초상"></div><div class="box"><div class="pg3">
-${[['본명','rn',''],['나이','age',''],['성별','sex',''],['오리진','og',''],['사정','ogr','w'],['아뎁트','a1',''],['경력','a1r','w'],['아뎁트','a2',''],['경력','a2r','w'],['요정 / 신','fg',''],['성질','fn','w'],['파워 계통','p1',''],['계통 2','p2','w'],['주거','ho',''],['의상','cl','w'],['보디 어레인지','bo','w5'],['플레이어','pl',''],['작성일','day','w']].map(([n,k,c])=>`<div class="lb"${n.length>5?' style="font-size:13px"':''}>${n}</div>${inp(k,n,c)}`).join('')}</div></div></section>
+${[['본명','rn',''],['나이','age',''],['성별','sex',''],['작성일','day',''],['오리진','og',''],['사정','ogr',''],['요정 / 신','fg',''],['성질','fn',''],['아뎁트','a1',''],['경력','a1r',''],['아뎁트','a2',''],['경력','a2r',''],['파워 계통','p1',''],['계통 2','p2',''],['주거','ho',''],['의상','cl',''],['보디 어레인지','bo','w7']].map(([n,k,c])=>`<div class="lb"${n.length>5?' style="font-size:13px"':''}>${n}</div>${inp(k,n,c)}`).join('')}</div></div></section>
 </div>`;
 const CALC=()=>{const s=(l,p)=>l.reduce((a,x)=>a+num(x[p]),0),O={kx:10,px:num(V.pb)*2,fu:2+num(V.bs),sp:12+num(V.sm),it:Math.ceil(num(V.db)/10),ul:num(V.lv)*10};
   O.uw=[0,1,2,3].reduce((a,i)=>a+num(V[`w${i}u`]),0);O.uc=s(L.we,'u')+[0,1,2,3].reduce((a,i)=>a+s(L['c'+i],'u'),0);O.ut=O.ul+O.uw+O.uc;return O};
