@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엔젤기어 시트 목업</title>
+<meta name="claude:search" content="엔젤기어 천사대전 TRPG The 2nd Edition Roll20 한국어 시트 목업. 캐릭터와 특기 · 비클 두 화면, 오른쪽에 채팅 카드. 기능을 누르면 능력치만큼 6면체를 굴려 성공 수를 세고, 아가페에 따라 다자인 보너스가 나온다. 아래에 용어표. 흰 종이와 검은 띠, 하늘색 강조색. Angel Gear character sheet mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nanum+Myeongjo:700,800|Noto+Sans+KR:400,500,700&display=swap">
+<style>
+/* 공통: 무채색 종이 · 검은 띠 · 강조색 하나(--ac). 글꼴마다 글자가 줄 가운데에서 벗어난 만큼 여백으로 맞춘다 (--n = Noto 아래, --ht/--hb = 제목 글꼴 위/아래) */
+:root{color-scheme:light dark;--page:light-dark(#d6d6d6,#151515);--paper:light-dark(#fff,#282828);--ink:light-dark(#171717,#ededed);--sub:light-dark(#5e5e5e,#ababab);
+  --line:light-dark(#c4c4c4,#505050);--cell:light-dark(#efefef,#353535);--off:light-dark(#d9d9d9,#474747);--bar:light-dark(#171717,#070707);--edge:light-dark(#171717,#000);--rd:light-dark(#c0182f,#ff7a86);
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--n:.12em}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:13px/20px var(--sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.pg{max-width:1190px;margin:auto;padding:22px 16px 48px}
+.pg>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:16px}
+h1{font:var(--hw) 30px/38px var(--head)}
+.pg>header nav{margin-left:auto;display:flex;gap:4px 16px;flex-wrap:wrap}
+.pg a{color:inherit;text-underline-offset:3px;font-size:14px;line-height:28px}
+.wrap{display:grid;grid-template-columns:minmax(0,830px) 300px;gap:20px;justify-content:center;align-items:start}
+.scroll{overflow-x:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,830px)}.chat{width:min(300px,100%)}}
+
+input,textarea,select,button{font:inherit;color:inherit;margin:0;border:0;border-radius:0;background:transparent;padding:0}
+input,textarea,select{width:100%;padding-bottom:var(--n)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;text-align:center}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+textarea{resize:none;display:block;field-sizing:content;line-height:19px;padding:3px 7px 5px}
+select{-webkit-appearance:none;appearance:none;cursor:pointer}
+option{background:var(--paper);color:var(--ink);font:400 14px/1.4 var(--sans)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:-2px}
+
+/* 시트 */
+.st{width:830px;background:var(--paper);padding:8px}
+.scr{display:none;flex-direction:column;gap:6px}
+.scr.on{display:flex}
+.top{display:flex;gap:6px;margin-bottom:6px}
+.tabs{flex:none;display:flex;gap:2px}
+.tabs button{height:31px;padding:var(--ht) 12px var(--hb);font:var(--hw) 15px/20px var(--head);background:var(--off);color:var(--ink)}
+.tabs button.on{background:var(--bar);color:#fff}
+.col{display:flex;flex-direction:column;gap:6px}.col>.gr{flex:1}
+.id{flex:1;border:1.5px solid var(--edge)}.id>*{min-height:28px}.id>input{padding-left:8px;font-weight:500}.id>.big{font:var(--hw) 18px/22px var(--head);padding:var(--ht) 0 var(--hb) 9px}.id>.v{font-size:19px;padding-left:0}
+.g2{display:grid;gap:6px;align-items:stretch}
+.box{border:1.5px solid var(--edge);display:flex;flex-direction:column}
+.bd{flex:none;display:flex;align-items:center;gap:10px;height:24px;padding:0 5px 0 9px;background:var(--bar);color:#fff}
+.bd h3{font:var(--hw) 15px/19px var(--head);padding:var(--ht) 0 var(--hb)}
+.bd .r{margin-left:auto;display:flex;align-items:center;gap:7px;font-weight:500;font-size:12px}
+.bd .r>span{padding-bottom:var(--n);white-space:nowrap;flex:none}
+.bd .r b{font:var(--hw) 16px/20px var(--head);padding:var(--ht) 0 var(--hb)}
+/* 칸 격자: 칸 사이 1px 이 줄이 된다 */
+.t,.r_{display:grid;gap:1px;background:var(--line)}
+.t{flex:1}
+.t>*,.r_>*{background-color:var(--paper)}
+.r_+.r_,.t+.t,.rows{border-top:1px solid var(--line)}
+.rows{flex:1;display:flex;flex-direction:column;background:var(--paper)}
+.rows>.r_{flex:1 0 auto}
+.hh{background-color:var(--cell)!important;font-weight:700;font-size:12px;line-height:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1px 3px 3px;min-height:19px}
+.hh.l{justify-content:flex-start;padding-left:8px}
+.lb{background-color:var(--bar)!important;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:var(--hw) 14px/17px var(--head);padding:var(--ht) 4px var(--hb)}
+.sb{background-color:var(--cell)!important;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:0 5px var(--n)}
+.f{display:grid;grid-template-columns:70px minmax(0,1fr);border:1.5px solid var(--edge);min-height:28px}
+.f>input,.f>textarea,.r_>input[type=text]{padding-left:9px}
+.f>input{font-size:14px;font-weight:500}
+.v{font:var(--hw) 20px/24px var(--head);padding:var(--ht) 0 var(--hb)}
+output.v,.v{display:flex;align-items:center;justify-content:center}
+input.v{display:block;text-align:center}
+.nn{font-weight:700}
+.c{text-align:center}
+
+/* 아이콘: 주사위 = 굴림, 말풍선 = 채팅으로, 더하기 · 빼기 = 줄 */
+.ic{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:24px;min-height:24px}
+.d6{display:block;width:17px;height:17px;border:2px solid currentColor;border-radius:4px;background:radial-gradient(circle at 3px 3px,currentColor 1.3px,transparent 1.8px),radial-gradient(circle at 6.5px 6.5px,currentColor 1.3px,transparent 1.8px),radial-gradient(circle at 10px 10px,currentColor 1.3px,transparent 1.8px)}
+.bb{display:block;position:relative;width:17px;height:12px;border:2px solid currentColor;border-radius:4px;margin-bottom:4px}
+.bb::after{content:"";position:absolute;left:2px;top:8px;border:3px solid transparent;border-top:4px solid currentColor;border-left-color:currentColor;border-bottom:0}
+.pl{display:block;width:13px;height:13px;background:linear-gradient(currentColor,currentColor) center/13px 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 13px no-repeat}
+.mi{display:block;width:11px;height:2.5px;background:currentColor}
+.bd .ic{width:26px;height:24px}
+button.ic:hover{color:var(--ac)}.bd button.ic:hover,.lb button:hover{color:var(--ab)}
+.rb{display:flex;align-items:center;gap:8px;width:100%;height:100%;padding:0 6px 0 9px;text-align:left}
+.rb .d6{flex:none}
+.rb:hover{color:var(--ac)}
+.se{position:relative;display:block}
+.se select{height:100%;min-height:24px;padding-left:7px;padding-right:13px}
+.se::after{content:"";position:absolute;right:4px;top:calc(50% - 2px);border:3.5px solid transparent;border-top:4.5px solid currentColor;border-bottom:0;opacity:.6;pointer-events:none}
+.ck{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:500}
+.ck input{position:absolute;opacity:0;width:17px;height:17px;margin:0}
+.ck i{flex:none;width:17px;height:17px;border:1.5px solid currentColor;display:block;position:relative;background:var(--paper)}
+.ck input:checked+i{background:var(--ink);border-color:var(--ink)}
+.ck input:checked+i::after{content:"";position:absolute;left:2.5px;top:3px;width:9px;height:4.5px;border:2.5px solid var(--paper);border-top:0;border-right:0;transform:rotate(-45deg)}
+.ck input:focus-visible+i{outline:2px solid var(--ac);outline-offset:1px}
+.ck span{padding-bottom:var(--n);white-space:nowrap}
+.kk{display:flex;align-items:center;justify-content:center}
+/* 누른 칸까지 채움 */
+.pp{display:flex;flex-wrap:wrap;gap:3px}
+.pp button{width:15px;height:15px;border:1.5px solid var(--ink);background:var(--paper)}
+.pp button.on{background:var(--ink)}
+.pp button.no{border-color:var(--line);background:transparent;cursor:default}
+.por{background:var(--cell);border:1.5px solid var(--edge)}
+.mm textarea{padding:5px 10px 7px;line-height:20px;min-height:46px;flex:1}
+
+/* 채팅 카드 */
+.chat{background:var(--paper);padding:10px 10px 14px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.chat h2{font:700 13px/18px var(--sans);color:var(--sub)}
+.rt{flex:none;border:1.5px solid var(--edge);background:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
+.rh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bar);color:#fff}
+.rh b{font:var(--hw) 17px/22px var(--head);padding:var(--ht) 0 var(--hb)}
+.rh span{margin-left:auto;color:#d2d2d2;font-size:12px;line-height:16px;text-align:right;padding-bottom:var(--n)}
+.kv{display:flex;flex-wrap:wrap;gap:0 13px;padding:7px 10px 0;color:var(--sub);font-size:12px;line-height:18px}
+.kv+.rs{margin-top:6px}
+.kv b{color:var(--ink);margin-left:5px}
+.rt p{padding:7px 10px 9px;white-space:pre-wrap}
+.dr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:9px 10px}
+.dr i{width:29px;height:29px;border:2px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;font:var(--hw) 17px/1 var(--head);padding:var(--ht) 0 var(--hb)}
+.dr i.k{background:var(--ink);color:var(--paper)}
+.dr i.x{border-color:var(--line);color:var(--sub)}
+.dr span{font-weight:700;color:var(--sub);padding-bottom:var(--n)}
+.rs{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:44px;padding:0 10px}
+.rs em{font:var(--hw) 18px/22px var(--head);padding:var(--ht) 0 var(--hb)}
+.rs span{color:var(--sub);font-weight:500;padding-bottom:var(--n)}
+.rs b{margin-left:auto;font:var(--hw) 28px/32px var(--head);padding:var(--ht) 0 var(--hb)}
+.rs b small{font-size:15px;margin-left:2px}
+.good .rs em,.good .rs b{color:var(--ac)}
+.bad .rs em,.bad .rs b{color:var(--rd)}
+
+/* 아래쪽 글 */
+.nt{background:var(--paper);margin-top:20px;padding:20px 24px 26px;font-size:15px;line-height:25px}
+.nt h2{font:var(--hw) 22px/30px var(--head);margin:22px 0 8px}.nt h2:first-child{margin-top:0}
+.nt h3{font-size:15px;line-height:24px;margin:16px 0 6px}
+.nt ul{margin:0;padding-left:20px}.nt li{margin:3px 0}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 22px}
+.gg div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:3px 0;font-size:14px;line-height:22px}
+.gg i{font-style:normal;color:var(--sub)}.gg b{text-align:right}
+.gg .q b{color:var(--ac)}
+.gg small,.nt h3 small{font-size:12px;font-weight:400;color:var(--sub);margin-left:7px}
+@media(max-width:600px){.nt{padding:16px 16px 22px}}
+.dc{padding:8px 10px 10px;font:var(--hw) 17px/24px var(--head);border-top:1px solid var(--line)}
+
+/* 엔젤기어: 하늘색 하나, 붉은색은 천사화에만. 제목 없이 플레이 중 쓰는 칸부터 */
+:root{--ac:light-dark(#0067b8,#6cb8ff);--ab:#6cb8ff;--head:'Nanum Myeongjo','Noto Serif KR',serif;--hw:800;--ht:.11em;--hb:0px}
+h1{font-size:28px}
+.id{grid-template-columns:40px minmax(0,1.5fr) 50px minmax(0,1fr) minmax(0,1fr) 88px minmax(0,.8fr)}
+.pfl{grid-template-columns:132px minmax(0,1fr)}
+.r3{display:grid;gap:6px;grid-template-columns:minmax(0,1fr) 92px 92px 142px 142px}
+.r3 .f{grid-template-columns:62px minmax(0,1fr)}.r3 .f:nth-child(n+2){grid-template-columns:42px minmax(0,1fr)}.r3 .f:nth-child(n+4){grid-template-columns:82px minmax(0,1fr)}
+.r3 .f:nth-child(n+2)>input{padding-left:0;text-align:center}
+.lk{grid-template-columns:50px repeat(5,62px) minmax(0,1fr)}
+.lk>div:not(.lb){display:grid;grid-template-rows:19px 26px}
+.lk .hh{min-height:0}.lk input{text-align:center;padding-left:3px;padding-right:3px}
+/* 전투 · 아가페 */
+.hpt{grid-template-columns:repeat(4,minmax(0,1fr)) 72px repeat(5,minmax(0,1fr)) 82px 72px}
+.hpt>div{display:grid;grid-template-rows:19px 33px}
+.hpt>.w{border-left:1.5px solid var(--edge)}
+.hpt .hh{min-height:0;letter-spacing:-.03em;padding-left:0;padding-right:0}
+.hpt>div>:last-child{font:800 21px/26px var(--head);padding:var(--ht) 0 0;text-align:center}
+.hpt output{display:flex;align-items:center;justify-content:center;background:var(--cell)}
+.hpt .dn{display:flex;align-items:center;justify-content:center;padding:0!important}.hpt .dn .ck i{width:20px;height:20px}.hpt .dn .ck input:checked+i::after{left:3.5px;top:4px;width:10px;height:5.5px}
+.hpt .m::after{content:"m";font:500 12px/1 var(--sans);color:var(--sub);margin-left:2px;padding-top:2px}
+.hpt .b{color:var(--ac)}.hpt .b.x{color:var(--rd);font-size:17px!important}
+.sc{flex:1;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:2px;padding:5px 9px 3px}
+.sc .g{display:flex;gap:2px}
+.sc .g i{flex:1;height:11px;background:var(--off)}.sc .g i.on{background:var(--ac)}.sc .g i:last-child{flex:none;width:44px;margin-left:3px}.sc .g i.on:last-child{background:var(--rd)}
+.sc .n{display:grid;grid-template-columns:repeat(28,minmax(0,1fr)) 44px;font-size:11px;line-height:14px;color:var(--sub);white-space:nowrap}
+.sc .n span:last-child{text-align:right}
+/* 능력치 */
+.st5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.st5 .bd{justify-content:center;padding:0}.st5 .bd .r{display:none}.st5 .bd h3{font-size:16px;line-height:20px}
+.tw{grid-template-columns:minmax(0,1fr) minmax(0,1fr);flex:none}
+.tw>*{min-height:18px}
+.tw .v{font-size:21px;line-height:26px;min-height:30px}.tw output.v{background:var(--cell);font-size:18px}
+.tw.one{grid-template-columns:minmax(0,1fr)}
+.sk4{border-top:1px solid var(--line);flex:1;display:grid;grid-auto-rows:minmax(26px,1fr);gap:1px;background:var(--line)}
+.sk4>div{background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr) 68px;align-items:center}
+.sk4 .rb{padding:0 0 0 7px;gap:5px}.sk4 .rb .hd{font-weight:500;white-space:nowrap;letter-spacing:-.04em;padding-bottom:var(--n)}
+.sk4 .d6{width:15px;height:15px;border-width:1.7px;background-size:93% 93%}
+.sk4 .nw{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:stretch;height:100%}.sk4 .nw .ic{min-width:0}
+.rd{gap:2px;justify-content:flex-end;padding-right:6px;flex-wrap:nowrap}
+.rd button{border-radius:50%;width:11px;height:11px}
+.jd2{grid-template-columns:70px repeat(3,minmax(0,1fr)) 126px;border:1.5px solid var(--edge)}
+.jd2>div:not(.lb){display:grid;grid-template-columns:auto minmax(0,1fr);min-height:28px;gap:1px;background:var(--line)}
+.jd2>div:not(.lb)>*{background-color:var(--paper)}
+.jd2 .sb{padding:0 12px var(--n)}
+.jd2 input[type=number]{font:800 19px/24px var(--head);padding:var(--ht) 0 0}
+.jd2>div.kk{display:flex!important;background:var(--paper)}
+.jd2 .lb{font-size:13px}
+/* 클래스 · 오그먼트 · 다자인 */
+.dv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.og textarea{padding-top:9px}
+.og{grid-template-columns:96px 70px minmax(0,1fr) 34px 28px;min-height:28px}
+.og input[data-f$='.r']{text-align:center;padding-left:0}
+.lp{grid-template-columns:46px minmax(0,1fr) 46px minmax(0,1fr);flex:none}.lp>*{min-height:27px}.lp input{padding-left:8px}
+.da{grid-template-columns:minmax(0,1.2fr) 22px minmax(0,1fr) 28px 84px 36px;min-height:26px}
+.da .ui{display:flex;align-items:center;justify-content:center;color:var(--sub);padding-bottom:var(--n)}
+.da .rd{align-items:center;justify-content:center;padding:0;gap:3px}.da .rd button{width:12px;height:12px}
+.da .rd button:last-child{margin-left:4px}
+.da .ck i{width:18px;height:18px}
+/* 특기 · 장비 */
+.x1{border-top:1px solid var(--edge)}.x1:first-child{border-top:0}
+.x1 .r_+.r_{border-top:1px solid var(--line)}
+.wh{flex:none;border-bottom:1.5px solid var(--edge)}.wh .hh{min-height:19px}
+.tk{grid-template-columns:30px minmax(0,1fr) 92px 100px 50px 50px 72px 72px 56px 50px}
+.am{grid-template-columns:30px minmax(0,1fr) 66px 100px 78px 48px 48px 70px 74px 64px 46px}
+.tk>*,.am>*{min-height:26px}.tk input,.am input,.vh input{text-align:center}
+.r_.tk>input[type=text],.r_.am>input[type=text],.r_.vh>input[type=text]{padding-left:4px;padding-right:4px}
+.tk input[data-f$='.n'],.am input[data-f$='.n'],.vh input[data-f$='.n']{text-align:left;font-weight:700}
+.r_.tk>input[data-f$='.n'],.r_.am>input[data-f$='.n'],.r_.vh>input[data-f$='.n']{padding-left:9px}
+.fx{grid-template-columns:30px minmax(0,1fr)}.fx>*{min-height:26px}.fx textarea{padding-left:9px}
+.am output{display:flex;align-items:center;justify-content:center;background:var(--cell);font:800 16px/20px var(--head);padding-top:var(--ht)}
+.vh{grid-template-columns:minmax(0,1.1fr) 62px repeat(4,38px) 40px 48px 42px 40px 54px 54px minmax(0,1fr) 42px;min-height:27px}
+.vh .hh{padding-left:0;padding-right:0}
+.rows+.vh{border-top:1.5px solid var(--edge)}.vh .hh.l{padding-left:9px}
+.vh textarea{padding-left:7px}
+.vh .sm{grid-column:span 2;justify-content:flex-start;padding:0 0 var(--n) 9px}
+.vh .en{grid-column:span 2}
+.vh output,.vh .no{display:flex;align-items:center;justify-content:center}.vh .no{background:var(--off)}
+.vh output{padding-bottom:var(--n);color:var(--sub)}
+.vh.al>output{font:800 18px/22px var(--head);padding:var(--ht) 0 0;color:var(--ink);background:var(--cell)}
+.vh.al .lb{grid-column:span 2;justify-content:flex-start;padding-left:9px;font-size:15px}
+.vh.al{min-height:30px;border-top:1.5px solid var(--edge)!important}
+.vh.al .en{display:grid;grid-template-columns:minmax(0,1fr) 62px}.vh.al .en output{font:800 18px/22px var(--head);padding:var(--ht) 0 0;color:var(--ink);background:var(--cell)}
+.gm{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.ge{grid-template-columns:minmax(0,1fr);min-height:26px}
+.bd .cp{width:56px;height:20px;background:var(--paper);color:var(--ink);font:800 14px/18px var(--head);padding:var(--ht) 0 0}
+</style>
+</head>
+<body>
+<div class="pg">
+<header><h1>엔젤기어 시트 목업</h1><span>적힌 값은 모두 예시</span><nav><a href="#spec">들어간 것</a><a href="#terms">용어표</a><a href="#ask">확인할 것</a></nav></header>
+<div class="wrap"><div class="scroll"><main class="st" id="st"></main></div><aside class="chat" id="chat" aria-label="채팅 카드"><h2>Roll20 채팅</h2></aside></div>
+<section class="nt" id="spec"><h2>들어간 것</h2>
+<ul><li><b>기준:</b> 천사대전 TRPG The 2nd Edition의 캐릭터 시트와 레코드 시트.</li>
+<li><b>첫 화면:</b> 룰 이름 제목은 뺐다. 이름과 화면 고르기를 한 줄로 합치고, 플레이 중에 쓰는 칸을 위로, 신상과 초상을 맨 아래로 옮겼다.</li>
+<li><b>캐릭터:</b> 캐릭터 시트 앞면에 레코드 시트의 HP, 장갑, 사망 게이지, 로고스, 아가페, 다자인 레벨과 승화, 뒷면의 무장을 합쳤다.</li>
+<li><b>특기 · 비클:</b> 캐릭터 시트 뒷면의 나머지 칸 전부. 특기와 무장은 한 개가 두 줄이다.</li>
+<li><b>저절로 계산:</b> HP 최대, 행동치, 이동, 비클 소계와 합계, 탑승했을 때의 능력치와 행동치, 명중 합계.</li>
+<li><b>아가페:</b> 숫자를 적으면 다자인 보너스와 다자인 최대가 나오고 눈금이 찬다. 666을 넘으면 천사화로 바뀐다.</li>
+<li><b>판정:</b> 기능을 누르면 능력치만큼 6면체를 굴려 기능 레벨 이하인 눈을 센다. 탑승 중을 켜면 비클 합계로 굴린다. 100을 넘기면 복음 발생.</li>
+<li><b>감정표:</b> 다자인 줄의 주사위를 누르면 감정이 정해져 칸에 들어간다.</li></ul>
+<h3>공식 시트에 없던 칸</h3>
+<ul><li>다음 판정 칸(판정치 수정, 성공 수 수정, 난이도, 탑승 중). 한 번 굴리면 비워지고 탑승만 남는다.</li><li>줄 더하기와 빼기. 다자인, 특기, 비클, 무장에 있다.</li></ul>
+<h3>뺀 것</h3>
+<ul><li>경험점표, GM 서명, 시나리오명, 날짜. 모노톤 뮤지엄 시트와 같다.</li><li>규칙을 설명하는 문장, 공식 로고와 그림.</li></ul></section>
+<section class="nt" id="terms"><h2>용어표</h2><p>공식 한국어판을 찾지 못해 원문을 직접 옮겼다. 제목 옆은 원문이 나온 곳, 색이 있는 말 옆은 다른 후보.</p><div id="gl"></div></section>
+<section class="nt" id="ask"><h2>확인할 것</h2>
+<ul><li>용어표에서 바꿀 말. 특히 <b>이지</b>(이성), <b>소식통</b>(사정통), <b>대(對)천사</b>(천사 상대), <b>휴행</b>(휴대).</li></ul>
+<h3>책 본문으로 아직 확인하지 못한 것</h3>
+<ul><li>행동치의 나머지를 버리는지.</li>
+<li>명중과 특기의 수정치가 굴리는 주사위 수에 더해지는지. 그렇게 보고 만들었다.</li>
+<li>다자인 보너스를 어디에 더하는지. 숫자만 보여 주고 판정에는 넣지 않았다.</li>
+<li>장갑의 최대. 직접 적는 칸으로 두었다.</li></ul></section>
+</div>
+<script>
+{
+const AB=['육체','감각','이지','성령','계급'];
+const SK=[['운동',0],['회피',0],['격투',0],['백병',0],['사격',1],['정비',1],['탐지',1],['포술',1],['정보 처리',2],['유도',2],['소식통',2],['조달',2],['의지력',3],['에테르',3],['기예',3],['화술',3],['군략',4],['진정',4]];
+/* 아가페 → 다자인 보너스: 이 값부터 +1, +2 … (공식 레코드 시트 눈금) */
+const BO=[551,558,565,572,579,586,592,598,603,608,612,616,620,624,628,632,636,639,642,645,648,651,654,657,660,663,665];
+const EMO=['호기심','동경','존경','동료의식','모성애','감탄','순애','우정','동정','부성애','행복감','신뢰','경쟁심','친근감','진심','호의','유망함','숭배','질색','시샘','모멸','악연','공포','열등감','편애','쓸쓸함','연민','투쟁심','싫증','거짓말쟁이','응석','짜증','흑심','증오','의혹','지배'];
+const FIRST='pc',MINPIP={lv:1};SK.forEach((_,i)=>MINPIP['s'+i]=1);MINPIP.sx0=MINPIP.sx1=1;
+const V={name:'유리아 벨',age:'15',sex:'여',pl:'한겨울',ag0:540,xp:30,hair:'은색',eye:'하늘색',skin:'흼',tall:'152',wt:'41',feat:'왼쪽 귀에 작은 종',
+ hp:11,ar:8,arm:12,dead:false,lo:4,ag:583,c0:'하늘배달부',c1:'종지기',nav:'리트',a0:6,a1:9,a2:8,a3:10,a4:2,sx0:1,sx1:1,sn0:'',sn1:'',
+ l0:'등대섬',l1:'편지를 기다리는 사람',dm:'',sm:'',tn:'',ride:false,memo:'종이 세 번 울리면 돌아간다',memo2:'',gp:6,
+ bar:2,nv0:0,nv1:1,nv2:1,nv3:0,o0:'',o1:'',o2:'',o3:'',oar:'',omt:'',ohd:'',oca:'',omb:'',omf:'',g0:'',g1:'',g2:'',g3:'',g4:''};
+SK.forEach((_,i)=>V['s'+i]=[1,3,1,1,3,1,2,1,1,1,1,1,2,4,2,1,1,1][i]);
+Object.assign(V,{g0:'방수 가방',g1:'낡은 우편 지도'});
+const L={og:[{n:'종소리 신호',t:'셋업',e:'들은 아군의 행동치 +2',r:'87'},{},{}],
+ da:[{n:'리트',e:'신뢰',lv:3},{n:'등대지기 할머니',e:'동경',lv:2},{n:'반 친구 하루',e:'경쟁심',lv:1},{lv:1},{lv:1},{lv:1},{lv:1}],
+ tk:[{n:'구름 가르기',t:'행동',s:'사격',m:2,d:'3',o:'단일',g:'시야',a:'5',r:'92',e:'맞으면 대미지에 다자인 레벨을 더한다'},{n:'맑은 종소리',t:'셋업',s:'에테르',m:'',d:'1',o:'장면',g:'없음',a:'3',r:'95',e:'다음 판정의 성공 수 +1'},{},{}],
+ ve:[{n:'구름고래 3호',k:'본체',s0:4,s1:3,s2:2,s3:3,ar:8,mt:3,hd:6,ca:4,mb:20,mf:60,e:'비행',r:'120'},{n:'꼬리 부스터',k:'옵션',s1:1,ar:1,mt:-1,hd:-2,mb:10,mf:20,r:'124'},{}],
+ wp:[{n:'우편용 신호총',k:'사격',s:'사격',b:'오른손',m:1,p:'12',x:'+4',g:'200m',r:'131',e:'불빛이 멀리서도 보인다'},{n:'종 모양 추',k:'격투',s:'백병',b:'왼손',m:-1,p:'8',x:'+2',g:'근접',r:'133',e:''},{}]};
+const NEW={og:()=>({}),da:()=>({lv:1}),tk:()=>({}),ve:()=>({}),wp:()=>({})};
+const SN=()=>[...SK.map(x=>x[0]),V.sn0,V.sn1].filter(Boolean);
+const TI=['오그먼트','셋업','이니셔티브','마이너','메이저','리액션','상시'];
+const VC=[['s0','육체'],['s1','감각'],['s2','이지'],['s3','성령'],['ar','장갑'],['mt','정비성'],['hd','HDP'],['ca','휴행'],['mb','전투이동'],['mf','전력이동']];
+const ROW={
+ og:i=>`<div class="r_ og">${area(`og.${i}.n`,'오그먼트','nn')}${inp(`og.${i}.t`,'타이밍')}${area(`og.${i}.e`,'효과')}${inp(`og.${i}.r`,'참조')}<div>${ic('say:og:'+i,'채팅으로','bb')}</div></div>`,
+ da:i=>`<div class="r_ da">${inp(`da.${i}.n`,'다자인 상대')}<div class="ui">의</div>${inp(`da.${i}.e`,'감정')}<div>${ic('emo:'+i,'감정표','d6')}</div>${pips(`da.${i}.lv`,5,'rd','레벨')}<div class="kk">${ck(`da.${i}.up`,'승화')}</div></div>`,
+ tk:i=>{const f=`tk.${i}.`;return `<div class="x1"><div class="r_ tk"><div data-w="${f}s">${ic('tkr:'+i,'특기 판정','d6')}</div>${inp(f+'n','특기')}${inp(f+'t','타이밍')}${sel(f+'s','기능',SN())}${nu(f+'m','수정치')}${inp(f+'d','난이도')}${inp(f+'o','대상')}${inp(f+'g','사거리')}${inp(f+'a','아가페')}${inp(f+'r','참조')}</div><div class="r_ fx"><div>${ic('say:tk:'+i,'채팅으로','bb')}</div>${area(f+'e','효과')}</div></div>`},
+ wp:i=>{const f=`wp.${i}.`;return `<div class="x1"><div class="r_ am"><div data-w="${f}s">${ic('wpr:'+i,'명중 판정','d6')}</div>${inp(f+'n','무장')}${inp(f+'k','종별')}${sel(f+'s','사용 기능',SN())}${inp(f+'b','장비 부위')}${nu(f+'m','명중 수정')}${out('w'+i)}${inp(f+'p','공격력')}${inp(f+'x','대(對)천사')}${inp(f+'g','사거리')}${inp(f+'r','참조')}</div><div class="r_ fx"><div>${ic('say:wp:'+i,'채팅으로','bb')}</div>${area(f+'e','효과')}</div></div>`},
+ ve:i=>{const f=`ve.${i}.`;return `<div class="r_ vh">${inp(f+'n','비클')}${inp(f+'k','종별')}${VC.map(([k,n])=>nu(f+k,n)).join('')}${area(f+'e','효과')}${inp(f+'r','참조')}</div>`}};
+const f=(k,n,t='text')=>`<div class="f"><div class="lb">${n}</div>${inp(k,n,'',t)}</div>`;
+const cell=(n,h,c='')=>`<div class="${c}"><div class="hh">${n}</div>${h}</div>`;
+const HTML=()=>`
+<div class="top"><div class="tabs"><button type="button" data-a="tab:pc">캐릭터</button><button type="button" data-a="tab:eq">특기 · 비클</button></div>
+ <div class="t id"><div class="lb">이름</div>${inp('name','이름','big')}<div class="lb">클래스</div>${inp('c0','클래스')}${inp('c1','클래스')}<div class="lb">내비게이터</div>${inp('nav','내비게이터')}</div></div>
+<div class="scr" data-n="pc">
+<section class="box"><div class="t hpt">${cell('HP',nu('hp','HP 현재'))}${cell('HP 최대',out('hpm'))}${cell('장갑',nu('ar','장갑 현재'))}${cell('장갑 최대',nu('arm','장갑 최대'))}<div><div class="hh">사망 게이지</div><div class="dn">${ck('dead','사망 게이지')}</div></div>${cell('행동치',out('act'))}${cell('전투이동',out('mb','m'))}${cell('전력이동',out('mf','m'))}${cell('로고스',nu('lo','로고스'))}${cell('아가페',nu('ag','아가페'))}${cell('다자인 보너스',out('bo','b'))}${cell('다자인 최대',out('dx'))}</div>
+ <div class="sc"><div class="g" id="sc">${'<i></i>'.repeat(29)}</div><div class="n">${Array.from({length:28},(_,i)=>`<span>${i%5==0?(i?'+'+i:'0'):''}</span>`).join('')}<span>천사화</span></div></div></section>
+<section class="g2 st5">${AB.map((n,i)=>`<div class="box">${bd(n)}<div class="t tw${i==4?' one':''}">${hh(i==4?['기본']:['기본','탑승'])}${nu('a'+i,n,'v')}${i==4?'':out('t'+i,'v')}</div>
+  <div class="sk4">${SK.map((x,j)=>[x,j]).filter(([x])=>x[1]==i).map(([x,j])=>`<div>${rb('sk:'+j,x[0])}${pips('s'+j,5,'rd',x[0]+' 레벨')}</div>`).join('')}${i==4?[0,1].map(j=>`<div><div class="nw"><span data-w="sn${j}">${ic('sx:'+j,'판정','d6')}</span>${inp('sn'+j,'기능 이름')}</div>${pips('sx'+j,5,'rd','레벨')}</div>`).join(''):''}</div></div>`).join('')}</section>
+<section class="t jd2"><div class="lb">다음 판정</div>${[['dm','판정치 수정'],['sm','성공 수 수정'],['tn','난이도']].map(([k,n])=>`<div><div class="sb">${n}</div>${nu(k,n)}</div>`).join('')}<div class="kk">${ck('ride','탑승 중',1)}</div></section>
+<section class="g2 dv"><div class="box">${bd('다자인',add('da','다자인'))}<div class="r_ da" style="min-height:0">${hh(['<캐릭터','','<감정','','레벨','승화'])}</div>${rows('da')}</div>
+ <div class="col"><div class="box gr">${bd('오그먼트')}<div class="r_ og" style="min-height:0">${hh(['<이름','<타이밍','<효과','참조',''])}</div>${rows('og')}</div><div class="box">${bd('라이프패스')}<div class="t lp"><div class="sb">출신</div>${inp('l0','출신')}<div class="sb">처지</div>${inp('l1','처지')}</div></div></div></section>
+<section class="box">${bd('무장',add('wp','무장'))}<div class="wh"><div class="r_ am">${hh(['','<이름 / 효과','종별','사용 기능','장비 부위','명중','합계','공격력','대(對)천사','사거리','참조'])}</div></div>${rows('wp')}</section>
+<section class="g2 pfl"><div class="por" role="img" aria-label="초상"></div><div class="col">
+ <div class="r3">${f('pl','플레이어')}${f('age','나이')}${f('sex','성별')}${f('ag0','초기 아가페','number')}${f('xp','소비 경험점','number')}</div>
+ <div class="box"><div class="t lk"><div class="lb">외견</div>${[['hair','머리색'],['eye','눈색'],['skin','피부색'],['tall','키'],['wt','몸무게'],['feat','외견적 특징']].map(([k,n])=>cell(n,inp(k,n))).join('')}</div></div>
+ <div class="box mm gr">${bd('메모')}${area('memo','메모')}</div></div></section>
+</div>
+<div class="scr" data-n="eq">
+<section class="box">${bd('특기',add('tk','특기'))}<div class="wh"><div class="r_ tk">${hh(['','<이름 / 효과','타이밍','기능','수정치','난이도','대상','사거리','아가페','참조'])}</div></div>${rows('tk')}</section>
+<section class="box">${bd('비클',add('ve','비클'))}<div class="r_ vh" style="min-height:0">${hh(['<이름','종별',...VC.map(x=>x[1]),'<효과','참조'])}</div>${rows('ve')}
+ <div class="r_ vh"><div class="sb sm">비클 소계</div>${VC.map(([k])=>out('v1'+k)).join('')}<div class="en"></div></div>
+ <div class="r_ vh"><div class="sb sm">기본값</div>${[0,1,2,3].map(i=>out('ba'+i)).join('')}${nu('bar','기본 장갑')}${'<div class="no"></div>'.repeat(5)}<div class="en"></div></div>
+ <div class="r_ vh"><div class="sb sm">내비게이터 수정</div>${[0,1,2,3].map(i=>nu('nv'+i,'내비게이터 '+AB[i])).join('')}${'<div class="no"></div>'.repeat(6)}<div class="en"></div></div>
+ <div class="r_ vh"><div class="sb sm">기타</div>${VC.map(([k,n],i)=>nu(i<4?'o'+i:'o'+k,'기타 '+n)).join('')}<div class="en"></div></div>
+ <div class="r_ vh al"><div class="lb">합계</div>${VC.map(([k])=>out('v2'+k)).join('')}<div class="en"><div class="sb">행동치 (탑승)</div>${out('act2')}</div></div></section>
+<section class="g2 gm"><div class="box">${bd('기타 장비',`<span>상비화 포인트</span>${nu('gp','상비화 포인트','cp')}`)}<div class="rows">${[0,1,2,3,4].map(i=>`<div class="r_ ge">${inp('g'+i,'기타 장비')}</div>`).join('')}</div></div><div class="box mm">${bd('메모')}${area('memo2','장비 메모')}</div></section>
+</div>`;
+const lvOf=n=>{const j=SK.findIndex(x=>x[0]==n);return j>=0?[num(V['s'+j]),SK[j][1]]:[num(V['sx'+[V.sn0,V.sn1].indexOf(n)]),4]};
+const CALC=()=>{const O={},a=AB.map((_,i)=>num(V['a'+i])),g=num(V.ag),has=V.ag!==''&&V.ag!=null;
+  O.hpm=a[0]+a[3];O.act=fl((a[1]+a[2])/2);O.mb=O.act+5;O.mf=O.mb*2;
+  O.up=has&&g>666;O.bn=BO.filter(t=>g>=t).length;O.bo=!has?'':O.up?'천사화':'+'+O.bn;O.dx=!has?'':g>=575?4:g>=561?3:g>=551?2:1;
+  VC.forEach(([k],i)=>{const s=L.ve.reduce((x,v)=>x+num(v[k]),0);O['v1'+k]=s;O['v2'+k]=s+(i<4?a[i]+num(V['nv'+i])+num(V['o'+i]):num(V['o'+k])+(k=='ar'?num(V.bar):0))});
+  for(let i=0;i<4;i++){O['ba'+i]=a[i];O['t'+i]=O['v2s'+i]}
+  O.act2=fl((O.t1+O.t2)/2);O.use=i=>V.ride&&i<4?O['t'+i]:a[i];
+  L.wp.forEach((w,i)=>O['w'+i]=w.s?O.use(lvOf(w.s)[1])+num(w.m):'');
+  return O};
+const AFTER=O=>{$$('[data-w]').forEach(e=>e.firstChild.style.visibility=get(e.dataset.w)?'visible':'hidden');
+  $$('#sc i').forEach((e,i)=>e.className=O.bo!==''&&(i<28?i<=O.bn:O.up)?'on':'');$('[data-o=bo]').classList.toggle('x',O.up)};
+/* BCDice nAG s ±a: 6면체 n개에서 기능치 이하인 눈을 센다 */
+function judge(t,s,n,lv,o={}){
+  const c=Math.max(0,n+num(V.dm)),d=(o.d||Array.from({length:c},()=>rnd(6))).slice().sort((a,b)=>a-b),ok=d.filter(v=>v<=lv).length,a=num(V.sm),tot=ok+a,tn=num(V.tn)||num(o.tn),good=tn?tot>=tn:tot>0;
+  card({t,s:tn?s+' · 난이도 '+tn:s,kv:[['판정치',c],['레벨',lv],['탑승',V.ride?'':null],...(o.kv||[])].filter(x=>x[1]!==null&&x[1]!==''),d:d.map(v=>[v,v<=lv?'k':'x']),m:a?sg(a):'',r:tot>=100?'복음 발생':good?'성공':'실패',x:'성공 수',n:tot,c:good?'good':'bad'});
+  V.dm=V.sm=V.tn='';
+}
+const by=(t,s,sk,ex={})=>{const [lv,i]=lvOf(sk),O=CALC();judge(t,s,O.use(i)+num(ex.m),lv,ex)};
+const ACT={
+  sk(j){by(SK[j][0]+' 판정',AB[SK[j][1]],SK[j][0])},
+  sx(j){if(V['sn'+j])by(V['sn'+j]+' 판정','계급',V['sn'+j])},
+  tkr(i){const w=L.tk[i];if(w.s)by(w.n||'특기',w.s,w.s,{m:w.m,tn:w.d,kv:[['아가페',w.a]]})},
+  wpr(i){const w=L.wp[i];if(w.s)by(w.n||'무장',w.s,w.s,{m:w.m,kv:[['공격력',w.p],['대(對)천사',w.x]]})},
+  emo(i){const a=rnd(6),b=rnd(6),w=L.da[i];w.e=EMO[a*6+b-7];card({t:'감정표',s:w.n||'',d:[[a],[b]],h:w.e})},
+  say(k,i){const w=L[k][i];if(!w.n)return;card({t:w.n,s:{og:'오그먼트',tk:'특기',wp:'무장'}[k],kv:[['타이밍',w.t],['기능',w.s],['난이도',w.d],['대상',w.o],['아가페',k=='tk'?w.a:''],['종별',w.k],['부위',w.b],['공격력',w.p],['대(對)천사',w.x],['사거리',w.g]].filter(x=>x[1]),p:w.e})}};
+const DEMO=()=>{V.sm=5;V.tn=3;by('우편용 신호총','사격','사격',{m:1,d:[1,2,2,3,3,4,5,6,6,6],kv:[['공격력','12'],['대(對)천사','+4']]});ACT.say('og',0);card({t:'감정표',s:'리트',d:[[2],[6]],h:'신뢰'})};
+const GLOSS=[['능력치 · 기능',[['肉体 / 感覚','육체 / 감각'],['理知','이지','이성'],['聖霊','성령'],['階級','계급'],['運動 / 回避','운동 / 회피'],['格闘 / 白兵','격투 / 백병'],['射撃 / 砲術','사격 / 포술'],['整備 / 探知','정비 / 탐지'],['情報処理 / 誘導','정보 처리 / 유도'],['事情通','소식통','사정통'],['調達','조달'],['意志力 / エーテル','의지력 / 에테르'],['芸事','기예'],['話術','화술'],['軍略','군략'],['陳情','진정','청원']],'공식 캐릭터 시트 앞면'],
+ ['신상 · 전투',[['クラス / ナビゲーター','클래스 / 내비게이터'],['オーギュメント','오그먼트'],['ライフパス','라이프패스'],['出自','출신'],['境遇','처지','경우'],['ダーザイン','다자인'],['からの','의'],['昇華','승화'],['初期アガペー','초기 아가페'],['消費経験点','소비 경험점'],['外見的特徴','외견적 특징'],['行動値','행동치'],['戦闘移動 / 全力移動','전투이동 / 전력이동'],['死亡ゲージ','사망 게이지'],['ロゴス / アガペー','로고스 / 아가페'],['天使化','천사화'],['福音発生','복음 발생']],'공식 캐릭터 시트와 레코드 시트. 복음 발생은 BCDice'],
+ ['특기 · 비클 · 무장',[['修正値 / 難易度','수정치 / 난이도'],['対象 / 射程 / 参照','대상 / 사거리 / 참조'],['ヴィークル','비클'],['装甲 / 整備性','장갑 / 정비성'],['HDP','HDP'],['携行','휴행','휴대'],['小計 / 合計','소계 / 합계'],['行動値（搭乗時）','행동치 (탑승)'],['武装','무장'],['使用技能 / 装備部位','사용 기능 / 장비 부위'],['命中','명중'],['対天使','대(對)천사','천사 상대'],['常備化ポイント','상비화 포인트'],['その他装備','기타 장비']],'공식 캐릭터 시트 뒷면'],
+ ['감정표',[['好奇心 / 憧れ / 尊敬','호기심 / 동경 / 존경'],['仲間意識 / 母性愛 / 感心','동료의식 / 모성애 / 감탄'],['純愛 / 友情 / 同情','순애 / 우정 / 동정'],['父性愛 / 幸福感 / 信頼','부성애 / 행복감 / 신뢰'],['競争心 / 親近感 / まごころ','경쟁심 / 친근감 / 진심'],['好意 / 崇拝','호의 / 숭배'],['有為','유망함','유의'],['大嫌い / 妬み / 侮蔑','질색 / 시샘 / 모멸'],['腐れ縁 / 恐怖 / 劣等感','악연 / 공포 / 열등감'],['偏愛 / 寂しさ / 憐憫','편애 / 쓸쓸함 / 연민'],['闘争心 / 食傷 / 嘘つき','투쟁심 / 싫증 / 거짓말쟁이'],['甘え / 苛立ち / 下心','응석 / 짜증 / 흑심'],['憎悪 / 疑惑 / 支配','증오 / 의혹 / 지배']],'BCDice의 감정표']];
+
+/* 공통: 값(V) · 줄(L) → 화면, 계산(CALC) → [data-o], 단추(ACT) → 채팅 카드 */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const num=v=>parseInt(v)||0,fl=Math.floor,sg=v=>v<0?'−'+-v:'+'+v,rnd=n=>1+fl(Math.random()*n);
+const ref=k=>{const p=k.split('.');return p.length<3?[V,k]:[L[p[0]][p[1]],p[2]]};
+const get=k=>{const [o,p]=ref(k);return o[p]};
+const inp=(k,n,c='',t='text')=>`<input id="${k.replace(/\./g,'-')}" type="${t}" class="${c}" data-f="${k}" aria-label="${esc(n)}">`;
+const nu=(k,n,c='')=>inp(k,n,c,'number');
+const area=(k,n,c='')=>`<textarea id="${k.replace(/\./g,'-')}" class="${c}" rows="1" data-f="${k}" aria-label="${esc(n)}"></textarea>`;
+const sel=(k,n,o,e='',c='')=>`<span class="se ${c}"><select id="${k.replace(/\./g,'-')}" data-f="${k}" aria-label="${esc(n)}"><option value="">${e}</option>${o.map(x=>`<option>${x}</option>`).join('')}</select></span>`;
+const ck=(k,n,show)=>`<label class="ck" title="${esc(n)}"><input id="${k.replace(/\./g,'-')}" type="checkbox" data-f="${k}" aria-label="${esc(n)}"><i></i>${show?`<span>${n}</span>`:''}</label>`;
+const ic=(a,n,s)=>`<button type="button" class="ic" data-a="${a}" title="${esc(n)}" aria-label="${esc(n)}"><span class="${s}"></span></button>`;
+const rb=(a,n,c='')=>`<button type="button" class="rb ${c}" data-a="${a}" title="${esc(n)} 판정"><span class="d6"></span><span class="hd">${n}</span></button>`;
+const out=(k,c='')=>`<output class="${c}" data-o="${k}"></output>`;
+const pips=(k,n,c,l)=>`<div class="pp ${c||''}" data-p="${k}" role="group" aria-label="${esc(l)}">${Array.from({length:n},(_,i)=>`<button type="button" data-a="pip:${k}:${i+1}" aria-label="${esc(l)} ${i+1}"></button>`).join('')}</div>`;
+const bd=(t,r='')=>`<div class="bd"><h3>${t}</h3><div class="r">${r}</div></div>`;
+const hh=a=>a.map(x=>`<div class="hh${x[0]=='<'?' l':''}">${x.replace(/^</,'')}</div>`).join('');
+const add=(k,n)=>ic(`add:${k}`,`${n} 줄 더하기`,'pl')+ic(`del:${k}`,`${n} 마지막 줄 빼기`,'mi');
+const rows=(k,c='')=>`<div class="rows ${c}" data-l="${k}"></div>`;
+
+function sync(r=document){
+  $$('[data-f]',r).forEach(e=>{const v=get(e.dataset.f);if(e.type=='checkbox')e.checked=!!v;else if(e.value!==String(v??''))e.value=v??''});
+  const O=CALC();
+  $$('[data-o]').forEach(e=>{const v=O[e.dataset.o];e.textContent=v??''});
+  $$('[data-p]').forEach(e=>{const v=num(get(e.dataset.p)),m=O['max:'+e.dataset.p];[...e.children].forEach((b,i)=>{b.className=(i<v?'on':'')+(m!=null&&i>=m?' no':'')})});
+  if(typeof AFTER=='function')AFTER(O);
+}
+const draw=k=>{$(`[data-l="${k}"]`).innerHTML=L[k].map((_,i)=>ROW[k](i)).join('')};
+function card(o){ // {t 제목, s 오른쪽 작은 글, kv, p 글, h 굵은 한 줄, d 주사위 [[눈, 'k'|'x'|'']], m 더하는 글, r 결과 이름, n 결과 숫자, u 단위, c good|bad}
+  const e=document.createElement('div');e.className='rt '+(o.c||'');
+  e.innerHTML=`<div class="rh"><b>${esc(o.t)}</b>${o.s?`<span>${esc(o.s)}</span>`:''}</div>`+
+   (o.kv?.some(x=>x[1])?`<div class="kv">${o.kv.filter(x=>x[1]!==''&&x[1]!=null).map(x=>`<span>${esc(x[0])}<b>${esc(x[1])}</b></span>`).join('')}</div>`:'')+
+   (o.p?`<p>${esc(o.p)}</p>`:'')+
+   (o.d?`<div class="dr">${o.d.length>20?[1,2,3,4,5,6].map(v=>[v,o.d.filter(x=>x[0]==v)]).filter(x=>x[1].length).map(([v,l])=>`<i class="${l[0][1]||''}">${v}</i><span>×${l.length}</span>`).join(''):o.d.map(x=>`<i class="${x[1]||''}">${x[0]}</i>`).join('')}${o.m?`<span>${esc(o.m)}</span>`:''}</div>`:'')+
+   (o.h?`<div class="dc">${esc(o.h)}</div>`:'')+
+   (o.r!=null||o.n!=null?`<div class="rs">${o.r?`<em>${esc(o.r)}</em>`:''}${o.x?`<span>${esc(o.x)}</span>`:''}${o.n!=null?`<b>${esc(o.n)}${o.u?`<small>${o.u}</small>`:''}</b>`:''}</div>`:'');
+  $('#chat').append(e);e.scrollIntoView?.({block:'nearest'});
+}
+/* '2D6+3' 같은 식을 굴린다 */
+function expr(s){const d=[];let t=0;String(s).replace(/−/g,'-').replace(/([+-]?)\s*(\d*)\s*[dD]\s*(\d*)|([+-]?)\s*(\d+)/g,(_,a,n,f,b,c)=>{if(c!=null)t+=(b=='-'?-1:1)*c;else for(let i=0;i<(num(n)||1);i++){const v=rnd(num(f)||6);d.push(v);t+=(a=='-'?-1:1)*v}});return{d,t}}
+function tab(n){$$('.scr').forEach(e=>e.classList.toggle('on',e.dataset.n==n));$$('.tabs button').forEach(e=>{e.classList.toggle('on',e.dataset.a=='tab:'+n);e.setAttribute('aria-pressed',e.dataset.a=='tab:'+n)});TAB=n}
+let TAB;
+const gloss=(id,g)=>{$(id).innerHTML=g.map(([h,r,src])=>`<h3>${h}<small>${src}</small></h3><div class="gg">${r.map(([a,b,q])=>`<div${q?' class="q"':''}><i lang="ja">${a}</i><b>${b}${q?`<small>${q}</small>`:''}</b></div>`).join('')}</div>`).join('')};
+function start(d){
+  if(d?.V){Object.assign(V,d.V);Object.assign(L,d.L)}
+  $('#st').innerHTML=HTML();Object.keys(L).forEach(draw);tab(d?.TAB||FIRST);sync();
+  document.addEventListener('input',e=>{const f=e.target.dataset?.f;if(!f)return;const [o,p]=ref(f);o[p]=e.target.type=='checkbox'?e.target.checked:e.target.value;sync();save()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const [a,...x]=b.dataset.a.split(':');
+    if(a=='tab')tab(x[0]);
+    else if(a=='add'){L[x[0]].push(NEW[x[0]]());draw(x[0])}
+    else if(a=='del'){if(L[x[0]].length>1)L[x[0]].pop();draw(x[0])}
+    else if(a=='pip'){if(b.classList.contains('no'))return;const [o,p]=ref(x[0]);const n=num(x[1]),lo=num(MINPIP?.[x[0].split('.').pop()]);o[p]=num(o[p])==n?Math.max(lo,n-1):n}
+    else ACT[a](...x);
+    sync();save()});
+  gloss('#gl',GLOSS);DEMO();sync();
+}
+const save=()=>window.claude?.hot?.snapshot?.(()=>({V,L,TAB}));
+
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+if(window.TEST)window.TEST({V,L,sync,tab,ACT,CALC});
+}
+</script>
+</body>
+</html>
