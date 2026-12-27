@@ -1,0 +1,48 @@
+<!-- 엔젤기어 (한국어) — 세로 830px. 캐릭터와 특기 · 비클 두 화면. 칸은 공식 캐릭터 시트와 레코드 시트 (The 2nd Edition).
+     @ 표시 자리는 build.py 가 채운다. 숨은 .scr(화면) · .bv(아가페 눈금) · .pv(레벨 동그라미) · .pw(단추가 보일 값)는 값의 거울 — 뒤의 형제가 따라간다 (형제 선택자용) -->
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="ang">
+  <input type="hidden" class="scr" name="attr_screen" value="character">
+  <!-- 맨 윗줄: 화면 고르기 + 이름 -->
+  <div class="hd">
+    <div class="tabs"><button type="action" class="t1" name="act_tabcharacter" title="캐릭터">캐릭터</button><button type="action" class="t2" name="act_tabgear" title="특기 · 비클">특기 · 비클</button></div>
+    <div class="t id"><!--@WHO--></div>
+  </div>
+
+  <!-- 캐릭터: 플레이 중에 쓰는 것부터. 신상은 맨 아래 -->
+  <div class="pg s1">
+    <div class="box"><input type="hidden" class="bv" name="attr_agape_step" value=""><div class="t hpt"><!--@COMBAT--></div><div class="sc"><!--@SCALE--></div></div>
+    <div class="g2 st5"><!--@ABILITIES--></div>
+    <div class="t jd"><!--@NEXT--></div>
+    <div class="g2 dv">
+      <!--@DASEIN-->
+      <div class="co">
+        <div class="box gr"><div class="bd"><b>오그먼트</b></div><!--@AUGMENTS--></div>
+        <div class="box"><div class="bd"><b>라이프패스</b></div><div class="t lp"><!--@PATHS--></div></div>
+      </div>
+    </div>
+    <!--@WEAPONS-->
+    <div class="g2 pfl">
+      <div class="por"><img name="attr_character_avatar" alt=""></div>
+      <div class="co">
+        <div class="r3"><!--@PLAYER--></div>
+        <div class="box"><div class="t lk"><!--@LOOKS--></div></div>
+        <div class="box mm gr"><div class="bd"><b>메모</b></div><textarea name="attr_memo" title="메모"></textarea></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 특기 · 비클 -->
+  <div class="pg s2">
+    <!--@TALENTS-->
+    <!--@VEHICLES-->
+    <div class="g2 gm">
+      <div class="box"><div class="bd"><b>기타 장비</b><!--@POINTS--></div><!--@GEAR--></div>
+      <div class="box mm"><div class="bd"><b>메모</b></div><textarea name="attr_gear_memo" title="장비 메모"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+
+<!--@WORKER-->

@@ -1,0 +1,92 @@
+[
+ [
+  ".gor .tabs button",
+  "",
+  "t"
+ ],
+ [
+  ".gor .id .lb,.gor .id > input",
+  ".id",
+  "t"
+ ],
+ [
+  ".gor .f .lb",
+  ".f",
+  "t"
+ ],
+ [
+  ".gor .f > input",
+  ".f",
+  "t"
+ ],
+ [
+  ".gor .bd > b,.gor .bd > span,.gor .bd > input",
+  ".bd",
+  "t"
+ ],
+ [
+  ".gor .bd .ic",
+  ".bd",
+  "b"
+ ],
+ [
+  ".gor .rb span",
+  ".rb",
+  "t"
+ ],
+ [
+  ".gor .rb .d6",
+  ".rb",
+  "b"
+ ],
+ [
+  ".gor .v",
+  "",
+  "t"
+ ],
+ [
+  ".gor .t > .hh,.gor .r > .hh",
+  "",
+  "t"
+ ],
+ [
+  ".gor .ck span",
+  ".ck",
+  "t"
+ ],
+ [
+  ".gor .skl .g",
+  "",
+  "t"
+ ],
+ [
+  ".gor .ga .lb,.gor .mv .lb,.gor .bf .lb",
+  "",
+  "t"
+ ],
+ [
+  ".gor .r > input",
+  "",
+  "t"
+ ],
+ [
+  ".gor .sp textarea",
+  ".r",
+  "t"
+ ],
+ [
+  ".gor .pf input,.gor .lp input",
+  "",
+  "t"
+ ],
+ [
+  ".gor .tt .lb",
+  "",
+  "t"
+ ],
+ [
+  ".gor .sum .lb",
+  "",
+  "t"
+ ]
+]

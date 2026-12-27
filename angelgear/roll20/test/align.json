@@ -1,0 +1,87 @@
+[
+ [
+  ".ang .tabs button",
+  "",
+  "t"
+ ],
+ [
+  ".ang .id .lb,.ang .id > input",
+  ".id",
+  "t"
+ ],
+ [
+  ".ang .f .lb",
+  ".f",
+  "t"
+ ],
+ [
+  ".ang .f > input",
+  ".f",
+  "t"
+ ],
+ [
+  ".ang .bd > b,.ang .bd > span,.ang .bd > input",
+  ".bd",
+  "t"
+ ],
+ [
+  ".ang .bd .ic",
+  ".bd",
+  "b"
+ ],
+ [
+  ".ang .rb span",
+  ".rb",
+  "t"
+ ],
+ [
+  ".ang .rb .d6",
+  ".rb",
+  "b"
+ ],
+ [
+  ".ang .v",
+  "",
+  "t"
+ ],
+ [
+  ".ang .t > .hh,.ang .r > .hh",
+  "",
+  "t"
+ ],
+ [
+  ".ang .ck span",
+  ".ck",
+  "t"
+ ],
+ [
+  ".ang .jd .lb,.ang .jd .sb",
+  "",
+  "t"
+ ],
+ [
+  ".ang .r > input",
+  "",
+  "t"
+ ],
+ [
+  ".ang .fx textarea,.ang .og textarea",
+  ".r",
+  "t"
+ ],
+ [
+  ".ang .lp input,.ang .lk input",
+  "",
+  "t"
+ ],
+ [
+  ".ang .vh .o,.ang .vh .sb,.ang .vh .lb",
+  "",
+  "t"
+ ],
+ [
+  ".ang .da .ui",
+  "",
+  "t"
+ ]
+]
