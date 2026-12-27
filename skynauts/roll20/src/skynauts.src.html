@@ -56,13 +56,38 @@
 
   <!-- 비공정 시트 -->
   <div class="pg p-ship">
-    <div class="g g2">
-      <div class="bx nm">
-        <div class="h o"><span>선명</span><u>Ship's Name</u></div>
-        <input type="text" name="attr_ship_model" title="모델">
-        <div class="ho"><input type="text" name="attr_ship_name" title="선명"><b>호</b></div>
+    <div class="shp">
+      <div class="col">
+        <div class="bx nm"><!--@HEAD_SHIP-->
+          <input type="text" name="attr_ship_model" title="모델">
+          <div class="ho"><input type="text" name="attr_ship_name" title="선명"><b>호</b></div>
+        </div>
+        <!--@CELL 선장|Captain ; captain ; o-->
+        <div class="nums">
+          <!--@CELL 정원 ; ship_crew ; ; ; number-->
+          <!--@CELL 속력 ; ship_speed ; ; ; number-->
+          <!--@CELL 연비 ; ship_fuel ; ; ; number-->
+        </div>
+        <!-- 대파한 파츠 수가 내구도에 이르면 워커가 ship_dead 를 1 로: 항행 불능 -->
+        <div class="bx du"><input type="hidden" class="dead" name="attr_ship_dead" value="0">
+          <div class="h"><span>내구도</span><em>항행 불능</em></div>
+          <div class="wk"><span>[대파]한 파츠 수</span><!--@WRECKS--></div>
+          <input type="number" name="attr_ship_dura" title="내구도">
+        </div>
       </div>
-      <!--@CELL 선장|Captain ; captain ; o-->
+      <!-- 선내 맵: 설계 = 칸에 파츠 이름을 적는다(같은 이름의 옆 칸은 합쳐 보인다), 운항 = 누르면 파손 · 화재 -->
+      <div class="bx mapb"><input type="hidden" class="mode" name="attr_map_mode" value="0">
+        <div class="h one"><span>선내 맵</span><div class="r"><!--@SEG_TOOL--><!--@SEG_MODE--></div></div>
+        <div class="map">
+<!--@MAP-->
+        </div>
+      </div>
+      <div class="bx phl"><i class="net"></i><div class="h"><span>플로<br>지스톤</span></div><!--@PHLOGISTON--></div>
+    </div>
+    <div class="rng"><div class="lb"><span>전투 레인지<br><u>Range</u></span></div><!--@RANGES--></div>
+    <div class="g g2">
+      <div class="col"><!--@EQUIP--><!--@DECK--></div>
+      <div class="col"><!--@WEAPON--><!--@CONTROL--><!--@ENGINE--></div>
     </div>
   </div>
 
@@ -74,6 +99,9 @@
       <!--@CELL 리미트 ; quest_limit ; ; ; number-->
     </div>
     <div class="tk"><i class="gr"></i></div>
+<!--@STAGES-->
+    <div class="tk"><i class="gr"></i></div>
+    <div class="cnt"><input type="hidden" class="ov" name="attr_quest_over" value="0"><div class="lb">경과 라운드 수</div><!--@ROUNDS--></div>
   </div>
 
   <!-- 플라이트 시트 -->
@@ -83,6 +111,23 @@
       <!--@CELL 시나리오명 ; flight_scenario ; o-->
       <!--@CELL 리미트 ; flight_limit ; ; ; number ; 씬-->
     </div>
+    <div class="g g2">
+      <div class="bx bk"><input type="hidden" class="ov" name="attr_flight_over" value="0"><!--@HEAD_SCENE--><!--@SCENES--></div>
+      <div class="bx bk"><!--@HEAD_CLUE--><div class="cs"><!--@CLUES--></div></div>
+    </div>
+    <!-- 플라이트 에리어도: 고른 것을 누른 칸에 놓는다 (같은 것을 다시 누르면 지움) -->
+    <div class="ma">
+      <div class="h one"><span>플라이트 에리어도</span><div class="r"><!--@SEG_SPOT--></div></div>
+      <div class="fr0"><div class="fm">
+<!--@SPOTS-->
+      </div></div>
+    </div>
+    <div class="fl">
+      <div><div class="gc">씬의 흐름</div><div class="flow"><div>① PC의 이동</div><div>② 항행 체크</div><div>③ 항행 이벤트 적용</div><div>④ 액션 처리</div></div></div>
+      <div><div class="gb">이벤트 타입</div><div class="li"><div><b>◇</b>항행계</div><div><b>◎</b>조우계</div><div><b>♡</b>선내계</div><div><b>×</b>곤란계</div></div></div>
+      <div><div class="gb"><span>항행표 1D6</span><button type="action" name="act_voy" title="항행표"><!--@DIE2--></button></div><div class="li"><div><b>1~3</b>스폿 1개 전진</div><div><b>4~5</b>스폿 2개 전진</div><div><b>6</b>스폿 3개 전진</div></div></div>
+      <div><div class="gc">플라이트 페이즈 액션</div><div class="li"><div>수리</div><div>교류</div><div>휴식</div><div>파츠 효과</div></div></div>
+    </div>
   </div>
 
   <!-- 트로피 시트: 선명 · 선장은 비공정 시트와 같은 칸 -->
@@ -91,6 +136,8 @@
       <!--@CELL 선명 ; ship_name ; o ; big-->
       <!--@CELL 선장 ; captain ; o ; big-->
     </div>
+<!--@TROPHIES-->
+    <div class="mo"><u>Memo, Illustration</u><textarea name="attr_trophy_memo" title="메모"></textarea></div>
   </div>
 </div>
 <!--@WORKER-->

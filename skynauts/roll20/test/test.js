@@ -37,6 +37,24 @@ const DICE = [1, 2, 3, 4, 5, 6, 7, 8].map(i => `dice${i}`);
   await click(s, 'u4n2'); eq('2', g(s, 'sk4_used'), ['2']);
   await put(s, { sk4_max: '1' }); eq('최대를 줄이면 같이', g(s, 'sk4_used'), ['1']);
   await click(s, 'u4n1'); eq('다시 누르면 0', g(s, 'sk4_used'), ['0']);
+  // 항행 불능 · 리미트
+  await put(s, { ship_dura: '2' }); await click(s, 'wr1'); eq('대파 1', g(s, 'ship_wreck', 'ship_dead'), ['1', '0']);
+  await click(s, 'wr2'); eq('대파 2 = 항행 불능', g(s, 'ship_wreck', 'ship_dead'), ['2', '1']);
+  await click(s, 'rd3'); eq('리미트가 비면 그대로', g(s, 'quest_round', 'quest_over'), ['3', '0']);
+  await put(s, { quest_limit: '3' }); eq('3 = 리미트', g(s, 'quest_over'), ['0']);
+  await click(s, 'rd4'); eq('4 > 리미트', g(s, 'quest_over'), ['1']);
+  await put(s, { flight_limit: '1' }); await click(s, 'scn2'); eq('씬 2 > 1', g(s, 'flight_scene', 'flight_over'), ['2', '1']);
+  // 선내 맵: 2×2 창고와 옆의 포
+  await put(s, { cell_1_2: '창고', cell_1_3: '창고', cell_2_2: '창고', cell_2_3: ' 창고 ', cell_1_4: '포' });
+  eq('맵 모양', g(s, 'cellsh_1_2', 'cellsh_1_3', 'cellsh_2_2', 'cellsh_2_3', 'cellsh_1_4', 'cellsh_1_5', 'cellsh_3_2', 'cellsh_2_4', 'cellsh_6_12'), ['p f w2 h2', 'p l', 'p t', 'p l t', 'p f w1 h1', 'r', 'b', 'r b', '']);
+  await put(s, { cell_1_2: '' }); eq('지우면 다시 계산', g(s, 'cellsh_1_2', 'cellsh_1_3', 'cellsh_2_2'), ['', 'p f w1 h2', 'p f w2 h1']);
+  await click(s, 'm1x3'); await put(s, { map_tool: '2' }); await click(s, 'm1x3'); eq('파손 + 화재', g(s, 'cellst_1_3'), ['3']);
+  await click(s, 'm1x3'); eq('화재만 끔', g(s, 'cellst_1_3'), ['1']);
+  // 플라이트 에리어도
+  await click(s, 'sp7'); eq('비공정', g(s, 'flight_at', 'spot7'), ['7', '0']);
+  await put(s, { flight_tool: '2' }); await click(s, 'sp7'); eq('조우계', g(s, 'flight_at', 'spot7', 'spott7'), ['7', '2', '◎']);
+  await click(s, 'sp7'); eq('다시 누르면 지움', g(s, 'spot7', 'spott7'), ['0', '']);
+  eq('놓는 것 = 화면', [...HTML.matchAll(/name="attr_flight_tool" value="(\d)"[^>]*><span>([^<]+)</g)].map(m => m[2]).slice(1), HTML.match(/const SPOT = \[(.*?)\]/)[1].replace(/[' ]/g, '').split(',').slice(1));
   // 금지 사항
   eq('table · placeholder · act 의 _', [/<table/i.test(HTML), /placeholder=/.test(HTML), /name="act_[^"]*_/.test(HTML)], [false, false, false]);
   sims.forEach((x, i) => eq(`워커 오류 ${i}`, x.log.filter(l => l[0] === 'ERROR'), []));

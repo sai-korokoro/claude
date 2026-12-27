@@ -45,3 +45,53 @@ seq(SKILL_ROWS).forEach(i => {
   })));
   on(`change:${max}`, () => getAttrs([used, max], v => { const m = Math.max(0, num(v[max]) || 0); if ((num(v[used]) || 0) > m) setAttrs({ [used]: String(m) }); }));
 });
+
+// ── 비공정: 대파한 파츠 수 · 항행 불능
+seq(5).forEach(n => level('wr', 'ship_wreck', n));
+on('change:ship_wreck change:ship_dura sheet:opened', () => getAttrs(['ship_wreck', 'ship_dura'], v => {
+  const d = num(v.ship_dura) || 0;
+  setChanged({ ship_dead: d > 0 && (num(v.ship_wreck) || 0) >= d ? '1' : '0' });
+}));
+
+// ── 선내 맵 (세로 1~6 · 가로 2~12). 같은 이름의 옆 칸을 합친 모양을 낱말로 적고 CSS 가 그린다
+//   p 파츠 · l t 왼쪽/위와 같은 파츠 · r b 빈칸인데 왼쪽/위가 파츠 · f 이름을 쓰는 첫 칸(wN hN 크기)
+const CELLS = seq(6).flatMap(y => seq(11).map(i => [y, i + 1]));
+const cellKeys = CELLS.map(([y, x]) => `cell_${y}_${x}`);
+function shapes(v) {
+  const at = (y, x) => String(v[`cell_${y}_${x}`] || '').trim(), out = {};
+  CELLS.forEach(([y, x]) => {
+    const t = at(y, x), L = at(y, x - 1), T = at(y - 1, x), w = [];
+    if (!t) { if (L) w.push('r'); if (T) w.push('b'); } else {
+      w.push('p');
+      if (L === t) w.push('l');
+      if (T === t) w.push('t');
+      if (L !== t && T !== t) {
+        let a = 1, b = 1;
+        while (at(y, x + a) === t) a++;
+        while (at(y + b, x) === t) b++;
+        w.push('f', `w${a}`, `h${b}`);
+      }
+    }
+    out[`cellsh_${y}_${x}`] = w.join(' ');
+  });
+  return out;
+}
+on(cellKeys.map(k => `change:${k}`).join(' ') + ' sheet:opened', () => getAttrs(cellKeys, v => setChanged(shapes(v))));
+// 운항: 누른 칸의 파손(1) · 화재(2) 를 켜고 끈다
+CELLS.forEach(([y, x]) => on(`clicked:m${y}x${x}`, () => getAttrs([`cellst_${y}_${x}`, 'map_tool'], v =>
+  setAttrs({ [`cellst_${y}_${x}`]: String((num(v[`cellst_${y}_${x}`]) || 0) ^ (num(v.map_tool) === 2 ? 2 : 1)) }))));
+
+// ── 퀘스트 · 플라이트: 경과 수가 리미트를 넘으면 이름표를 뒤집는다
+seq(8).forEach(n => level('rd', 'quest_round', n));
+seq(6).forEach(n => level('scn', 'flight_scene', n));
+[['quest_round', 'quest_limit', 'quest_over'], ['flight_scene', 'flight_limit', 'flight_over']].forEach(([a, b, o]) =>
+  on(`change:${a} change:${b} sheet:opened`, () => getAttrs([a, b], v => { const m = num(v[b]); setChanged({ [o]: m !== null && (num(v[a]) || 0) > m ? '1' : '0' }); })));
+
+// ── 플라이트 에리어도 75칸: 고른 것(0 비공정)을 놓고, 같은 것을 다시 누르면 지운다
+const SPOT = ['', '◇', '◎', '♡', '×', '출발', '경유', '도착'];
+seq(75).forEach(i => on(`clicked:sp${i}`, () => getAttrs(['flight_tool', 'flight_at', `spot${i}`], v => {
+  const t = num(v.flight_tool) || 0;
+  if (!t) return setAttrs({ flight_at: num(v.flight_at) === i ? '' : String(i) });
+  const n = num(v[`spot${i}`]) === t ? 0 : t;
+  setAttrs({ [`spot${i}`]: String(n), [`spott${i}`]: SPOT[n] });
+})));

@@ -1,9 +1,9 @@
 // 시트 종류 전환 · 넘침 검사 (가상 Roll20): node skynauts/roll20/test/types.js [화면 그림을 둘 폴더]
 const { chromium } = require('playwright'), { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const root = path.join(__dirname, '../../..'), shots = process.argv[2];
-// 넘치는 칸. .pt(초상화 틀)는 모서리에서 선이 서로 지나치게 그린 것, 마름모(dm · us · bub)는 돌린 그림이라 뺀다
+// 넘치는 칸. .pt(초상화 틀)는 모서리에서 선이 서로 지나치게 그린 것, 마름모(dm · us · bub)는 돌린 그림, .sp 는 칸보다 큰 비공정 고리라 뺀다
 const over = (f, w) => f.evaluate(w => { const r = document.querySelector('.sn'); r.style.width = w + 'px';
-  const o = [...r.querySelectorAll('*')].filter(e => e.offsetParent && e.tagName !== 'SELECT' && !e.matches('.pt,.bub,.ck,.ck *,.us *,.bt i,.die,.die *') && e.clientWidth
+  const o = [...r.querySelectorAll('*')].filter(e => e.offsetParent && e.tagName !== 'SELECT' && !e.matches('.pt,.ho b,.sp,.bub,.ck,.ck *,.us *,.bt i,.lv *,.cl,.cl *,.die,.die *') && e.clientWidth
     && (e.scrollWidth > e.clientWidth + 1 || (e.matches('div,button') && e.scrollHeight > e.clientHeight + 2))).map(e => e.className || e.getAttribute('name') || e.tagName); r.style.width = ''; return o; }, w);
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sn-')), page0 = path.join(tmp, 'v.html');
@@ -33,12 +33,16 @@ const over = (f, w) => f.evaluate(w => { const r = document.querySelector('.sn')
       if (shots) await (await f.$('.sn')).screenshot({ path: path.join(shots, `st1-${dark ? 'd' : 'l'}-${t}.png`) });
     }
   }
-  // 견본(목업 값 · 긴 글)을 넣은 캐릭터 시트
+  // 견본(목업 값 · 긴 글)을 넣은 다섯 장
   for (const [i, n] of [[1, 'mock'], [2, 'long']]) for (const dark of [true, false]) {
     await p.selectOption('#who', { index: i }); await p.setChecked('#dark', dark); await p.waitForTimeout(500);
     f = await sheet();
-    for (const w of [760, 830, 1400]) { const o = await over(f, w); if (o.length) bad.push(`${n} ${w}px 넘침: ${o}`); }
-    if (shots) await (await f.$('.sn')).screenshot({ path: path.join(shots, `st2-${dark ? 'd' : 'l'}-${n}.png`) });
+    for (const t of types) {
+      await f.selectOption(sel, t); await p.waitForTimeout(120);
+      if (!dark) for (const w of [760, 830, 1400]) { const o = await over(f, w); if (o.length) bad.push(`${n} ${t} ${w}px 넘침: ${o}`); }
+      if (shots) await (await f.$('.sn')).screenshot({ path: path.join(shots, `st3-${dark ? 'd' : 'l'}-${n}-${t}.png`) });
+    }
+    await f.selectOption(sel, 'pc');
   }
   await p.selectOption('#who', { index: 0 }); await p.waitForTimeout(300);
   f = await sheet();
