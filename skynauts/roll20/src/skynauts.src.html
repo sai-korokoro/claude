@@ -18,14 +18,40 @@
         <!--@CELL 성별 ; sex-->
         <!--@CELL 나이 ; age-->
         <!--@CELL 이동력 ; move ; ; ; number-->
-        <div class="f s6"><span>종족 특징</span><input type="text" name="attr_race_trait" title="종족 특징"></div>
+        <div class="f s6"><span>종족 특징</span><textarea name="attr_race_trait" title="종족 특징"></textarea></div>
         <!--@CELL 비고칸 ; note ; o ; s6 ; area-->
       </div>
       <div class="pt"><b>초상화</b><img name="attr_character_avatar" alt=""></div>
     </div>
-    <div class="hp">
-      <div class="nch lb"><span>생명점</span><input type="number" name="attr_hp_max" title="최대 생명점"></div>
+    <div class="mid">
+      <div class="bx"><!--@HEAD_AB-->
+<!--@ABILITIES-->
+      </div>
+      <div class="bx"><!--@HEAD_CK-->
+        <div class="jr">
+<!--@CHECKS-->
+        </div>
+        <div class="free">
+          <span>난이도</span><input type="number" name="attr_difficulty" title="난이도">
+          <span>주사위 +</span><input type="number" name="attr_dice_add" title="더 굴리는 주사위">
+          <select name="attr_free_a" title="능력 A"><!--@OPT_A--></select><span>·</span><select name="attr_free_b" title="능력 B"><!--@OPT_B--></select>
+          <button type="action" name="act_free" title="고른 두 능력으로 판정"><!--@DIE-->판정</button>
+        </div>
+      </div>
     </div>
+    <!-- 생명점: 토큰 막대와 이어지는 hp · hp_max. hp_on · hp_cap 은 워커가 0~18 로 맞춘 그림용 값 -->
+    <div class="hp">
+      <input type="hidden" name="attr_hp" value=""><input type="hidden" class="on" name="attr_hp_on" value="0"><input type="hidden" class="cap" name="attr_hp_cap" value="">
+      <div class="nch lb"><span>생명점</span><input type="number" name="attr_hp_max" title="최대 생명점"></div>
+      <div class="pips"><!--@HP--></div>
+    </div>
+    <div class="bs nch"><span>배드 스테이터스</span><!--@BAD_STATUS--></div>
+    <!--@SKILLS 탐공사 스킬|Skill of Position ; 1 ; 1-->
+    <!--@SKILLS 종족 스킬|Skill of Race ; 2 ; 3-->
+    <!--@SKILLS 개성 스킬 · 마법 스킬|Skill of Personality/Magic ; 4 ; 7-->
+    <div class="bx"><!--@HEAD_REL--><div class="bd">
+<!--@RELATIONS-->
+    </div></div>
   </div>
 
   <!-- 비공정 시트 -->
@@ -67,3 +93,4 @@
     </div>
   </div>
 </div>
+<!--@WORKER-->

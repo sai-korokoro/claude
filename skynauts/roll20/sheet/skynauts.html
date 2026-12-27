@@ -18,14 +18,63 @@
         <div class="bx tp "><div class="h "><span>성별</span></div><input type="text" name="attr_sex" title="성별"></div>
         <div class="bx tp "><div class="h "><span>나이</span></div><input type="text" name="attr_age" title="나이"></div>
         <div class="bx tp "><div class="h "><span>이동력</span></div><input type="number" name="attr_move" title="이동력"></div>
-        <div class="f s6"><span>종족 특징</span><input type="text" name="attr_race_trait" title="종족 특징"></div>
+        <div class="f s6"><span>종족 특징</span><div class="auto"><span class="mir" name="attr_race_trait"></span><textarea class="at" name="attr_race_trait" title="종족 특징" rows="1"></textarea></div></div>
         <div class="bx tp s6"><div class="h o"><span>비고칸</span></div><div class="auto"><span class="mir" name="attr_note"></span><textarea class="at" name="attr_note" title="비고칸" rows="1"></textarea></div></div>
       </div>
       <div class="pt"><b>초상화</b><img name="attr_character_avatar" alt=""></div>
     </div>
-    <div class="hp">
-      <div class="nch lb"><span>생명점</span><input type="number" name="attr_hp_max" title="최대 생명점"></div>
+    <div class="mid">
+      <div class="bx"><div class="h o k"><span>능력</span><u>Ability</u></div>
+<div class="ab"><b>기술</b><div><span>특화</span><div class="ck "><input type="checkbox" name="attr_good1" value="1" title="기술 특화"><span></span></div></div><div><span>취약</span><div class="ck "><input type="checkbox" name="attr_bad1" value="1" title="기술 취약"><span></span></div></div></div>
+<div class="ab"><b>감각</b><div><span>특화</span><div class="ck "><input type="checkbox" name="attr_good2" value="1" title="감각 특화"><span></span></div></div><div><span>취약</span><div class="ck "><input type="checkbox" name="attr_bad2" value="1" title="감각 취약"><span></span></div></div></div>
+<div class="ab"><b>교양</b><div><span>특화</span><div class="ck "><input type="checkbox" name="attr_good3" value="1" title="교양 특화"><span></span></div></div><div><span>취약</span><div class="ck "><input type="checkbox" name="attr_bad3" value="1" title="교양 취약"><span></span></div></div></div>
+<div class="ab"><b>신체</b><div><span>특화</span><div class="ck "><input type="checkbox" name="attr_good4" value="1" title="신체 특화"><span></span></div></div><div><span>취약</span><div class="ck "><input type="checkbox" name="attr_bad4" value="1" title="신체 취약"><span></span></div></div></div>
+      </div>
+      <div class="bx"><div class="h o k"><span>행동 판정 요약본</span></div>
+        <div class="jr">
+<input type="hidden" class="g1" name="attr_good1" value="0"><input type="hidden" class="g2" name="attr_good2" value="0"><input type="hidden" class="g3" name="attr_good3" value="0"><input type="hidden" class="g4" name="attr_good4" value="0"><input type="hidden" class="d1" name="attr_bad1" value="0"><input type="hidden" class="d2" name="attr_bad2" value="0"><input type="hidden" class="d3" name="attr_bad3" value="0"><input type="hidden" class="d4" name="attr_bad4" value="0"><input type="hidden" class="n1" name="attr_dice1" value="2"><input type="hidden" class="n2" name="attr_dice2" value="2"><input type="hidden" class="n3" name="attr_dice3" value="2"><input type="hidden" class="n4" name="attr_dice4" value="2"><input type="hidden" class="n5" name="attr_dice5" value="2"><input type="hidden" class="n6" name="attr_dice6" value="2"><input type="hidden" class="n7" name="attr_dice7" value="2"><input type="hidden" class="n8" name="attr_dice8" value="2">
+<button type="action" class="j1" name="act_ro1" title="포격 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><b>포격</b><em><u class="a1">기술</u>·<u class="a2">감각</u></em><small><span name="attr_dice1">2</span>D6</small></button>
+<button type="action" class="j2" name="act_ro2" title="수리 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><b>수리</b><em><u class="a1">기술</u>·<u class="a3">교양</u></em><small><span name="attr_dice2">2</span>D6</small></button>
+<button type="action" class="j3" name="act_ro3" title="조타 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><b>조타</b><em><u class="a2">감각</u>·<u class="a3">교양</u></em><small><span name="attr_dice3">2</span>D6</small></button>
+<button type="action" class="j4" name="act_ro4" title="백병 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><b>백병</b><em><u class="a4">신체</u>·<u class="a1">기술</u></em><small><span name="attr_dice4">2</span>D6</small></button>
+<button type="action" class="j5" name="act_ro5" title="침입 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><b>침입</b><em><u class="a4">신체</u>·<u class="a1">기술</u></em><small><span name="attr_dice5">2</span>D6</small></button>
+<button type="action" class="j6" name="act_ro6" title="정찰 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><b>정찰</b><em><u class="a4">신체</u>·<u class="a2">감각</u></em><small><span name="attr_dice6">2</span>D6</small></button>
+<button type="action" class="j7" name="act_ro7" title="진동 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><b>진동</b><em><u class="a4">신체</u>·<u class="a2">감각</u></em><small><span name="attr_dice7">2</span>D6</small></button>
+<button type="action" class="j8" name="act_ro8" title="소화 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><b>소화</b><em><u class="a4">신체</u>·<u class="a3">교양</u></em><small><span name="attr_dice8">2</span>D6</small></button>
+        </div>
+        <div class="free">
+          <span>난이도</span><input type="number" name="attr_difficulty" title="난이도">
+          <span>주사위 +</span><input type="number" name="attr_dice_add" title="더 굴리는 주사위">
+          <select name="attr_free_a" title="능력 A"><option value="1" selected>기술</option><option value="2">감각</option><option value="3">교양</option><option value="4">신체</option></select><span>·</span><select name="attr_free_b" title="능력 B"><option value="1">기술</option><option value="2">감각</option><option value="3">교양</option><option value="4" selected>신체</option></select>
+          <button type="action" name="act_free" title="고른 두 능력으로 판정"><i class="die"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>판정</button>
+        </div>
+      </div>
     </div>
+    <!-- 생명점: 토큰 막대와 이어지는 hp · hp_max. hp_on · hp_cap 은 워커가 0~18 로 맞춘 그림용 값 -->
+    <div class="hp">
+      <input type="hidden" name="attr_hp" value=""><input type="hidden" class="on" name="attr_hp_on" value="0"><input type="hidden" class="cap" name="attr_hp_cap" value="">
+      <div class="nch lb"><span>생명점</span><input type="number" name="attr_hp_max" title="최대 생명점"></div>
+      <div class="pips"><button type="action" name="act_hp1" title="생명점 1"><span></span></button><button type="action" name="act_hp2" title="생명점 2"><span></span></button><button type="action" name="act_hp3" title="생명점 3"><span></span></button><button type="action" name="act_hp4" title="생명점 4"><span></span></button><button type="action" name="act_hp5" title="생명점 5"><span>5</span></button><button type="action" name="act_hp6" title="생명점 6"><span></span></button><button type="action" name="act_hp7" title="생명점 7"><span></span></button><button type="action" name="act_hp8" title="생명점 8"><span></span></button><button type="action" name="act_hp9" title="생명점 9"><span></span></button><button type="action" name="act_hp10" title="생명점 10"><span>10</span></button><i></i><button type="action" name="act_hp11" title="생명점 11"><span></span></button><button type="action" name="act_hp12" title="생명점 12"><span></span></button><button type="action" name="act_hp13" title="생명점 13"><span></span></button><button type="action" name="act_hp14" title="생명점 14"><span></span></button><button type="action" name="act_hp15" title="생명점 15"><span>15</span></button><button type="action" name="act_hp16" title="생명점 16"><span></span></button><button type="action" name="act_hp17" title="생명점 17"><span></span></button><button type="action" name="act_hp18" title="생명점 18"><span></span></button></div>
+    </div>
+    <div class="bs nch"><span>배드 스테이터스</span><div class="bt"><input type="checkbox" name="attr_bs1" value="1" title="배멀미"><b>배멀미</b><i></i></div><div class="bt"><input type="checkbox" name="attr_bs2" value="1" title="감기"><b>감기</b><i></i></div><div class="bt"><input type="checkbox" name="attr_bs3" value="1" title="숙취"><b>숙취</b><i></i></div><div class="bt"><input type="checkbox" name="attr_bs4" value="1" title="부상"><b>부상</b><i></i></div><div class="bt"><input type="checkbox" name="attr_bs5" value="1" title="열병"><b>열병</b><i></i></div></div>
+    <div class="bx"><div class="h o"><span>탐공사 스킬</span><u>Skill of Position</u></div><div class="tr sk hd"><span>스킬명</span><span>타이밍</span><span>효과</span><span class="two">사용횟수</span><span></span></div>
+<div class="tr sk"><div class="auto"><span class="mir sb" name="attr_sk1_name"></span><textarea class="at sb" name="attr_sk1_name" title="스킬명" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk1_timing"></span><textarea class="at" name="attr_sk1_timing" title="타이밍" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk1_effect"></span><textarea class="at" name="attr_sk1_effect" title="효과" rows="1"></textarea></div><input type="number" name="attr_sk1_max" title="최대 사용횟수"><div class="us"><input type="hidden" class="mx" name="attr_sk1_max" value=""><input type="hidden" class="ud" name="attr_sk1_used" value="0"><button type="action" name="act_u1n1" title="사용 1"><i></i></button><button type="action" name="act_u1n2" title="사용 2"><i></i></button><button type="action" name="act_u1n3" title="사용 3"><i></i></button><button type="action" name="act_u1n4" title="사용 4"><i></i></button></div><button type="action" class="ib" name="act_so1" title="스킬 보내기"><i class="bub"></i></button></div></div>
+    <div class="bx"><div class="h o"><span>종족 스킬</span><u>Skill of Race</u></div><div class="tr sk hd"><span>스킬명</span><span>타이밍</span><span>효과</span><span class="two">사용횟수</span><span></span></div>
+<div class="tr sk"><div class="auto"><span class="mir sb" name="attr_sk2_name"></span><textarea class="at sb" name="attr_sk2_name" title="스킬명" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk2_timing"></span><textarea class="at" name="attr_sk2_timing" title="타이밍" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk2_effect"></span><textarea class="at" name="attr_sk2_effect" title="효과" rows="1"></textarea></div><input type="number" name="attr_sk2_max" title="최대 사용횟수"><div class="us"><input type="hidden" class="mx" name="attr_sk2_max" value=""><input type="hidden" class="ud" name="attr_sk2_used" value="0"><button type="action" name="act_u2n1" title="사용 1"><i></i></button><button type="action" name="act_u2n2" title="사용 2"><i></i></button><button type="action" name="act_u2n3" title="사용 3"><i></i></button><button type="action" name="act_u2n4" title="사용 4"><i></i></button></div><button type="action" class="ib" name="act_so2" title="스킬 보내기"><i class="bub"></i></button></div>
+<div class="tr sk"><div class="auto"><span class="mir sb" name="attr_sk3_name"></span><textarea class="at sb" name="attr_sk3_name" title="스킬명" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk3_timing"></span><textarea class="at" name="attr_sk3_timing" title="타이밍" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk3_effect"></span><textarea class="at" name="attr_sk3_effect" title="효과" rows="1"></textarea></div><input type="number" name="attr_sk3_max" title="최대 사용횟수"><div class="us"><input type="hidden" class="mx" name="attr_sk3_max" value=""><input type="hidden" class="ud" name="attr_sk3_used" value="0"><button type="action" name="act_u3n1" title="사용 1"><i></i></button><button type="action" name="act_u3n2" title="사용 2"><i></i></button><button type="action" name="act_u3n3" title="사용 3"><i></i></button><button type="action" name="act_u3n4" title="사용 4"><i></i></button></div><button type="action" class="ib" name="act_so3" title="스킬 보내기"><i class="bub"></i></button></div></div>
+    <div class="bx"><div class="h o"><span>개성 스킬 · 마법 스킬</span><u>Skill of Personality/Magic</u></div><div class="tr sk hd"><span>스킬명</span><span>타이밍</span><span>효과</span><span class="two">사용횟수</span><span></span></div>
+<div class="tr sk"><div class="auto"><span class="mir sb" name="attr_sk4_name"></span><textarea class="at sb" name="attr_sk4_name" title="스킬명" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk4_timing"></span><textarea class="at" name="attr_sk4_timing" title="타이밍" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk4_effect"></span><textarea class="at" name="attr_sk4_effect" title="효과" rows="1"></textarea></div><input type="number" name="attr_sk4_max" title="최대 사용횟수"><div class="us"><input type="hidden" class="mx" name="attr_sk4_max" value=""><input type="hidden" class="ud" name="attr_sk4_used" value="0"><button type="action" name="act_u4n1" title="사용 1"><i></i></button><button type="action" name="act_u4n2" title="사용 2"><i></i></button><button type="action" name="act_u4n3" title="사용 3"><i></i></button><button type="action" name="act_u4n4" title="사용 4"><i></i></button></div><button type="action" class="ib" name="act_so4" title="스킬 보내기"><i class="bub"></i></button></div>
+<div class="tr sk"><div class="auto"><span class="mir sb" name="attr_sk5_name"></span><textarea class="at sb" name="attr_sk5_name" title="스킬명" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk5_timing"></span><textarea class="at" name="attr_sk5_timing" title="타이밍" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk5_effect"></span><textarea class="at" name="attr_sk5_effect" title="효과" rows="1"></textarea></div><input type="number" name="attr_sk5_max" title="최대 사용횟수"><div class="us"><input type="hidden" class="mx" name="attr_sk5_max" value=""><input type="hidden" class="ud" name="attr_sk5_used" value="0"><button type="action" name="act_u5n1" title="사용 1"><i></i></button><button type="action" name="act_u5n2" title="사용 2"><i></i></button><button type="action" name="act_u5n3" title="사용 3"><i></i></button><button type="action" name="act_u5n4" title="사용 4"><i></i></button></div><button type="action" class="ib" name="act_so5" title="스킬 보내기"><i class="bub"></i></button></div>
+<div class="tr sk"><div class="auto"><span class="mir sb" name="attr_sk6_name"></span><textarea class="at sb" name="attr_sk6_name" title="스킬명" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk6_timing"></span><textarea class="at" name="attr_sk6_timing" title="타이밍" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk6_effect"></span><textarea class="at" name="attr_sk6_effect" title="효과" rows="1"></textarea></div><input type="number" name="attr_sk6_max" title="최대 사용횟수"><div class="us"><input type="hidden" class="mx" name="attr_sk6_max" value=""><input type="hidden" class="ud" name="attr_sk6_used" value="0"><button type="action" name="act_u6n1" title="사용 1"><i></i></button><button type="action" name="act_u6n2" title="사용 2"><i></i></button><button type="action" name="act_u6n3" title="사용 3"><i></i></button><button type="action" name="act_u6n4" title="사용 4"><i></i></button></div><button type="action" class="ib" name="act_so6" title="스킬 보내기"><i class="bub"></i></button></div>
+<div class="tr sk"><div class="auto"><span class="mir sb" name="attr_sk7_name"></span><textarea class="at sb" name="attr_sk7_name" title="스킬명" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk7_timing"></span><textarea class="at" name="attr_sk7_timing" title="타이밍" rows="1"></textarea></div><div class="auto"><span class="mir" name="attr_sk7_effect"></span><textarea class="at" name="attr_sk7_effect" title="효과" rows="1"></textarea></div><input type="number" name="attr_sk7_max" title="최대 사용횟수"><div class="us"><input type="hidden" class="mx" name="attr_sk7_max" value=""><input type="hidden" class="ud" name="attr_sk7_used" value="0"><button type="action" name="act_u7n1" title="사용 1"><i></i></button><button type="action" name="act_u7n2" title="사용 2"><i></i></button><button type="action" name="act_u7n3" title="사용 3"><i></i></button><button type="action" name="act_u7n4" title="사용 4"><i></i></button></div><button type="action" class="ib" name="act_so7" title="스킬 보내기"><i class="bub"></i></button></div></div>
+    <div class="bx"><div class="h o"><span>유대</span><u>Relation</u></div><div class="bd">
+<div><input type="text" name="attr_rel1_name" title="유대 상대 1"><em>에 대한 유대</em><div class="ck dm"><input type="checkbox" name="attr_rel1_used" value="1" title="지원 체크"><span></span></div></div>
+<div><input type="text" name="attr_rel2_name" title="유대 상대 2"><em>에 대한 유대</em><div class="ck dm"><input type="checkbox" name="attr_rel2_used" value="1" title="지원 체크"><span></span></div></div>
+<div><input type="text" name="attr_rel3_name" title="유대 상대 3"><em>에 대한 유대</em><div class="ck dm"><input type="checkbox" name="attr_rel3_used" value="1" title="지원 체크"><span></span></div></div>
+<div><input type="text" name="attr_rel4_name" title="유대 상대 4"><em>에 대한 유대</em><div class="ck dm"><input type="checkbox" name="attr_rel4_used" value="1" title="지원 체크"><span></span></div></div>
+<div><input type="text" name="attr_rel5_name" title="유대 상대 5"><em>에 대한 유대</em><div class="ck dm"><input type="checkbox" name="attr_rel5_used" value="1" title="지원 체크"><span></span></div></div>
+<div><input type="text" name="attr_rel6_name" title="유대 상대 6"><em>에 대한 유대</em><div class="ck dm"><input type="checkbox" name="attr_rel6_used" value="1" title="지원 체크"><span></span></div></div>
+    </div></div>
   </div>
 
   <!-- 비공정 시트 -->
@@ -67,3 +116,52 @@
     </div>
   </div>
 </div>
+<script type="text/worker">
+// 톱니바퀴 탑의 탐공사 sheet worker — 자동 계산 · 누르는 칸. 바탕: yankee/roll20/src/worker.js, setChanged 는 블러드문
+'use strict';
+
+const seq = n => Array.from({ length: n }, (_, i) => i + 1);
+const on1 = v => v === '1' || v === 1 || v === 'on';
+const num = v => { const n = parseInt(String(v == null ? '' : v).replace(/[−－]/g, '-').trim(), 10); return Number.isNaN(n) ? null : n; };
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+// 바뀐 칸만 쓴다
+function setChanged(out) {
+  const keys = Object.keys(out);
+  getAttrs(keys, cur => {
+    const diff = {};
+    keys.forEach(k => { if (String(cur[k]) !== String(out[k])) diff[k] = out[k]; });
+    if (Object.keys(diff).length) setAttrs(diff, { silent: true });
+  });
+}
+
+// ── 행동 판정: 이름 · 능력 둘 (1 기술 · 2 감각 · 3 교양 · 4 신체). build.py 의 CHECKS 와 같아야 한다 (test.js 가 견줌)
+const CHECKS = [['포격', 1, 2], ['수리', 1, 3], ['조타', 2, 3], ['백병', 4, 1], ['침입', 4, 1], ['정찰', 4, 2], ['진동', 4, 2], ['소화', 4, 3]];
+const ABK = seq(4).flatMap(i => [`good${i}`, `bad${i}`]);
+// 주사위 수 = 2 + 특화한 능력 수 + 「주사위 +」. 둘 다 특화일 때 +2 인지는 확인 중 (PLAN.md R1)
+const diceOf = (v, a, b) => Math.max(2, 2 + (on1(v[`good${a}`]) ? 1 : 0) + (a !== b && on1(v[`good${b}`]) ? 1 : 0) + (num(v.dice_add) || 0));
+on([...ABK, 'dice_add'].map(k => `change:${k}`).join(' ') + ' sheet:opened', () => getAttrs([...ABK, 'dice_add'], v =>
+  setChanged(Object.fromEntries(CHECKS.map(([, a, b], i) => [`dice${i + 1}`, String(diceOf(v, a, b))])))));
+// 한 능력은 특화 · 취약 가운데 하나만
+seq(4).forEach(i => [['good', 'bad'], ['bad', 'good']].forEach(([a, b]) =>
+  on(`change:${a}${i}`, e => { if (on1(e.newValue)) setAttrs({ [`${b}${i}`]: '0' }); })));
+
+// ── 누른 칸까지 채운다. 켜진 마지막 칸을 다시 누르면 하나 줄인다
+const level = (btn, key, n) => on(`clicked:${btn}${n}`, () => getAttrs([key], v => setAttrs({ [key]: String((num(v[key]) || 0) === n ? n - 1 : n) })));
+
+// ── 생명점: 칸은 18개. 토큰 막대로 넘치거나 모자란 값이 들어와도 그림은 0~18 로
+seq(18).forEach(n => level('hp', 'hp', n));
+on('change:hp change:hp_max sheet:opened', () => getAttrs(['hp', 'hp_max'], v => {
+  const m = num(v.hp_max);
+  setChanged({ hp_on: String(clamp(num(v.hp) || 0, 0, 18)), hp_cap: m === null ? '' : String(clamp(m, 0, 18)) });
+}));
+
+// ── 스킬 사용횟수 (u스킬n칸): 최대 사용횟수를 넘는 칸은 눌러도 그대로
+const SKILL_ROWS = 7;
+seq(SKILL_ROWS).forEach(i => {
+  const used = `sk${i}_used`, max = `sk${i}_max`;
+  seq(4).forEach(n => on(`clicked:u${i}n${n}`, () => getAttrs([used, max], v => {
+    if (n <= (num(v[max]) || 0)) setAttrs({ [used]: String((num(v[used]) || 0) === n ? n - 1 : n) });
+  })));
+  on(`change:${max}`, () => getAttrs([used, max], v => { const m = Math.max(0, num(v[max]) || 0); if ((num(v[used]) || 0) > m) setAttrs({ [used]: String(m) }); }));
+});
+</script>

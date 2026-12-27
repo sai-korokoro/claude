@@ -1,7 +1,7 @@
 """톱니바퀴 탑의 탐공사 Roll20 시트 빌드 (양키 시트의 build.py 를 바탕으로 만듦).
 
-src/skynauts.src.html 의 <!--@...--> 자리를 시트 종류 · 칸으로 채워 sheet/skynauts.html 을,
-src/skynauts.src.css 의 /*@GEN*/ 자리를 시트 종류 전환 규칙으로 채워 sheet/skynauts.css 를 만든다.
+src/skynauts.src.html 의 <!--@...--> 자리를 시트 종류 · 칸 · src/worker.js 로 채워 sheet/skynauts.html 을,
+src/skynauts.src.css 의 /*@GEN*/ 자리를 시트 종류 전환 · 켜진 칸 규칙으로 채워 sheet/skynauts.css 를 만든다.
 
     python3 build.py
 """
@@ -17,6 +17,12 @@ import autogrow  # noqa: E402  글이 늘어나면 칸도 늘어나는 textarea
 # 시트 종류: attr_sheet_type 의 값 · 드롭다운 이름. 첫째가 기본값
 TYPES = [('pc', '캐릭터 시트'), ('ship', '비공정 시트'), ('quest', '퀘스트 시트'), ('flight', '플라이트 시트'), ('trophy', '트로피 시트')]
 
+ABILITIES = ['기술', '감각', '교양', '신체']
+# 행동 판정 요약본: 이름 · 능력 둘 (1부터). worker.js 의 CHECKS 와 같아야 한다 (test.js 가 견줌)
+CHECKS = [('포격', 1, 2), ('수리', 1, 3), ('조타', 2, 3), ('백병', 4, 1), ('침입', 4, 1), ('정찰', 4, 2), ('진동', 4, 2), ('소화', 4, 3)]
+BAD_STATUS = ['배멀미', '감기', '숙취', '부상', '열병']
+HP_PIPS, USES = 18, 4
+
 
 def head(text, deco=''):
     """머리줄. '한국어|English'. deco: o 양옆 겹줄 · 'o k' 양옆 그물 띠 · 없음"""
@@ -24,10 +30,11 @@ def head(text, deco=''):
     return f'<div class="h {deco}"><span>{ko}</span>{f"<u>{en}</u>" if en else ""}</div>'
 
 
-def field(attr, title, kind='text'):
+def field(attr, title, kind='text', cls=''):
+    c = f' class="{cls}"' if cls else ''
     if kind == 'area':
-        return f'<textarea name="attr_{attr}" title="{title}"></textarea>'
-    return f'<input type="{kind}" name="attr_{attr}" title="{title}">'
+        return f'<textarea{c} name="attr_{attr}" title="{title}"></textarea>'
+    return f'<input type="{kind}"{c} name="attr_{attr}" title="{title}">'
 
 
 def cell(text, attr, deco='', cls='', kind='text', unit=''):
@@ -38,20 +45,97 @@ def cell(text, attr, deco='', cls='', kind='text', unit=''):
     return f'<div class="bx tp {cls}">{head(text, deco)}{body}</div>'
 
 
+def check(attr, title, cls=''):
+    """체크칸: 투명한 checkbox 가 칸을 덮고 옆의 span 이 모양을 그린다"""
+    return f'<div class="ck {cls}"><input type="checkbox" name="attr_{attr}" value="1" title="{title}"><span></span></div>'
+
+
+def mirror(cls, attr, value=''):
+    """형제 선택자용 숨은 칸"""
+    return f'<input type="hidden" class="{cls}" name="attr_{attr}" value="{value}">'
+
+
+def die():
+    return f'<i class="die">{"<i></i>" * 9}</i>'
+
+
+def say(act, title):
+    return f'<button type="action" class="ib" name="act_{act}" title="{title}"><i class="bub"></i></button>'
+
+
+def abilities():
+    return '\n'.join(f'<div class="ab"><b>{n}</b><div><span>특화</span>{check(f"good{i}", n + " 특화")}</div><div><span>취약</span>{check(f"bad{i}", n + " 취약")}</div></div>'
+                     for i, n in enumerate(ABILITIES, 1))
+
+
+def checks():
+    out = [''.join(mirror(f'{c}{i}', f'{k}{i}', 0) for c, k in (('g', 'good'), ('d', 'bad')) for i in range(1, 5))
+           + ''.join(mirror(f'n{i}', f'dice{i}', 2) for i in range(1, len(CHECKS) + 1))]
+    for i, (n, a, b) in enumerate(CHECKS, 1):
+        chip = '·'.join(f'<u class="a{x}">{ABILITIES[x - 1]}</u>' for x in (a, b))
+        out.append(f'<button type="action" class="j{i}" name="act_ro{i}" title="{n} 판정">{die()}<b>{n}</b><em>{chip}</em><small><span name="attr_dice{i}">2</span>D6</small></button>')
+    return '\n'.join(out)
+
+
+def ability_options(sel):
+    return ''.join(f'<option value="{i}"{" selected" if i == sel else ""}>{n}</option>' for i, n in enumerate(ABILITIES, 1))
+
+
+def hp():
+    return ''.join(('<i></i>' if i == 11 else '') + f'<button type="action" name="act_hp{i}" title="생명점 {i}"><span>{"" if i % 5 else i}</span></button>' for i in range(1, HP_PIPS + 1))
+
+
+def bad_status():
+    return ''.join(f'<div class="bt"><input type="checkbox" name="attr_bs{i}" value="1" title="{n}"><b>{n}</b><i></i></div>' for i, n in enumerate(BAD_STATUS, 1))
+
+
+def skills(title, first, last):
+    out = [f'<div class="bx">{head(title, "o")}<div class="tr sk hd"><span>스킬명</span><span>타이밍</span><span>효과</span><span class="two">사용횟수</span><span></span></div>']
+    for i in range(int(first), int(last) + 1):
+        pips = ''.join(f'<button type="action" name="act_u{i}n{n}" title="사용 {n}"><i></i></button>' for n in range(1, USES + 1))
+        out.append(f'<div class="tr sk">{field(f"sk{i}_name", "스킬명", "area", "sb")}{field(f"sk{i}_timing", "타이밍", "area")}{field(f"sk{i}_effect", "효과", "area")}'
+                   f'{field(f"sk{i}_max", "최대 사용횟수", "number")}<div class="us">{mirror("mx", f"sk{i}_max")}{mirror("ud", f"sk{i}_used", 0)}{pips}</div>{say(f"so{i}", "스킬 보내기")}</div>')
+    return '\n'.join(out) + '</div>'
+
+
+def relations():
+    return '\n'.join(f'<div><input type="text" name="attr_rel{i}_name" title="유대 상대 {i}"><em>에 대한 유대</em>{check(f"rel{i}_used", "지원 체크", "dm")}</div>' for i in range(1, 7))
+
+
 def types():
     return ''.join(f'<option value="{v}"{" selected" if i == 0 else ""}>{n}</option>' for i, (v, n) in enumerate(TYPES))
 
 
 def gen_css():
-    """고른 종류의 쪽만 보인다. 모르는 값이면 첫째 종류"""
+    """시트 종류 전환(모르는 값이면 첫째 종류) · 숨은 칸의 값으로 켜지는 칸"""
     first, rest = TYPES[0][0], [v for v, _ in TYPES[1:]]
     sels = [f'.t-type{"".join(f":not([value={v}])" for v in rest)} ~ .sn .p-{first}'] + [f'.t-type[value={v}] ~ .sn .p-{v}' for v in rest]
-    return ',\n'.join(sels) + '{display:flex}'
+    out = [',\n'.join(sels) + '{display:flex}']
+    # 특화 = 검은 칸, 취약 = 점선 칸. 주사위가 2개가 아니면 굵게
+    for i in range(1, 5):
+        out.append(f'.sn .jr .g{i}[value="1"] ~ button .a{i}{{background:var(--ink);color:var(--paper)}}')
+        out.append(f'.sn .jr .d{i}[value="1"] ~ button .a{i}{{border-style:dashed;color:var(--sub);text-decoration:line-through}}')
+    out.append(','.join(f'.sn .jr .n{i}:not([value="2"]) ~ .j{i} small' for i in range(1, len(CHECKS) + 1)) + '{color:var(--ink);font-weight:700}')
+    # 생명점: hp_on 까지 채우고 hp_cap 을 넘는 칸은 흐리게
+    out.append(','.join(f'.sn .hp .on[value="{v}"] ~ .pips button:nth-of-type(-n+{v}) span' for v in range(1, HP_PIPS + 1)) + '{background:var(--nfl);color:var(--paper)}')
+    out.append(','.join(f'.sn .hp .cap[value="{v}"] ~ .pips button:nth-of-type(n+{v + 1})' for v in range(HP_PIPS)) + '{opacity:.28}')
+    # 사용횟수: 최대가 비었거나 0 이면 모두, 아니면 최대를 넘는 칸을 흐리게
+    out.append(','.join([f'.sn .us .mx[value="{v}"] ~ button' for v in ('', 0)] + [f'.sn .us .mx[value="{v}"] ~ button:nth-of-type(n+{v + 1})' for v in range(1, USES)]) + '{opacity:.3;cursor:default}')
+    out.append(','.join(f'.sn .us .ud[value="{v}"] ~ button:nth-of-type(-n+{v}) i::after' for v in range(1, USES + 1)) + '{content:""}')
+    return '\n'.join(out)
 
 
 def build():
     html = (SRC / 'skynauts.src.html').read_text(encoding='utf-8')
-    html = html.replace('<!--@TYPES-->', types())
+    for key, val in {'TYPES': types(), 'ABILITIES': abilities(), 'CHECKS': checks(), 'DIE': die(), 'OPT_A': ability_options(1), 'OPT_B': ability_options(4),
+                     'HP': hp(), 'BAD_STATUS': bad_status(), 'RELATIONS': relations(), 'HEAD_AB': head('능력|Ability', 'o k'), 'HEAD_CK': head('행동 판정 요약본', 'o k'),
+                     'HEAD_REL': head('유대|Relation', 'o'),
+                     'WORKER': f'<script type="text/worker">\n{(SRC / "worker.js").read_text(encoding="utf-8").rstrip()}\n</script>'}.items():
+        mark = f'<!--@{key}-->'
+        assert mark in html, mark
+        html = html.replace(mark, val)
+    # <!--@SKILLS 머리줄 ; 첫 줄 ; 끝 줄-->
+    html = re.sub(r'<!--@SKILLS (.*?)-->', lambda m: skills(*[x.strip() for x in m.group(1).split(';')]), html)
     # <!--@CELL 머리줄 ; 속성 ; 장식 ; 클래스 ; 종류 ; 단위--> → 겹선 칸
     html = re.sub(r'<!--@CELL (.*?)-->', lambda m: cell(*[x.strip() for x in m.group(1).split(';')]), html)
     assert '<!--@' not in html, re.findall(r'<!--@.*?-->', html)
