@@ -65,23 +65,20 @@ def check(name, title, cls='', body=''):
     return f'<label class="mk {cls}" title="{title}"><input type="checkbox" name="attr_{name}" value="1"><span class="bk"></span>{f"<b>{body}</b>" if body else ""}</label>'
 
 
-def band(title, right=''):
-    return f'<div class="bd hq"><b>{title}</b>{right}</div>'
-
-
-def head(cls, names):
-    """표의 머리 줄. * 는 가운데 맞춤"""
-    return f'<div class="tr hr {cls}">' + ''.join(f'<span{" class={0}c{0}".format(chr(34)) if n[:1] == "*" else ""}>{n.lstrip("*")}</span>' for n in names) + '</div>'
+def head(cls, title, names, act=''):
+    """표의 머리 줄: 제목(더하기 단추) + 칸 이름. * 는 가운데 맞춤"""
+    return (f'<div class="tr hr hq {cls}"><b>{title}{btn(act, f"{title} 더하기", "ps") if act else ""}</b>'
+            + ''.join(f'<span{" class={0}c{0}".format(chr(34)) if n[:1] == "*" else ""}>{n.lstrip("*")}</span>' for n in names) + '</div>')
 
 
 # ── 능력치 · 현재값
 def abilities():
-    rows = [lambda k, t: btn(f'r{k}', f'{t} 판정', body=f'<span>{t}</span>', cls='an'), lambda k, t: num(k, f'{t} 기본치'), lambda k, t: out(f'{k}_bonus', 'bo', 'div')]
-    return '\n    '.join(f'<b class="{c}">{t}</b>' + ''.join(row(*a) for a in ABILITIES.items()) for (c, t), row in zip([('big', '능력치'), ('', '기본치'), ('', '보너스')], rows))
+    return ('<div class="hq"><b>능력치</b>' + ''.join(btn(f'r{k}', f'{t} 판정', body=f'<span>{t}</span>', cls='an') for k, t in ABILITIES.items()) + '</div>\n    '
+            '<div><b class="lb"><span>기본치</span><span>보너스</span></b>' + ''.join(f'<div>{num(k, f"{t} 기본치")}{out(f"{k}_bonus", "bo", "div")}</div>' for k, t in ABILITIES.items()) + '</div>')
 
 
 def vital(key, name):
-    return (f'<div class="vt"><div class="vn"><b>{name}</b>{num(key, name)}<span>/</span>{out(f"{key}_max")}</div>'
+    return (f'<b class="bl">{name}</b><div class="vt"><div class="vn">{num(key, name)}<span>/</span>{out(f"{key}_max")}</div>'
             f'<input type="hidden" class="br" name="attr_{key}_bar" value="0"><div class="ln"><i></i></div></div>')
 
 
@@ -89,26 +86,26 @@ def statuses():
     return ''.join(f'<div>{check(f"bs_{k}", t, "x", t)}' + (f'<span>LV</span>{num("bs_poison_level", "사독 레벨")}' if k == 'poison' else '') + '</div>' for k, t in STATUS.items())
 
 
-# ── 전투치표: 이름 | 베이스 | 클래스 셋 | 미장비 | 장비 여섯 | 현재치
+# ── 전투치표: 이름 | 베이스 | 클래스 셋 | 미장비(두 칸) | 장비 여섯 | 현재치
 def combat():
-    first = ['<div class="hh hq m"><b class="big">전투치</b></div>', '<div class="hh hq m"><b>베이스</b></div>']
-    first += [f'<div class="hh hq"><b>클래스</b><div class="cn"><span name="attr_class{i}"></span><span name="attr_class{i}_level"></span></div></div>' for i in (1, 2, 3)]
-    first += ['<div class="hh hq m"><b>미장비</b></div>'] + [f'<div class="hh hq"><b>{t}</b><div class="cn">{area(f"{s}_name", f"{t} 이름")}</div></div>' for s, t in SLOTS.items()] + ['<div class="hh hq m"><b class="big">현재치</b></div>']
+    names = [('big', '전투치'), ('', '베이스')] + [('', '클래스')] * 3 + [('w2', '미장비')] + [('', t) for t in SLOTS.values()] + [('big', '현재치')]
+    rows = ['<div class="hh hq">' + ''.join(f'<b{f" class={chr(34)}{c}{chr(34)}" if c else ""}>{t}</b>' for c, t in names) + '</div>']
+    rows.append('<div class="eq w2">장비 이름</div>' + ''.join(f'<div class="cn cl"><div><span name="attr_class{i}"></span> <span name="attr_class{i}_level"></span></div></div>' for i in (1, 2, 3)) + '<div class="eq w2"></div>'
+                + ''.join(f'<div class="cn">{area(f"{s}_name", f"{t} 이름")}</div>' for s, t in SLOTS.items()) + '<div class="cu"></div>')
 
     def total(attr, act='', title='', note='', cls=''):
-        return f'<div class="cu hq {cls}"><div>{btn(act, title) if act else f"<em>{note}</em>"}{out(attr, "to")}</div></div>'
-    rows = [''.join(first)]
+        return f'<div class="cu{cls}">{btn(act, title) if act else f"<em>{note}</em>"}{out(attr, "to")}</div>'
     for k, (t, tip, whole) in COMBAT.items():
-        rows.append(f'<b class="rn">{t}</b>' + out(f'{k}_base', 'bv', 'div', tip) + ''.join(num(f'{k}_c{i}', f'{t} 클래스 {i}') for i in (1, 2, 3)) + out(f'{k}_sub', 'sv', 'div')
+        rows.append(f'<b class="rn">{t}</b>' + out(f'{k}_base', 'bv', 'div', tip) + ''.join(num(f'{k}_c{i}', f'{t} 클래스 {i}') for i in (1, 2, 3)) + out(f'{k}_sub', 'sv w2', 'div')
                     + ''.join(num(f'{k}_{s}', f'{t} {n}') for s, n in SLOTS.items()) + (total(whole, f'r{k}', f'{t} 판정') if k in ROLLED else total(whole, note={'hp': 'HP', 'mp': 'MP'}.get(k, ''))))
-    # 공격력: 두 줄. 무기 칸에는 속성과 공격력
-    weapon = lambda s: f'<div class="wp">{select(f"{s}_type", f"{SLOTS[s]} 속성", [(t, t) for t in TYPES.values()])}{num(f"{s}_atk", f"{SLOTS[s]} 공격력")}</div>'
-    rows.append('<b class="rn r2">공격력</b><div class="no r2"></div>' + ''.join(num(f'atk_c{i}', f'공격력 클래스 {i}', 'r2') for i in (1, 2, 3)) + out('atk_sub', 'sv r2', 'div') + weapon('right') + '<div class="no"></div>'
-                + ''.join(num(f'atk_{s}', f'공격력 {SLOTS[s]}', 'r2') for s in list(SLOTS)[2:]) + total('right_label', 'dmgright', '대미지 (무기 우)', cls='pw') + '\n    <div class="no"></div>' + weapon('left') + total('left_label', 'dmgleft', '대미지 (무기 좌)', cls='pw'))
-    # 이동 · 방어 수정 · 사정거리
-    rows.append('<div class="mv">' + ''.join(f'<div><b class="hq">{t}</b><div>{out(k)}<em>m</em></div></div>' for k, t in (('move', '전투이동'), ('dash', '전력이동'))) + '</div><div class="gd hq"><b>방어</b><b>수정</b></div>')
-    rows += [f'<b class="rn s">{t}</b>' + ''.join(num(f'def_{k}_{s}', f'방어 수정 {t} {n}', 's') for s, n in SLOTS.items()) + total(f'def_{k}', cls='s') for k, t in TYPES.items()]
-    rows.append('<b class="rn s w2">사정거리</b>' + ''.join(inp(f'{s}_range', f'{n} 사정거리', cls='s') if s in ('right', 'left') else '<div class="no s"></div>' for s, n in SLOTS.items()) + '<div class="cu hq s"></div>')
+    # 공격력: 두 줄. 무기 칸에는 속성과 공격력, 현재치는 무기 우 · 좌
+    weapon = lambda s: f'<div class="wp r2">{select(f"{s}_type", f"{SLOTS[s]} 속성", [(t, t) for t in TYPES.values()])}{num(f"{s}_atk", f"{SLOTS[s]} 공격력")}</div>'
+    rows.append('<b class="rn r2">공격력</b><div class="no r2"></div>' + ''.join(num(f'atk_c{i}', f'공격력 클래스 {i}', 'r2') for i in (1, 2, 3)) + out('atk_sub', 'sv r2 w2', 'div') + weapon('right') + weapon('left')
+                + ''.join(num(f'atk_{s}', f'공격력 {SLOTS[s]}', 'r2') for s in list(SLOTS)[2:]) + ''.join(total(f'{s}_label', f'dmg{s}', f'대미지 ({SLOTS[s]})', cls=' pw') for s in ('right', 'left')))
+    # 왼쪽 빈자리: 이동 · 배드 스테이터스 | 방어 수정 · 사정거리
+    rows.append('<div class="vo"><div class="mv">' + ''.join(f'<b class="lb">{t}</b><div>{out(k)}<em>m</em></div>' for k, t in (('move', '전투이동'), ('dash', '전력이동'))) + f'</div><b class="lb">배드 스테이터스</b><div class="bs">{statuses()}</div></div><div class="gd"><b>방어 수정</b></div>')
+    rows += [f'<b class="rn s">{t}</b>' + ''.join(num(f'def_{k}_{s}', f'방어 수정 {t} {n}', 's') for s, n in SLOTS.items()) + total(f'def_{k}', cls=' s') for k, t in TYPES.items()]
+    rows.append('<b class="rn s w2">사정거리</b>' + ''.join(inp(f'{s}_range', f'{n} 사정거리', cls='s') if s in ('right', 'left') else '<div class="no s"></div>' for s, n in SLOTS.items()) + '<div class="cu s"></div>')
     return '\n    '.join(rows)
 
 
@@ -118,7 +115,7 @@ def role(key, name):
 
 
 def deviation():
-    return f'<div class="tr dv">{area("name", "이탈능력", "nn")}{area("timing", "타이밍")}{area("cost", "코스트", "c")}{area("limit", "제한", "c")}{area("effect", "효과")}{btn("use", "이탈능력 사용", "bb")}</div>'
+    return f'<div class="tr dv">{area("name", "이탈능력", "nn")}{area("timing", "타이밍")}{area("cost", "코스트", "c")}{area("limit", "제한", "c")}<div class="sy">{btn("use", "이탈능력 사용", "bb")}</div><div class="ef">{area("effect", "효과")}</div></div>'
 
 
 def partner():
@@ -178,19 +175,20 @@ def fill(text, parts, form='<!--@{}-->'):
 
 
 def build():
+    rows = lambda name, body: f'<fieldset class="repeating_{name}">{body}</fieldset>'
     js = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
     worker = fill((SRC / 'worker.js').read_text(encoding='utf-8').rstrip(), {
         'ABILITY': js(ABILITIES), 'CHECK': js({**{k: COMBAT[k][0] for k in ROLLED}, **ABILITIES}), 'TOTAL': js({k: v[2] for k, v in COMBAT.items()}), 'SLOTS': js(list(SLOTS)), 'TYPES': js(list(TYPES)),
         'OMENS': js({k: [t, v.split(',')] for k, (t, v) in OMENS.items()}), 'STEPS': str(BAR_STEPS), 'CARD': str(CARD_DICE)}, '/*@{}*/')
     html = fill((SRC / 'monotone.src.html').read_text(encoding='utf-8'), {
-        'LOOKS': ''.join(f'<div><b>{t}</b>{area(k, t)}</div>' for k, t in (('eyes', '눈'), ('hair', '머리'), ('skin', '피부'), ('physique', '체격'))),
-        'CLASSES': ''.join(f'<div>{inp(f"class{i}", f"클래스 {i}")}{num(f"class{i}_level", f"클래스 {i} 레벨")}<span>레벨</span></div>' for i in (1, 2, 3)),
-        'DEVIATION': band('이탈능력', out('dev_count', 'ct0') + btn('adddeviation', '이탈능력 더하기', 'ps')) + f'<div class="tb">{head("dv", ["이름", "타이밍", "*코스트", "*제한", "효과", ""])}<fieldset class="repeating_deviation">{deviation()}</fieldset></div>',
-        'ABILITIES': abilities(), 'VITALS': vital('hp', 'HP') + vital('mp', 'MP'), 'OMENS': ''.join(btn(f'omen{k}', f'징조표 ({t})', 'd2', f'<span>징조표 ({t})</span>', 'om') for k, (t, _) in OMENS.items()), 'STATUS': statuses(), 'COMBAT': combat(),
-        'ROLES': band('배역') + f'<div class="tb">{head("ro", ["", "이름", "특성 / 효과", "*상실"])}{role("origin", "출신")}{role("experience", "경험")}</div>',
-        'PARTNER': band('파트너', btn('addpartner', '파트너 더하기', 'ps')) + f'<div class="tb">{head("pa", ["이름", "*고정", "감정", "*상실"])}<fieldset class="repeating_partner">{partner()}</fieldset></div>',
-        'SKILL': band('특기', btn('addskill', '특기 더하기', 'ps')) + f'<div class="tb">{head("sk", ["", "이름", "*LV", "*종별", "타이밍", "판정치", "*난이도", "*대상", "*사정거리", "*코스트", "*제한", ""])}<fieldset class="repeating_skill">{skill()}</fieldset></div>',
-        'ITEM': band('아이템', btn('additem', '아이템 더하기', 'ps')) + f'<div class="tb">{head("it", ["이름", "종별", "타이밍", "*개수", "*제한", "효과", ""])}<fieldset class="repeating_item">{item()}</fieldset></div>',
+        'LOOKS': ''.join(f'<b class="lb">{t}</b>{area(k, t)}' for k, t in (('eyes', '눈'), ('hair', '머리'), ('skin', '피부'), ('physique', '체격'))),
+        'CLASSES': ''.join(f'{area(f"class{i}", f"클래스 {i}", "kl")}{num(f"class{i}_level", f"클래스 {i} 레벨")}' for i in (1, 2, 3)),
+        'ABILITIES': abilities(), 'VITALS': vital('hp', 'HP') + vital('mp', 'MP'), 'OMENS': ''.join(btn(f'omen{k}', f'징조표 ({t})', 'd2', f'<span>징조표 ({t})</span>', 'om') for k, (t, _) in OMENS.items()), 'COMBAT': combat(),
+        'ROLES': head('ro', '', ['이름', '특성 / 효과', '*상실']) + role('origin', '출신') + role('experience', '경험'),
+        'PARTNER': head('pa', '파트너', ['*고정', '감정', '*상실'], 'addpartner') + rows('partner', partner()),
+        'DEVIATION': head('dv', '이탈능력', ['타이밍', '*코스트', '*제한', '*' + out('dev_count', 'ct0')], 'adddeviation') + rows('deviation', deviation()),
+        'SKILL': head('sk', '특기', ['*LV', '*종별', '타이밍', '판정치', '*난이도', '*대상', '*사정거리', '*코스트', '*제한', ''], 'addskill') + rows('skill', skill()),
+        'ITEM': head('it', '아이템', ['종별', '타이밍', '*개수', '*제한', '효과', ''], 'additem') + rows('item', item()),
         'ROLLTEMPLATE': template(), 'WORKER': f'<script type="text/worker">\n{worker}\n</script>'})
     css = fill((SRC / 'monotone.src.css').read_text(encoding='utf-8'), {'BARS': bars(), 'SHAPES': shapes()}, '/*@{}*/')
     return html, css

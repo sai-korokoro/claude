@@ -110,6 +110,6 @@
 - 2026-12-26: 새 시트 건독 리바이스드(`gundog-revised` · 폴더 `Gundog Revised`)를 포크에 올림. 본문은 `pr/gundog-revised.md`
 - 2026-12-26: 양키 · 다크 데이즈 드라이브의 어긋난 글자를 고쳐 같은 가지에 더함 (글자 자리를 px 가 아니라 글자 크기의 배로 잡아 폰의 작은 글자에서도 가운데에 선다). 이미 연 PR 에 저절로 들어간다
 - 2026-12-26: 새 시트 에모크로아 TRPG(`emoklore-trpg` · 폴더 `Emoklore TRPG`)를 포크에 올림. 본문은 `pr/emoklore-trpg.md`
-- 2026-12-26: 새 시트 모노톤 뮤지엄 RPG 개정판(`monotone-museum` · 폴더 `Monotone Museum`)을 포크에 올림. 본문은 `pr/monotone-museum.md`
+- 2026-12-26: 새 시트 모노톤 뮤지엄 RPG 개정판(`monotone-museum` · 폴더 `Monotone Museum`)을 포크에 올림. 본문은 `pr/monotone-museum.md`. 2026-12-27: 사용자가 고친 새 모습으로 바꿔 같은 가지에 더함 (PR 열기 전)
 - compare 링크 뒤에 `&title=…&body=…` 를 붙이면 제목 · 본문이 채워진 채 열린다 (Roll20 저장소 API 는 쓰기 권한이 있어야 해서 Claude 가 PR 을 직접 못 연다)
 

@@ -24,7 +24,7 @@
 
 ## Description
 
-A Korean community sheet for Monotone Museum RPG on one page, laid out after the official character sheet. It follows the window width from 800px up to 1400px.
+A Korean community sheet for Monotone Museum RPG on one page, using the fields of the official character sheet and record sheet. It follows the window width from 600px up to 1400px, and splits into two columns in a wide window.
 
 **Sheet**
 - Profile with a portrait, up to 3 classes, 6 attributes, HP and MP with bars, the detachment value and 6 bad statuses.
@@ -40,7 +40,7 @@ A Korean community sheet for Monotone Museum RPG on one page, laid out after the
 
 **Testing**
 - 115 checks in a simulated sheet-worker environment: derived values, all check buttons, criticals and fumbles, damage, omen tables and repeating rows. 20 more by clicking through the sheet in a browser.
-- Rendered in a browser with the sheet CSS at 800px, 830px and 1400px wide, with long text and in dark mode. Text areas grow with their text.
+- Rendered in a browser with the sheet CSS at 600px, 800px, 830px, 1260px and 1400px wide, with long text and in dark mode. Text areas grow with their text.
 - It has not been tried in a live Roll20 game yet.
 
 **About rules text:** the sheet carries field, attribute, combat value and status names, the short formulas of the base values, and the 22 result names of the two omen tables, without their effects. These names are taken from the Korean table data of [BCDice](https://github.com/bcdice/BCDice) (BSD-3-Clause). Skills, deviation powers, role effects and items are blank inputs for the player. No logos or artwork are used.
