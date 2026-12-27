@@ -22,6 +22,13 @@
   - 안 건드린 `wonder`(원본 기본값 `@{conxyou}`)와 `yourtownconnection2` 가 어떻게 보이는지
   - 안 건드린 `repconxpartner`: 원본 라디오에 checked 가 없다. LESSONS 4장대로라면 Roll20 이 첫 라디오(`5`)를 기본값으로 봤을 수 있다. 새 시트는 비어 있음
 
+## 동작 (`src/worker.js`)
+
+- 네모 · 동그라미: 누른 칸까지 칠하고, 마지막 칸을 다시 누르면 하나 줄인다. ± 는 0 밑으로 내려가지 않는다
+- 합계 = 마을 + 모든 인연 줄의 강도. 별은 합계에 넣지 않는다 (목업과 같음). 화살표를 누를 때마다 더한다
+- 안 건드린 강도는 기본값(마을 2 · 2, 줄 1 · 0)으로 센다. 숫자가 아닌 `wonder` 는 화면에 빈칸이므로 0 으로 센다
+- 능력치 · 특기의 말풍선 단추는 3단계
+
 ## 언어
 
 - 이름은 모두 `data-i18n`. 원래 키 24개(`src/original-translation.json`)는 그대로, 새 키 7개는 `src/i18n.json`. 둘을 합쳐 `sheet/translation.json`
@@ -38,8 +45,8 @@
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
-| 1 뼈대 | 모양 · 한국어/영어 · 다크 모드 · `legacy: false` · 번역 키 | 끝남 2026-12-27, 사용자 확인 기다림 |
-| 2 동작 | 인연 강도 · 합계 화살표 · 꿈 · ± · 줄 지우기(×) · 워커 시험 | |
+| 1 뼈대 | 모양 · 한국어/영어 · 다크 모드 · `legacy: false` · 번역 키 | 끝남 2026-12-27 |
+| 2 동작 | 인연 강도 · 합계 화살표 · 꿈 · ± · 줄 지우기(×) · 워커 시험 | 끝남 2026-12-27, 사용자 확인 기다림 |
 | 3 채팅 카드 | 판정(능력치 ± 마음) · 특기(신비 소비) · 막간 | |
 | 4 마무리 | 옛 캐릭터 시험 · 미리보기 그림 · sheet.json 설명 · 제출 글(원제작자에게 검토 부탁) | |
 
@@ -48,5 +55,7 @@
     python3 roll20kit/lint.py goldensky/roll20/sheet
     node goldensky/roll20/test/fields.js
     node goldensky/roll20/test/look.js [그림 폴더]
+    node goldensky/roll20/test/test.js      # 워커
+    node goldensky/roll20/test/click.js     # 가상 Roll20 에서 단추를 실제로 누름
 
 제출은 4단계 뒤에 사용자가 직접 한다. public_html 에 올릴 파일은 없다.
