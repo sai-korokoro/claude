@@ -1,0 +1,12 @@
+<!-- 채팅 카드: 검은 머리(제목 · 종류 · 누구) + 값 + 글 + 주사위 + 부상 한 줄 + 결과 줄. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     d1~d12 대미지 눈 · s1~s12 1 이면 그림. res 결과 줄: st 0 이름 없음 · 1 성공 쪽 · 2 실패 쪽(nm), ach 나온 눈/합계. @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-gardenorder">
+  <div class="sheet-card">
+    <div class="sheet-hd"><span class="sheet-ttl">{{title}}</span><span class="sheet-who">{{#who}}<span>{{who}}</span>{{/who}}{{#sub}}<span>{{sub}}</span>{{/sub}}</span></div>
+    <div class="sheet-ks"><!--@KV--></div>
+    {{#text}}<div class="sheet-tx">{{text}}</div>{{/text}}
+    {{#dice}}<div class="sheet-dr"><!--@DICE-->{{#plus}}<span class="sheet-pl">{{plus}}</span>{{/plus}}</div>{{/dice}}
+    {{#wound}}<div class="sheet-wd">{{wound}}</div>{{/wound}}
+    {{#res}}{{#rollTotal() computed::st 0}}<div class="sheet-rs"><span class="sheet-lb">{{res}}</span><strong>{{computed::ach}}</strong></div>{{/rollTotal() computed::st 0}}{{#rollTotal() computed::st 1}}<div class="sheet-rs sheet-ok"><em>{{computed::nm}}</em><strong>{{computed::ach}}</strong></div>{{/rollTotal() computed::st 1}}{{#rollTotal() computed::st 2}}<div class="sheet-rs sheet-no"><em>{{computed::nm}}</em><strong>{{computed::ach}}</strong></div>{{/rollTotal() computed::st 2}}{{/res}}
+  </div>
+</rolltemplate>

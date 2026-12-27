@@ -1,0 +1,13 @@
+<!-- 채팅 카드: 검은 머리(제목 · 종류 · 누구) + 값 + 글 + 주사위 + 감정 한 줄 + 결과 줄. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     d1~d20 눈 · s1~s20 그 모양(0 없음 · 1 성공한 눈 · 2 아닌 눈 · 3 그냥 눈). 주사위가 20개를 넘으면 g1~g6 모양 · c1~c6 눈마다 개수.
+     res 결과 줄: st 1 성공 쪽 · 2 실패 쪽(nm), ach 성공 수. @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-angelgear">
+  <div class="sheet-card">
+    <div class="sheet-hd"><span class="sheet-ttl">{{title}}</span><span class="sheet-who">{{#who}}<span>{{who}}</span>{{/who}}{{#sub}}<span>{{sub}}</span>{{/sub}}</span></div>
+    <div class="sheet-ks"><!--@KV--></div>
+    {{#text}}<div class="sheet-tx">{{text}}</div>{{/text}}
+    {{#dice}}<div class="sheet-dr"><!--@DICE-->{{#plus}}<span class="sheet-pl">{{plus}}</span>{{/plus}}</div>{{/dice}}
+    {{#emo}}<div class="sheet-wd">{{computed::nm}}</div>{{/emo}}
+    {{#res}}{{#rollTotal() computed::st 1}}<div class="sheet-rs sheet-ok"><em>{{computed::nm}}</em><span class="sheet-lb">{{res}}</span><strong>{{computed::ach}}</strong></div>{{/rollTotal() computed::st 1}}{{#rollTotal() computed::st 2}}<div class="sheet-rs sheet-no"><em>{{computed::nm}}</em><span class="sheet-lb">{{res}}</span><strong>{{computed::ach}}</strong></div>{{/rollTotal() computed::st 2}}{{/res}}
+  </div>
+</rolltemplate>

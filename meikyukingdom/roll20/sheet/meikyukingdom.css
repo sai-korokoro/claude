@@ -15,9 +15,8 @@
 .sheet-rolltemplate-meikyukingdom .sheet-hd{display:flex;align-items:center;gap:10px;min-height:36px;padding:5px 10px;background:var(--bar);color:#ffffff}
 .sheet-rolltemplate-meikyukingdom .sheet-ttl{flex:1;min-width:0;padding-top:var(--h);font:400 17px/21px var(--head)}
 .sheet-rolltemplate-meikyukingdom .sheet-who{display:flex;flex-direction:column;max-width:50%;padding-bottom:var(--n);font-size:12px;line-height:16px;color:#d2d2d2;text-align:right}
-.sheet-rolltemplate-meikyukingdom .sheet-ks{display:flex;flex-wrap:wrap;gap:0 13px;font-size:12px;line-height:18px;color:var(--sub)}
-.sheet-rolltemplate-meikyukingdom .sheet-kv{margin:7px 0 -4px 10px}
-.sheet-rolltemplate-meikyukingdom .sheet-kv + .sheet-kv{margin-left:0}
+.sheet-rolltemplate-meikyukingdom .sheet-ks{display:flex;flex-wrap:wrap;gap:0 13px;padding:0 10px;font-size:12px;line-height:18px;color:var(--sub)}
+.sheet-rolltemplate-meikyukingdom .sheet-kv{margin:7px 0 -4px}
 .sheet-rolltemplate-meikyukingdom .sheet-kv b{margin-left:5px;font-weight:700;color:var(--ink)}
 .sheet-rolltemplate-meikyukingdom .sheet-tx{padding:7px 10px 9px}
 .sheet-rolltemplate-meikyukingdom .sheet-dr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:10px}
