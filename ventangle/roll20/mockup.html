@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>벤탱글 시트 목업</title>
+<meta name="claude:search" content="벤탱글 Roll20 한국어 시트 목업. 플레이와 장비 두 화면, 오른쪽에 채팅 카드. 카르마 판정 여섯 가지와 무기별 레벨 판정, 대미지와 유지비 자동 계산. 아래에 용어표. 흰 종이와 검은 띠, 보라 강조색. Ventangle character sheet mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Do+Hyeon|Noto+Sans+KR:400,500,700&display=swap">
+<style>
+/* 공통: 무채색 종이 · 검은 띠 · 강조색 하나(--ac). 글꼴마다 글자가 줄 가운데에서 벗어난 만큼 여백으로 맞춘다 (--n = Noto 아래, --ht/--hb = 제목 글꼴 위/아래) */
+:root{color-scheme:light dark;--page:light-dark(#d6d6d6,#151515);--paper:light-dark(#fff,#282828);--ink:light-dark(#171717,#ededed);--sub:light-dark(#5e5e5e,#ababab);
+  --line:light-dark(#c4c4c4,#505050);--cell:light-dark(#efefef,#353535);--off:light-dark(#d9d9d9,#474747);--bar:light-dark(#171717,#070707);--edge:light-dark(#171717,#000);--rd:light-dark(#c0182f,#ff7a86);
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--n:.12em}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:13px/20px var(--sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.pg{max-width:1190px;margin:auto;padding:22px 16px 48px}
+.pg>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:16px}
+h1{font:var(--hw) 30px/38px var(--head)}
+.pg>header nav{margin-left:auto;display:flex;gap:4px 16px;flex-wrap:wrap}
+.pg a{color:inherit;text-underline-offset:3px;font-size:14px;line-height:28px}
+.wrap{display:grid;grid-template-columns:minmax(0,830px) 300px;gap:20px;justify-content:center;align-items:start}
+.scroll{overflow-x:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,830px)}.chat{width:min(300px,100%)}}
+
+input,textarea,select,button{font:inherit;color:inherit;margin:0;border:0;border-radius:0;background:transparent;padding:0}
+input,textarea,select{width:100%;padding-bottom:var(--n)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;text-align:center}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+textarea{resize:none;display:block;field-sizing:content;line-height:19px;padding:3px 7px 5px}
+select{-webkit-appearance:none;appearance:none;cursor:pointer}
+option{background:var(--paper);color:var(--ink);font:400 14px/1.4 var(--sans)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:-2px}
+
+/* 시트 */
+.st{width:830px;background:var(--paper);padding:8px}
+.scr{display:none;flex-direction:column;gap:6px}
+.scr.on{display:flex}
+.top{display:flex;gap:6px;margin-bottom:6px}
+.tabs{flex:none;display:flex;gap:2px}
+.tabs button{height:31px;padding:var(--ht) 12px var(--hb);font:var(--hw) 15px/20px var(--head);background:var(--off);color:var(--ink)}
+.tabs button.on{background:var(--bar);color:#fff}
+.col{display:flex;flex-direction:column;gap:6px}.col>.gr{flex:1}
+.id{flex:1;border:1.5px solid var(--edge)}.id>*{min-height:28px}.id>input{padding-left:8px;font-weight:500}.id>.big{font:var(--hw) 18px/22px var(--head);padding:var(--ht) 0 var(--hb) 9px}.id>.v{font-size:19px;padding-left:0}
+.g2{display:grid;gap:6px;align-items:stretch}
+.box{border:1.5px solid var(--edge);display:flex;flex-direction:column}
+.bd{flex:none;display:flex;align-items:center;gap:10px;height:24px;padding:0 5px 0 9px;background:var(--bar);color:#fff}
+.bd h3{font:var(--hw) 15px/19px var(--head);padding:var(--ht) 0 var(--hb)}
+.bd .r{margin-left:auto;display:flex;align-items:center;gap:7px;font-weight:500;font-size:12px}
+.bd .r>span{padding-bottom:var(--n)}
+.bd .r b{font:var(--hw) 16px/20px var(--head);padding:var(--ht) 0 var(--hb)}
+/* 칸 격자: 칸 사이 1px 이 줄이 된다 */
+.t,.r_{display:grid;gap:1px;background:var(--line)}
+.t{flex:1}
+.t>*,.r_>*{background-color:var(--paper)}
+.r_+.r_,.t+.t,.rows{border-top:1px solid var(--line)}
+.rows{flex:1;display:flex;flex-direction:column;background:var(--paper)}
+.rows>.r_{flex:1 0 auto}
+.hh{background-color:var(--cell)!important;font-weight:700;font-size:12px;line-height:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1px 3px 3px;min-height:19px}
+.hh.l{justify-content:flex-start;padding-left:8px}
+.lb{background-color:var(--bar)!important;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:var(--hw) 14px/17px var(--head);padding:var(--ht) 4px var(--hb)}
+.sb{background-color:var(--cell)!important;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:0 5px var(--n)}
+.f{display:grid;grid-template-columns:70px minmax(0,1fr);border:1.5px solid var(--edge);min-height:28px}
+.f>input,.f>textarea,.r_>input[type=text]{padding-left:9px}
+.f>input{font-size:14px;font-weight:500}
+.v{font:var(--hw) 20px/24px var(--head);padding:var(--ht) 0 var(--hb)}
+output.v,.v{display:flex;align-items:center;justify-content:center}
+input.v{display:block;text-align:center}
+.nn{font-weight:700}
+.c{text-align:center}
+
+/* 아이콘: 주사위 = 굴림, 말풍선 = 채팅으로, 더하기 · 빼기 = 줄 */
+.ic{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:24px;min-height:24px}
+.d6{display:block;width:17px;height:17px;border:2px solid currentColor;border-radius:4px;background:radial-gradient(circle at 3px 3px,currentColor 1.3px,transparent 1.8px),radial-gradient(circle at 6.5px 6.5px,currentColor 1.3px,transparent 1.8px),radial-gradient(circle at 10px 10px,currentColor 1.3px,transparent 1.8px)}
+.bb{display:block;position:relative;width:17px;height:12px;border:2px solid currentColor;border-radius:4px;margin-bottom:4px}
+.bb::after{content:"";position:absolute;left:2px;top:8px;border:3px solid transparent;border-top:4px solid currentColor;border-left-color:currentColor;border-bottom:0}
+.pl{display:block;width:13px;height:13px;background:linear-gradient(currentColor,currentColor) center/13px 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 13px no-repeat}
+.mi{display:block;width:11px;height:2.5px;background:currentColor}
+.bd .ic{width:26px;height:24px}
+button.ic:hover{color:var(--ac)}.bd button.ic:hover,.lb button:hover{color:var(--ab)}
+.rb{display:flex;align-items:center;gap:8px;width:100%;height:100%;padding:0 6px 0 9px;text-align:left}
+.rb .d6{flex:none}
+.rb:hover{color:var(--ac)}
+.se{position:relative;display:block}
+.se select{height:100%;min-height:24px;padding-left:7px;padding-right:13px}
+.se::after{content:"";position:absolute;right:4px;top:calc(50% - 2px);border:3.5px solid transparent;border-top:4.5px solid currentColor;border-bottom:0;opacity:.6;pointer-events:none}
+.ck{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:500}
+.ck input{position:absolute;opacity:0;width:17px;height:17px;margin:0}
+.ck i{flex:none;width:17px;height:17px;border:1.5px solid currentColor;display:block;position:relative;background:var(--paper)}
+.ck input:checked+i{background:var(--ink);border-color:var(--ink)}
+.ck input:checked+i::after{content:"";position:absolute;left:2.5px;top:3px;width:9px;height:4.5px;border:2.5px solid var(--paper);border-top:0;border-right:0;transform:rotate(-45deg)}
+.ck input:focus-visible+i{outline:2px solid var(--ac);outline-offset:1px}
+.ck span{padding-bottom:var(--n);white-space:nowrap}
+.kk{display:flex;align-items:center;justify-content:center}
+/* 누른 칸까지 채움 */
+.pp{display:flex;flex-wrap:wrap;gap:3px}
+.pp button{width:15px;height:15px;border:1.5px solid var(--ink);background:var(--paper)}
+.pp button.on{background:var(--ink)}
+.pp button.no{border-color:var(--line);background:transparent;cursor:default}
+.por{background:var(--cell);border:1.5px solid var(--edge)}
+.mm textarea{padding:5px 10px 7px;line-height:20px;min-height:46px;flex:1}
+
+/* 채팅 카드 */
+.chat{background:var(--paper);padding:10px 10px 14px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.chat h2{font:700 13px/18px var(--sans);color:var(--sub)}
+.rt{flex:none;border:1.5px solid var(--edge);background:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
+.rh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bar);color:#fff}
+.rh b{font:var(--hw) 17px/22px var(--head);padding:var(--ht) 0 var(--hb)}
+.rh span{margin-left:auto;color:#d2d2d2;font-size:12px;line-height:16px;text-align:right;padding-bottom:var(--n)}
+.kv{display:flex;flex-wrap:wrap;gap:0 13px;padding:7px 10px 0;color:var(--sub);font-size:12px;line-height:18px}
+.kv+.rs{margin-top:6px}
+.kv b{color:var(--ink);margin-left:5px}
+.rt p{padding:7px 10px 9px;white-space:pre-wrap}
+.dr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:9px 10px}
+.dr i{width:29px;height:29px;border:2px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;font:var(--hw) 17px/1 var(--head);padding:var(--ht) 0 var(--hb)}
+.dr i.k{background:var(--ink);color:var(--paper)}
+.dr i.x{border-color:var(--line);color:var(--sub)}
+.dr span{font-weight:700;color:var(--sub);padding-bottom:var(--n)}
+.rs{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:44px;padding:0 10px}
+.rs em{font:var(--hw) 18px/22px var(--head);padding:var(--ht) 0 var(--hb)}
+.rs span{color:var(--sub);font-weight:500;padding-bottom:var(--n)}
+.rs b{margin-left:auto;font:var(--hw) 28px/32px var(--head);padding:var(--ht) 0 var(--hb)}
+.rs b small{font-size:15px;margin-left:2px}
+.good .rs em,.good .rs b{color:var(--ac)}
+.bad .rs em,.bad .rs b{color:var(--rd)}
+
+/* 아래쪽 글 */
+.nt{background:var(--paper);margin-top:20px;padding:20px 24px 26px;font-size:15px;line-height:25px}
+.nt h2{font:var(--hw) 22px/30px var(--head);margin:22px 0 8px}.nt h2:first-child{margin-top:0}
+.nt h3{font-size:15px;line-height:24px;margin:16px 0 6px}
+.nt ul{margin:0;padding-left:20px}.nt li{margin:3px 0}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 22px}
+.gg div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:3px 0;font-size:14px;line-height:22px}
+.gg i{font-style:normal;color:var(--sub)}.gg b{text-align:right}
+.gg .q b{color:var(--ac)}
+.gg small,.nt h3 small{font-size:12px;font-weight:400;color:var(--sub);margin-left:7px}
+@media(max-width:600px){.nt{padding:16px 16px 22px}}
+.dc{padding:8px 10px 10px;font:var(--hw) 17px/24px var(--head);border-top:1px solid var(--line)}
+
+/* 벤탱글: 보라 하나. 제목 없이 플레이 중 쓰는 칸부터 */
+:root{--ac:light-dark(#5a32c8,#a993ff);--ab:#b9a7ff;--head:'Do Hyeon','Noto Sans KR',sans-serif;--hw:400;--ht:.06em;--hb:0px}
+.lb{font-size:15px}
+.id{grid-template-columns:74px minmax(0,1fr) 46px 90px 40px 48px}
+.tri{grid-template-columns:minmax(0,252fr) minmax(0,262fr) minmax(0,288fr)}
+.rs1{grid-template-columns:74px repeat(3,minmax(0,1fr));grid-template-rows:19px minmax(30px,1fr) minmax(30px,1fr)}
+.rs2{grid-template-columns:repeat(3,minmax(0,1fr))}.rs3{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rs2>div,.rs3>div,.mo>div{display:grid;grid-template-rows:19px minmax(27px,1fr)}.rs2 .hh,.rs3 .hh,.mo .hh{min-height:0}
+.rs1 .v:nth-child(5n+6){font-size:23px}
+.st output.v{background:var(--cell)}
+.bx2{border-top:1px solid var(--line);flex:none!important}
+.ka{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px;grid-auto-rows:minmax(30px,1fr);grid-template-rows:19px}
+.rb .hd{font:400 17px/20px var(--head);padding-top:.06em}
+.nx{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.nx>div{display:grid;grid-template-rows:19px minmax(32px,1fr)}.nx .hh{min-height:0}
+.ny{grid-template-columns:86px 100px minmax(0,1fr);border-top:1px solid var(--line);flex:none!important}.ny>div{display:flex;align-items:center;justify-content:center;min-height:32px}
+.rl{border-top:1px solid var(--line);height:33px;display:grid}
+.wp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.w1{grid-template-columns:minmax(0,1fr) 98px 56px 34px 46px 34px}.w2{grid-template-columns:38px minmax(0,1fr) 60px 28px 78px 28px;border-top:1px solid var(--line)}
+.w1:not(.hd1)>*{min-height:28px}.w1 .hh,.cu .hh,.pw .hh,.we .hh,.it .hh,.ct .hh{min-height:19px}.w2>*{min-height:26px}
+.hd1 .hh:nth-child(3){grid-column:span 2}.w1 .big{font-weight:700}.w2 .sb{font-size:12px;padding:0 2px var(--n);white-space:nowrap}.w2 textarea{padding-right:2px}
+.bd .rb{width:auto;padding:0 4px;gap:6px}.bd .rb:hover{color:var(--ab)}.bd .rb .d6{width:16px;height:16px}
+.cu{grid-template-columns:112px minmax(0,1fr) 44px 46px 34px;min-height:26px}
+.w2+.cu{border-top:1.5px solid var(--edge)}
+.pw{grid-template-columns:150px 78px minmax(0,1fr) 38px 28px;min-height:27px}
+.we{grid-template-columns:150px minmax(0,1fr) 50px 50px 38px 28px;min-height:27px}
+.it{grid-template-columns:150px minmax(0,1fr) 54px 38px 28px;min-height:27px}
+.ct{grid-template-columns:130px 96px 130px minmax(0,1fr) 28px;min-height:27px}
+.r_>input[type=number]{padding:0 0 var(--n)}.r_ textarea{min-height:26px;padding-left:8px}
+.cu textarea,.cu input[type=text]{padding-left:7px;padding-right:3px}
+.mo{grid-template-columns:repeat(7,auto)}
+.mo{display:flex;gap:0;background:none}.mo>div{flex:1 1 0;grid-template-rows:19px 30px}.mo>div+div{border-left:1px solid var(--line)}.mo>div:nth-child(4){border-left:1.5px solid var(--edge)}
+.mo>i{flex:none;width:18px;display:flex;align-items:center;justify-content:center;font:700 14px/1 var(--sans);border-left:1px solid var(--line)}.mo>i+div{border-left:1px solid var(--line)}
+.mo>.wd{flex-grow:1.6}.mo .tt output{color:var(--ac)}
+.pfl{grid-template-columns:138px minmax(0,1fr)}
+.pg3{display:grid;gap:1px;background:var(--line);grid-template-columns:78px minmax(0,1fr) 62px minmax(0,1.25fr) 78px minmax(0,1fr)}
+.pg3>*{background-color:var(--paper);min-height:28px}.pg3>input{padding-left:8px}.pg3 .w{grid-column:span 3}.pg3 .w5{grid-column:span 5}
+.mw::before{content:"+ 무기";font:400 14px/20px var(--head)}.bd .ic:has(.mw){width:48px}
+.dc b{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="pg">
+<header><h1>벤탱글 시트 목업</h1><span>적힌 값은 모두 예시</span><nav><a href="#spec">들어간 것</a><a href="#terms">용어표</a><a href="#ask">확인할 것</a></nav></header>
+<div class="wrap"><div class="scroll"><main class="st" id="st"></main></div><aside class="chat" id="chat" aria-label="채팅 카드"><h2>Roll20 채팅</h2></aside></div>
+<section class="nt" id="spec"><h2>들어간 것</h2>
+<ul><li><b>기준:</b> 전자판에 들어 있는 공식 캐릭터 시트의 모든 칸.</li>
+<li><b>플레이:</b> 카르마와 프라이드, 판정, 무기 두 자루와 커스터마이즈, 파워. 무기 띠의 더하기를 누르면 네 자루까지 늘어난다.</li>
+<li><b>장비 · 신상:</b> 돈과 유지비, 웨어, 아이템, 인맥, 맨 아래에 신상과 초상.</li>
+<li><b>저절로 계산:</b> 프라이드 최대(기본 × 2), 펌블치(2 + BS 강도), 스페셜치, 이자(빚의 1할, 올림), 줄마다의 유지비(가격 ÷ 10), 유지비 합계.</li>
+<li><b>카르마 판정:</b> 2D6이 지금 카르마 이상이면 성공. 굴린 뒤 카르마가 1 오르고, 스페셜이면 오르지 않는다. 펌블이면 프라이드 대미지 1D6을 함께 굴려 보여 준다.</li>
+<li><b>레벨 판정:</b> 무기 띠의 단추. 상대 판정치를 적어 두면 성패와 갭 보너스까지 따져 대미지를 낸다. 비워 두면 판정치만 나온다.</li>
+<li><b>다음 판정:</b> 적은 값은 판정 한 번에 쓰이고 비워진다. 어드밴티지는 쓴 만큼 줄고, 주사위 가운데 높은 두 개를 고른다.</li>
+<li><b>리로드:</b> 1점을 써서 방금 한 판정을 같은 조건으로 다시 굴린다.</li></ul></section>
+<section class="nt" id="ask"><h2>확인할 것</h2>
+<ul><li><b>공식 시트에 없는 칸:</b> 판정 계산에 필요해서 넣은 것은 BS 강도, 펌블치, 스페셜치, 판정 수정, 다음 판정 상자다.</li>
+<li><b>같은 값일 때:</b> 책은 레벨 판정이 같은 값이면 공격도 반격도 실패로 적었다. BCDice는 성공으로 낸다. 이 시트는 책을 따른다.</li>
+<li><b>유지비가 없는 장비:</b> 저절로 들어간 유지비를 0으로 고쳐 적으면 합계에서 빠진다.</li>
+<li><b>표현:</b> 성인용 내용을 가리키는 말은 시트에 넣지 않았다.</li></ul></section>
+<section class="nt" id="terms"><h2>용어표</h2><div id="gl"></div></section>
+</div>
+<script>
+{
+const KR=['정보','교섭','감지','은밀','운동','행운'],PT=['기프트','스펠','리추얼'];
+const FIRST='pl';
+const V={hn:'네온 까마귀',at:'인',lv:3,kc:4,kb:2,pc:11,pb:8,ba:1,ad:2,re:1,bs:1,sm:'',k0:1,k1:'',k2:'',k3:1,k4:'',k5:'',ua:'',um:'',tg:'',amb:false,of:false,more:false,
+ w0n:'블레이드',w0r:'제로 레인지',w0a:'기절',w0d:2,w0u:0,w0p:100,w0m:'레인지 플러스',w0x:1,w0s:'',w1n:'핸드건',w1r:'제로~쇼트',w1a:'기절',w1d:2,w1u:5,w1p:102,w1m:'총, 레인지 플러스, 전투음',w1x:'',w1s:-1,
+ mn:35,db:120,rn:'한서윤',age:'24',sex:'여',og:'프로페셔널',ogr:'빚을 갚으려고',a1:'파이터',a1r:'지하 격투장 출신',a2:'시커',a2r:'정보상 심부름꾼',fg:'',fn:'',p1:'투쟁',p2:'속세',ho:'폐역 옆 컨테이너',cl:'우비와 작업화',bo:'왼손 의수, 빛나는 눈동자',pl:'한겨울',day:'2026-12-27'};
+const L={c0:[{n:'균형추',e:'레벨 판정 +1',p:50,u:5},{n:'접이식 자루',e:'',p:20,u:2},{},{}],c1:[{n:'소음기',e:'전투음이 나지 않는다',p:50,u:5},{},{},{}],c2:[{},{}],c3:[{},{}],
+ po:[{n:'빗속의 발걸음',t:'스펠',e:'이번 턴 이동에 판정이 필요 없다'},{n:'두 번째 숨',t:'기프트',e:'세션을 시작할 때 리로드 1점'},{n:'옛 의식',t:'리추얼',e:'한 시간 동안 준비한다'},{},{},{}],
+ we:[{n:'강화 손목',e:'은밀 +1',p:50,u:5},{n:'야간 망막',e:'어두운 곳에서도 보인다',p:100,u:10},{},{},{},{},{}],
+ it:[{n:'진정제',e:'프라이드를 조금 되찾는다',c:2},{n:'연막탄',e:'한 번 쓰면 사라진다',c:1},{},{},{}],
+ ct:[{n:'우산 가게 주인',t:'정보상',r:'오래된 단골',e:'소문을 하나 들려준다'},{},{},{},{},{}]};
+const NEW=Object.fromEntries(Object.keys(L).map(k=>[k,()=>({})]));
+const pg=k=>nu(k,'쪽');
+const say=(k,i)=>`<div>${ic(`say:${k}:${i}`,'채팅으로','bb')}</div>`;
+const crow=k=>i=>`<div class="r_ cu">${inp(`${k}.${i}.n`,'커스터마이즈명')}${area(`${k}.${i}.e`,'효과')}${nu(`${k}.${i}.p`,'가격')}${nu(`${k}.${i}.u`,'유지비')}${pg(`${k}.${i}.g`)}</div>`;
+const ROW={c0:crow('c0'),c1:crow('c1'),c2:crow('c2'),c3:crow('c3'),
+ po:i=>`<div class="r_ pw">${area(`po.${i}.n`,'파워명','nn')}${sel(`po.${i}.t`,'타입',PT)}${area(`po.${i}.e`,'효과')}${pg(`po.${i}.g`)}${say('po',i)}</div>`,
+ we:i=>`<div class="r_ we">${area(`we.${i}.n`,'웨어명','nn')}${area(`we.${i}.e`,'효과')}${nu(`we.${i}.p`,'가격')}${nu(`we.${i}.u`,'유지비')}${pg(`we.${i}.g`)}${say('we',i)}</div>`,
+ it:i=>`<div class="r_ it">${area(`it.${i}.n`,'아이템명','nn')}${area(`it.${i}.e`,'효과')}${nu(`it.${i}.c`,'소지 수')}${pg(`it.${i}.g`)}${say('it',i)}</div>`,
+ ct:i=>`<div class="r_ ct">${area(`ct.${i}.n`,'NPC 이름','nn')}${inp(`ct.${i}.t`,'타입')}${inp(`ct.${i}.r`,'관계')}${area(`ct.${i}.e`,'효과')}${say('ct',i)}</div>`};
+const cell=(n,x,c='')=>`<div class="${c}"><div class="hh">${n}</div>${x}</div>`;
+const weapon=i=>{const w='w'+i;return `<div class="box">${bd('무기 '+(i+1),(i==1?ic('more','무기 3 · 4 펼치기','mw'):'')+rb('atk:'+i,'레벨 판정')+ic('say:w:'+i,'채팅으로','bb')+add('c'+i,'커스터마이즈'))}
+ <div class="r_ w1 hd1">${hh(['<무기명','사거리','대미지','유지비','쪽'])}</div><div class="r_ w1">${inp(w+'n','무기명','big')}${inp(w+'r','사거리')}${inp(w+'a','대미지 속성')}${nu(w+'d','대미지','v')}${nu(w+'u','유지비')}${pg(w+'p')}</div>
+ <div class="r_ w2"><div class="sb">비고</div>${area(w+'m','비고')}<div class="sb">판정 수정</div>${nu(w+'x','판정 수정')}<div class="sb">스페셜치 수정</div>${nu(w+'s','스페셜치 수정')}</div>
+ <div class="r_ cu" style="min-height:0">${hh(['<커스터마이즈','<효과','가격','유지비','쪽'])}</div>${rows('c'+i)}</div>`};
+const HTML=()=>`
+<div class="top"><div class="tabs"><button type="button" data-a="tab:pl">플레이</button><button type="button" data-a="tab:eq">장비 · 신상</button></div>
+ <div class="t id"><div class="lb">헌터 네임</div>${inp('hn','헌터 네임','big')}<div class="lb">속성</div>${inp('at','속성')}<div class="lb">Lv</div>${nu('lv','레벨','v')}</div></div>
+<div class="scr" data-n="pl">
+<section class="g2 tri"><div class="box"><div class="t rs1">${hh(['','현재','기본','최대'])}<div class="lb">카르마</div>${nu('kc','카르마 현재','v')}${nu('kb','카르마 기본','v')}${out('kx','v')}<div class="lb">프라이드</div>${nu('pc','프라이드 현재','v')}${nu('pb','프라이드 기본','v')}${out('px','v')}</div>
+  <div class="t rs2 bx2">${cell('배리어',nu('ba','배리어','v'))}${cell('어드밴티지',nu('ad','어드밴티지','v'))}${cell('리로드',nu('re','리로드','v'))}</div></div>
+ <div class="box">${bd('카르마 판정')}<div class="t ka">${hh(['','수정','','수정'])}${[0,3,1,4,2,5].map(i=>`<div>${rb('kar:'+i,KR[i])}</div>${nu('k'+i,KR[i]+' 수정')}`).join('')}</div></div>
+ <div class="box">${bd('다음 판정')}<div class="t nx">${cell('어드밴티지',nu('ua','어드밴티지 쓸 점수','v'))}${cell('수정',nu('um','판정 수정','v'))}${cell('상대 판정치',nu('tg','상대 판정치','v'))}</div>
+  <div class="t ny"><div>${ck('amb','기습 +2',1)}</div><div>${ck('of','상대 펌블',1)}</div><div>${rb('rel','리로드')}</div></div>
+  <div class="t rs3 bx2">${cell('BS 강도',nu('bs','BS 강도 합계','v'))}${cell('펌블치',out('fu','v'))}${cell('스페셜 수정',nu('sm','스페셜치 수정','v'))}${cell('스페셜치',out('sp','v'))}</div></div></section>
+<section class="g2 wp">${weapon(0)}${weapon(1)}</section>
+${V.more?`<section class="g2 wp">${weapon(2)}${weapon(3)}</section>`:''}
+<section class="box">${bd('파워',add('po','파워'))}<div class="r_ pw" style="min-height:0">${hh(['<파워명','타입','<효과','쪽',''])}</div>${rows('po')}</section>
+</div>
+<div class="scr" data-n="eq">
+<section class="box"><div class="mo">${cell('소지금',nu('mn','소지금','v'))}${cell('빚',nu('db','빚','v'))}${cell('이자',out('it','v'))}${cell('Lv × 10',out('ul','v'))}<i>+</i>${cell('무기의 유지비',out('uw','v'))}<i>+</i>${cell('웨어 · 커스터마이즈',out('uc','v'),'wd')}<i>=</i>${cell('유지비',out('ut','v'),'tt')}</div></section>
+<section class="box">${bd('웨어',add('we','웨어'))}<div class="r_ we" style="min-height:0">${hh(['<웨어명','<효과','가격','유지비','쪽',''])}</div>${rows('we')}</section>
+<section class="box">${bd('아이템',add('it','아이템'))}<div class="r_ it" style="min-height:0">${hh(['<아이템명','<효과','소지 수','쪽',''])}</div>${rows('it')}</section>
+<section class="box">${bd('인맥',add('ct','인맥'))}<div class="r_ ct" style="min-height:0">${hh(['<NPC 이름','<타입','<관계','<효과',''])}</div>${rows('ct')}</section>
+<section class="g2 pfl"><div class="por" role="img" aria-label="초상"></div><div class="box"><div class="pg3">
+${[['본명','rn',''],['나이','age',''],['성별','sex',''],['오리진','og',''],['사정','ogr','w'],['아뎁트','a1',''],['경력','a1r','w'],['아뎁트','a2',''],['경력','a2r','w'],['요정 / 신','fg',''],['성질','fn','w'],['파워 계통','p1',''],['계통 2','p2','w'],['주거','ho',''],['의상','cl','w'],['보디 어레인지','bo','w5'],['플레이어','pl',''],['작성일','day','w']].map(([n,k,c])=>`<div class="lb"${n.length>5?' style="font-size:13px"':''}>${n}</div>${inp(k,n,c)}`).join('')}</div></div></section>
+</div>`;
+const CALC=()=>{const s=(l,p)=>l.reduce((a,x)=>a+num(x[p]),0),O={kx:10,px:num(V.pb)*2,fu:2+num(V.bs),sp:12+num(V.sm),it:Math.ceil(num(V.db)/10),ul:num(V.lv)*10};
+  O.uw=[0,1,2,3].reduce((a,i)=>a+num(V[`w${i}u`]),0);O.uc=s(L.we,'u')+[0,1,2,3].reduce((a,i)=>a+s(L['c'+i],'u'),0);O.ut=O.ul+O.uw+O.uc;return O};
+/* 가격을 적으면 유지비는 10분의 1. 따로 고쳐 적을 수 있다 */
+document.addEventListener('input',e=>{const f=e.target.dataset?.f?.split('.');if(f?.[2]=='p')L[f[0]][f[1]].u=e.target.value===''?'':Math.ceil(num(e.target.value)/10)});
+let LAST;
+const throwN=n=>Array.from({length:n},()=>rnd(6));
+/* 높은 두 개를 고른다 */
+function pick(d){const o=d.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);return{two:o.reduce((s,i)=>s+d[i],0),show:d.map((v,i)=>[v,o.includes(i)?'k':'x'])}}
+function karma(q,d,fd){const {two,show}=pick(d),t=two+q.m,r=two<=q.f?'펌블':two>=q.s?'스페셜':t>=q.k?'성공':'실패',ok=/스페|성공/.test(r);
+  V.kc=r=='스페셜'?q.k:Math.max(q.k,Math.min(10,q.k+1));
+  card({t:KR[q.i]+' 판정',s:q.re?'카르마 판정 · 리로드':'카르마 판정',kv:[['목표치',q.k],['수정',q.m?sg(q.m):''],['어드밴티지',q.a||''],['카르마',`${q.k} → ${V.kc}`],['크레딧',ok&&q.i<3&&t>7?'+'+(t-7):'']],d:show,m:q.m?sg(q.m):'',h:r=='펌블'?`프라이드 대미지 ${fd||rnd(6)}점`:'',r,n:t,c:ok?'good':r=='펌블'?'bad':''})}
+/* 레벨 판정: 같은 값이면 둘 다 실패, 5 이상 높으면 갭 보너스. 스페셜 · 상대 펌블 · 갭 보너스마다 대미지 +2 */
+function level(q,d){const {two,show}=pick(d),t=two+q.m,has=q.g!=='',fum=two<=q.f,spc=!fum&&two>=q.s,win=!fum&&(spc||(has&&t>q.g)),gap=win&&has&&t-q.g>=5,r=fum?'펌블':spc?'스페셜':!has?'판정치':t>q.g?'성공':t==q.g?'같은 값':'실패';
+  const add=[spc&&'스페셜 +2',q.of&&'상대 펌블 +2',gap&&'갭 보너스 +2'].filter(Boolean),dm=!fum&&(win||!has);
+  card({t:q.w.n,s:q.re?'레벨 판정 · 리로드':'레벨 판정',kv:[['Lv',q.lv],['수정',q.m-q.lv?sg(q.m-q.lv):''],['상대',q.g],['어드밴티지',q.a||'']],d:show,m:sg(q.m),h:dm&&q.w.d?`${q.w.a||''} 대미지 ${q.w.d+add.length*2}점${add.length?` (${add.join(', ')})`:''}`:'',r,n:t,c:win?'good':fum?'bad':''})}
+const clear=()=>{V.ua=V.um=V.tg='';V.amb=V.of=false};
+const useAd=()=>{const a=Math.min(Math.max(0,num(V.ua)),num(V.ad));V.ad=num(V.ad)-a;return a};
+const run=(q,d,x)=>{q.kind=='k'?karma(q,d,x):level(q,d)};
+const ACT={
+  kar(i,d,x){const O=CALC(),a=useAd();LAST={kind:'k',i:+i,k:num(V.kc),m:num(V['k'+i])+num(V.um),f:O.fu,s:O.sp,a};run(LAST,d||throwN(2+a),x);clear()},
+  atk(i,d){const O=CALC(),w='w'+i;if(!V[w+'n'])return;const a=useAd(),lv=num(V.lv);LAST={kind:'l',lv,m:lv+num(V[w+'x'])+num(V.um)+(V.amb?2:0),f:O.fu,s:O.sp+num(V[w+'s']),g:V.tg===''?'':num(V.tg),of:V.of,a,w:{n:V[w+'n'],a:V[w+'a'],d:num(V[w+'d'])}};run(LAST,d||throwN(2+a));clear()},
+  rel(){if(!LAST||num(V.re)<1)return;V.re=num(V.re)-1;run({...LAST,re:1},throwN(2+LAST.a))},
+  more(){V.more=!V.more;$('#st').innerHTML=HTML();Object.keys(L).forEach(k=>$(`[data-l="${k}"]`)&&draw(k));tab(TAB)},
+  say(k,i){if(k=='w'){const w='w'+i;if(V[w+'n'])card({t:V[w+'n'],s:'무기',kv:[['사거리',V[w+'r']],['대미지',`${V[w+'a']||''} ${V[w+'d']||''}`.trim()]],p:[V[w+'m'],...L['c'+i].filter(x=>x.n).map(x=>x.n+(x.e?': '+x.e:''))].filter(Boolean).join('\n')});return}
+    const x=L[k][i];if(x.n)card({t:x.n,s:{po:'파워',we:'웨어',it:'아이템',ct:'인맥'}[k],kv:[['타입',x.t],['관계',x.r],['소지 수',x.c]],p:x.e})}};
+const DEMO=()=>{V.ua=1;ACT.kar(0,[5,2,6]);V.kc=4;V.tg=8;ACT.atk(0,[6,6]);V.kc=4;ACT.kar(4,[1,1],3);ACT.say('po',0);V.kc=4;V.ad=2;LAST=null};
+const GLOSS=[['판정과 상태',[['カルマ / プライド','카르마 / 프라이드'],['アドバンテージ','어드밴티지'],['リロード','리로드'],['バリア','배리어'],['スペシャル値','스페셜치'],['ファンブル値','펌블치'],['判定値 / 目標値','판정치 / 목표치'],['レベル判定','레벨 판정'],['カルマ判定','카르마 판정'],['ギャップボーナス','갭 보너스'],['奇襲','기습'],['BS / 強度','BS / 강도']],'어드밴티지, 스페셜치, 펌블치, 갭 보너스는 BCDice 한국어판. 나머지는 직접 옮김'],
+ ['카르마 판정 여섯',[['情報','정보'],['交渉','교섭'],['察知','감지','찰지'],['隠密','은밀'],['運動','운동'],['幸運','행운']],'직접 옮김'],
+ ['파워 · 무기 · 장비',[['パワー','파워'],['ギフト / スペル','기프트 / 스펠'],['リチュアル','리추얼'],['射程','사거리'],['補記','비고'],['カスタマイズ','커스터마이즈'],['ウェア','웨어'],['維持費','유지비'],['所持金 / 借金 / 利子','소지금 / 빚 / 이자'],['所持数 / 頁','소지 수 / 쪽']],'직접 옮김'],
+ ['신상',[['ハンターネーム','헌터 네임'],['属性','속성'],['オリジン / 事情','오리진 / 사정'],['アデプト / 経歴','아뎁트 / 경력','어뎁트'],['妖精／神 / 性質','요정 / 신, 성질'],['パワー系統','파워 계통'],['人脈 / 関係','인맥 / 관계'],['ボディアレンジ','보디 어레인지','신체 개조'],['住居 / 衣装','주거 / 의상']],'직접 옮김']];
+/* 공통: 값(V) · 줄(L) → 화면, 계산(CALC) → [data-o], 단추(ACT) → 채팅 카드 */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const num=v=>parseInt(v)||0,fl=Math.floor,sg=v=>v<0?'−'+-v:'+'+v,rnd=n=>1+fl(Math.random()*n);
+const ref=k=>{const p=k.split('.');return p.length<3?[V,k]:[L[p[0]][p[1]],p[2]]};
+const get=k=>{const [o,p]=ref(k);return o[p]};
+const inp=(k,n,c='',t='text')=>`<input id="${k.replace(/\./g,'-')}" type="${t}" class="${c}" data-f="${k}" aria-label="${esc(n)}">`;
+const nu=(k,n,c='')=>inp(k,n,c,'number');
+const area=(k,n,c='')=>`<textarea id="${k.replace(/\./g,'-')}" class="${c}" rows="1" data-f="${k}" aria-label="${esc(n)}"></textarea>`;
+const sel=(k,n,o,e='',c='')=>`<span class="se ${c}"><select id="${k.replace(/\./g,'-')}" data-f="${k}" aria-label="${esc(n)}"><option value="">${e}</option>${o.map(x=>`<option>${x}</option>`).join('')}</select></span>`;
+const ck=(k,n,show)=>`<label class="ck" title="${esc(n)}"><input id="${k.replace(/\./g,'-')}" type="checkbox" data-f="${k}" aria-label="${esc(n)}"><i></i>${show?`<span>${n}</span>`:''}</label>`;
+const ic=(a,n,s)=>`<button type="button" class="ic" data-a="${a}" title="${esc(n)}" aria-label="${esc(n)}"><span class="${s}"></span></button>`;
+const rb=(a,n,c='')=>`<button type="button" class="rb ${c}" data-a="${a}" title="${esc(n)} 판정"><span class="d6"></span><span class="hd">${n}</span></button>`;
+const out=(k,c='')=>`<output class="${c}" data-o="${k}"></output>`;
+const pips=(k,n,c,l)=>`<div class="pp ${c||''}" data-p="${k}" role="group" aria-label="${esc(l)}">${Array.from({length:n},(_,i)=>`<button type="button" data-a="pip:${k}:${i+1}" aria-label="${esc(l)} ${i+1}"></button>`).join('')}</div>`;
+const bd=(t,r='')=>`<div class="bd"><h3>${t}</h3><div class="r">${r}</div></div>`;
+const hh=a=>a.map(x=>`<div class="hh${x[0]=='<'?' l':''}">${x.replace(/^</,'')}</div>`).join('');
+const add=(k,n)=>ic(`add:${k}`,`${n} 줄 더하기`,'pl')+ic(`del:${k}`,`${n} 마지막 줄 빼기`,'mi');
+const rows=(k,c='')=>`<div class="rows ${c}" data-l="${k}"></div>`;
+
+function sync(r=document){
+  $$('[data-f]',r).forEach(e=>{const v=get(e.dataset.f);if(e.type=='checkbox')e.checked=!!v;else if(e.value!==String(v??''))e.value=v??''});
+  const O=CALC();
+  $$('[data-o]').forEach(e=>{const v=O[e.dataset.o];e.textContent=v??''});
+  $$('[data-p]').forEach(e=>{const v=num(get(e.dataset.p)),m=O['max:'+e.dataset.p];[...e.children].forEach((b,i)=>{b.className=(i<v?'on':'')+(m!=null&&i>=m?' no':'')})});
+  if(typeof AFTER=='function')AFTER(O);
+}
+const draw=k=>{$(`[data-l="${k}"]`).innerHTML=L[k].map((_,i)=>ROW[k](i)).join('')};
+function card(o){ // {t 제목, s 오른쪽 작은 글, kv, p 글, h 굵은 한 줄, d 주사위 [[눈, 'k'|'x'|'']], m 더하는 글, r 결과 이름, n 결과 숫자, u 단위, c good|bad}
+  const e=document.createElement('div');e.className='rt '+(o.c||'');
+  e.innerHTML=`<div class="rh"><b>${esc(o.t)}</b>${o.s?`<span>${esc(o.s)}</span>`:''}</div>`+
+   (o.kv?.some(x=>x[1])?`<div class="kv">${o.kv.filter(x=>x[1]!==''&&x[1]!=null).map(x=>`<span>${esc(x[0])}<b>${esc(x[1])}</b></span>`).join('')}</div>`:'')+
+   (o.p?`<p>${esc(o.p)}</p>`:'')+
+   (o.d?`<div class="dr">${o.d.map(x=>`<i class="${x[1]||''}">${x[0]}</i>`).join('')}${o.m?`<span>${esc(o.m)}</span>`:''}</div>`:'')+
+   (o.h?`<div class="dc">${esc(o.h)}</div>`:'')+
+   (o.r!=null||o.n!=null?`<div class="rs">${o.r?`<em>${esc(o.r)}</em>`:''}${o.x?`<span>${esc(o.x)}</span>`:''}${o.n!=null?`<b>${esc(o.n)}${o.u?`<small>${o.u}</small>`:''}</b>`:''}</div>`:'');
+  $('#chat').append(e);e.scrollIntoView?.({block:'nearest'});
+}
+/* '2D6+3' 같은 식을 굴린다 */
+function expr(s){const d=[];let t=0;String(s).replace(/−/g,'-').replace(/([+-]?)\s*(\d*)\s*[dD]\s*(\d*)|([+-]?)\s*(\d+)/g,(_,a,n,f,b,c)=>{if(c!=null)t+=(b=='-'?-1:1)*c;else for(let i=0;i<(num(n)||1);i++){const v=rnd(num(f)||6);d.push(v);t+=(a=='-'?-1:1)*v}});return{d,t}}
+function tab(n){$$('.scr').forEach(e=>e.classList.toggle('on',e.dataset.n==n));$$('.tabs button').forEach(e=>{e.classList.toggle('on',e.dataset.a=='tab:'+n);e.setAttribute('aria-pressed',e.dataset.a=='tab:'+n)});TAB=n}
+let TAB;
+const gloss=(id,g)=>{$(id).innerHTML=g.map(([h,r,src])=>`<h3>${h}<small>${src}</small></h3><div class="gg">${r.map(([a,b,q])=>`<div${q?' class="q"':''}><i lang="ja">${a}</i><b>${b}${q?`<small>${q}</small>`:''}</b></div>`).join('')}</div>`).join('')};
+function start(d){
+  if(d?.V){Object.assign(V,d.V);Object.assign(L,d.L)}
+  $('#st').innerHTML=HTML();Object.keys(L).forEach(k=>$(`[data-l="${k}"]`)&&draw(k));tab(d?.TAB||FIRST);sync();
+  document.addEventListener('input',e=>{const f=e.target.dataset?.f;if(!f)return;const [o,p]=ref(f);o[p]=e.target.type=='checkbox'?e.target.checked:e.target.value;sync();save()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const [a,...x]=b.dataset.a.split(':');
+    if(a=='tab')tab(x[0]);
+    else if(a=='add'){L[x[0]].push(NEW[x[0]]());draw(x[0])}
+    else if(a=='del'){if(L[x[0]].length>1)L[x[0]].pop();draw(x[0])}
+    else if(a=='pip'){if(b.classList.contains('no'))return;const [o,p]=ref(x[0]);const n=num(x[1]),lo=num(MINPIP?.[x[0].split('.').pop()]);o[p]=num(o[p])==n?Math.max(lo,n-1):n}
+    else ACT[a](...x);
+    sync();save()});
+  gloss('#gl',GLOSS);DEMO();sync();
+}
+const save=()=>window.claude?.hot?.snapshot?.(()=>({V,L,TAB}));
+
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+if(window.TEST)window.TEST({V,L,sync,tab,ACT,CALC});
+}
+</script>
+</body>
+</html>
