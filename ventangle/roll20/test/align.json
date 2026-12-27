@@ -1,0 +1,72 @@
+[
+ [
+  ".vtg .id .lb,.vtg .id > input",
+  ".id",
+  "t"
+ ],
+ [
+  ".vtg .bd > b,.vtg .bd > span,.vtg .bd > input",
+  ".bd",
+  "t"
+ ],
+ [
+  ".vtg .bd .ic",
+  ".bd",
+  "b"
+ ],
+ [
+  ".vtg .rb span",
+  ".rb",
+  "t"
+ ],
+ [
+  ".vtg .rb .d6",
+  ".rb",
+  "b"
+ ],
+ [
+  ".vtg .v",
+  "",
+  "t"
+ ],
+ [
+  ".vtg .t > .hh,.vtg .r > .hh",
+  "",
+  "t"
+ ],
+ [
+  ".vtg .ck span",
+  ".ck",
+  "t"
+ ],
+ [
+  ".vtg .r > input",
+  "",
+  "t"
+ ],
+ [
+  ".vtg .pr .lb",
+  "",
+  "t"
+ ],
+ [
+  ".vtg .pr input",
+  "",
+  "t"
+ ],
+ [
+  ".vtg .mn2 .hh,.vtg .mn2 .v",
+  "",
+  "t"
+ ],
+ [
+  ".vtg .w2 .sb",
+  "",
+  "t"
+ ],
+ [
+  ".vtg .c3 .hh,.vtg .c4 .hh",
+  "",
+  "t"
+ ]
+]

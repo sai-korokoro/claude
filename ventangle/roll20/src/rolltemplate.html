@@ -1,0 +1,13 @@
+<!-- 채팅 카드: 검은 머리(제목 · 종류 · 누구) + 값 + 글 + 주사위 + 한 줄(대미지) + 결과 줄. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     d1~d20 눈 · s1~s20 그 모양(0 없음 · 1 고른 눈 · 2 아닌 눈). kn 바뀐 카르마 · cf 1 이면 크레딧 cr · lf 1 이면 한 줄 ln
+     st 결과 줄: 1 성공 쪽 · 2 펌블 · 3 그 밖 (nm 이름 · ach 판정치). @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-ventangle">
+  <div class="sheet-card">
+    <div class="sheet-hd"><span class="sheet-ttl">{{title}}</span><span class="sheet-who">{{#who}}<span>{{who}}</span>{{/who}}{{#sub}}<span>{{sub}}</span>{{/sub}}</span></div>
+    <div class="sheet-ks"><!--@KV-->{{#karma}}<span class="sheet-kv">카르마<b>{{karma}} → {{computed::kn}}</b></span>{{/karma}}{{#rollTotal() computed::cf 1}}<span class="sheet-kv">크레딧<b>{{computed::cr}}</b></span>{{/rollTotal() computed::cf 1}}</div>
+    {{#text}}<div class="sheet-tx">{{text}}</div>{{/text}}
+    {{#dice}}<div class="sheet-dr"><!--@DICE-->{{#plus}}<span class="sheet-pl">{{plus}}</span>{{/plus}}</div>{{/dice}}
+    {{#rollTotal() computed::lf 1}}<div class="sheet-wd">{{computed::ln}}</div>{{/rollTotal() computed::lf 1}}
+    <!--@RESULT-->
+  </div>
+</rolltemplate>
