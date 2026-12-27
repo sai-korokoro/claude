@@ -149,9 +149,9 @@ button.ic:hover{color:var(--ac)}.bd button.ic:hover,.lb button:hover{color:var(-
 .abt .rb .hd{font:700 16px/20px var(--head);padding-bottom:.05em}
 .abt .v{font-size:18px}.abt output.v{background:var(--cell)}
 .pc::after{content:"%";font:500 11px/1 var(--sans);color:var(--sub);margin-left:1px;padding-top:4px}
-.mv{grid-template-columns:50px minmax(0,1.3fr) 50px minmax(0,1fr)}.mv .at{display:grid;grid-template-columns:minmax(0,1fr) 28px}.mv>*{min-height:28px}
-.ga{grid-template-columns:50px minmax(0,1fr) 38px 38px;grid-auto-rows:minmax(28px,1fr);grid-template-rows:19px}
-.ga .pp{align-items:center;align-content:center;gap:3px 3px;padding:0 0 0 7px}.ga .pp button{width:11px;height:11px;border-width:1.4px}
+.mv{grid-template-columns:50px minmax(0,1.5fr) 38px minmax(0,.8fr) 50px minmax(0,.9fr)}.mv output{background:var(--cell)}.mv .at{display:grid;grid-template-columns:minmax(0,1fr) 28px}.mv>*{min-height:28px}
+.ga{grid-template-columns:50px minmax(0,1fr) 34px 34px 32px;grid-auto-rows:minmax(28px,1fr);grid-template-rows:19px}
+.ga .pp{align-items:center;align-content:center;gap:3px 2px;padding:0 0 0 5px}.ga .pp button{width:10px;height:10px;border-width:1.4px}
 .ga .pp button:nth-child(5n):not(:nth-child(10n)){margin-right:4px}
 .ga .v{font-size:17px}.ga output.v{background:var(--cell)}
 .bf{display:grid;gap:1px;background:var(--line)}
@@ -225,23 +225,18 @@ button.ic:hover{color:var(--ac)}.bd button.ic:hover,.lb button:hover{color:var(-
 <li><b>첫 화면:</b> 룰 이름 제목은 뺐다. 이름과 화면 고르기를 한 줄로 합치고, 플레이 중에 쓰는 칸을 위로, 신상과 초상을 맨 아래로 옮겼다.</li>
 <li><b>캐릭터:</b> 캐릭터 시트 앞면에 레코드 시트의 부상 게이지, 오버 부스트, 버프와 디버프를 합쳤다.</li>
 <li><b>장비:</b> 캐릭터 시트 뒷면의 칸 전부. 무기 한 자루가 두 줄이다.</li>
-<li><b>저절로 계산:</b> 기능 성공률(기본 + 할당), C값, 능력치 성공률, 방어력과 행동 합계, 그레이드 합계.</li>
+<li><b>저절로 계산:</b> 기능 성공률(기본 + 할당), C값, 능력치 성공률, 부상 게이지의 최대, 행동치, 방어력과 행동 합계, 그레이드 합계.</li>
 <li><b>판정:</b> 기능이나 능력치를 누르면 100면체를 굴려 크리티컬, 성공, 실패, 펌블을 가린다. 연속 공격은 성공률을 횟수로 나눈다.</li>
 <li><b>공격:</b> 무기에 사용 기능과 공격력을 적으면 판정과 대미지 주사위가 생긴다.</li>
 <li><b>부상표:</b> 속성과 대미지를 적고 누르면 부상 이름과 결과가 나온다. 소울 인코더를 켜면 그쪽 표를 쓴다.</li></ul>
 <h3>공식 시트에 없던 칸</h3>
-<ul><li>무기의 사용 기능과 사격 수 최대. 다음 판정 칸과 부상표 칸.</li><li>줄 더하기와 빼기. 특기, 커넥션, 임플란트, 장비, 비클, 휴대품, 소지품에 있다.</li></ul>
+<ul><li>무기의 사용 기능과 사격 수 최대. 다음 판정 칸과 부상표 칸. 부상 게이지와 행동치의 수정 칸.</li><li>줄 더하기와 빼기. 특기, 커넥션, 임플란트, 장비, 비클, 휴대품, 소지품에 있다.</li></ul>
 <h3>뺀 것</h3>
 <ul><li>경험점표, GM 서명, 시나리오명, 날짜. 모노톤 뮤지엄 시트와 같다.</li><li>오버 부스트와 부상표의 설명 문장. 짧은 이름만 남겼다.</li><li>공식 로고와 그림.</li></ul></section>
 <section class="nt" id="terms"><h2>용어표</h2><p>공식 한국어판을 찾지 못했다. 주사위 봇 BCDice의 한국어판과 이미 공유된 가든 오더 커스텀 시트에 나온 말을 먼저 쓰고, 없는 말만 옮겼다. 색이 있는 말 옆은 다른 후보.</p><div id="gl"></div></section>
 <section class="nt" id="ask"><h2>확인할 것</h2>
 <ul><li>용어표에서 바꿀 말. 특히 <b>냉각</b>(냉기), <b>열쇠공</b>(자물쇠 따기), <b>경우</b>(처지).</li></ul>
-<h3>책 본문으로 아직 확인하지 못한 것</h3>
-<ul><li>능력치 성공률이 능력치 × 5인지. 커스텀 시트의 식을 따랐다.</li>
-<li>부상 게이지의 최대. 커스텀 시트에는 능력치로 구하는 식이 있지만 직접 적는 칸으로 두었다.</li>
-<li>행동치를 10면체 1개와 더해 굴리는지. 커스텀 시트를 따랐다.</li>
-<li>방어력 합계에 무기를 어떻게 넣는지. 네모를 켠 무기만 더한다.</li>
-<li>수정이 C값에도 들어가는지. BCDice처럼 수정한 성공률로 구한다.</li></ul></section>
+</section>
 </div>
 <script>
 {
@@ -254,7 +249,7 @@ const PF=[['col','스펙 컬러'],['pos','위치'],['age','나이'],['sex','성�
 const LP=['경력','출신','경험','경우'];
 const FIRST='pc',MINPIP={};
 const V={call:'레인코트',name:'서이레',pl:'한겨울',xp:120,xu:115,esp:'기후 조작',rk:5,org:'정원 3동',soul:false,body:true,col:'옅은 청록',pos:'왼쪽 눈동자',age:'19',sex:'여',tall:'166',hair:'검정',eye:'회색',skin:'밝음',
- a0:14,a1:12,a2:9,a3:10,a4:8,g0:2,g1:3,g2:1,g3:0,g4:0,m0:5,m1:7,m2:4,m3:3,m4:1,act:13,mov:12,
+ a0:14,a1:12,a2:9,a3:10,a4:8,g0:2,g1:3,g2:1,g3:0,g4:0,m0:'',m1:'',m2:'',m3:'',m4:'',act:'',mov:1,
  b0:false,bt0:'',b1:true,bt1:'+3',d0:true,dt0:'경상 1',d1:false,dt1:'',d2:false,d3:false,d4:false,d5:false,mod:'',cm:'',rep:'',dty:'절단',dmg:'',
  memo:'정문 비밀번호는 비 오는 날만 바뀐다'};
 SK.forEach((_,i)=>V['s'+i]=[45,'','',35,'',30,'','',10,10,20,'','','','','',15,'','',10,''][i]);OB.forEach((_,i)=>V['o'+i]=i==1);
@@ -268,7 +263,7 @@ const L={sp:[{n:'소나기',t:'한 장면 동안 비를 부른다'},{n:'젖은 �
  ca:[{n:'손전등',c:1,m:''},{n:'구급 상자',c:2,m:'응급 처치에 쓴다'},{},{}],ow:[{n:'비상식량',c:3,m:''},{n:'헌 지도',c:1,m:'항구 쪽만 남음'},{},{}]};
 const NEW=Object.fromEntries(Object.keys(L).map(k=>[k,()=>({})]));
 const six=(k,i)=>AT.map((a,j)=>nu(`${k}.${i}.d${j}`,a+' 방어력')).join('');
-const wrow=(k,i)=>{const f=`${k}.${i}.`;return `<div class="we"><div class="r_ w1"><div class="kk">${k=='we'?ck(f+'on','방어력 합계에 넣기'):''}</div>${inp(f+'n','명칭')}${inp(f+'k','종별')}${sel(f+'a','속성',AT)}<div class="at">${inp(f+'p','공격력')}<span data-w="${f}p">${ic(`dmg:${k}:${i}`,'대미지','d6')}</span></div>${inp(f+'o','대상')}${inp(f+'r','사거리')}${nu(f+'i','행동')}${nu(f+'z','제압')}${inp(f+'m','비고')}</div>
+const wrow=(k,i)=>{const f=`${k}.${i}.`;return `<div class="we"><div class="r_ w1"><div class="kk">${k=='we'?ck(f+'on','장비 중: 방어력과 행동을 합계에 넣기'):''}</div>${inp(f+'n','명칭')}${inp(f+'k','종별')}${sel(f+'a','속성',AT)}<div class="at">${inp(f+'p','공격력')}<span data-w="${f}p">${ic(`dmg:${k}:${i}`,'대미지','d6')}</span></div>${inp(f+'o','대상')}${inp(f+'r','사거리')}${nu(f+'i','행동')}${nu(f+'z','제압')}${inp(f+'m','비고')}</div>
  <div class="r_ w2"><div>${ic(`say:${k}:${i}`,'채팅으로','bb')}</div>${sel(f+'s','사용 기능',SK.map(x=>x[0]))}${six(k,i)}<div data-w="${f}s">${ic(`atk:${k}:${i}`,'공격 판정','d6')}</div><div class="sh">${nu(f+'sm','사격 수 최대')}${pips(f+'sh',12,'','사격 수')}</div></div></div>`};
 const arow=(k,i)=>`<div class="r_ ar"><div>${ic(`say:${k}:${i}`,'채팅으로','bb')}</div>${inp(`${k}.${i}.n`,'명칭')}${six(k,i)}${nu(`${k}.${i}.i`,'행동')}${inp(`${k}.${i}.m`,'비고')}</div>`;
 const irow=(k,i)=>`<div class="r_ it">${inp(`${k}.${i}.n`,'명칭')}${nu(`${k}.${i}.c`,'개수')}${inp(`${k}.${i}.m`,'비고')}</div>`;
@@ -285,10 +280,10 @@ const HTML=()=>`
  <div class="t id"><div class="lb">콜사인</div>${inp('call','콜사인','big')}<div class="lb">이름</div>${inp('name','이름')}<div class="lb">랭크</div>${nu('rk','랭크','v')}<div class="lb">특성 능력</div>${inp('esp','특성 능력')}</div></div>
 <div class="scr" data-n="pc">
 <section class="g2 tri"><div class="box">${bd('능력치')}<div class="t abt">${hh(['','값','성공률'])}${AB.map((n,i)=>`<div>${rb('abr:'+i,n)}</div>${nu('a'+i,n,'v')}${out('ar'+i,'v pc')}`).join('')}</div></div>
- <div class="box">${bd('부상 게이지')}<div class="t ga">${hh(['','','현재','최대'])}${GA.map(([n,m],i)=>`<div class="lb">${n}</div>${pips('g'+i,m,'',n)}${out('g'+i,'v')}${nu('m'+i,n+' 최대','v')}`).join('')}</div></div>
+ <div class="box">${bd('부상 게이지')}<div class="t ga">${hh(['','','현재','최대','수정'])}${GA.map(([n,m],i)=>`<div class="lb">${n}</div>${pips('g'+i,m,'',n)}${out('g'+i,'v')}${out('gm'+i,'v')}${nu('m'+i,n+' 수정')}`).join('')}</div></div>
  <div class="col"><div class="box gr">${bd('다음 판정')}<div class="t jd a">${hh(['성공률 수정','C값 수정','연속 공격'])}${nu('mod','성공률 수정')}${nu('cm','C값 수정')}${nu('rep','연속 공격 횟수')}</div></div>
   <div class="box gr">${bd('부상표',ck('soul','소울 인코더',1))}<div class="t jd b">${hh(['속성','대미지',''])}${sel('dty','속성',AT)}${nu('dmg','받은 대미지')}<div>${ic('hurt','부상표','d6')}</div></div></div>
-  <div class="box"><div class="t mv"><div class="lb">행동치</div><div class="at">${nu('act','행동치','v')}${ic('init','행동치','d6')}</div><div class="lb">이동치</div>${nu('mov','이동치','v')}</div></div></div></section>
+  <div class="box"><div class="t mv"><div class="lb">행동치</div><div class="at">${out('act','v')}${ic('init','선제치','d6')}</div><div class="sb">수정</div>${nu('act','행동치 수정')}<div class="lb">이동치</div>${nu('mov','이동치','v')}</div></div></div></section>
 <section class="box">${bd('기능')}<div class="sks">${[0,1,2].map(c=>`<div class="t skl">${hh(['<기능명','기본','할당','성공률','C값'])}${SK.slice(c*7,c*7+7).map(([n],j)=>{const i=c*7+j;return `<div>${rb('skr:'+i,n)}</div>${out('sb'+i)}${nu('s'+i,n+' 할당')}${out('sr'+i,'v pc')}${out('sc'+i)}`}).join('')}</div>`).join('')}</div></section>
 <section class="box"><div class="bf a"><div class="lb">버프</div><div>${ck('b0','대미지 경감',1)}${inp('bt0','대미지 경감')}</div><div>${ck('b1','헤이스트',1)}${inp('bt1','헤이스트')}</div><div class="lb">디버프</div><div>${ck('d0','DOT',1)}${inp('dt0','DOT')}</div><div>${ck('d1','슬로우',1)}${inp('dt1','슬로우')}</div>${['방심','스턴','마비','쇠약'].map((n,i)=>`<div>${ck('d'+(i+2),n,1)}</div>`).join('')}</div>
  <div class="bf b"><div class="lb">오버 부스트</div>${OB.map((n,i)=>`<div>${ck('o'+i,n,1)}</div>`).join('')}</div></section>
@@ -311,17 +306,18 @@ const HTML=()=>`
 const CALC=()=>{const O={},a=AB.map((_,i)=>num(V['a'+i])),crit=r=>Math.max(1,fl(r/5));
   a.forEach((v,i)=>O['ar'+i]=v*5);
   SK.forEach(([,b],i)=>{const z=typeof b=='number'?b:a[AB.indexOf(b)]*3,r=z+num(V['s'+i]);O['sb'+i]=z;O['sr'+i]=r;O['sc'+i]=crit(r)});
-  GA.forEach(([,m],i)=>{O['g'+i]=num(V['g'+i]);O['max:g'+i]=V['m'+i]===''||V['m'+i]==null?m:num(V['m'+i])});
+  GA.forEach(([,m],i)=>{O['g'+i]=num(V['g'+i]);O['gm'+i]=O['max:g'+i]=Math.max(0,[fl(a[3]/2),fl(a[0]/2),fl(a[0]/3),fl(a[0]/4),1][i]+num(V['m'+i]))});
   O.gsum=L.im.reduce((s,x)=>s+num(x.g),0);
   const use=[...L.we.filter(x=>x.on),...L.ar,...L.ia];
-  AT.forEach((_,i)=>O['t'+i]=use.reduce((s,x)=>s+num(x['d'+i]),0));O.t6=use.reduce((s,x)=>s+num(x.i),0);
+  AT.forEach((_,i)=>O['t'+i]=use.reduce((s,x)=>s+num(x['d'+i]),0));O.t6=use.reduce((s,x)=>s+num(x.i),0);O.act=fl((a[0]+a[1])/2)+O.t6+num(V.act);   /* 책: (신체+감각)÷2 버림 + 장비의 행동 합계 */
+ 
   for(const k of ['we','iw'])L[k].forEach((x,i)=>O[`max:${k}.${i}.sh`]=x.sm?num(x.sm):12);
   return O};
 const AFTER=()=>$$('[data-w]').forEach(e=>e.firstChild.style.visibility=get(e.dataset.w)?'visible':'hidden');
 /* BCDice GOx/y@z 와 같은 차례: 펌블이 크리티컬보다 앞선다 */
 function judge(t,s,rate,d,kv=[]){
   const y=Math.max(1,num(V.rep)),x=rate+num(V.mod),z=Math.max(0,fl(x/y)),c=Math.max(1,fl(x/5))+num(V.cm),h=z<100?96:99,no=y>1&&z<50;
-  const r=no?'연속 공격 불가':d>=h?'펌블':d<=c?'크리티컬':d<=z?'성공':'실패';
+  const r=no?'연속 공격 불가':d>=h?'펌블':d<=c||d==1?'크리티컬':d<=z?'성공':'실패';
   card({t,s,kv:[...kv,['성공률',z+'%'],['C값',c],['수정',num(V.mod)?sg(num(V.mod)):''],['연속',y>1?y+'회':'']],r,n:no?null:d,c:/크리|성공/.test(r)?'good':'bad'});
   V.mod=V.cm=V.rep='';
 }
@@ -331,7 +327,7 @@ const ACT={
   skr(i){judge(SK[i][0]+' 판정','기능',CALC()['sr'+i],d100())},
   atk(k,i){const w=L[k][i],j=SK.findIndex(x=>x[0]==w.s);judge(w.n||'공격',w.s,CALC()['sr'+j],d100())},
   dmg(k,i){const w=L[k][i],e=expr(w.p);card({t:w.n||'공격',s:'대미지',kv:[['속성',w.a],['공격력',w.p]],d:e.d.map(v=>[v]),m:sg(e.t-e.d.reduce((a,b)=>a+b,0)),n:e.t,u:'점'})},
-  init(){const d=rnd(10),v=num(V.act);card({t:'행동치',kv:[['행동치',v]],d:[[d]],m:sg(v),n:d+v})},
+  init(){const d=rnd(10),v=CALC().act;card({t:'선제치',kv:[['행동치',v]],d:[[d]],m:sg(v),n:d+v})},
   hurt(){const j=AT.indexOf(V.dty),v=num(V.dmg);if(j<0||v<1)return;const r=DMG[V.soul?'SE':'DC'][ATK[j]].find(x=>v<=x[0]);card({t:r[1],s:`${V.soul?'소울 인코더 ':''}부상표 · ${V.dty} ${v}`,h:r[2].replace(/\//g,' · ')});V.dmg=''},
   say(k,i){const w=L[k][i];if(!w.n)return;card({t:w.n,s:{we:'무기',iw:'임플란트 무기',ar:'방어구',ia:'장갑'}[k],kv:[['종별',w.k],['속성',w.a],['공격력',w.p],['대상',w.o],['사거리',w.r],['행동',w.i],['제압',w.z],['사용 기능',w.s]],p:[AT.map((a,j)=>num(w['d'+j])?`${a} ${w['d'+j]}`:'').filter(Boolean).join('  '),w.m].filter(Boolean).join('\n')})},
   sps(i){const w=L.sp[i];if(w.n)card({t:w.n,s:'특기',p:w.t})}};
