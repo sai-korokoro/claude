@@ -308,7 +308,7 @@ const CALC=()=>{const O={},a=AB.map((_,i)=>num(V['a'+i])),crit=r=>Math.max(1,fl(
   SK.forEach(([,b],i)=>{const z=typeof b=='number'?b:a[AB.indexOf(b)]*3,r=z+num(V['s'+i]);O['sb'+i]=z;O['sr'+i]=r;O['sc'+i]=crit(r)});
   GA.forEach(([,m],i)=>{O['g'+i]=num(V['g'+i]);O['gm'+i]=O['max:g'+i]=Math.max(0,[fl(a[3]/2),fl(a[0]/2),fl(a[0]/3),fl(a[0]/4),1][i]+num(V['m'+i]))});
   O.gsum=L.im.reduce((s,x)=>s+num(x.g),0);
-  const use=[...L.we.filter(x=>x.on),...L.ar,...L.ia];
+  const use=[...L.we.filter(x=>x.on),...L.ar,...L.iw,...L.ia];
   AT.forEach((_,i)=>O['t'+i]=use.reduce((s,x)=>s+num(x['d'+i]),0));O.t6=use.reduce((s,x)=>s+num(x.i),0);O.act=fl((a[0]+a[1])/2)+O.t6+num(V.act);   /* 책: (신체+감각)÷2 버림 + 장비의 행동 합계 */
  
   for(const k of ['we','iw'])L[k].forEach((x,i)=>O[`max:${k}.${i}.sh`]=x.sm?num(x.sm):12);
