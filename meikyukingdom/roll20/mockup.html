@@ -1,195 +1,487 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>미궁킹덤 시트 목업</title>
-<meta name="claude:search" content="TRPG 미궁킹덤의 한국어 Roll20 캐릭터 시트 목업. 능력치, 장비, 스킬, 인물란, 변조, 행동 단추가 있는 흰 종이와 검은 띠 모양의 시트이며, 단추를 누르면 채팅 카드가 나온다. 용어표가 함께 있다.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Serif+KR:700,900|Noto+Sans+KR:400,500,700,900&display=swap">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미궁 킹덤 시트 목업 합본</title>
+<meta name="claude:search" content="미궁 킹덤 기본 룰북용 Roll20 한국어 시트 목업. 캐릭터 시트와 왕국 시트 두 화면, 오른쪽에 채팅 카드. 능력치를 적으면 부능력치가 저절로 나오고 주사위를 누르면 판정과 대미지가 채팅에 나온다. 아래에 용어표. 흰 종이와 검은 띠, 미로 무늬 제목, 횃불색. Make You Kingdom character sheet mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Do+Hyeon|Noto+Sans+KR:400,500,700&display=swap">
 <style>
-/* 목업: 세로 830px 캐릭터 시트 + Roll20 채팅 카드. 값은 모두 예시 */
-:root{--ink:#1d1a19;--sub:#625c58;--line:#cfcac5;--bar:#1d1a19;--page:#e8e7e5;--accent:#8a5f00;--gold:#d9a520;--soft:#f5f4f2;--red:#c4161c;
- --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--head:'Noto Serif KR',serif;color-scheme:light}
-*{box-sizing:border-box}
-body{margin:0;padding:16px 16px 40px;background:var(--page);color:var(--ink);font:13px/1.5 var(--sans)}
-h1{font:900 20px/1.3 var(--sans);margin:0 0 4px}h2{font:900 16px/1.3 var(--sans);margin:28px 0 8px}
-.lead{margin:0 0 14px;color:var(--sub);max-width:900px}
-.wrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-.scroll{overflow-x:auto;max-width:100%}
-input,select,textarea,button{font:inherit;color:inherit}
-input[type=text],input[type=number],textarea{border:0;background:transparent;width:100%;min-width:0;padding:0 5px;border-radius:0}
-input[type=number]{-moz-appearance:textfield;appearance:textfield;text-align:center;padding:0}
-input::-webkit-inner-spin-button{-webkit-appearance:none}
-textarea{resize:none;display:block;field-sizing:content;padding:3px 5px;line-height:1.4}
-:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
-.sheet{width:830px;background:#fff;border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
-.bx{border:1.5px solid var(--ink);display:flex;flex-direction:column;min-width:0;background:#fff}
-.hb{position:relative;background:var(--bar);color:#fff;font:700 13px/24px var(--head);text-align:center;letter-spacing:.04em;flex:none;border-bottom:2px solid var(--gold)}
-.g{flex:1;display:grid}
-.k{background:var(--bar);color:#fff;font:700 13px/1.2 var(--head);display:flex;align-items:center;justify-content:center;text-align:center;border-right:3px solid var(--gold);padding:0 6px}
-.v{writing-mode:vertical-rl;padding:0;letter-spacing:.08em}
-.f{display:grid;grid-template-columns:auto minmax(0,1fr);border:1.5px solid var(--ink);min-height:32px}
-.top{display:grid;grid-template-columns:150px minmax(0,1fr) 78px;gap:8px;align-items:stretch}
-.logo{font:900 27px/1 var(--head);display:flex;align-items:center;justify-content:center;letter-spacing:-.03em;border-bottom:3px solid var(--gold)}
-.top .f{min-height:52px}.top .f input{font:700 20px var(--sans);padding:0 10px}
-.lv{border:1.5px solid var(--ink);border-radius:39px 39px 0 0;display:flex;flex-direction:column;overflow:hidden}
-.lv input{flex:1;font:900 24px/1 var(--sans)}.lv span{background:var(--bar);color:#fff;text-align:center;font:700 11px/17px var(--head)}
-.r2{display:grid;grid-template-columns:110px 110px minmax(0,1fr);gap:8px}.r3{display:grid;grid-template-columns:200px 200px minmax(0,1fr);gap:8px}
-/* 판정 띠 */
-.strip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--gold);padding:5px 10px}
-.strip b{font:700 13px var(--head)}.strip label{display:inline-flex;align-items:center;gap:5px;font-size:12px}
-.strip input{width:36px;height:22px;background:#fff;border:1px solid var(--sub);font-weight:700}
-.strip small{color:var(--sub);font-size:11px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 196px;gap:8px}
-.lft{display:grid;grid-template-columns:270px minmax(0,1fr);gap:8px;align-content:stretch}
-.lft>.full{grid-column:1/-1}.col{display:flex;flex-direction:column;gap:8px;min-width:0}
-.ab{display:grid;grid-template-columns:86px repeat(3,1fr) 46px;border-top:1px solid var(--ink);min-height:50px}
-.ab:first-child{border-top:0}
-.ab .n{background:var(--bar);color:#fff;border:0;border-right:3px solid var(--gold);font:900 17px/1 var(--head);display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:0}
-.ab .n:hover,.bt:hover{color:var(--gold)}
-.c{display:flex;flex-direction:column;border-right:1px solid var(--line)}
-.c span,.t{font:500 10.5px/16px var(--sans);color:var(--sub);text-align:center;border-bottom:1px solid var(--line)}
-.c input{flex:1}.sum{display:flex;align-items:center;justify-content:center;font:900 21px/1 var(--sans)}
-.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:20px;height:20px;padding:2.5px;background:#fff;border-radius:3px;flex:none}
-.die i{border-radius:50%;margin:.6px}.die i.o{background:var(--ink)}.die.one i.o{background:var(--red);margin:-1px}
-.dic{width:16px;height:16px;flex:none;border:1.5px solid currentColor;border-radius:3px;display:inline-block;background:radial-gradient(circle at 28% 28%,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 50% 50%,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 72% 72%,currentColor 1.2px,transparent 1.7px)}
-.bt{border:0;background:none;padding:0;width:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sub)}
-.bub{position:relative;width:16px;height:11px;border:1.5px solid currentColor;border-radius:4px;display:inline-block;margin-bottom:4px}
-.bub:after{content:"";position:absolute;left:2px;bottom:-5px;border-top:4px solid currentColor;border-right:4px solid transparent}
-.eq{display:grid;grid-template-columns:32px minmax(0,1fr) 26px;border-top:1px solid var(--line);min-height:36px}
-.eq:first-child{border-top:0}.eq .d{background:var(--bar);display:flex;align-items:center;justify-content:center}
-.eq .in{display:flex;flex-direction:column;justify-content:center;padding:2px 0}
-.nm{font-weight:700}.fx{font-size:11.5px!important;color:var(--sub)!important;padding:0 5px!important}
-.hint{font-size:11px;color:var(--sub);padding:3px 6px 0}
-.sb{display:grid;grid-template-columns:26px 58px minmax(0,1fr);border-top:1px solid var(--ink);min-height:50px}.sb:first-child{border-top:0}
-.sb .k{border-right-width:2px}.sb .m{display:flex;flex-direction:column;border-right:1px solid var(--line)}.sb .m b{flex:1;display:flex;align-items:center;justify-content:center;font:900 18px/1 var(--sans)}
-.cur{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.cur>div{display:flex;flex-direction:column}.cur>div+div{border-left:1px solid var(--line)}
-.cur .t{font-size:10.5px}.cur input{flex:1;font:900 18px/1 var(--sans)}
-.fl{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.fl div{display:grid;grid-template-columns:minmax(0,1fr) 12px 30px;align-items:center;min-height:25px;border-bottom:1px solid var(--line)}
-.fl div:nth-child(odd){border-right:1px solid var(--line)}.fl div:nth-last-child(-n+2){border-bottom:0}.fl input[type=number]{height:100%;border-left:1px solid var(--line)}
-.sk{grid-template-columns:1fr 1fr}.sk>div{display:grid;grid-template-columns:minmax(0,1fr) 24px;border-bottom:1px solid var(--line);min-height:42px;align-items:center}
-.sk>div:nth-child(odd){border-right:1px solid var(--line)}.sk>.pt{overflow:hidden;grid-template-columns:34px 22px minmax(0,1fr);min-height:36px;align-items:stretch}.sk>.pt:nth-last-child(-n+2){border-bottom:0}
-.pt .k{font:700 10px/1.2 var(--head);padding:0 2px;border-right-width:2px}.pt input[type=checkbox]{align-self:center;justify-self:center}
-input[type=checkbox]{appearance:none;-webkit-appearance:none;width:14px;height:14px;margin:0;border:1.5px solid var(--ink);background:#fff;cursor:pointer;flex:none}
-input[type=checkbox]:checked{background:linear-gradient(var(--accent),var(--accent)) center/8px 8px no-repeat #fff;border-color:var(--accent)}
-.por{height:190px;display:flex;align-items:center;justify-content:center;color:var(--sub);background:var(--soft);font-size:12px}
-.mt{grid-template-columns:repeat(5,1fr)}.mt div{border-right:1px solid var(--line);display:flex;flex-direction:column}.mt div:nth-child(5n){border-right:0}
-.mt span{background:var(--bar);color:#fff;font:700 11px/18px var(--head);text-align:center}.mt input{height:27px;font-weight:700}.mt small{font-size:10px;line-height:12px;color:var(--sub);padding-left:3px}
-.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 2px;padding:7px 8px;font-size:12px;align-content:space-evenly;flex:1}.gr label{display:flex;align-items:center;gap:4px;white-space:nowrap}.gr .w{grid-column:1/-1}.gr .w input[type=text]{border-bottom:1px solid var(--ink)}
-.stars{display:flex;justify-content:space-around;align-items:center;padding:0 4px}.stars button{border:0;background:none;padding:0;font:19px/30px var(--sans);cursor:pointer;color:var(--ink)}.stars .on{color:var(--gold);-webkit-text-stroke:.8px var(--ink)}
-.pp{display:grid;grid-template-columns:minmax(0,1fr) 48px repeat(6,36px)}.pp>*{border-top:1px solid var(--line);border-left:1px solid var(--line);min-height:27px;display:flex;align-items:center;justify-content:center}.pp>:nth-child(8n+1){border-left:0}
-.pp .h{border-top:0;font:700 11px/1 var(--head);background:var(--soft)}.pp input[type=number]{font-weight:700}
-/* 뒷면 */
-.bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cd{display:grid;grid-template-columns:40px 56px minmax(0,1fr);border-top:1px solid var(--line);min-height:40px;align-items:center}.cd:first-child{border-top:0}
-.cd>:first-child{height:100%;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--line);font-weight:900}.cd b{font:700 13px var(--head);padding-left:8px}.cd p,.rl p{margin:0;padding:4px 6px;font-size:11.5px;line-height:1.4;color:var(--sub)}
-.cd input[type=number]{font:900 16px var(--sans);height:100%}
-.rl{display:grid;grid-template-columns:46px 96px minmax(0,1fr);border-top:1px solid var(--line);min-height:42px;align-items:center}.rl:first-child{border-top:0}.rl b{font:700 12px var(--head);padding-left:6px}.rl input{align-self:stretch;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.op{grid-template-columns:1fr 1fr 60px}.op>*{border-top:1px solid var(--line);border-left:1px solid var(--line);min-height:27px}.op>:nth-child(3n+1){border-left:0}.op .h{border-top:0;font:700 11px/22px var(--head);text-align:center;background:var(--soft);min-height:22px}
-.ac .s{font:700 12px/22px var(--head);background:var(--soft);padding:0 8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.ac .s:first-child{border-top:0}
-.ac .s input{width:34px;height:18px;border:1px solid var(--sub);background:#fff;margin-left:5px}
-.ar{display:grid;grid-template-columns:98px 92px minmax(0,1fr);align-items:center;min-height:30px;border-top:1px solid var(--line);padding-left:8px;font-size:12px}.ar b{font-weight:700}
-.ar .ro{display:flex;gap:4px}.ar .ro button,.pill{border:1px solid var(--ink);background:#fff;padding:0 6px;font:500 11.5px/20px var(--sans);cursor:pointer;white-space:nowrap}.ar .ro button:hover,.pill:hover{background:var(--bar);color:#fff}
-.ar .ds{display:flex;align-items:center;gap:4px;color:var(--sub);font-size:11.5px}.ar .ds input{width:32px;height:20px;border-bottom:1px solid var(--ink);color:var(--ink);font-weight:700}
-.sheet .pl{grid-template-columns:110px minmax(0,1fr)}
-.sheet .op>input{border-top:1px solid var(--line);border-left:1px solid var(--line)}.sheet .op>input:nth-child(3n+1){border-left:0}
-.sheet .fl input[type=number]{border-left:1px solid var(--line);font-weight:700}.sheet .rl input[type=text]{border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.sb+.sb .k{border-top:1px solid #6b6561}.sheet .strip input[type=number],.ac .s input[type=number]{border:1px solid var(--sub)}
-/* 채팅 */
-.chat{width:300px;background:#fff;border:1px solid var(--line);position:sticky;top:8px}.chat h3{font:700 12px/28px var(--sans);margin:0;padding:0 10px;border-bottom:1px solid var(--line)}
-#log{padding:10px;display:flex;flex-direction:column;gap:10px;max-height:760px;overflow:auto}
-.card{border:1.5px solid var(--ink)}.card header{background:var(--bar);color:#fff;border-bottom:2px solid var(--gold);padding:5px 8px;font:700 14px/1.3 var(--head)}.card header small{display:block;font:400 11px/1.3 var(--sans);color:#ddd}
-.card .bd{padding:8px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}.dr{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-.dr span{width:25px;height:25px;border:1.5px solid var(--line);color:var(--sub);border-radius:4px;display:flex;align-items:center;justify-content:center;font:900 14px/1 var(--sans)}.dr .u{border-color:var(--ink);color:var(--ink)}.dr .u.x{background:var(--gold)}
-.res{display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--sub)}.res strong{font:900 26px/1 var(--sans);color:var(--ink)}.res em{margin-left:auto;font:900 14px var(--head);color:var(--ink)}.res em.bad{color:var(--red)}
-.nt{font-size:11.5px;color:var(--sub);border-top:1px solid var(--line);padding-top:5px}
-.panel{background:#fff;border:1px solid var(--line);padding:14px 18px;max-width:1146px}.panel ul,.panel ol{margin:0;padding-left:20px}.panel li{margin:3px 0}
-.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 18px}.gl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:3px 0}.gl span{color:var(--sub)}.gl .q b{color:var(--accent)}
-@media(max-width:640px){body{padding-inline:10px}.chat{width:100%;position:static}.panel{padding:12px}}
-</style></head><body>
-<h1>미궁킹덤 캐릭터 시트 목업</h1>
-<p class="lead">공식 캐릭터 시트의 앞면과 뒷면을 한 장으로 이은 것입니다. 이름과 숫자는 예시입니다. 능력치 이름이나 행동 단추를 누르면 오른쪽 채팅에 카드가 나옵니다.</p>
-<div class="wrap"><div class="scroll"><div class="sheet" id="sheet">
- <div class="top"><div class="logo">미궁킹덤</div><div class="f"><div class="k">이름</div><input type="text" value="라피스" aria-label="이름"></div><div class="lv"><input type="number" id="lv" value="1" aria-label="레벨"><span>레벨</span></div></div>
- <div class="r2"><div class="f"><div class="k">성별</div><input type="text" aria-label="성별"></div><div class="f"><div class="k">연령</div><input type="text" value="17" aria-label="연령"></div><div class="f"><div class="k">배경</div><input type="text" aria-label="배경"></div></div>
- <div class="f"><div class="k">사명</div><input type="text" aria-label="사명"></div>
- <div class="r3"><div class="f"><div class="k">클래스</div><input type="text" value="기사" aria-label="클래스"></div><div class="f"><div class="k">잡</div><input type="text" value="무인" aria-label="잡"></div><div class="f"><div class="k">왕국명</div><input type="text" value="등불 왕국" aria-label="왕국명"></div></div>
- <div class="strip"><b>판정</b><label>기력 <input type="number" id="sH" value="0"></label><label>백성의 목소리 <input type="number" id="sV" value="0"></label><label>수정 <input type="number" id="sM" value="0"></label><label>난이도 <input type="number" id="sT" value="9"></label><small>1점마다 주사위 +1</small><button class="pill" type="button" id="useF" style="margin-left:auto">방금 판정에 부하 2명 → 달성치 +1</button></div>
- <div class="main"><div class="lft">
-  <div class="col"><div class="bx"><div class="hb">능력치</div><div id="abs"></div></div>
-   <div class="bx" style="flex:1"><div class="hb">장비</div><div class="g" id="eqs"></div></div></div>
-  <div class="col"><div class="bx"><div class="hb">부능력치</div><div id="subs"></div><div class="fl" id="fol"></div></div>
-   <div class="bx" style="flex:1"><div class="hb">스킬</div><div class="g sk" id="sks"></div></div></div>
-  <div class="bx full"><div class="hb">인물란</div><div class="pp" id="ppl"></div></div>
- </div><div class="col">
-  <div class="bx"><div class="hb">초상</div><div class="por">캐릭터 그림</div></div>
-  <div class="bx"><div class="hb">소재</div><div class="g mt" id="mats"></div></div><div class="hint" style="padding:0">장비란 1슬롯에 소재 10개</div>
-  <div class="bx"><div class="hb">좋아하는 것</div><textarea rows="2" aria-label="좋아하는 것"></textarea></div>
-  <div class="bx"><div class="hb">싫어하는 것</div><textarea rows="2" aria-label="싫어하는 것"></textarea></div>
-  <div class="bx" style="flex:1"><div class="hb">현재 스킬 그룹</div><div class="gr" id="grp"></div></div>
-  <div class="f"><div class="k">훈장</div><div class="stars" id="stars"></div></div>
- </div></div>
- <div class="bk"><div class="col">
-  <div class="bx"><div class="hb">변조</div><div id="cds"></div></div>
-  <div class="bx"><div class="hb">인간관계</div><div id="rls"></div></div>
-  <div class="bx" style="flex:1"><div class="hb">운영</div><div class="g op" id="ops"></div></div>
- </div><div class="col">
-  <div class="bx"><div class="hb">행동 불능</div><div class="cd" style="grid-template-columns:40px minmax(0,1fr)"><div><input type="checkbox" aria-label="행동 불능"></div><p>행동 완료가 되고 회피치가 7이 된다. 더 대미지를 받으면 사망. HP가 1점 이상이 되면 해제.</p></div></div>
-  <div class="bx ac" style="flex:1"><div class="hb">행동</div><div id="acts" style="flex:1;display:flex;flex-direction:column"></div></div>
- </div></div>
- <div class="f pl"><div class="k">플레이어명</div><input type="text" aria-label="플레이어명"></div>
-</div></div>
-<div class="chat"><h3>채팅</h3><div id="log" aria-live="polite"></div></div></div>
+/* 공통: 무채색 종이 · 검은 띠 · 강조색 하나(--ac). 글꼴마다 글자가 줄 가운데에서 벗어난 만큼 여백으로 맞춘다 (--n = Noto 아래, --ht/--hb = 제목 글꼴 위/아래) */
+:root{color-scheme:light dark;--page:light-dark(#d6d6d6,#151515);--paper:light-dark(#fff,#282828);--ink:light-dark(#171717,#ededed);--sub:light-dark(#5e5e5e,#ababab);
+  --line:light-dark(#c4c4c4,#505050);--cell:light-dark(#efefef,#353535);--off:light-dark(#d9d9d9,#474747);--bar:light-dark(#171717,#070707);--edge:light-dark(#171717,#000);--rd:light-dark(#c0182f,#ff7a86);
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--n:.12em}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:13px/20px var(--sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.pg{max-width:1190px;margin:auto;padding:22px 16px 48px}
+.pg>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:16px}
+h1{font:var(--hw) 30px/38px var(--head)}
+.pg>header nav{margin-left:auto;display:flex;gap:4px 16px;flex-wrap:wrap}
+.pg a{color:inherit;text-underline-offset:3px;font-size:14px;line-height:28px}
+.wrap{display:grid;grid-template-columns:minmax(0,830px) 300px;gap:20px;justify-content:center;align-items:start}
+.scroll{overflow-x:auto}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,830px)}.chat{width:min(300px,100%)}}
 
-<h2>자동으로 되는 것</h2><div class="panel"><ul>
-<li>능력치 합계, HP 최대치, 그릇, 회피치, 부하 최대치를 인쇄된 식대로 계산합니다. 끝수는 모두 올림입니다.</li>
-<li>판정은 2D6에 희망(기력과 백성의 목소리)을 쓴 만큼 더 굴려, 높은 눈 두 개로 계산합니다. 두 눈이 6·6이면 절대성공, 1·1이면 절대실패(달성치 0)입니다. 현재 기력은 쓴 만큼 줄고 6이 나온 수만큼 늘며, 그릇을 넘지 않습니다.</li>
-<li>부하는 판정한 뒤에 쓰므로 단추로 따로 두었습니다. 누르면 부하가 2명 줄고 달성치가 1 오른 카드가 나옵니다.</li>
-<li>인물란의 감정은 여섯 중 하나만 고릅니다. 무기 위력은 1D6+3, 2D6-2, 3처럼 적습니다.</li>
-<li>저주(합이 값 이하면 절대실패)와 격분(가장 낮은 두 눈을 씀)을 판정에 반영합니다. 산만은 그릇에서 뺍니다.</li>
-<li>행동 단추는 공식 시트 뒷면의 난이도를 씁니다.</li></ul></div>
-<h2>용어표</h2><p class="lead">공식 한국어판을 찾지 못해 옮긴 말입니다. 색이 있는 것은 다른 번역도 가능해 특히 봐 주세요.</p><div class="panel"><div class="gl" id="gl"></div></div>
+input,textarea,select,button{font:inherit;color:inherit;margin:0;border:0;border-radius:0;background:transparent;padding:0}
+input,textarea,select{width:100%;padding-bottom:var(--n)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;text-align:center}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+textarea{resize:none;display:block;field-sizing:content;line-height:19px;padding:5px 7px 6px}
+select{-webkit-appearance:none;appearance:none;cursor:pointer}
+option{background:var(--paper);color:var(--ink);font:400 14px/1.4 var(--sans)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:-2px}
+
+/* 시트 */
+.st{width:830px;background:var(--paper);padding:12px}
+.scr{display:none;flex-direction:column;gap:10px}
+.scr.on{display:flex}
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tabs button{height:32px;padding:var(--ht) 18px var(--hb);font:var(--hw) 15px/20px var(--head);background:var(--off);color:var(--ink)}
+.tabs button.on{background:var(--bar);color:#fff}
+.g2{display:grid;gap:10px;align-items:stretch}
+.box{border:1.5px solid var(--edge);display:flex;flex-direction:column}
+.bd{flex:none;display:flex;align-items:center;gap:10px;height:28px;padding:0 6px 0 11px;background:var(--bar);color:#fff}
+.bd h3{font:var(--hw) 16px/20px var(--head);padding:var(--ht) 0 var(--hb)}
+.bd .r{margin-left:auto;display:flex;align-items:center;gap:7px;font-weight:500;font-size:12px}
+.bd .r>span{padding-bottom:var(--n)}
+.bd .r b{font:var(--hw) 16px/20px var(--head);padding:var(--ht) 0 var(--hb)}
+/* 칸 격자: 칸 사이 1px 이 줄이 된다 */
+.t,.r_{display:grid;gap:1px;background:var(--line)}
+.t{flex:1}
+.t>*,.r_>*{background-color:var(--paper)}
+.r_+.r_,.t+.t,.rows{border-top:1px solid var(--line)}
+.rows{flex:1;display:flex;flex-direction:column;background:var(--paper)}
+.rows>.r_{flex:1 0 auto}
+.hh{background-color:var(--cell)!important;font-weight:700;font-size:12px;line-height:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 3px 5px;min-height:24px}
+.hh.l{justify-content:flex-start;padding-left:8px}
+.lb{background-color:var(--bar)!important;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:var(--hw) 14px/17px var(--head);padding:var(--ht) 4px var(--hb)}
+.sb{background-color:var(--cell)!important;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;padding:0 5px var(--n)}
+.f{display:grid;grid-template-columns:70px minmax(0,1fr);border:1.5px solid var(--edge);min-height:32px}
+.f>input,.f>textarea,.r_>input[type=text]{padding-left:9px}
+.f>input{font-size:14px;font-weight:500}
+.v{font:var(--hw) 20px/24px var(--head);padding:var(--ht) 0 var(--hb)}
+output.v,.v{display:flex;align-items:center;justify-content:center}
+input.v{display:block;text-align:center}
+.nn{font-weight:700}
+.c{text-align:center}
+
+/* 아이콘: 주사위 = 굴림, 말풍선 = 채팅으로, 더하기 · 빼기 = 줄 */
+.ic{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:26px;min-height:26px}
+.d6{display:block;width:17px;height:17px;border:2px solid currentColor;border-radius:4px;background:radial-gradient(circle at 3px 3px,currentColor 1.3px,transparent 1.8px),radial-gradient(circle at 6.5px 6.5px,currentColor 1.3px,transparent 1.8px),radial-gradient(circle at 10px 10px,currentColor 1.3px,transparent 1.8px)}
+.bb{display:block;position:relative;width:17px;height:12px;border:2px solid currentColor;border-radius:4px;margin-bottom:4px}
+.bb::after{content:"";position:absolute;left:2px;top:8px;border:3px solid transparent;border-top:4px solid currentColor;border-left-color:currentColor;border-bottom:0}
+.pl{display:block;width:13px;height:13px;background:linear-gradient(currentColor,currentColor) center/13px 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 13px no-repeat}
+.mi{display:block;width:11px;height:2.5px;background:currentColor}
+.bd .ic{width:26px;height:26px}
+button.ic:hover{color:var(--ac)}.bd button.ic:hover,.lb button:hover{color:var(--ab)}
+.rb{display:flex;align-items:center;gap:8px;width:100%;height:100%;padding:0 6px 0 9px;text-align:left}
+.rb .d6{flex:none}
+.rb:hover{color:var(--ac)}
+.se{position:relative;display:block}
+.se select{height:100%;min-height:26px;padding-left:7px;padding-right:13px}
+.se::after{content:"";position:absolute;right:4px;top:calc(50% - 2px);border:3.5px solid transparent;border-top:4.5px solid currentColor;border-bottom:0;opacity:.6;pointer-events:none}
+.ck{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:500}
+.ck input{position:absolute;opacity:0;width:17px;height:17px;margin:0}
+.ck i{flex:none;width:17px;height:17px;border:1.5px solid currentColor;display:block;position:relative;background:var(--paper)}
+.ck input:checked+i{background:var(--ink);border-color:var(--ink)}
+.ck input:checked+i::after{content:"";position:absolute;left:2.5px;top:3px;width:9px;height:4.5px;border:2.5px solid var(--paper);border-top:0;border-right:0;transform:rotate(-45deg)}
+.ck input:focus-visible+i{outline:2px solid var(--ac);outline-offset:1px}
+.ck span{padding-bottom:var(--n);white-space:nowrap}
+.kk{display:flex;align-items:center;justify-content:center}
+/* 누른 칸까지 채움 */
+.pp{display:flex;flex-wrap:wrap;gap:3px}
+.pp button{width:15px;height:15px;border:1.5px solid var(--ink);background:var(--paper)}
+.pp button.on{background:var(--ink)}
+.pp button.no{border-color:var(--line);background:transparent;cursor:default}
+.por{background:var(--cell);border:1.5px solid var(--edge);flex:1}
+.mm textarea{padding:8px 11px 10px;line-height:21px;min-height:70px;flex:1}
+
+/* 채팅 카드 */
+.chat{background:var(--paper);padding:10px 10px 14px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.chat h2{font:700 13px/18px var(--sans);color:var(--sub)}
+.rt{flex:none;border:1.5px solid var(--edge);background:var(--paper);word-break:keep-all;overflow-wrap:anywhere}
+.rh{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bar);color:#fff}
+.rh b{font:var(--hw) 17px/22px var(--head);padding:var(--ht) 0 var(--hb)}
+.rh span{margin-left:auto;color:#d2d2d2;font-size:12px;line-height:16px;text-align:right;padding-bottom:var(--n)}
+.kv{display:flex;flex-wrap:wrap;gap:0 13px;padding:7px 10px 0;color:var(--sub);font-size:12px;line-height:18px}
+.kv b{color:var(--ink);margin-left:5px}
+.rt p{padding:7px 10px 9px;white-space:pre-wrap}
+.dr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:9px 10px}
+.dr i{width:29px;height:29px;border:2px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;font:var(--hw) 17px/1 var(--head);padding:var(--ht) 0 var(--hb)}
+.dr i.k{background:var(--ink);color:var(--paper)}
+.dr i.x{border-color:var(--line);color:var(--sub)}
+.dr span{font-weight:700;color:var(--sub);padding-bottom:var(--n)}
+.rs{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:44px;padding:0 10px}
+.rs em{font:var(--hw) 18px/22px var(--head);padding:var(--ht) 0 var(--hb)}
+.rs span{color:var(--sub);font-weight:500;padding-bottom:var(--n)}
+.rs b{margin-left:auto;font:var(--hw) 28px/32px var(--head);padding:var(--ht) 0 var(--hb)}
+.rs b small{font-size:15px;margin-left:2px}
+.good .rs em,.good .rs b{color:var(--ac)}
+.bad .rs em,.bad .rs b{color:var(--rd)}
+
+/* 아래쪽 글 */
+.nt{background:var(--paper);margin-top:20px;padding:20px 24px 26px;font-size:15px;line-height:25px}
+.nt h2{font:var(--hw) 22px/30px var(--head);margin:22px 0 8px}.nt h2:first-child{margin-top:0}
+.nt h3{font-size:15px;line-height:24px;margin:16px 0 6px}
+.nt ul{margin:0;padding-left:20px}.nt li{margin:3px 0}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 22px}
+.gg div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:3px 0;font-size:14px;line-height:22px}
+.gg i{font-style:normal;color:var(--sub)}.gg b{text-align:right}
+.gg .q b{color:var(--ac)}
+.gg small,.nt h3 small{font-size:12px;font-weight:400;color:var(--sub);margin-left:7px}
+@media(max-width:600px){.nt{padding:16px 16px 22px}}
+
+/* 미궁 킹덤: 횃불색 하나. 제목 띠에 미로를 그리고 빠져나가는 길만 밝힌다 */
+:root{--ac:light-dark(#b34700,#ffa24a);--ab:#ff9a3d;--head:'Do Hyeon','Black Han Sans',sans-serif;--hw:400;--ht:.12em;--hb:0px}
+h1{font-size:32px}
+.top{grid-template-columns:minmax(0,1fr) 196px}
+.lf{display:grid;gap:8px}
+.tt{height:92px;background:var(--bar);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;overflow:hidden}
+.tt h2{font:400 50px/54px var(--head);padding:.1em 20px 0 20px;white-space:nowrap}
+.tt svg{display:block;height:92px;width:auto;justify-self:end}
+.nm{display:grid;grid-template-columns:70px minmax(0,1fr) 108px;border:1.5px solid var(--edge);height:52px}
+.nm>input{font:400 24px/30px var(--head);padding:var(--ht) 0 0 12px}
+.nm>div{background:var(--bar);color:#fff;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;padding:4px 4px 4px 0}
+.nm>div>span{font:400 14px/17px var(--head);text-align:center}
+.nm>div>input{height:40px;background:var(--paper);color:var(--ink);font:400 26px/30px var(--head);padding:var(--ht) 0 0}
+.row3{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.row3 .f{grid-template-columns:62px minmax(0,1fr)}
+.row3.a{grid-template-columns:112px 112px minmax(0,1fr)}.row3.a .f{grid-template-columns:48px minmax(0,1fr)}.row3.a .f:last-child{grid-template-columns:70px minmax(0,1fr)}
+.row3.a .f:nth-child(-n+2)>input{padding-left:0;text-align:center}
+.ab2{grid-template-columns:378px minmax(0,1fr)}
+.abt{grid-template-columns:minmax(0,1fr) 54px 54px 54px 70px;grid-auto-rows:minmax(42px,1fr);grid-template-rows:24px}
+.abt .rb .hd{font:400 21px/24px var(--head);padding-top:var(--ht)}
+.abt input{font-size:15px;font-weight:500}
+.abt .v{font-size:25px;background-color:var(--cell)}
+.sbt{grid-template-columns:80px minmax(0,1fr) minmax(0,1fr) 62px;grid-auto-rows:minmax(42px,1fr);grid-template-rows:24px}
+.sbt .lb{font-size:17px;line-height:20px}
+.sbt .v{font-size:23px}
+.sbt output.v{background-color:var(--cell)}
+.sbt input[data-f=dgx],.sbt input[data-f$=x]{font-size:15px;font-weight:500}
+.wide{grid-column:span 2}
+.jd{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:24px minmax(38px,1fr)}
+.jd input{font:400 21px/24px var(--head);padding:var(--ht) 0 0}
+.men{grid-template-columns:repeat(3,minmax(0,1fr) 40px)}
+.men>*{min-height:31px}.men input[type=text]{padding-left:9px}
+.eq2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.eq{grid-template-columns:32px 112px 58px 30px minmax(0,1fr) 30px;min-height:40px}
+.sk{grid-template-columns:118px minmax(0,1fr) 30px;min-height:40px}
+.eq .die{background:var(--bar)!important;display:flex;align-items:center;justify-content:center}
+.pd{display:block;width:21px;height:21px;border-radius:4px;background:#fff;position:relative}
+.pd b{position:absolute;width:4.4px;height:4.4px;border-radius:50%;background:#171717;margin:-2.2px}
+.hold{display:grid;grid-template-columns:32px minmax(0,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.hold>*{background-color:var(--paper)}
+.hold .lb{writing-mode:vertical-rl;padding:0;letter-spacing:.1em}
+.hold textarea{min-height:87px}
+.hold>div:last-child{display:flex;flex-direction:column}
+.hold p{padding:5px 8px 0;color:var(--sub);font-size:12px;line-height:18px}
+.hold p b{color:var(--ink);font-size:13px;margin:0 2px 0 5px}
+.pot{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.pot>div{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:stretch;min-height:28px}
+.pot .ck{justify-content:center;gap:0}
+.pot input[type=text]{padding-left:3px}
+.mat{grid-template-columns:62px repeat(10,minmax(0,1fr))}
+.mat>div:not(.lb){display:grid;grid-template-rows:22px 32px}
+.mat .hh{min-height:0;padding:0 6px 2px;justify-content:space-between}.mat .hh small{font-size:12px;font-weight:500;color:var(--sub)}
+.mat input{font:400 19px/24px var(--head);padding:var(--ht) 0 0}
+.pe2{grid-template-columns:minmax(0,1fr) 262px}
+.pe{grid-template-columns:minmax(0,1fr) 56px repeat(3,42px) 3px repeat(3,42px);min-height:32px}
+.pe>i{background:var(--bar)!important}
+.pe.hh2{min-height:0}
+.pe .kk .ck i{width:18px;height:18px}
+.pe input[type=number]{font:400 18px/22px var(--head);padding:var(--ht) 0 0}
+.rt2{display:flex;flex-direction:column;gap:8px}
+.rt2 .f{grid-template-columns:86px minmax(0,1fr);flex:1}
+.rt2 .f>textarea{align-self:center}
+.grp{display:flex;flex-wrap:wrap;padding:7px 10px 8px;flex:1;align-content:space-around}
+.grp>.ck{width:33.3%;min-height:26px}
+.grp .w3{width:100%;min-height:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.grp .w3 input[type=text]{border-bottom:1px solid var(--line);height:22px}
+.med{display:grid;grid-template-columns:62px minmax(0,1fr);border:1.5px solid var(--edge);min-height:34px}
+.med .pp{align-items:center;justify-content:space-around;padding:0 8px;gap:0;flex-wrap:nowrap}
+.med .pp button{border:0;width:21px;height:21px;background:var(--off);clip-path:polygon(50% 0,63% 34%,100% 37%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 37%,37% 34%)}
+.med .pp button.on{background:var(--ac)}
+.bad7{grid-template-columns:62px repeat(6,minmax(0,1fr)) 112px}
+.bad7>div:not(.lb){display:grid;grid-template-columns:minmax(0,1fr) 42px;min-height:34px;gap:1px;background:var(--line)}
+.bad7>div:not(.lb)>*{background-color:var(--paper)}
+.bad7 .ck{justify-content:center}
+.bad7>div.dn{display:grid!important;grid-template-columns:1fr!important}
+.bad7 input[type=number]{font:400 18px/22px var(--head);padding:var(--ht) 0 0}
+.rel{grid-template-columns:62px repeat(5,minmax(0,1fr))}
+.rel>div:not(.lb){display:grid;grid-template-rows:23px 30px}
+.rel .hh{min-height:0}.rel input{padding-left:8px;padding-right:8px;text-align:center}
+.op2{grid-template-columns:minmax(0,1fr) 262px}
+.op{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 62px;min-height:31px}
+.op input:last-child{text-align:center;padding-left:0}
+.tx{border:1px solid currentColor;padding:0 8px var(--n);line-height:19px;font-size:12px;font-weight:500;white-space:nowrap}.tx:hover{color:var(--ac)}.bd .tx:hover{color:var(--ab)}
+.bd input.w{width:40px;height:20px;background:var(--paper);color:var(--ink);font-weight:700}.sbt .lb small{font-size:12px;opacity:.8}.kj{grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}.acts>div{background:var(--paper);display:flex;flex-direction:column}.acts .ac{flex:1}.acts .ac~.hh{border-top:1px solid var(--line)}
+.ac{display:grid;grid-template-columns:76px 104px minmax(0,1fr);gap:0 6px;align-items:center;padding:5px 8px;border-top:1px solid var(--line)}.ac b{padding-bottom:var(--n);white-space:nowrap}.ac span{display:flex;gap:4px;align-items:center}
+.ac .df{color:var(--sub);font-size:12px}.ac .df input{width:36px;height:20px;border-bottom:1px solid var(--sub);color:var(--ink);font-weight:700}
+/* 왕국 */
+.kt{grid-template-columns:minmax(0,1fr) 196px}
+.pw2{grid-template-columns:378px minmax(0,1fr)}
+.pwt{grid-template-columns:minmax(0,1fr) repeat(4,45px) 66px;grid-auto-rows:minmax(46px,1fr);grid-template-rows:24px}
+.pwt .nm2{font:400 21px/24px var(--head);display:flex;align-items:center;padding:var(--ht) 0 0 14px}
+.pwt .rb .hd{font:400 18px/24px var(--head);white-space:nowrap;padding-top:var(--ht)}
+.pwt input{font-size:15px;font-weight:500}
+.pwt .v{font-size:25px;background-color:var(--cell)}
+.res{grid-template-columns:78px repeat(5,minmax(0,1fr))}
+.res>div:not(.lb){display:grid;grid-template-rows:22px minmax(30px,1fr)}
+.res .hh{min-height:0;padding:0 2px 2px;white-space:nowrap}
+.res input,.res output{font:400 20px/24px var(--head);padding:var(--ht) 0 0}
+.res output{display:flex;align-items:center;justify-content:center;background:var(--cell)}
+.res .s2{grid-column:span 2}.res .s3{grid-column:span 3}.res .s5{grid-column:span 5}
+.res input[type=text]{font:500 14px/20px var(--sans);padding:0 9px var(--n)}
+.map2{grid-template-columns:minmax(0,1fr) 262px}
+.map{grid-template-columns:36px repeat(6,minmax(0,1fr));grid-template-rows:28px;grid-auto-rows:minmax(52px,1fr)}
+.map .lb{gap:6px;flex-direction:row;padding:0}.map .lb.y{flex-direction:column;gap:3px}
+.map .lb span{font-size:16px;padding-top:var(--ht)}
+.map .pd{width:17px;height:17px;border-radius:3px}.map .pd b{width:3.6px;height:3.6px;margin:-1.8px}
+.map textarea{font-size:12px;line-height:16px;padding:5px 4px 5px;text-align:center;height:100%;word-break:keep-all}
+.store{grid-template-columns:repeat(5,minmax(0,1fr))}
+.store>div{display:grid;grid-template-rows:22px 30px}
+.store .hh{min-height:0;padding:0 4px 2px;justify-content:space-between}.store .hh small{font-size:12px;font-weight:500;color:var(--sub)}
+.store input{font:400 18px/22px var(--head);padding:var(--ht) 0 0}
+.rcol{display:flex;flex-direction:column;gap:10px}.rcol .mm{flex:1}
+.ppl{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p1{grid-template-columns:minmax(0,1fr) 84px;min-height:31px}.p1.n{grid-template-columns:minmax(0,1fr) 56px}
+.p1 input[type=number]{font:400 18px/22px var(--head);padding:var(--ht) 0 0}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) 84px;border-top:1px solid var(--line)}
+.sum .v{background:var(--cell);min-height:32px}
+.sum .lb{justify-content:flex-start;padding-left:9px}
+.ld{grid-template-columns:62px 190px 96px minmax(0,1fr);min-height:31px}
+.ld input:first-child{text-align:center;padding-left:0;font-weight:700}
+.kbox{display:flex;flex-direction:column}.kbox .por{min-height:120px}
+</style>
+</head>
+<body>
+<div class="pg">
+<header><h1>미궁 킹덤 시트 목업</h1><span>적힌 값은 모두 예시</span><nav><a href="#spec">들어간 것</a><a href="#terms">용어표</a><a href="#ask">확인할 것</a></nav></header>
+<div class="wrap"><div class="scroll"><main class="st" id="st"></main></div><aside class="chat" id="chat" aria-label="채팅 카드"><h2>Roll20 채팅</h2></aside></div>
+<section class="nt" id="spec"><h2>들어간 것</h2>
+<ul><li><b>캐릭터 시트와 왕국 시트:</b> 공식 시트 앞뒤 면의 적는 칸 전부. 위쪽 이름을 누르면 넘어간다.</li>
+<li><b>저절로 계산:</b> 능력치 합계, HP, 그릇, 회피치, 부하의 최대, 부하가 드는 아이템 수, 국력 합계, 총인구, 백성의 목소리, 인물 수. 끝수는 모두 올린다.</li>
+<li><b>판정:</b> 6면체 2개에 쓴 기력과 백성의 목소리만큼 더 굴려 큰 둘을 쓴다. 절대실패는 달성치 0. 현재 기력은 쓴 만큼 줄고 6이 나온 만큼 늘며 그릇을 넘지 않는다.</li>
+<li><b>국력 판정:</b> 왕국 시트에서 굴린다. 백성의 목소리만 쓰고, 6이 나오면 백성의 목소리가 는다.</li>
+<li><b>행동 단추:</b> 공식 시트 뒷면의 행동 이름, 능력치, 난이도.</li>
+<li><b>판정 뒤 부하:</b> 부하 2명을 줄이고 방금 판정의 달성치를 1 올린다.</li>
+<li><b>대미지:</b> 위력을 적은 장비에만 주사위가 생긴다. 희망은 무용까지만 더한다.</li>
+<li><b>변조:</b> 산만은 그릇에, 행동불능은 회피치에, 저주와 격노는 판정에 바로 들어간다.</li>
+<li><b>인물:</b> 감정은 여섯 중 하나만 고른다.</li></ul>
+<h3>공식 시트에 없던 칸</h3>
+<ul><li>HP, 그릇, 회피치, 부하의 수정 칸. 다음 판정 칸. 장비의 위력과 메모, 스킬 메모.</li></ul>
+<h3>뺀 것</h3>
+<ul><li>규칙을 설명하는 문장. Roll20 리뷰어 요청대로 이름만 남겼다.</li><li>공식 로고와 그림, 룰북의 표.</li></ul></section>
+<section class="nt" id="terms"><h2>용어표</h2><p>공식 한국어판을 찾지 못해 원문을 직접 옮겼다. 제목 옆은 원문이 나온 곳, 색이 있는 말 옆은 다른 후보.</p><div id="gl"></div></section>
+<section class="nt" id="ask"><h2>확인할 것</h2>
+<ul><li>용어표에서 바꿀 말. 특히 <b>재치</b>(재각), <b>부하</b>(배하), <b>변조</b>(상태이상).</li></ul>
+<h3>책 본문으로 아직 확인하지 못한 것</h3>
+<ul><li>국력 판정이 절대실패일 때도 백성의 목소리가 1 줄어드는지. 카드에만 적고 값은 줄이지 않는다.</li>
+<li>왕국 시트의 이름 없는 네모. 문장을 그리는 자리로 보고 그림 칸으로 두었다.</li></ul></section>
+</div>
 <script>
-const $=i=>document.getElementById(i),n=i=>+$(i).value||0,d=()=>1+Math.floor(Math.random()*6),h=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const PIP={1:[4],2:[2,6],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const die=v=>`<span class="die${v==1?' one':''}">${Array.from({length:9},(_,i)=>`<i${PIP[v].includes(i)?' class="o"':''}></i>`).join('')}</span>`;
-const AB=['재각','매력','탐색','무용'],AV=[[1,0,1],[1,0,0],[1,1,0],[3,1,1]];
-$('abs').innerHTML=AB.map((a,i)=>`<div class="ab"><button class="n" type="button" data-ab="${i}"><i class="dic"></i>${a}</button>${['클래스','잡','보너스'].map((t,j)=>`<div class="c"><span>${t}</span><input type="number" id="a${i}${j}" value="${AV[i][j]}" aria-label="${a} ${t}"></div>`).join('')}<div class="sum" id="s${i}"></div></div>`).join('');
-const S=i=>n('a'+i+0)+n('a'+i+1)+n('a'+i+2);
-const say=t=>`<button class="bt" type="button" data-say="${t}" title="채팅에 출력" aria-label="채팅에 출력"><i class="bub"></i></button>`;
-const EQ=[['대검',''],['갑주',''],['도시락',''],['',''],['',''],['','']];
-$('eqs').innerHTML=EQ.map(([a,b],i)=>`<div class="eq"><div class="d">${die(i+1)}</div><div class="in"><input class="nm" type="text" value="${a}" aria-label="장비 ${i+1}"><input class="fx" type="text" value="${b}" aria-label="장비 ${i+1} 메모"></div>${say('장비')}</div>`).join('')+`<div class="eq" style="min-height:62px"><div class="k v" style="border:0">부하</div><div style="grid-column:2/-1"><div class="hint">아이템을 [부하×1/5]개 넣을 수 있다 : <b id="cap"></b>개</div><textarea rows="2" aria-label="부하가 든 아이템"></textarea></div></div>`;
-const cur=a=>`<div class="cur">${a.map(([t,id,v])=>`<div><span class="t">${t}</span><input type="number" id="${id}" value="${v}" aria-label="${t}"></div>`).join('')}</div>`;
-$('subs').innerHTML=[['HP','최대치','xh',[['현재 HP','hp',12]]],['그릇','최대치','xv',[['현재 기력','ki',2]]],['회피치','기본값','xe',[['현재 회피치','ev',9]]],['부하','최대치','xf',[['현재 부하','fo',2]]]].map(([k,t,id,c])=>`<div class="sb"><div class="k${k=='HP'?'':' v'}" style="${k=='HP'?'font-size:11px;padding:0':'font-size:11.5px'}">${k}</div><div class="m"><span class="t">${t}</span><b id="${id}"></b></div>${cur(c)}</div>`).join('');
-$('fol').innerHTML=Array.from({length:6},(_,i)=>`<div><input type="text" aria-label="부하 이름 ${i+1}">×<input type="number" aria-label="부하 수 ${i+1}"></div>`).join('');
-$('sks').innerHTML=['무훈','검극','','','',''].map((a,i)=>`<div><div><input class="nm" type="text" value="${a}" aria-label="스킬 ${i+1}"><input class="fx" type="text" aria-label="스킬 ${i+1} 메모"></div>${say('스킬')}</div>`).join('')+[1,2,3,4,5,6].map(i=>`<div class="pt"><div class="k">잠재<br>능력<br>${i}</div><input type="checkbox" aria-label="잠재능력 ${i}"><input type="text" aria-label="잠재능력 ${i} 이름"></div>`).join('');
-$('mats').innerHTML=['고기','송곳니','철','마소','기계','의류','나무','화약','정보','가죽'].map((a,i)=>`<div><span>${a}</span><input type="number" aria-label="${a}"><small>${i+3}</small></div>`).join('');
-$('ppl').innerHTML=['인물','감정치','충성','우정','애정','분노','불신','모멸'].map(t=>`<div class="h">${t}</div>`).join('')+Array.from({length:8},(_,i)=>`<div><input type="text" aria-label="인물 ${i+1}" value="${i?'':'하르트'}"></div><div><input type="number" aria-label="감정치 ${i+1}" value="${i?'':2}"></div>`+['충성','우정','애정','분노','불신','모멸'].map((t,j)=>`<div><input type="checkbox" aria-label="${t} ${i+1}"${!i&&j==1?' checked':''}></div>`).join('')).join('');
-const ck=(t,on,x='')=>`<label class="${x}"><input type="checkbox"${on?' checked':''}${on==2?' disabled':''}>${t}${x?`<input type="text" aria-label="${t}" value="${on==2?'기사':''}">`:''}</label>`;
-$('grp').innerHTML=ck('클래스',2,'w')+['일반','육탄','사격','성술','소환','과학','미궁','교섭','편리','예능','도구','오의'].map((t,i)=>ck(t,i?i<3:2)).join('')+ck('기타',0,'w');
-let st=0;const star=()=>{$('stars').innerHTML=Array.from({length:7},(_,i)=>`<button type="button" class="${i<st?'on':''}" aria-label="훈장 ${i+1}">${i<st?'★':'☆'}</button>`).join('');[...$('stars').children].forEach((b,i)=>b.onclick=()=>{st=st==i+1?i:i+1;star()})};star();
-$('cds').innerHTML=[['독','라운드나 쿼터가 끝날 때 HP가 [값]점 줄어든다. 캠프 중 휴식하면 모두 회복.'],['산만','그릇이 [값]점 줄어든다. 절대성공이나 절대실패를 하면 모두 회복.'],['비만','전투 중 이동할 때마다 HP가 [값]점 줄어든다. 1턴 동안 식사하지 않으면 모두 회복.'],['저주','행위 판정에서 2D6 결과가 [값] 이하면 절대실패.'],['수면','행동 완료가 된다. 라운드 끝에 2D6으로 [값] 이상, 대미지 1점 이상, 전투 종료 중 하나로 모두 회복.'],['격분','주사위를 3개 이상 굴리면 합이 가장 낮은 두 개를 쓴다. 누군가에 대한 호의가 1점 이상 오르면 모두 회복.']].map(([a,b],i)=>`<div class="cd"><div><input type="number" id="c${i}" aria-label="${a}"></div><b>${a}</b><p>${b}</p></div>`).join('');
-$('rls').innerHTML=[['짝사랑','애정의 호의 4점 이상. 짝사랑하는 캐릭터가 절대성공하면 기력 1점.'],['연인','서로 애정의 호의 4점 이상. 기력 1점으로 끼어들어 연인에게 협조 행동.'],['절친','서로 우정의 호의 4점 이상. 절친이 받을 대미지나 변조를 대신 받을 수 있다.'],['충의','충성의 호의 4점 이상. 상대에게 대미지를 준 캐릭터에 대한 적의 +1.'],['원수','적의 4점 이상. 원수를 공격하는 명중 판정에 주사위 +1.']].map(([a,b])=>`<div class="rl"><b>${a}</b><input type="text" aria-label="${a}"><p>${b}</p></div>`).join('');
-$('ops').innerHTML=['시설명','맵명','좌표'].map(t=>`<div class="h">${t}</div>`).join('')+Array.from({length:18},(_,i)=>`<input type="text" aria-label="${['시설명','맵명','좌표'][i%3]} ${1+(i/3|0)}">`).join('');
-// [이름, 능력치, 고정 난이도, 바뀌는 값 이름, 바뀌는 값 예시, 궁정 인원 더함]
-const AC=[['전투'],['공격',[3],0,'목표 회피치',9],['호령',[0,1],0,'부하 + 목표 회피치',11],['집중',[3],9],['도주',[2],0,'적군 최고 회피치',10],['캠프'],['수색',[0,2],5,,,1],['소재 교환',[1],5,'몬스터 레벨',2],['방 정보',[1],7,'몬스터 레벨',2],['권유',[1],9,'몬스터 레벨',2],['아이템 작성',[2],7,'가격',2],['왕국 페이즈'],['시찰',[0,1],5,,,1],['정보 수집',[0,2],5,,,1]];
-$('acts').innerHTML=AC.map((r,i)=>r.length==1?`<div class="s">${r[0]}${i?'':'<span style="font:500 11.5px var(--sans)">궁정 인원<input type="number" id="ct" value="4"></span>'}</div>`:`<div class="ar" style="flex:1"><b>${r[0]}</b><div class="ro">${r[1].map(a=>`<button type="button" data-ac="${i}" data-a="${a}">${AB[a]}</button>`).join('')}</div><div class="ds">${r[5]?r[2]+' + 궁정 인원':[r[2]||'',r[3]&&`${r[3]}<input type="number" id="v${i}" value="${r[4]}" aria-label="${r[0]} ${r[3]}">`].filter(Boolean).join(' + ')}</div></div>`+(r[0]=='공격'?`<div class="ar" style="flex:1"><b>공격 대미지</b><div class="ro"><button type="button" id="dmg">대미지</button></div><div class="ds">위력<input type="text" id="pw" value="1D6+2" style="width:52px" aria-label="위력">적의<input type="number" id="en" value="0" aria-label="적의"></div></div>`:r[0]=='수색'?`<div class="ar" style="flex:1"><b>휴식</b><div class="ro"><button type="button" id="rest">2D6</button></div><div class="ds">휴식표</div></div>`:'')).join('');
-function calc(){const s=[0,1,2,3].map(S),L=n('lv');s.forEach((v,i)=>$('s'+i).textContent=v);$('xh').textContent=s[2]+s[3]+5+L;$('xv').textContent=Math.max(0,Math.ceil((s[0]+s[1])/2)-n('c1'));$('xe').textContent=s[2]+7;$('xf').textContent=s[1]+L;$('cap').textContent=Math.ceil(n('fo')/5)}
-$('sheet').addEventListener('input',calc);
-// 감정 속성은 여섯 중 하나만
-$('ppl').addEventListener('change',e=>{if(e.target.checked){const c=[...$('ppl').querySelectorAll('[type=checkbox]')],i=c.indexOf(e.target),z=i-i%6;c.slice(z,z+6).forEach(x=>x.checked=x==e.target)}});
-calc();
-function card(t,sub,b){$('log').insertAdjacentHTML('afterbegin',`<div class="card"><header>${h(t)}<small>${h(sub)}</small></header><div class="bd">${b}</div></div>`)}
+{
+const AB=['재치','매력','탐색','무용'],POW=['생활','문화','치안','군사'];
+const MAT=['고기','이빨','철','마소','기계','옷감','나무','화약','정보','가죽'];
+const BAD=['독','산만','비만','저주','수면','격노'],REL=['짝사랑','연인','절친','충의','원수'];
+const GRP=['육탄','사격','성술','소환','과학','미궁','교섭','편리','예능','도구','오의'],TIE=['동맹','우호','중립','험악','적대'];
+// 행동: [묶음, 이름, 능력치, 난이도 앞부분, 이어 적는 값 이름, 예시]. 궁정 인원(court)은 한 칸을 같이 쓴다
+const DO=[['전투','공격',[3],0,'목표 회피치',9],['전투','호령',[0,1],0,'부하 + 회피치',11],['전투','집중',[3],9],['전투','도주',[2],0,'최고 회피치',10],
+ ['캠프','수색',[0,2],5,'궁정'],['캠프','소재 교환',[1],5,'몬스터 레벨',2],['캠프','방 정보',[1],7,'몬스터 레벨',2],['캠프','권유',[1],9,'몬스터 레벨',2],['캠프','아이템 작성',[2],7,'가격',2],
+ ['왕국','시찰',[0,1],5,'궁정'],['왕국','정보 수집',[0,2],5,'궁정']];
+const FIRST='pc',MINPIP={};
+/* 예시 값 */
+const V={name:'모모 등불지기',lv:3,cls:'기사',job:'요리사',kd:'등불골',sex:'여',age:'19',pl:'한겨울',mis:'미궁 끝에 있다는 하늘을 보고 온다',bg:'버려진 부엌에서 자랐다',
+ c0:1,j0:0,b0:0,c1:2,j1:1,b1:1,c2:1,j2:1,b2:0,c3:3,j3:0,b3:1,hp:9,hpx:'',cup:1,cupx:'',dgx:1,sub:12,subx:6,hope:'',vo:'',mod:'',tn:'',foe:0,court:4,kvo:'',kmod:'',ktn:'',
+ m0:'정예병',mn0:3,m1:'짐꾼',mn1:4,m2:'요리 보조',mn2:5,m3:'',mn3:'',m4:'',mn4:'',m5:'',mn5:'',
+ e0:'식칼 검',p0:'1D6+2',x0:'한 손',e1:'냄비 방패',p1:'',x1:'회피치 +1',e2:'',p2:'',x2:'',e3:'든든한 도시락',p3:'',x3:'먹으면 HP 4 회복',e4:'밧줄 스무 걸음',p4:'',x4:'',e5:'고기 6, 나무 4',p5:'',x5:'',hold:'여분의 등불\n마른 장작',
+ s0:'앞을 막아서기',t0:'옆 사람이 받을 대미지를 대신 받는다',s1:'큰 소리로 부르기',t1:'적 하나의 눈길을 끈다',s2:'냄비 두드리기',t2:'같은 칸의 아군 HP 2 회복',s3:'',t3:'',s4:'',t4:'',s5:'',t5:'',
+ q0:true,qn0:'한 번 더 휘두르기',q1:false,qn1:'불씨 지키기',q2:false,qn2:'',q3:false,qn3:'',q4:false,qn4:'',q5:false,qn5:'',
+ g0:2,g1:'',g2:1,g3:'',g4:'',g5:3,g6:1,g7:'',g8:'',g9:'',like:'갓 구운 빵',hate:'젖은 양말',gc:true,gg:true,gcn:'기사',gon:'',star:2,
+ d0:'',d1:1,d2:'',d3:'',d4:'',d5:'',down:false,r0:'',r1:'',r2:'두리',r3:'',r4:'',memo:'다음 방의 문은 소금으로 열린다',
+ o0:'공동 부엌',oo0:'입구 마을',oc0:'B2',o1:'파수대',oo1:'입구 마을',oc1:'C1',o2:'',oo2:'',oc2:'',o3:'',oo3:'',oc3:'',o4:'',oo4:'',oc4:'',o5:'',oo5:'',oc5:'',
+ kn:'등불골',kl:2,king:'나루',rel:'솥단지 신',w00:1,w01:1,w02:1,w03:0,w10:1,w11:0,w12:0,w13:0,w20:1,w21:0,w22:1,w23:0,w30:0,w31:1,w32:1,w33:0,
+ pop:58,rooms:6,conq:5,popx:'',stay:34,gone:24,voice:7,cash:12,cost:5,env:'지하 온천이 흐른다',dead:4,kmemo:'이웃 나라가 소금 값을 올렸다',st0:4,st1:'',st2:'',st3:2,st4:'',st5:'',st6:1,st7:'',st8:'',st9:''};
+DO.forEach((x,i)=>{if(x[5]!=null)V['do'+i]=x[5]});
+GRP.forEach((_,i)=>V['gr'+i]=[0,6,7].includes(i));V.gr11=false;
+for(const r of 'ABCDEF')for(let c=1;c<7;c++)V['z'+r+c]='';
+Object.assign(V,{zC3:'등불골',zC4:'소금 광산',zB3:'거울 숲',zE5:'무너진 탑'});
+const L={pe:[{n:'나루',v:3,a:true},{n:'두리',v:4,b:true},{n:'소금 장수 멜',v:2,e:true},{},{},{},{},{}],
+ lm:[{n:'나루',j:'이야기꾼'},{n:'모모 등불지기',j:'요리사'},{n:'두리',j:'석공'},{},{}],it:[{n:'파수꾼 한',j:'사냥꾼'},{n:'약초 할멈',j:'의사'},{},{},{}],mo:[{n:'두더지 일꾼',v:6},{n:'돌 거인',v:1},{},{},{}],
+ ld:[{c:'C4',n:'소금 광산',t:'중립',m:'소금 값 협상 중'},{c:'B3',n:'거울 숲',t:'우호',m:'달마다 장이 선다'},{c:'E5',n:'무너진 탑',t:'적대',m:'돌 거인이 지킨다'},{},{}]};
+const NEW={pe:()=>({}),lm:()=>({}),it:()=>({}),mo:()=>({}),ld:()=>({})};
+const ROW={
+ pe:i=>`<div class="r_ pe">${inp(`pe.${i}.n`,'인물')}${nu(`pe.${i}.v`,'감정치')}${['a','b','c'].map((k,j)=>`<div class="kk">${ck(`pe.${i}.${k}`,['충성','우정','애정'][j])}</div>`).join('')}<i></i>${['d','e','f'].map((k,j)=>`<div class="kk">${ck(`pe.${i}.${k}`,['분노','불신','모멸'][j])}</div>`).join('')}</div>`,
+ lm:i=>`<div class="r_ p1">${inp(`lm.${i}.n`,'랜드메이커')}${inp(`lm.${i}.j`,'잡')}</div>`,it:i=>`<div class="r_ p1">${inp(`it.${i}.n`,'인재')}${inp(`it.${i}.j`,'잡')}</div>`,
+ mo:i=>`<div class="r_ p1 n">${inp(`mo.${i}.n`,'몬스터 백성')}${nu(`mo.${i}.v`,'수')}</div>`,
+ ld:i=>`<div class="r_ ld">${inp(`ld.${i}.c`,'좌표')}${inp(`ld.${i}.n`,'토지명','nn')}${sel(`ld.${i}.t`,'관계',TIE)}${inp(`ld.${i}.m`,'비고')}</div>`};
+const PIP=[[],[[50,50]],[[28,28],[72,72]],[[25,25],[50,50],[75,75]],[[28,28],[72,28],[28,72],[72,72]],[[25,25],[75,25],[50,50],[25,75],[75,75]],[[28,22],[72,22],[28,50],[72,50],[28,78],[72,78]]];
+const die=n=>`<span class="pd" role="img" aria-label="${n}">${PIP[n].map(([x,y])=>`<b style="left:${x}%;top:${y}%"></b>`).join('')}</span>`;
+/* 미로: 깊이 우선으로 파고, 왼쪽 가운데에서 오른쪽 위로 나가는 길을 찾아 밝힌다 */
+function maze(C,R,s,seed){
+  const r=()=>(seed=(seed*16807)%2147483647)/2147483647,D=[[1,0],[0,1],[-1,0],[0,-1]],k=(x,y)=>y*C+x,open=new Set(),seen=new Set([k(0,R>>1)]),from={},S=[[0,R>>1]];
+  while(S.length){const [x,y]=S[S.length-1],o=D.map(([a,b])=>[x+a,y+b]).filter(([a,b])=>a>=0&&b>=0&&a<C&&b<R&&!seen.has(k(a,b)));if(!o.length){S.pop();continue}
+    const [a,b]=o[fl(r()*o.length)];seen.add(k(a,b));from[k(a,b)]=[x,y];open.add([k(x,y),k(a,b)].sort((p,q)=>p-q).join());S.push([a,b])}
+  let w='';const h=(x1,y1,x2,y2)=>w+=`M${x1*s+2} ${y1*s+2}L${x2*s+2} ${y2*s+2}`;
+  for(let y=0;y<=R;y++)for(let x=0;x<C;x++)if(y==0||y==R||!open.has(k(x,y-1)+','+k(x,y)))h(x,y,x+1,y);
+  for(let x=0;x<=C;x++)for(let y=0;y<R;y++){if((x==0&&y==R>>1)||(x==C&&y==1))continue;if(x==0||x==C||!open.has(k(x-1,y)+','+k(x,y)))h(x,y,x,y+1)}
+  const P=[[C,1]];let p=[C-1,1];while(p){P.push(p);p=from[k(...p)]}P.push([-1,R>>1]);
+  return `<svg viewBox="0 0 ${C*s+4} ${R*s+4}" aria-hidden="true"><path fill="none" stroke="#7a7a7a" stroke-width="1.6" d="${w}"/><path fill="none" stroke="#ff9a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M${P.map(([x,y])=>`${x*s+2+s/2} ${y*s+2+s/2}`).join('L')}"/></svg>`;
+}
+const title=`<div class="tt"><h2>미궁 킹덤</h2>`;
+const ttl=()=>title+maze(20,7,16,77)+'</div>';
+const mats=(c,p)=>`<div class="t ${c}">${c=='mat'?'<div class="lb">소재</div>':''}${MAT.map((m,i)=>`<div><div class="hh"><span>${m}</span><small>${i+3}</small></div>${nu(p+i,m)}</div>`).join('')}</div>`;
+const HTML=()=>`
+<div class="tabs"><button type="button" data-a="tab:pc">캐릭터 시트</button><button type="button" data-a="tab:kd">왕국 시트</button></div>
+<div class="scr" data-n="pc">
+<section class="g2 top"><div class="lf">${ttl()}
+ <div class="nm"><div class="lb" style="display:flex">이름</div>${inp('name','이름')}<div><span>레벨</span>${nu('lv','레벨')}</div></div>
+ <div class="row3">${[['cls','클래스'],['job','잡'],['kd','왕국명']].map(([k,n])=>`<div class="f"><div class="lb">${n}</div>${inp(k,n)}</div>`).join('')}</div>
+ <div class="row3 a">${[['sex','성별'],['age','나이'],['bg','배경']].map(([k,n])=>`<div class="f"><div class="lb">${n}</div>${inp(k,n)}</div>`).join('')}</div>
+ <div class="f"><div class="lb">사명</div>${inp('mis','사명')}</div></div>
+ <div class="kbox"><div class="por" role="img" aria-label="초상"></div><div class="f" style="border-top:0"><div class="lb">플레이어</div>${inp('pl','플레이어')}</div></div></section>
+<section class="g2 ab2"><div class="box">${bd('능력치')}<div class="t abt">${hh(['','클래스','잡','보너스','합계'])}${AB.map((n,i)=>`<div>${rb('roll:'+i,n)}</div>${nu('c'+i,n+' 클래스')}${nu('j'+i,n+' 잡')}${nu('b'+i,n+' 보너스')}${out('a'+i,'v')}`).join('')}</div></div>
+ <div class="box">${bd('부능력치')}<div class="t sbt">${hh(['','현재','최대','수정'])}
+  <div class="lb">HP</div>${nu('hp','HP 현재','v')}${out('hpm','v')}${nu('hpx','HP 수정')}
+  <div class="lb"><span>그릇<br><small>기력</small></span></div>${nu('cup','현재 기력','v')}${out('cupm','v')}${nu('cupx','그릇 수정')}
+  <div class="lb">회피치</div>${out('dodge','v wide')}${nu('dgx','회피치 수정')}
+  <div class="lb">부하</div>${nu('sub','부하 현재','v')}${out('subm','v')}${nu('subx','부하 수정')}</div></div></section>
+<section class="g2 ab2"><div class="box">${bd('다음 판정','<button type="button" class="tx" data-a="men">판정 뒤 부하 2명 +1</button>')}<div class="t jd">${hh(['기력','백성의 목소리','수정','난이도'])}${nu('hope','쓸 기력')}${nu('vo','쓸 백성의 목소리')}${nu('mod','수정')}${nu('tn','난이도')}</div></div>
+ <div class="box">${bd('부하')}<div class="t men">${[0,1,2,3,4,5].map(i=>inp('m'+i,'부하 이름')+nu('mn'+i,'부하 수','nn')).join('')}</div></div></section>
+<section class="box">${bd('행동','<span>궁정 인원</span>'+nu('court','궁정 인원','w')+'<span>적의</span>'+nu('foe','목표에 대한 적의','w'))}<div class="acts">${[['전투','왕국'],['캠프']].map(G=>`<div>${G.map(g=>`<div class="hh">${g}</div>${DO.map((x,i)=>x[0]!=g?'':`<div class="ac"><b>${x[1]}</b><span>${x[2].map(a=>`<button type="button" class="tx" data-a="act:${i}:${a}">${AB[a]}</button>`).join('')}</span><span class="df">${[x[3]||'',x[4]=='궁정'?'궁정 인원':x[4]||''].filter(Boolean).join(' + ')}${x[5]!=null?nu('do'+i,x[1]+' '+x[4]):''}</span></div>`).join('')}`).join('')}</div>`).join('')}</div></section>
+<section class="g2 eq2"><div class="box">${bd('장비')}<div class="rows">${[0,1,2,3,4,5].map(i=>`<div class="r_ eq"><div class="die">${die(i+1)}</div>${area('e'+i,'장비','nn')}${inp('p'+i,'위력','c')}<div data-w="${i}">${ic('dmg:'+i,'대미지','d6')}</div>${area('x'+i,'장비 메모')}<div>${ic('say:e:x:'+i,'채팅으로','bb')}</div></div>`).join('')}</div>
+  <div class="hold"><div class="lb">부하</div><div><p>아이템<b data-o="hold"></b>개까지</p>${area('hold','부하가 든 아이템')}</div></div></div>
+ <div class="box">${bd('스킬')}<div class="rows">${[0,1,2,3,4,5].map(i=>`<div class="r_ sk">${area('s'+i,'스킬','nn')}${area('t'+i,'스킬 효과')}<div>${ic('say:s:t:'+i,'채팅으로','bb')}</div></div>`).join('')}</div>
+  <div class="hh" style="border-top:1px solid var(--line)">잠재능력</div><div class="t pot" style="flex:none">${[0,1,2,3,4,5].map(i=>`<div>${ck('q'+i,'잠재능력 '+(i+1))}${inp('qn'+i,'잠재능력 '+(i+1))}</div>`).join('')}</div></div></section>
+<section class="box">${mats('mat','g')}</section>
+<section class="g2 pe2"><div class="box">${bd('인물',add('pe','인물'))}<div class="r_ pe hh2">${hh(['<이름','감정치','충성','우정','애정'])}<i></i>${hh(['분노','불신','모멸'])}</div>${rows('pe')}</div>
+ <div class="rt2"><div class="f"><div class="lb">좋아하는 것</div>${area('like','좋아하는 것')}</div><div class="f"><div class="lb">싫어하는 것</div>${area('hate','싫어하는 것')}</div>
+  <div class="box">${bd('현재 스킬 그룹')}<div class="grp"><div class="w3">${ck('gc','클래스',1)}${inp('gcn','클래스 이름')}</div>${ck('gg','일반',1)}${GRP.map((g,i)=>ck('gr'+i,g,1)).join('')}<div class="w3">${ck('gr11','기타',1)}${inp('gon','기타 이름')}</div></div></div>
+  <div class="med"><div class="lb">훈장</div>${pips('star',7,'','훈장')}</div></div></section>
+<section class="box"><div class="t bad7"><div class="lb">변조</div>${BAD.map((b,i)=>`<div><div class="sb">${b}</div>${nu('d'+i,b)}</div>`).join('')}<div class="dn">${ck('down','행동불능',1)}</div></div></section>
+<section class="box"><div class="t rel"><div class="lb">인간관계</div>${REL.map((b,i)=>`<div><div class="hh">${b}</div>${inp('r'+i,b)}</div>`).join('')}</div></section>
+<section class="g2 op2"><div class="box">${bd('운영')}<div class="r_ op">${hh(['<시설명','<맵명','좌표'])}</div><div class="rows">${[0,1,2,3,4,5].map(i=>`<div class="r_ op">${inp('o'+i,'시설명')}${inp('oo'+i,'맵명')}${inp('oc'+i,'좌표')}</div>`).join('')}</div></div><div class="box mm">${bd('메모')}${area('memo','메모')}</div></section>
+</div>
+<div class="scr" data-n="kd">
+<section class="g2 kt"><div class="lf">${ttl()}<div class="nm"><div class="lb" style="display:flex">국명</div>${inp('kn','국명')}<div><span>왕국<br>레벨</span>${nu('kl','왕국 레벨')}</div></div>
+ <div class="row3" style="grid-template-columns:1fr 1fr">${[['king','국왕'],['rel','국교']].map(([k,n])=>`<div class="f"><div class="lb">${n}</div>${inp(k,n)}</div>`).join('')}</div></div><div class="kbox"><div class="por" role="img" aria-label="왕국 그림"></div></div></section>
+<section class="g2 pw2"><div class="box">${bd('국력')}<div class="t pwt">${hh(['','기본','인재','시설','보너스','합계'])}${POW.map((n,i)=>`<div>${rb('kr:'+i,n+' 레벨')}</div>${[0,1,2,3].map(j=>nu(`w${i}${j}`,`${n} ${['기본','인재','시설','보너스'][j]}`)).join('')}${out('w'+i,'v')}`).join('')}</div><div class="t jd kj" style="flex:none">${hh(['쓸 백성의 목소리','수정','난이도'])}${nu('kvo','쓸 백성의 목소리')}${nu('kmod','국력 수정')}${nu('ktn','국력 난이도')}</div></div>
+ <div class="box">${bd('자원')}<div class="t res"><div class="lb">총인구</div>${[['현재',nu('pop','총인구 현재')],['최대',out('popm')],['방 수',nu('rooms','방 수')],['정복',nu('conq','정복 보너스')],['시설',nu('popx','시설 수정')]].map(([a,b])=>`<div><div class="hh">${a}</div>${b}</div>`).join('')}
+  <div class="lb">백성</div><div class="s2"><div class="hh">왕국에 남은 백성</div>${nu('stay','왕국에 남은 백성')}</div><div class="s3"><div class="hh">부하로 나눈 백성</div>${nu('gone','부하로 나눈 백성')}</div>
+  <div class="lb"><span>백성의<br>목소리</span></div><div class="s2"><div class="hh">현재</div>${nu('voice','백성의 목소리 현재')}</div><div><div class="hh">최대</div>${out('vm')}</div><div class="s2"><div class="hh">세션 시작</div>${out('vs')}</div>
+  <div class="lb">예산</div><div class="s2"><div class="hh">현금</div>${nu('cash','현금')}</div><div class="s3"><div class="hh">유지비</div>${nu('cost','유지비')}</div>
+  <div class="lb">환경</div><div class="s3" style="grid-template-rows:1fr">${inp('env','환경')}</div><div class="s2"><div class="hh">누적 사망자 수</div>${nu('dead','누적 사망자 수')}</div></div></div></section>
+<section class="g2 map2"><div class="box">${bd('주변 계역')}<div class="t map"><div class="lb"></div>${[1,2,3,4,5,6].map(c=>`<div class="lb"><span>${c}</span>${die(c)}</div>`).join('')}${[...'ABCDEF'].map((r,i)=>`<div class="lb y"><span>${r}</span>${die(i+1)}</div>${[1,2,3,4,5,6].map(c=>area('z'+r+c,`${r}${c}`)).join('')}`).join('')}</div></div>
+ <div class="rcol"><div class="box">${bd('임시 소재 보관소')}${mats('store','st')}</div><div class="box mm">${bd('메모')}${area('kmemo','왕국 메모')}</div></div></section>
+<section class="g2 ppl">${[['lm','랜드메이커','잡','nlm'],['it','인재','잡','nit'],['mo','몬스터 백성','수','nmo']].map(([k,n,b,o])=>`<div class="box">${bd(n,add(k,n))}<div class="r_ p1 ${k=='mo'?'n':''}" style="min-height:0">${hh(['<이름',b])}</div>${rows(k)}<div class="sum"><div class="lb">합계</div>${out(o,'v')}</div></div>`).join('')}</section>
+<section class="box">${bd('토지 상세',add('ld','토지'))}<div class="r_ ld" style="min-height:0">${hh(['좌표','<토지명','관계','<비고'])}</div>${rows('ld')}</section>
+</div>`;
+const CALC=()=>{
+  const a=AB.map((_,i)=>num(V['c'+i])+num(V['j'+i])+num(V['b'+i])),w=POW.map((_,i)=>[0,1,2,3].reduce((s,j)=>s+num(V[`w${i}${j}`]),0)),lv=num(V.lv),kl=num(V.kl),O={};
+  a.forEach((v,i)=>O['a'+i]=v);w.forEach((v,i)=>O['w'+i]=v);
+  O.hpm=a[2]+a[3]+5+lv+num(V.hpx);O.cupm=Math.max(0,Math.ceil((a[0]+a[1])/2)+num(V.cupx)-num(V.d1));O.dodge=V.down?7:a[2]+7+num(V.dgx);O.subm=a[1]+lv+num(V.subx);O.hold=Math.ceil(num(V.sub)/5);
+  O.popm=num(V.rooms)*10+num(V.conq)+num(V.popx);O.vm=10+kl;O.vs=Math.min(O.vm,5+w[2]);
+  O.nlm=L.lm.filter(x=>x.n).length;O.nit=L.it.filter(x=>x.n).length;O.nmo=L.mo.reduce((s,x)=>s+num(x.v),0);
+  return O};
+const AFTER=()=>$$('[data-w]').forEach(e=>e.firstChild.style.visibility=V['p'+e.dataset.w]?'visible':'hidden');
 let last=null;
-$('useF').onclick=()=>{if(!last||n('fo')<2)return;$('fo').value=n('fo')-2;last.tot++;const o=last.tot>=last.tg;card(last.t,`${AB[last.a]} ${S(last.a)}  /  난이도 ${last.tg}`,`<div class="res"><strong>${last.tot}</strong>달성치<em class="${o?'':'bad'}">${o?'성공':'실패'}</em></div><div class="nt">부하 2명 · 달성치 +1</div>`);calc()};
-function roll(t,a,tg,fix){const q=n('sH'),V=n('sV'),H=q+V,M=n('sM'),r=fix||Array.from({length:2+H},d);let ix=r.map((v,i)=>i).sort((x,y)=>r[y]-r[x]);const rage=n('c5')>0&&r.length>2;if(rage)ix.reverse();ix=ix.slice(0,2);
- const two=r[ix[0]]+r[ix[1]],sum=two+S(a)+M,cu=n('c3')>0&&two<=n('c3'),f=two==2||cu,c=!f&&two==12,tot=f?0:sum,ok=c||!f&&tot>=tg,k=r.filter(v=>v==6).length;
- const N=[k&&`기력 ${k}점 획득`,q&&`기력 −${q}`,V&&`백성의 목소리 −${V}`,f&&'백성의 목소리 −1',M&&`수정 ${M>0?'+':''}${M}`,rage&&'격분',cu&&`저주 ${n('c3')}`].filter(Boolean);
- card(t,`${AB[a]} ${S(a)}  /  난이도 ${tg}`,`<div class="dr">${r.map((v,i)=>`<span class="${ix.includes(i)?'u':''}${v==6?' x':''}">${v}</span>`).join('')}</div><div class="res"><strong>${tot}</strong>달성치<em class="${ok?'':'bad'}">${c?'절대성공':f?'절대실패':ok?'성공':'실패'}</em></div>${N.length?`<div class="nt">${N.join(' · ')}</div>`:''}`);$('sH').value=$('sV').value=0;$('ki').value=Math.max(0,Math.min(+$('xv').textContent,n('ki')-q+k));last=f||c?null:{t,a,tg,tot}}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.ab)roll(AB[b.dataset.ab]+' 판정',+b.dataset.ab,n('sT'));
- if(b.dataset.ac){const i=b.dataset.ac,r=AC[i];roll(r[0],+b.dataset.a,r[2]+(r[3]?n('v'+i):0)+(r[5]?n('ct'):0))}
- if(b.dataset.say){const x=b.parentElement.querySelectorAll('input[type=text]');if(x[0].value)card(x[0].value,b.dataset.say,h(x[1].value)||'<span style="color:var(--sub)">메모 없음</span>')}});
-$('dmg').onclick=()=>{const m=/^(\d*)D6([+-]\d+)?$/i.exec($('pw').value.replace(/\s/g,'')),V=Math.min(n('sV'),S(3)),q=Math.min(n('sH'),S(3)-V),H=q+V,r=Array.from({length:(m?+(m[1]||1):0)+H},d),x=m?+(m[2]||0):n('pw');card('공격 대미지',`위력 ${$('pw').value}`,`<div class="dr">${r.map(v=>`<span class="u">${v}</span>`).join('')}</div><div class="res"><strong>${r.reduce((a,c)=>a+c,0)+x+n('en')}</strong>대미지</div>${H||n('en')?`<div class="nt">${[q&&`기력 −${q}`,V&&`백성의 목소리 −${V}`,H&&`+${H}D6`,n('en')&&`적의 +${n('en')}`].filter(Boolean).join(' · ')}</div>`:''}`);$('sH').value=$('sV').value=0;$('ki').value=Math.max(0,n('ki')-q)};
-$('rest').onclick=()=>{const r=[d(),d()];card('휴식','2D6',`<div class="dr">${r.map(v=>`<span class="u">${v}</span>`).join('')}</div><div class="res"><strong>${r[0]+r[1]}</strong></div>`)};
-const GL='迷宮キングダム=미궁킹덤|才覚=재각*|魅力=매력|探索=탐색|武勇=무용*|器=그릇*|回避値=회피치|配下=부하*|気力=기력|希望=희망|民=백성|民の声=백성의 목소리*|装備=장비|スキル=스킬|潜在能力=잠재능력|人物欄=인물란|感情値=감정치|好意=호의|敵意=적의|忠誠 友情 愛情=충성 우정 애정|怒り=분노|不信=불신|侮蔑=모멸*|魔素=마소*|牙=송곳니|衣料=의류|背景=배경|使命=사명|クラス=클래스|ジョブ=잡*|勲章=훈장|変調=변조*|毒 散漫 肥満=독 산만 비만|呪い 睡眠=저주 수면|憤怒=격분*|行動不能=행동 불능|片思い 恋人=짝사랑 연인|親友=절친|忠義 仇敵=충의 원수|運営=운영|施設=시설|ランドメイカー=랜드메이커|宮廷=궁정|号令=호령*|集中 逃走=집중 도주|視察=시찰|捜索=수색|取引=거래|協調行動=협조 행동|絶対成功 絶対失敗=절대성공 절대실패|肉弾 射撃=육탄 사격|星術 召喚=성술* 소환|便利 芸能=편리 예능|奥義=오의|騎士 武人=기사 무인';
-$('gl').innerHTML=GL.split('|').map(x=>{const[a,b]=x.split('=');return`<div class="${b.includes('*')?'q':''}"><span lang="ja">${a}</span><b>${b.replace('*','')}</b></div>`}).join('');
-$('sH').value=1;roll('공격',3,9,[6,2,5]);card('대검','장비','<span style="color:var(--sub)">메모 없음</span>');
-</script></body></html>
+/* 판정 공통: o = {n 이름, v 능력치 값, tn, m 수정, kv 쓴 희망, rage, curse, g 6이 나오면 얻는 것} */
+function judge(o,d){
+  const n=d.length,rage=o.rage&&n>2,k=d.map((v,j)=>[v,j]).sort((x,y)=>rage?x[0]-y[0]:y[0]-x[0]).slice(0,2).map(x=>x[1]);
+  const p=d[k[0]]+d[k[1]],bad=p<=Math.max(2,o.curse||0),top=!bad&&p==12,m=o.v+o.m,tot=bad?0:p+m,six=d.filter(v=>v==6).length;
+  last=bad||top?null:{n:o.n,tn:o.tn,tot};
+  show(o.n,o.tn,tot,bad,top,{kv:[...o.kv,['수정',o.m?sg(o.m):''],['격노',rage?'작은 둘':'']],d:d.map((v,j)=>[v,k.includes(j)?'k':'x']),m:sg(m),x:[six?o.g+' +'+six:'',bad?'백성의 목소리 −1':''].filter(Boolean).join(' · ')});
+  return six;
+}
+function show(n,tn,tot,bad,top,x){const ok=tn&&tot>=tn;card({t:n+(/판정$/.test(n)?'':' 판정'),s:tn?'난이도 '+tn:'',r:bad?'절대실패':top?'절대성공':tn?(ok?'성공':'실패'):'',n:tot,c:bad?'bad':top||ok?'good':tn?'bad':'',...x})}
+/* 희망 = 기력 + 백성의 목소리. 기력은 가진 만큼만 쓴다 */
+const spend=max=>{const vo=Math.min(max,Math.max(0,num(V.vo))),h=Math.min(max-vo,num(V.cup),Math.max(0,num(V.hope)));return{h,vo,kv:[['기력',h?'−'+h:''],['백성의 목소리',vo?'−'+vo:'']]}};
+const dice=n=>Array.from({length:n},()=>rnd(6));
+function pcRoll(i,n,tn,d){
+  const O=CALC(),e=spend(20),six=judge({n,v:O['a'+i],tn,m:num(V.mod),kv:[[AB[i],O['a'+i]],...e.kv],rage:num(V.d5)>0,curse:num(V.d3),g:'기력'},d||dice(2+e.h+e.vo));
+  V.cup=Math.max(0,Math.min(O.cupm,num(V.cup)-e.h+six));V.hope=V.vo=V.mod=V.tn='';
+}
+const ACT={
+  roll(i){pcRoll(+i,AB[i],num(V.tn))},
+  act(j,a){const x=DO[j];pcRoll(+a,x[1],x[3]+(x[4]=='궁정'?num(V.court):x[4]?num(V['do'+j]):0))},
+  men(){if(!last||num(V.sub)<2)return;V.sub=num(V.sub)-2;last.tot++;show(last.n,last.tn,last.tot,false,false,{kv:[['부하','2명']],m:''})},
+  kr(i){const O=CALC(),u=Math.min(num(V.voice),Math.max(0,num(V.kvo))),six=judge({n:POW[i]+' 레벨',v:O['w'+i],tn:num(V.ktn),m:num(V.kmod),kv:[[POW[i],O['w'+i]],['백성의 목소리',u?'−'+u:'']],g:'백성의 목소리'},dice(2+u));
+    last=null;V.voice=Math.max(0,Math.min(O.vm,num(V.voice)-u+six));V.kvo=V.kmod=V.ktn=''},
+  dmg(i){const q=spend(CALC().a3),h=q.h+q.vo,e=expr(V['p'+i]+(h?`+${h}D6`:'')),f=num(V.foe),m=num(V.mod)+f;card({t:V['e'+i]||'공격',s:'대미지',kv:[['위력',V['p'+i]],...q.kv,['적의',f?sg(f):''],['수정',num(V.mod)?sg(num(V.mod)):'']],d:e.d.map(v=>[v]),m:sg(e.t-e.d.reduce((a,b)=>a+b,0)+m),n:e.t+m,u:'점'});V.cup=num(V.cup)-q.h;V.hope=V.vo=V.mod=''},
+  say(a,b,i){if(V[a+i])card({t:V[a+i],s:a=='s'?'스킬':'장비',kv:a=='e'?[['위력',V['p'+i]]]:[],p:V[b+i]})}};
+const DEMO=()=>{V.hope=1;pcRoll(3,'공격',9,[6,4,2]);card({t:'식칼 검',s:'대미지',kv:[['위력','1D6+2'],['기력','−1']],d:[[5],[3]],m:'+2',n:10,u:'점'});ACT.say('s','t',0)};
+const GLOSS=[['능력치 · 부능력치',[['才覚','재치','재각'],['魅力','매력'],['探索','탐색'],['武勇','무용'],['HP','HP'],['器','그릇','기량'],['回避値','회피치'],['配下','부하','배하'],['気力 / 希望','기력 / 희망']],'공식 캐릭터 시트'],
+ ['신상',[['使命','사명'],['背景','배경'],['クラス / ジョブ','클래스 / 잡'],['王国名','왕국명'],['好きなもの','좋아하는 것'],['嫌いなもの','싫어하는 것'],['勲章','훈장'],['潜在能力','잠재능력']],'공식 캐릭터 시트 앞면과 뒷면'],
+ ['장비 · 스킬',[['装備 / スキル','장비 / 스킬'],['威力','위력'],['スキルグループ','스킬 그룹'],['一般 / 肉弾 / 射撃','일반 / 육탄 / 사격'],['星術 / 召喚 / 科学','성술 / 소환 / 과학'],['迷宮 / 交渉 / 便利','미궁 / 교섭 / 편리'],['芸能 / 道具 / 奥義','예능 / 도구 / 오의']],'공식 캐릭터 시트 앞면과 뒷면'],
+ ['소재',[['肉 / 牙 / 鉄','고기 / 이빨 / 철'],['魔素 / 機械','마소 / 기계'],['衣料','옷감'],['木 / 火薬','나무 / 화약'],['情報 / 革','정보 / 가죽']],'공식 캐릭터 시트와 왕국 시트'],
+ ['인물 · 상태',[['感情値','감정치'],['好意','호의'],['忠誠 / 友情 / 愛情','충성 / 우정 / 애정'],['敵意','적의'],['怒り / 不信 / 侮蔑','분노 / 불신 / 모멸'],['変調','변조','상태이상'],['毒 / 散漫 / 肥満','독 / 산만 / 비만'],['呪い / 睡眠','저주 / 수면'],['憤怒','격노','분노'],['行動不能','행동불능'],['片思い / 恋人','짝사랑 / 연인'],['親友','절친'],['忠義 / 仇敵','충의 / 원수'],['絶対成功 / 絶対失敗','절대성공 / 절대실패'],['難易度','난이도']],'공식 캐릭터 시트. 절대성공부터는 BCDice'],
+ ['왕국',[['国名 / 王国レベル','국명 / 왕국 레벨'],['国王 / 国教','국왕 / 국교'],['国力','국력'],['生活 / 文化 / 治安 / 軍事','생활 / 문화 / 치안 / 군사'],['逸材','인재'],['施設','시설'],['総人口','총인구'],['民','백성'],['民の声','백성의 목소리'],['予算 / 現金 / 維持費','예산 / 현금 / 유지비'],['環境','환경'],['累積死亡人数','누적 사망자 수'],['征服ボーナス','정복 보너스'],['周辺階域','주변 계역','주변 구역'],['ランドメイカー','랜드메이커'],['モンスターの民','몬스터 백성'],['土地の詳細','토지 상세'],['同盟 / 友好 / 中立','동맹 / 우호 / 중립'],['険悪 / 敵対','험악 / 적대'],['一時的素材置き場','임시 소재 보관소'],['運営 / マップ名 / 座標','운영 / 맵명 / 좌표']],'공식 왕국 시트. 운영은 캐릭터 시트 뒷면']];
+
+/* 공통: 값(V) · 줄(L) → 화면, 계산(CALC) → [data-o], 단추(ACT) → 채팅 카드 */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const num=v=>parseInt(v)||0,fl=Math.floor,sg=v=>v<0?'−'+-v:'+'+v,rnd=n=>1+fl(Math.random()*n);
+const ref=k=>{const p=k.split('.');return p.length<3?[V,k]:[L[p[0]][p[1]],p[2]]};
+const get=k=>{const [o,p]=ref(k);return o[p]};
+const inp=(k,n,c='',t='text')=>`<input id="${k.replace(/\./g,'-')}" type="${t}" class="${c}" data-f="${k}" aria-label="${esc(n)}">`;
+const nu=(k,n,c='')=>inp(k,n,c,'number');
+const area=(k,n,c='')=>`<textarea id="${k.replace(/\./g,'-')}" class="${c}" rows="1" data-f="${k}" aria-label="${esc(n)}"></textarea>`;
+const sel=(k,n,o,e='',c='')=>`<span class="se ${c}"><select id="${k.replace(/\./g,'-')}" data-f="${k}" aria-label="${esc(n)}"><option value="">${e}</option>${o.map(x=>`<option>${x}</option>`).join('')}</select></span>`;
+const ck=(k,n,show)=>`<label class="ck" title="${esc(n)}"><input id="${k.replace(/\./g,'-')}" type="checkbox" data-f="${k}" aria-label="${esc(n)}"><i></i>${show?`<span>${n}</span>`:''}</label>`;
+const ic=(a,n,s)=>`<button type="button" class="ic" data-a="${a}" title="${esc(n)}" aria-label="${esc(n)}"><span class="${s}"></span></button>`;
+const rb=(a,n,c='')=>`<button type="button" class="rb ${c}" data-a="${a}" title="${esc(n)} 판정"><span class="d6"></span><span class="hd">${n}</span></button>`;
+const out=(k,c='')=>`<output class="${c}" data-o="${k}"></output>`;
+const pips=(k,n,c,l)=>`<div class="pp ${c||''}" data-p="${k}" role="group" aria-label="${esc(l)}">${Array.from({length:n},(_,i)=>`<button type="button" data-a="pip:${k}:${i+1}" aria-label="${esc(l)} ${i+1}"></button>`).join('')}</div>`;
+const bd=(t,r='')=>`<div class="bd"><h3>${t}</h3><div class="r">${r}</div></div>`;
+const hh=a=>a.map(x=>`<div class="hh${x[0]=='<'?' l':''}">${x.replace(/^</,'')}</div>`).join('');
+const add=(k,n)=>ic(`add:${k}`,`${n} 줄 더하기`,'pl')+ic(`del:${k}`,`${n} 마지막 줄 빼기`,'mi');
+const rows=(k,c='')=>`<div class="rows ${c}" data-l="${k}"></div>`;
+
+function sync(r=document){
+  $$('[data-f]',r).forEach(e=>{const v=get(e.dataset.f);if(e.type=='checkbox')e.checked=!!v;else if(e.value!==String(v??''))e.value=v??''});
+  const O=CALC();
+  $$('[data-o]').forEach(e=>{const v=O[e.dataset.o];e.textContent=v??''});
+  $$('[data-p]').forEach(e=>{const v=num(get(e.dataset.p)),m=O['max:'+e.dataset.p];[...e.children].forEach((b,i)=>{b.className=(i<v?'on':'')+(m!=null&&i>=m?' no':'')})});
+  if(typeof AFTER=='function')AFTER(O);
+}
+const draw=k=>{$(`[data-l="${k}"]`).innerHTML=L[k].map((_,i)=>ROW[k](i)).join('')};
+function card(o){ // {t 제목, s 오른쪽 작은 글, kv, p 글, d 주사위 [[눈, 'k'|'x'|'']], m 더하는 글, r 결과 이름, n 결과 숫자, u 단위, c good|bad}
+  const e=document.createElement('div');e.className='rt '+(o.c||'');
+  e.innerHTML=`<div class="rh"><b>${esc(o.t)}</b>${o.s?`<span>${esc(o.s)}</span>`:''}</div>`+
+   (o.kv?.some(x=>x[1])?`<div class="kv">${o.kv.filter(x=>x[1]!==''&&x[1]!=null).map(x=>`<span>${esc(x[0])}<b>${esc(x[1])}</b></span>`).join('')}</div>`:'')+
+   (o.p?`<p>${esc(o.p)}</p>`:'')+
+   (o.d?`<div class="dr">${o.d.map(x=>`<i class="${x[1]||''}">${x[0]}</i>`).join('')}${o.m?`<span>${esc(o.m)}</span>`:''}</div>`:'')+
+   (o.r!=null||o.n!=null?`<div class="rs">${o.r?`<em>${esc(o.r)}</em>`:''}${o.x?`<span>${esc(o.x)}</span>`:''}${o.n!=null?`<b>${esc(o.n)}${o.u?`<small>${o.u}</small>`:''}</b>`:''}</div>`:'');
+  $('#chat').append(e);e.scrollIntoView?.({block:'nearest'});
+}
+/* '2D6+3' 같은 식을 굴린다 */
+function expr(s){const d=[];let t=0;String(s).replace(/−/g,'-').replace(/([+-]?)\s*(\d*)\s*[dD]\s*(\d*)|([+-]?)\s*(\d+)/g,(_,a,n,f,b,c)=>{if(c!=null)t+=(b=='-'?-1:1)*c;else for(let i=0;i<(num(n)||1);i++){const v=rnd(num(f)||6);d.push(v);t+=(a=='-'?-1:1)*v}});return{d,t}}
+function tab(n){$$('.scr').forEach(e=>e.classList.toggle('on',e.dataset.n==n));$$('.tabs button').forEach(e=>{e.classList.toggle('on',e.dataset.a=='tab:'+n);e.setAttribute('aria-pressed',e.dataset.a=='tab:'+n)});TAB=n}
+let TAB;
+const gloss=(id,g)=>{$(id).innerHTML=g.map(([h,r,src])=>`<h3>${h}<small>${src}</small></h3><div class="gg">${r.map(([a,b,q])=>`<div${q?' class="q"':''}><i lang="ja">${a}</i><b>${b}${q?`<small>${q}</small>`:''}</b></div>`).join('')}</div>`).join('')};
+function start(d){
+  if(d?.V){Object.assign(V,d.V);Object.assign(L,d.L)}
+  $('#st').innerHTML=HTML();Object.keys(L).forEach(draw);tab(d?.TAB||FIRST);sync();
+  document.addEventListener('input',e=>{const f=e.target.dataset?.f;if(!f)return;const [o,p]=ref(f);o[p]=e.target.type=='checkbox'?e.target.checked:e.target.value;if(/^pe\.\d+\.[a-f]$/.test(f)&&o[p])[...'abcdef'].forEach(k=>{if(k!=p)o[k]=false});sync();save()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const [a,...x]=b.dataset.a.split(':');
+    if(a=='tab')tab(x[0]);
+    else if(a=='add'){L[x[0]].push(NEW[x[0]]());draw(x[0])}
+    else if(a=='del'){if(L[x[0]].length>1)L[x[0]].pop();draw(x[0])}
+    else if(a=='pip'){if(b.classList.contains('no'))return;const [o,p]=ref(x[0]);const n=num(x[1]),lo=num(MINPIP?.[x[0].split('.').pop()]);o[p]=num(o[p])==n?Math.max(lo,n-1):n}
+    else ACT[a](...x);
+    sync();save()});
+  gloss('#gl',GLOSS);DEMO();sync();
+}
+const save=()=>window.claude?.hot?.snapshot?.(()=>({V,L,TAB}));
+
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+if(window.TEST)window.TEST({V,L,sync,tab,ACT,CALC});
+}
+</script>
+</body>
+</html>
