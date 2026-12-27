@@ -3,27 +3,23 @@
 <input type="hidden" name="attr_sheet_version" value="0">
 <div class="mky">
   <input type="hidden" class="scr" name="attr_screen" value="character">
-  <div class="tabs"><button type="action" class="t1" name="act_tabcharacter" title="캐릭터 시트">캐릭터 시트</button><button type="action" class="t2" name="act_tabkingdom" title="왕국 시트">왕국 시트</button></div>
+  <!-- 맨 윗줄: 화면 고르기 + 이름 (화면마다 다른 칸) -->
+  <div class="hd">
+    <div class="tabs"><button type="action" class="t1" name="act_tabcharacter" title="캐릭터 시트">캐릭터</button><button type="action" class="t2" name="act_tabkingdom" title="왕국 시트">왕국</button></div>
+    <div class="t id i1"><!--@WHO--></div>
+    <div class="t id i2"><!--@REALM--></div>
+  </div>
 
-  <!-- 캐릭터 시트 -->
+  <!-- 캐릭터 시트: 플레이 중에 쓰는 것부터. 신상은 맨 아래 -->
   <div class="pg s1">
-    <div class="g2 top">
-      <div class="lf"><!--@TITLE-->
-        <div class="nm"><div class="lb">이름</div><input type="text" name="attr_character_name" title="이름"><div><b>레벨</b><input type="number" name="attr_level" title="레벨"></div></div>
-        <div class="f3"><!--@CLASS--></div>
-        <div class="f3 a"><!--@LOOKS--></div>
-        <!--@MISSION-->
-      </div>
-      <div class="kb"><div class="por"><img name="attr_character_avatar" alt=""></div><!--@PLAYER--></div>
-    </div>
-    <div class="g2 ab2">
+    <div class="g2 tri">
       <div class="box"><div class="bd"><b>능력치</b></div><div class="t abt"><!--@ABILITIES--></div></div>
       <div class="box"><div class="bd"><b>부능력치</b></div><div class="t sbt"><!--@DERIVED--></div></div>
-    </div>
-    <div class="g2 ab2">
-      <div class="box"><div class="bd"><b>다음 판정</b><button type="action" class="tx" name="act_men" title="판정 뒤 부하 2명을 쓰고 달성치 +1">판정 뒤 부하 2명 +1</button></div>
-        <div class="t jd"><div class="hh">기력</div><div class="hh">백성의 목소리</div><div class="hh">수정</div><div class="hh">난이도</div><input type="number" name="attr_use_vigor" title="쓸 기력"><input type="number" name="attr_use_voice" title="쓸 백성의 목소리"><input type="number" name="attr_mod_check" title="수정"><input type="number" name="attr_mod_diff" title="난이도"></div></div>
-      <div class="box"><div class="bd"><b>부하</b></div><div class="t men"><!--@SQUADS--></div></div>
+      <div class="co">
+        <div class="box"><div class="bd"><b>다음 판정</b><button type="action" class="tx" name="act_men" title="판정 뒤 부하 2명을 쓰고 달성치 +1">판정 뒤 부하 2명 +1</button></div>
+          <div class="t jd"><div class="hh">기력</div><div class="hh">백성의 목소리</div><div class="hh">수정</div><div class="hh">난이도</div><input type="number" name="attr_use_vigor" title="쓸 기력"><input type="number" name="attr_use_voice" title="쓸 백성의 목소리"><input type="number" name="attr_mod_check" title="수정"><input type="number" name="attr_mod_diff" title="난이도"></div></div>
+        <div class="box"><div class="bd"><b>변조</b><!--@DOWN--></div><div class="t bad"><!--@STATUS--></div></div>
+      </div>
     </div>
     <div class="box"><div class="bd"><b>행동</b><span>궁정 인원</span><input type="number" name="attr_court" title="궁정 인원"><span>적의</span><input type="number" name="attr_hostility" title="목표에 대한 적의"></div><div class="acts"><!--@ACTIONS--></div></div>
     <div class="g2 eq2">
@@ -31,26 +27,23 @@
         <div class="hold"><div class="lb"><span>부</span><span>하</span></div><div><div class="hc"><span>아이템</span><b><span name="attr_carry"></span></b><span>개까지</span></div><textarea name="attr_held" title="부하가 든 아이템"></textarea></div></div></div>
       <div class="box"><div class="bd"><b>스킬</b></div><div class="rows"><!--@SKILLS--></div><div class="hh ph">잠재능력</div><div class="t pot"><!--@POTENTIAL--></div></div>
     </div>
+    <div class="box"><div class="t men"><!--@SQUADS--></div></div>
     <div class="box"><div class="t mat"><!--@MATERIALS--></div></div>
     <div class="g2 pe2"><!--@PERSON-->
       <div class="rt2"><!--@TASTES-->
         <div class="box"><div class="bd"><b>현재 스킬 그룹</b></div><div class="grp"><!--@GROUPS--></div></div>
         <div class="med"><div class="lb">훈장</div><div><!--@MEDALS--></div></div></div>
     </div>
-    <div class="box"><div class="t bad"><!--@STATUS--></div></div>
     <div class="box"><div class="t rel"><!--@RELATIONS--></div></div>
     <div class="g2 op2"><div class="box"><div class="bd"><b>운영</b></div><!--@SITES--></div><div class="box mm"><div class="bd"><b>메모</b></div><textarea name="attr_memo" title="메모"></textarea></div></div>
+    <div class="g2 pf">
+      <div class="por"><img name="attr_character_avatar" alt=""></div>
+      <div class="co"><div class="f3"><!--@LOOKS--></div><!--@STORY--></div>
+    </div>
   </div>
 
   <!-- 왕국 시트 -->
   <div class="pg s2">
-    <div class="g2 top">
-      <div class="lf"><!--@TITLE-->
-        <div class="nm"><div class="lb">국명</div><input type="text" name="attr_kingdom_name" title="국명"><div><b>왕국<br>레벨</b><input type="number" name="attr_kingdom_level" title="왕국 레벨"></div></div>
-        <div class="f3 b"><!--@RULERS--></div>
-      </div>
-      <div class="kb"><div class="por"><img name="attr_character_avatar" alt=""></div></div>
-    </div>
     <div class="g2 ab2">
       <div class="box"><div class="bd"><b>국력</b></div><div class="t pwt"><!--@POWERS--></div>
         <div class="t jd kj"><div class="hh">쓸 백성의 목소리</div><div class="hh">수정</div><div class="hh">난이도</div><input type="number" name="attr_power_voice" title="쓸 백성의 목소리"><input type="number" name="attr_power_mod" title="국력 판정 수정"><input type="number" name="attr_power_diff" title="국력 판정 난이도"></div></div>
@@ -58,7 +51,7 @@
     </div>
     <div class="g2 map2">
       <div class="box"><div class="bd"><b>주변 계역</b></div><div class="t map"><!--@TILES--></div></div>
-      <div class="rt2"><div class="box"><div class="bd"><b>임시 소재 보관소</b></div><div class="t store"><!--@STORE--></div></div><div class="box mm"><div class="bd"><b>메모</b></div><textarea name="attr_kingdom_memo" title="왕국 메모"></textarea></div></div>
+      <div class="rt2"><div class="box"><div class="bd"><b>임시 소재 보관소</b></div><div class="t store"><!--@STORE--></div></div><div class="box mm"><div class="bd"><b>메모</b></div><textarea name="attr_kingdom_memo" title="왕국 메모"></textarea></div><div class="por"><img name="attr_character_avatar" alt=""></div></div>
     </div>
     <div class="g2 ppl"><!--@FOLK--></div>
     <!--@LAND-->
