@@ -1,0 +1,247 @@
+{
+ "character_name": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "trueform": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "age": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "gender": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "humanformcontent": {
+  "types": [
+   "textarea"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_powers:powername": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_powers:powercost": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "hengeattribute": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "animalattribute": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "adultattribute": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "childattribute": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_weaknesses:weakness": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_weaknesses:additional": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_weaknesses:additionalpower": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "dreams": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "yourtownconnection1": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "conxyou": {
+  "types": [
+   "radio"
+  ],
+  "def": "2",
+  "values": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ]
+ },
+ "starstatic": {
+  "types": [
+   "checkbox"
+  ],
+  "def": "",
+  "values": [
+   "10"
+  ]
+ },
+ "conxpartner": {
+  "types": [
+   "radio"
+  ],
+  "def": "2",
+  "values": [
+   "5",
+   "4",
+   "3",
+   "2",
+   "1"
+  ]
+ },
+ "yourtownconnection2": {
+  "types": [
+   "text"
+  ],
+  "def": "Acceptance",
+  "values": []
+ },
+ "repeating_connections:connection1": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_connections:repconxyou": {
+  "types": [
+   "radio"
+  ],
+  "def": "1",
+  "values": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ]
+ },
+ "repeating_connections:star": {
+  "types": [
+   "checkbox"
+  ],
+  "def": "",
+  "values": [
+   "10"
+  ]
+ },
+ "repeating_connections:repconxpartner": {
+  "types": [
+   "radio"
+  ],
+  "def": "",
+  "values": [
+   "5",
+   "4",
+   "3",
+   "2",
+   "1"
+  ]
+ },
+ "repeating_connections:connection2": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_connections:partner": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "wonder": {
+  "types": [
+   "number"
+  ],
+  "def": "@{conxyou}",
+  "values": []
+ },
+ "feelings": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_threads:threadpartner": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "repeating_threads:threadcontent": {
+  "types": [
+   "text"
+  ],
+  "def": "",
+  "values": []
+ },
+ "memories": {
+  "types": [
+   "number"
+  ],
+  "def": "",
+  "values": []
+ }
+}

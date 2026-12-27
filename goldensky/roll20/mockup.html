@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>저녁노을 어스름 시트 목업</title>
+<meta name="claude:search" content="저녁노을 어스름(Golden Sky Stories, ゆうやけこやけ) Roll20 캐릭터 시트의 새 디자인 목업. 공식 시트 배치대로 능력치, 특기, 약점, 꿈, 인연, 신비, 마음, 실, 추억을 적고, 인연 강도를 누르거나 판정과 특기를 눌러 채팅 카드를 볼 수 있다. 흑백 종이에 노을색과 어스름색, 한국어와 영어 이름 전환.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Yeon+Sung|Noto+Sans+KR:400,500,700&display=swap">
+<style>
+/* 830px 시트 + Roll20 채팅 카드. .gs 안은 Roll20 에서 되는 것만 쓴다 (at-rule · :has · 그림 파일 없음) */
+:root{color-scheme:light dark;--page:light-dark(#d6d6d6,#121212);--paper:light-dark(#fff,#242424);--ink:light-dark(#262626,#ececec);--sub:light-dark(#5c5c5c,#b0b0b0);
+ --line:light-dark(#b9b9b9,#5a5a5a);--tone:light-dark(#ececec,#343434);--dot:light-dark(#cfcfcf,#4a4a4a);--sun:light-dark(#dd5226,#f2814f);--dusk:light-dark(#43508f,#97a4ea);
+ --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--hand:'Yeon Sung','Noto Sans KR',cursive;
+ --half:radial-gradient(circle,var(--dot) .9px,transparent 1.2px) 0 0/4px 4px,var(--tone)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/20px var(--sans);padding:18px 16px 40px;overflow-x:clip;word-break:keep-all}
+.wrap{display:grid;grid-template-columns:minmax(0,830px) 290px;gap:14px 20px;justify-content:center;max-width:1180px;margin:auto}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+h1{font:700 20px/28px var(--sans);margin:0}
+header p{margin:0;font-size:13px;color:var(--sub)}
+.lang{margin-left:auto;display:flex;border:1px solid var(--ink);border-radius:18px;overflow:hidden}
+.lang button{padding:0 16px;min-height:36px}.lang [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.scroll{overflow-x:auto;position:relative}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{border:0;background:transparent;width:100%;padding:0;margin:0;border-radius:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield;text-align:center}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+textarea{resize:none;display:block;flex:1}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--dusk);outline-offset:2px}
+
+/* 시트 */
+.gs{min-width:740px;background:var(--paper);padding:22px 16px 16px 20px;display:grid;gap:12px;border:1px solid var(--line)}
+.c{display:flex;flex-direction:column;gap:12px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 226px;gap:12px}
+.two{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;flex:1}
+.ttl{display:flex;gap:4px;height:38px;align-items:center}
+.ttl b{height:36px;min-width:36px;padding:0 5px;border-radius:9px;color:#fff;font:400 28px/37px var(--hand);text-align:center;box-shadow:inset 0 -3px 0 #0002}
+.ttl b:nth-child(1){background:#c9670f}.ttl b:nth-child(2){background:#d2561f}.ttl b:nth-child(3){background:#c94634}.ttl b:nth-child(4){background:#ab4058}
+.ttl b:nth-child(5){background:#80446f}.ttl b:nth-child(6){background:#58487a}.ttl b:nth-child(7){background:#394374}
+.ttl.w b{padding:0 13px}.ttl.w b:nth-child(2){background:#ab4058}.ttl.w b:nth-child(3){background:#394374}
+.ttl b:nth-child(5){margin-left:9px}
+.bx{position:relative;border:2px solid var(--ink);border-radius:16px;display:flex;flex-direction:column}
+.bx.k{border-width:4px}
+.h{height:28px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;background:var(--half);border-radius:13px 13px 0 0;font-weight:700;font-size:14px}
+.h>span{flex:1}
+.b{padding:8px 14px 10px;flex:1;display:flex;flex-direction:column}
+.leaf{position:absolute;left:-14px;top:-17px;z-index:1;min-width:60px;height:37px;padding:0 15px;font:400 23px/38px var(--hand);color:var(--paper);text-align:center;white-space:nowrap}
+.leaf::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--ink);border-radius:40px 5px 40px 8px/30px 4px 30px 6px}
+.leaf::after{content:"";position:absolute;z-index:-1;left:-3px;bottom:-6px;width:15px;height:5px;border-radius:3px;background:var(--ink);transform:rotate(-52deg)}
+.f{flex:1;display:flex;align-items:center;gap:8px;min-height:29px;border-bottom:1px solid var(--line)}
+.f>span{flex:none;font-weight:700;min-width:36px}.f:last-child{border:0}
+.pic{flex:1;border-radius:11px;background:linear-gradient(#39427a,#7d466f 34%,#c94c45 62%,#ea8a35 86%,#f4b45c);overflow:hidden;display:flex;cursor:pointer;position:relative}
+.pic input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0 6px;flex:1;align-items:center}
+.ab>div{text-align:center}.ab>div+div{border-left:1px solid var(--line)}
+.ab button{font:400 20px/28px var(--hand);display:inline-flex;align-items:center;gap:4px;min-height:28px}
+.ab input{font:700 26px/34px var(--sans)}
+/* 말풍선 단추 */
+.sy{flex:none;width:15px;height:11px;border:1.6px solid currentColor;border-radius:4px;position:relative;display:inline-block;margin-top:-3px}
+.sy::after{content:"";position:absolute;left:3px;bottom:-5px;border:solid transparent;border-width:4px 0 0 4px;border-top-color:currentColor}
+.ib{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.ib:hover{background:var(--ink);color:var(--paper)}
+.pl::before,.mi::before{content:"";width:11px;height:2px;background:currentColor}.pl::after{content:"";width:2px;height:11px;background:currentColor;margin-left:-6.5px}
+.x{opacity:.35}.x::before,.x::after{content:"";width:10px;height:1.6px;background:currentColor;transform:rotate(45deg)}.x::after{transform:rotate(-45deg);margin-left:-10px}.x:hover{opacity:1}
+.pw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-content:start}
+.r{display:flex;align-items:center;gap:4px;min-height:31px;border-bottom:1px solid var(--line)}
+.n{flex:none;display:flex;width:44px;font-weight:700}.n::before{content:"("}.n::after{content:")"}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) 24px;align-items:center;column-gap:7px}
+.sw{height:8px;background:var(--ink);margin:0 9px;position:relative}
+.sw{height:5px}.sw::before,.sw::after{content:"";position:absolute;top:-4px;border:solid transparent;border-width:6.5px 8px}
+.sw::before{left:-16px;border-right-color:var(--ink)}.sw::after{right:-16px;border-left-color:var(--ink)}
+.dr{flex-direction:row;align-items:center;gap:6px;padding:0 10px 0 0;height:46px}
+.dr .leaf{position:relative;left:auto;top:-13px;margin:0 6px 0 -16px;flex:none}
+.pips{flex:1;display:flex;justify-content:space-between;align-items:center;margin-right:12px}
+.pips button{width:20px;height:32px;display:flex;align-items:center;justify-content:center}
+.pips button::before{content:"";width:15px;height:15px;border:1.6px solid var(--ink);border-radius:50%}
+.pips .on::before{background:var(--ink)}.pips button:nth-child(5n+1):not(:first-child){margin-left:9px}
+.num{font:700 24px/32px var(--sans);width:46px;flex:none}
+.tri{position:relative}.tri::before{content:"";position:absolute;left:50%;top:-51px;margin-left:-16px;border:solid transparent;border-width:31px 16px 0;border-top-color:var(--ink)}
+.cn{margin-top:22px}.cn>.leaf,.end .leaf{top:-32px}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) 116px 24px 30px 24px 116px minmax(0,1fr) minmax(0,1.35fr) 24px;align-items:center;column-gap:7px}
+.cn .h{padding:0 14px}
+.cn .h span{text-align:center}.cn .b{padding-top:3px}
+.me{color:var(--sun)}.yo{color:var(--dusk)}
+.sq{display:flex;align-items:center;justify-content:space-between;height:34px}
+.sq button{height:34px;display:flex;align-items:center}
+.sq button::before{content:"";width:var(--w);height:var(--w);border:1.7px solid var(--ink);border-radius:2px}
+.sq .on::before{background:currentColor;border-color:currentColor}
+.ar{height:5px;background:var(--ink);margin-right:9px;position:relative}.ar::after{content:"";position:absolute;right:-9px;top:-4px;border:solid transparent;border-width:6.5px 0 6.5px 9px;border-left-color:var(--ink)}
+.ar.l{transform:scaleX(-1);margin:0 0 0 9px}
+.st{font:26px/32px 'Noto Sans KR','Segoe UI Symbol',sans-serif;height:34px;text-align:center}
+.st.on{background:linear-gradient(#e0701f,#43508f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.u{border-bottom:1px solid var(--line);height:34px;text-align:center}.u.nm{font-weight:700}
+.flow{padding:0 16px;margin-top:-14px;align-items:start}
+.pill{position:relative;grid-row:2;border:2px solid var(--ink);border-radius:23px;height:46px;display:flex;align-items:center;gap:4px;padding-right:12px}
+.pill>b{align-self:stretch;min-width:98px;padding:0 16px;font:400 24px/43px var(--hand);text-align:center;background:var(--half);border-radius:21px 0 0 21px;margin-right:auto}
+.pill.wo{grid-column:1/4;margin-left:-16px}.pill.fe{grid-column:5/10;margin-right:-16px;padding:0 0 0 40px}.pill.fe>b{border-radius:0 21px 21px 0;margin:0 0 0 auto}
+.pour{position:relative;grid-row:1;justify-self:center;margin-bottom:-6px;width:74px;height:46px;color:#fff;font:700 16px/22px var(--sans);text-align:center;padding:2px 0 22px;z-index:1}
+.pour::before{content:"";position:absolute;z-index:-1;left:0;top:0;border:solid transparent;border-width:46px 37px 0;border-top-color:currentColor}
+.pour.a{grid-column:2}.pour.z{grid-column:6}.pour.a::before{border-top-color:#d2561f}.pour.z::before{border-top-color:#43508f}
+.pour:hover{transform:translateY(3px)}
+.mid{grid-column:4;grid-row:1/3;justify-self:center;margin:0 -8px;border:solid transparent;border-width:106px 19px 0;border-top-color:var(--ink)}
+.end{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin-top:10px}
+.th{display:grid;grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr) 92px 24px;gap:0;text-align:center}.end .mm .h{padding:0;text-align:center}
+.mm .b{flex-direction:row;align-items:center;justify-content:center}
+.cr{margin:0;font-size:12px;line-height:16px;color:var(--sub);text-align:right}
+
+/* 채팅 */
+.chat{background:var(--paper);border:1px solid var(--line);padding:12px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;display:grid;gap:12px}
+.card{border:2px solid var(--ink);border-radius:14px;background:var(--paper)}
+.card>div:first-child{display:flex;justify-content:space-between;gap:8px;padding:3px 12px;background:var(--half);border-radius:11px 11px 0 0;font-size:13px}
+.card h3{margin:0;padding:8px 12px 0;font:400 23px/28px var(--hand)}
+.card p{margin:0;padding:2px 12px 10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 7px;font-size:15px;line-height:26px}
+.card p strong{font-size:26px;margin-left:auto}
+dialog{border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);padding:16px;width:260px}
+dialog::backdrop{background:#0007}
+dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog label{grid-column:1/-1;font:400 22px/28px var(--hand)}
+dialog input{border:1px solid var(--ink);border-radius:8px;height:44px;font-size:20px;margin-top:6px;font-family:var(--sans)}
+dialog button{min-height:44px;border:1px solid var(--ink);border-radius:22px}dialog button[value=ok]{background:var(--ink);color:var(--paper)}
+
+.memo{grid-column:1/-1;background:var(--paper);border:1px solid var(--line);padding:18px 22px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 30px}
+.memo h2{font:700 16px/24px var(--sans);margin:0 0 6px}.memo ul,.memo ol{margin:0;padding-left:18px;font-size:15px;line-height:23px}.memo li+li{margin-top:6px}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}.chat{position:static;max-height:none}.memo{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>저녁노을 어스름 시트 목업</h1><p>값과 특기 이름은 예시</p>
+<div class="lang"><button id="lko" data-l="ko">한국어</button><button id="len" data-l="en">English</button></div></header>
+<div class="scroll"><main class="gs" id="gs"></main></div>
+<aside class="chat" id="chat" aria-live="polite"></aside>
+<section class="memo">
+<div><h2>그대로 두는 것</h2><ul><li>지금 시트의 칸 이름 31개와 반복 목록 4개. 옛 캐릭터를 열면 값이 그대로 나옵니다.</li><li>칸의 자리는 룰북의 공식 캐릭터 시트를 따랐습니다.</li></ul></div>
+<div><h2>새로 넣는 것</h2><ul><li>칸 세 가지: PL명, 약점의 수치, 정체 메모.</li><li>초상화 자리에는 캐릭터에 올린 그림이 나옵니다.</li><li>능력치 판정과 특기를 채팅 카드로 냅니다.</li><li>인연 아래 화살표를 누르면 강도 합계가 신비와 마음에 더해집니다.</li></ul></div>
+<div><h2>정할 것</h2><ol><li>판정과 특기를 쓸 때 마음과 신비를 자동으로 뺄까요? 목업은 자동입니다.</li><li>정체 칸은 책에서 그림을 그리는 자리인데, 여기서는 글 칸으로 두었습니다. 괜찮은가요?</li><li>룰북의 '인연 관리 시트'도 시트 종류로 넣을까요?</li></ol></div>
+</section>
+</div>
+<dialog id="ask"><form method="dialog"><label for="askn"><span id="askt"></span><input id="askn" type="number" value="0"></label><button value="no" id="askno"></button><button value="ok" id="askok"></button></form></dialog>
+<script>
+{
+const L={
+ko:{name:'이름',form:'정체',age:'나이',gender:'성별',player:'PL명',humanform:'인간 모습',portrait:'초상화',attributes:'능력치',henge:'요괴',animal:'동물',adult:'어른',child:'아이',powers:'기본【특기】',weakness:'【약점】',additional:'추가【특기】',dreams:'꿈',connections:'인연',contents:'내용',you:'당신',partner:'상대',town:'마을',wonder:'신비',feelings:'마음',threads:'실',memories:'추억',accept:'수용',check:'판정',power:'특기',inter:'막간',add:'추가',del:'삭제',cancel:'취소',ok:'확인',short:'부족',cr:'© 2019 Ryo Kamiya / Mike Simizu / Incog.Lab'},
+en:{name:'Name',form:'True Form',age:'Age',gender:'Gender',player:'Player',humanform:'Human Form',portrait:'Portrait',attributes:'Attributes',henge:'Henge',animal:'Animal',adult:'Adult',child:'Child',powers:'Powers',weakness:'Weakness',additional:'Additional Power',dreams:'Dreams',connections:'Connections',contents:'Contents',you:'You',partner:'Partner',town:'Town',wonder:'Wonder',feelings:'Feelings',threads:'Threads',memories:'Memories',accept:'Acceptance',check:'Check',power:'Power',inter:'Interlude',add:'Add',del:'Remove',cancel:'Cancel',ok:'OK',short:'not enough',cr:'© 2006 Ryo Kamiya and Tsugihago Honpo. English translation © 2013 Ewen Cluney, published by Starline Publishing.'}};
+let S={lang:'ko',name:'단풍',form:'여우',age:'12',gender:'여',player:'민트',human:'주황색 목도리를 두른 여자아이. 급하면 꼬리가 나온다.',note:'산기슭 사당에 사는 어린 여우. 귀 끝만 까맣다. 마을 아이들과 노는 것이 제일 좋다.',
+ab:{henge:'3',animal:'2',adult:'0',child:'3'},powers:[{n:'여우불',c:'2'},{n:'꼬리 흔들기',c:'4'},{n:'흉내 내기',c:'6'},{n:'지름길',c:'8'},{n:'',c:''},{n:'',c:''}],
+weak:[{w:'유부를 보면 못 참음',wc:'2',p:'날쌘 발',pc:'2'},{w:'천둥이 무서움',wc:'4',p:'비 부르기',pc:'8'},{w:'',wc:'',p:'',pc:''}],
+dreams:'7',town:{a:'좋아함',y:2,s:0,p:2,b:'수용'},con:[{a:'신뢰',y:3,s:0,p:2,b:'호의',t:'방울 (고양이)'},{a:'동경',y:5,s:1,p:5,b:'가족',t:'하루'},{a:'보호',y:1,s:0,p:1,b:'대항',t:'편의점 아르바이트생'},{a:'',y:0,s:0,p:0,b:'',t:''},{a:'',y:0,s:0,p:0,b:'',t:''}],
+wonder:'12',feelings:'9',threads:[{t:'우체국 할머니',c:'존경'},{t:'떠돌이 개 먹보',c:'호의'},{t:'',c:''},{t:'',c:''}],memories:'4',log:[]};
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),t=k=>L[S.lang][k],N=v=>parseInt(v,10)||0;
+const at=p=>p.split('.').reduce((o,k)=>o[k],S),put=(p,v)=>{const a=p.split('.'),k=a.pop();(a.length?at(a.join('.')):S)[k]=v};
+const I=(p,l,x='type="text"')=>`<input id="${p.replace(/\./g,'-')}" data-p="${p}" ${x} value="${e(at(p))}" aria-label="${e(l)}" spellcheck="false">`,NU='type="number"';
+const B=(c,d,l,h='')=>`<button type="button" class="${c}" data-do="${d}" title="${e(l)}" aria-label="${e(l)}">${h}</button>`;
+const leaf=k=>`<span class="leaf">${t(k)}</span>`,plus=k=>B('ib pl','add '+k,t('add')),del=p=>B('ib x','del '+p,t('del')),F=(k,p=k,x)=>`<div class="f"><span>${t(k)}</span>${I(p,t(k),x)}</div>`;
+const W=[13,15,18,21,25],sq=(p,side)=>`<div class="sq ${side==='y'?'me':'yo'}">${(side==='y'?[1,2,3,4,5]:[5,4,3,2,1]).map(n=>`<button type="button" class="${at(p)[side]>=n?'on':''}" style="--w:${W[n-1]}px" data-do="lv ${p}.${side} ${n}" aria-label="${e(t(side==='y'?'you':'partner'))} ${n}" aria-pressed="${at(p)[side]>=n}"></button>`).join('')}</div>`;
+const row=(p,town)=>`<div class="cg"><div class="u">${I(p+'.a',t('contents'),'type="text" style="height:33px;text-align:center"')}</div>${sq(p,'y')}<i class="ar"></i><button type="button" class="st ${at(p).s?'on':''}" data-do="star ${p}" aria-pressed="${!!at(p).s}" aria-label="★">${at(p).s?'★':'☆'}</button><i class="ar l"></i>${sq(p,'p')}<div class="u">${I(p+'.b',t('contents'),'type="text" style="height:33px;text-align:center"')}</div>${town?`<div class="u nm" style="line-height:33px">${t('town')}</div><i></i>`:`<div class="u nm">${I(p+'.t',t('partner'),'type="text" style="height:33px;text-align:center"')}</div>${del(p)}`}</div>`;
+const sum=k=>[S.town,...S.con].reduce((a,c)=>a+c[k],0);
+function draw(){
+ const ko=S.lang==='ko';document.documentElement.lang=S.lang;$('lko').setAttribute('aria-pressed',ko);$('len').setAttribute('aria-pressed',!ko);
+ $('gs').className='gs '+S.lang;
+ $('gs').innerHTML=`
+<div class="top"><div class="c">
+ <div class="ttl ${ko?'':'w'}">${ko?[...'저녁노을'].map(c=>`<b>${c}</b>`).join('')+[...'어스름'].map(c=>`<b>${c}</b>`).join(''):'<b>Golden</b><b>Sky</b><b>Stories</b>'}</div>
+ <div class="two"><div class="bx"><div class="b">${F('name')}${F('form')}${F('age')}${F('gender')}${F('player')}</div></div>
+ <div class="c"><div class="bx" style="flex:1"><div class="h"><span>${t('humanform')}</span></div><div class="b"><textarea id="human" data-p="human" aria-label="${t('humanform')}" spellcheck="false" rows="2">${e(S.human)}</textarea></div></div>
+ <div class="bx"><div class="ab">${['henge','animal','adult','child'].map(k=>`<div><button type="button" data-do="check ${k}" title="${t('check')}">${t(k)}<i class="sy"></i></button>${I('ab.'+k,t(k),NU)}</div>`).join('')}</div></div></div></div>
+</div><div class="bx k" style="min-height:250px"><span class="leaf">${t('portrait')}</span><label class="pic">${pic?`<img src="${pic}" alt="">`:''}<input type="file" id="pic" accept="image/*" aria-label="${t('portrait')}"></label></div></div>
+<div class="two" style="margin-top:8px"><div class="bx k">${leaf('form')}<div class="b" style="padding-top:26px"><textarea id="note" data-p="note" aria-label="${t('form')}" spellcheck="false">${e(S.note)}</textarea></div></div>
+ <div class="c"><div class="bx"><div class="h"><span>${t('powers')}</span>${plus('powers')}</div><div class="b pw" style="display:grid">${S.powers.map((o,i)=>`<div class="r">${B('ib',`use powers.${i}.n powers.${i}.c`,t('power'),'<i class="sy"></i>')}${I(`powers.${i}.n`,t('power'))}<span class="n">${I(`powers.${i}.c`,t('wonder'),NU)}</span>${del('powers.'+i)}</div>`).join('')}</div></div>
+ <div class="bx" style="flex:1"><div class="h"><span>${t('weakness')}</span><span style="padding-left:8px">${t('additional')}</span>${plus('weak')}</div><div class="b">${S.weak.map((o,i)=>`<div class="wk"><div class="r">${I(`weak.${i}.w`,t('weakness'))}<span class="n">${I(`weak.${i}.wc`,t('weakness'),NU)}</span></div><i class="sw"></i><div class="r">${B('ib',`use weak.${i}.p weak.${i}.pc`,t('power'),'<i class="sy"></i>')}${I(`weak.${i}.p`,t('additional'))}<span class="n">${I(`weak.${i}.pc`,t('wonder'),NU)}</span></div>${del('weak.'+i)}</div>`).join('')}</div></div></div></div>
+<div class="bx dr" style="margin-top:10px">${leaf('dreams')}<div class="pips">${Array.from({length:20},(_,i)=>`<button type="button" class="${N(S.dreams)>i?'on':''}" data-do="dream ${i+1}" aria-label="${t('dreams')} ${i+1}"></button>`).join('')}</div>${B('ib mi','step dreams -1',t('dreams')+' −1')}<div class="num">${I('dreams',t('dreams'),NU)}</div>${B('ib pl','step dreams 1',t('dreams')+' +1')}</div>
+<div class="bx cn">${leaf('connections')}<div class="h cg"><span>${t('contents')}</span><span class="me">${t('you')}</span><i></i><i class="tri"></i><i></i><span class="yo">${t('partner')}</span><span>${t('contents')}</span><span>${t('partner')}</span>${plus('con')}</div><div class="b">${row('town',1)}${S.con.map((o,i)=>row('con.'+i)).join('')}</div></div>
+<div class="flow cg">${B('pour a','pour wonder y',`${t('wonder')} +${sum('y')}`,'+'+sum('y'))}<i class="mid"></i>${B('pour z','pour feelings p',`${t('feelings')} +${sum('p')}`,'+'+sum('p'))}
+<div class="pill wo"><b>${t('wonder')}</b>${B('ib mi','step wonder -1',t('wonder')+' −1')}<div class="num">${I('wonder',t('wonder'),NU)}</div>${B('ib pl','step wonder 1',t('wonder')+' +1')}</div>
+<div class="pill fe">${B('ib mi','step feelings -1',t('feelings')+' −1')}<div class="num">${I('feelings',t('feelings'),NU)}</div>${B('ib pl','step feelings 1',t('feelings')+' +1')}<b>${t('feelings')}</b></div></div>
+<div class="end"><div class="bx">${leaf('threads')}<div class="h th"><span>${t('partner')}</span><span>${t('contents')}</span><span>${t('partner')}</span><span>${t('contents')}</span>${plus('threads')}</div><div class="b pw" style="display:grid">${S.threads.map((o,i)=>`<div class="r">${I(`threads.${i}.t`,t('partner'))}<span class="n" style="width:88px">${I(`threads.${i}.c`,t('contents'),'type="text" style="text-align:center"')}</span>${del('threads.'+i)}</div>`).join('')}</div></div>
+<div class="bx mm"><div class="h"><span>${t('memories')}</span></div><div class="b">${B('ib mi','step memories -1',t('memories')+' −1')}<div class="num">${I('memories',t('memories'),NU)}</div>${B('ib pl','step memories 1',t('memories')+' +1')}</div></div></div>
+<p class="cr">${t('cr')}</p>`;
+ $('chat').innerHTML=S.log.map(c=>{const k=(x,v)=>`<span class="${x==='wonder'?'me':'yo'}">${t(x)}</span> ${v}`;
+  const [h,b]=c.k==='check'?[t(c.a),`${c.v} ${c.m<0?'−':'+'} ${k('feelings',Math.abs(c.m))}<strong>${c.v+c.m}</strong>`]:c.k==='power'?[e(c.n),c.ok?`${k('wonder',(c.r+c.c)+' − '+c.c)}<strong>${c.r}</strong>`:`${k('wonder',c.r+' / '+c.c)} ${t('short')}`]:[t(c.a),`${c.r-c.c} + ${c.c}<strong>${c.r}</strong>`];
+  return `<article class="card"><div><b>${e(c.who)}</b><span>${t(c.k)}</span></div><h3>${h}</h3><p>${b}</p></article>`}).join('');
+}
+const say=c=>{S.log.unshift({who:S.name,...c});S.log.length=Math.min(S.log.length,8)};
+const D={
+ lv:([p,n])=>{n=+n;put(p,at(p)===n?n-1:n)},star:([p])=>{at(p).s=at(p).s?0:1},dream:([n])=>{S.dreams=String(N(S.dreams)===+n?n-1:+n)},
+ step:([p,d])=>put(p,String(Math.max(0,N(at(p))+ +d))),
+ pour:([p,k])=>{const c=sum(k),r=N(S[p])+c;S[p]=String(r);say({k:'inter',a:p,c,r})},
+ use:([n,c])=>{const nm=at(n),co=N(at(c));if(!nm)return;const ok=N(S.wonder)>=co;if(ok)S.wonder=String(N(S.wonder)-co);say({k:'power',n:nm,c:co,ok,r:N(S.wonder)})},
+ check:([a])=>{const d=$('ask'),n=$('askn'),m=N(S.feelings);$('askt').textContent=`${t(a)} ${t('check')} : ${t('feelings')}`;$('askno').textContent=t('cancel');$('askok').textContent=t('ok');n.value=0;n.min=-m;n.max=m;d.returnValue='';d.onclose=()=>{if(d.returnValue!=='ok')return;const u=Math.max(-m,Math.min(m,N(n.value)));S.feelings=String(m-Math.abs(u));say({k:'check',a,v:N(S.ab[a]),m:u});go()};d.showModal();n.select()},
+ add:([k])=>S[k].push(k==='powers'?{n:'',c:''}:k==='weak'?{w:'',wc:'',p:'',pc:''}:k==='con'?{a:'',y:1,s:0,p:1,b:'',t:''}:{t:'',c:''}),
+ del:([p])=>{const [k,i]=p.split('.');S[k].splice(+i,1)}};
+let pic='';
+const keep=()=>window.claude?.hot?.snapshot?.(()=>S);
+function go(){draw();keep()}
+$('gs').addEventListener('click',v=>{const b=v.target.closest('[data-do]');if(!b)return;const [c,...a]=b.dataset.do.split(' ');D[c](a);go();const s=[...$('gs').querySelectorAll('[data-do]')].find(x=>x.dataset.do===b.dataset.do);if(c!=='check')s?.focus({preventScroll:true})});
+$('gs').addEventListener('input',v=>{const p=v.target.dataset.p;if(p){put(p,v.target.value);keep()}});
+$('gs').addEventListener('change',v=>{const f=v.target.files?.[0];if(f){URL.revokeObjectURL(pic);pic=URL.createObjectURL(f);draw()}if(v.target.dataset.p==='dreams')go()});
+document.querySelector('.lang').addEventListener('click',v=>{const l=v.target.dataset.l;if(!l||l===S.lang)return;if(S.town.b===t('accept'))S.town.b=L[l].accept;S.lang=l;go()});
+const start=d=>{if(d&&d.town)S=d;if(!S.log.length){say({k:'inter',a:'wonder',c:11,r:16});say({k:'power',n:'꼬리 흔들기',c:4,ok:true,r:12});say({k:'check',a:'child',v:3,m:2})}draw()};
+if(window.claude?.hot?.ready){start();window.claude.hot.ready(d=>{if(d&&d.town)start(d)})}else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

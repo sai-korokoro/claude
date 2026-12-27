@@ -1,0 +1,467 @@
+[
+ {
+  "name": "빈 시트",
+  "attrs": {}
+ },
+ {
+  "name": "목업 견본",
+  "attrs": {
+   "character_name": "단풍",
+   "trueform": "여우",
+   "age": "12",
+   "gender": "여",
+   "player_name": "민트",
+   "humanformcontent": "주황색 목도리를 두른 여자아이. 급하면 꼬리가 나온다.",
+   "trueform_note": "산기슭 사당에 사는 어린 여우. 귀 끝만 까맣다. 마을 아이들과 노는 것이 제일 좋다.",
+   "hengeattribute": "3",
+   "animalattribute": "2",
+   "adultattribute": "0",
+   "childattribute": "3",
+   "dreams": "7",
+   "yourtownconnection1": "좋아함",
+   "conxyou": "2",
+   "conxpartner": "2",
+   "sum_you": "11",
+   "sum_partner": "10",
+   "wonder": "12",
+   "feelings": "9",
+   "memories": "4"
+  },
+  "rows": {
+   "powers": [
+    {
+     "powername": "여우불",
+     "powercost": "2"
+    },
+    {
+     "powername": "꼬리 흔들기",
+     "powercost": "4"
+    },
+    {
+     "powername": "흉내 내기",
+     "powercost": "6"
+    },
+    {
+     "powername": "지름길",
+     "powercost": "8"
+    },
+    {
+     "powername": "",
+     "powercost": ""
+    },
+    {
+     "powername": "",
+     "powercost": ""
+    }
+   ],
+   "weaknesses": [
+    {
+     "weakness": "유부를 보면 못 참음",
+     "weaknesscost": "2",
+     "additional": "날쌘 발",
+     "additionalpower": "2"
+    },
+    {
+     "weakness": "천둥이 무서움",
+     "weaknesscost": "4",
+     "additional": "비 부르기",
+     "additionalpower": "8"
+    },
+    {
+     "weakness": ""
+    }
+   ],
+   "connections": [
+    {
+     "connection1": "신뢰",
+     "repconxyou": "3",
+     "repconxpartner": "2",
+     "connection2": "호의",
+     "partner": "방울 (고양이)"
+    },
+    {
+     "connection1": "동경",
+     "repconxyou": "5",
+     "star": "10",
+     "repconxpartner": "5",
+     "connection2": "가족",
+     "partner": "하루"
+    },
+    {
+     "connection1": "보호",
+     "repconxyou": "1",
+     "repconxpartner": "1",
+     "connection2": "대항",
+     "partner": "편의점 아르바이트생"
+    },
+    {
+     "connection1": ""
+    }
+   ],
+   "threads": [
+    {
+     "threadpartner": "우체국 할머니",
+     "threadcontent": "존경"
+    },
+    {
+     "threadpartner": "떠돌이 개 먹보",
+     "threadcontent": "호의"
+    },
+    {
+     "threadpartner": ""
+    },
+    {
+     "threadpartner": ""
+    }
+   ]
+  }
+ },
+ {
+  "name": "English sample",
+  "attrs": {
+   "character_name": "Maple",
+   "trueform": "Fox",
+   "age": "12",
+   "gender": "Girl",
+   "player_name": "Mint",
+   "humanformcontent": "A girl in an orange scarf. Her tail pops out when she is in a hurry.",
+   "trueform_note": "A young fox who lives in the shrine at the foot of the hill. Only the tips of her ears are black.",
+   "hengeattribute": "3",
+   "animalattribute": "2",
+   "adultattribute": "0",
+   "childattribute": "3",
+   "dreams": "7",
+   "yourtownconnection1": "Like",
+   "conxyou": "2",
+   "conxpartner": "2",
+   "sum_you": "11",
+   "sum_partner": "10",
+   "wonder": "12",
+   "feelings": "9",
+   "memories": "4"
+  },
+  "rows": {
+   "powers": [
+    {
+     "powername": "Foxfire",
+     "powercost": "2"
+    },
+    {
+     "powername": "Tail Wag",
+     "powercost": "4"
+    },
+    {
+     "powername": "Mimic",
+     "powercost": "6"
+    },
+    {
+     "powername": "Shortcut",
+     "powercost": "8"
+    },
+    {
+     "powername": "",
+     "powercost": ""
+    },
+    {
+     "powername": "",
+     "powercost": ""
+    }
+   ],
+   "weaknesses": [
+    {
+     "weakness": "Fried Tofu",
+     "weaknesscost": "2",
+     "additional": "Quick Feet",
+     "additionalpower": "2"
+    },
+    {
+     "weakness": "Thunder",
+     "weaknesscost": "4",
+     "additional": "Call Rain",
+     "additionalpower": "8"
+    },
+    {
+     "weakness": "",
+     "additional": ""
+    }
+   ],
+   "connections": [
+    {
+     "connection1": "Trust",
+     "repconxyou": "3",
+     "repconxpartner": "2",
+     "connection2": "Affection",
+     "partner": "Bell (cat)"
+    },
+    {
+     "connection1": "Admiration",
+     "repconxyou": "5",
+     "star": "10",
+     "repconxpartner": "5",
+     "connection2": "Family",
+     "partner": "Haru"
+    },
+    {
+     "connection1": "Protection",
+     "repconxyou": "1",
+     "repconxpartner": "1",
+     "connection2": "Rivalry",
+     "partner": "Store clerk"
+    },
+    {
+     "connection1": "",
+     "connection2": "",
+     "partner": ""
+    }
+   ],
+   "threads": [
+    {
+     "threadpartner": "Post office lady",
+     "threadcontent": "Respect"
+    },
+    {
+     "threadpartner": "Stray dog",
+     "threadcontent": "Affection"
+    },
+    {
+     "threadpartner": "",
+     "threadcontent": ""
+    },
+    {
+     "threadpartner": "",
+     "threadcontent": ""
+    }
+   ]
+  }
+ },
+ {
+  "name": "긴 글",
+  "attrs": {
+   "character_name": "아주 긴 글이 들어가도",
+   "trueform": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+   "age": "100",
+   "gender": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+   "player_name": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+   "humanformcontent": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+   "trueform_note": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+   "hengeattribute": "100",
+   "animalattribute": "100",
+   "adultattribute": "100",
+   "childattribute": "100",
+   "dreams": "100",
+   "yourtownconnection1": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+   "conxyou": "5",
+   "conxpartner": "5",
+   "sum_you": "100",
+   "sum_partner": "100",
+   "wonder": "100",
+   "feelings": "100",
+   "memories": "100",
+   "yourtownconnection2": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+   "starstatic": "10"
+  },
+  "rows": {
+   "powers": [
+    {
+     "powername": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "powercost": "100"
+    },
+    {
+     "powername": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "powercost": "100"
+    },
+    {
+     "powername": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "powercost": "100"
+    },
+    {
+     "powername": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "powercost": "100"
+    },
+    {
+     "powername": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "powercost": "100"
+    },
+    {
+     "powername": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "powercost": "100"
+    }
+   ],
+   "weaknesses": [
+    {
+     "weakness": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "weaknesscost": "100",
+     "additional": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "additionalpower": "100"
+    },
+    {
+     "weakness": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "weaknesscost": "100",
+     "additional": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "additionalpower": "100"
+    },
+    {
+     "weakness": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    }
+   ],
+   "connections": [
+    {
+     "connection1": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "repconxyou": "3",
+     "repconxpartner": "2",
+     "connection2": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "partner": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    },
+    {
+     "connection1": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "repconxyou": "5",
+     "star": "10",
+     "repconxpartner": "5",
+     "connection2": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "partner": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    },
+    {
+     "connection1": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "repconxyou": "1",
+     "repconxpartner": "1",
+     "connection2": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "partner": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    },
+    {
+     "connection1": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    }
+   ],
+   "threads": [
+    {
+     "threadpartner": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "threadcontent": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    },
+    {
+     "threadpartner": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다",
+     "threadcontent": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    },
+    {
+     "threadpartner": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    },
+    {
+     "threadpartner": "아주 긴 글이 들어가도 칸 밖으로 나가지 않고 줄이 바뀌어야 한다"
+    }
+   ]
+  }
+ },
+ {
+  "name": "Long text",
+  "attrs": {
+   "character_name": "Avery long w",
+   "trueform": "Avery long word Supercalifragilisticexpialidocious goes here",
+   "age": "100",
+   "gender": "Avery long word Supercalifragilisticexpialidocious goes here",
+   "player_name": "Avery long word Supercalifragilisticexpialidocious goes here",
+   "humanformcontent": "Avery long word Supercalifragilisticexpialidocious goes here",
+   "trueform_note": "Avery long word Supercalifragilisticexpialidocious goes here",
+   "hengeattribute": "100",
+   "animalattribute": "100",
+   "adultattribute": "100",
+   "childattribute": "100",
+   "dreams": "100",
+   "yourtownconnection1": "Avery long word Supercalifragilisticexpialidocious goes here",
+   "conxyou": "5",
+   "conxpartner": "5",
+   "sum_you": "100",
+   "sum_partner": "100",
+   "wonder": "100",
+   "feelings": "100",
+   "memories": "100",
+   "yourtownconnection2": "Avery long word Supercalifragilisticexpialidocious goes here",
+   "starstatic": "10"
+  },
+  "rows": {
+   "powers": [
+    {
+     "powername": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "powercost": "100"
+    },
+    {
+     "powername": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "powercost": "100"
+    },
+    {
+     "powername": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "powercost": "100"
+    },
+    {
+     "powername": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "powercost": "100"
+    },
+    {
+     "powername": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "powercost": "100"
+    },
+    {
+     "powername": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "powercost": "100"
+    }
+   ],
+   "weaknesses": [
+    {
+     "weakness": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "weaknesscost": "100",
+     "additional": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "additionalpower": "100"
+    },
+    {
+     "weakness": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "weaknesscost": "100",
+     "additional": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "additionalpower": "100"
+    },
+    {
+     "weakness": "Avery long word Supercalifragilisticexpialidocious goes here"
+    }
+   ],
+   "connections": [
+    {
+     "connection1": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "repconxyou": "3",
+     "repconxpartner": "2",
+     "connection2": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "partner": "Avery long word Supercalifragilisticexpialidocious goes here"
+    },
+    {
+     "connection1": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "repconxyou": "5",
+     "star": "10",
+     "repconxpartner": "5",
+     "connection2": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "partner": "Avery long word Supercalifragilisticexpialidocious goes here"
+    },
+    {
+     "connection1": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "repconxyou": "1",
+     "repconxpartner": "1",
+     "connection2": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "partner": "Avery long word Supercalifragilisticexpialidocious goes here"
+    },
+    {
+     "connection1": "Avery long word Supercalifragilisticexpialidocious goes here"
+    }
+   ],
+   "threads": [
+    {
+     "threadpartner": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "threadcontent": "Avery long word Supercalifragilisticexpialidocious goes here"
+    },
+    {
+     "threadpartner": "Avery long word Supercalifragilisticexpialidocious goes here",
+     "threadcontent": "Avery long word Supercalifragilisticexpialidocious goes here"
+    },
+    {
+     "threadpartner": "Avery long word Supercalifragilisticexpialidocious goes here"
+    },
+    {
+     "threadpartner": "Avery long word Supercalifragilisticexpialidocious goes here"
+    }
+   ]
+  }
+ }
+]
