@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;
 @media(max-width:600px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--ln)}td{display:block;border:0;padding:1px 0;width:auto!important}}
 </style></head><body>
 <header><div class="in"><h1>원래 있던 칸 @SHOWN개 중 @STAY개는 1px도 움직이지 않습니다</h1>
-<p>현행 시트의 실제 HTML과 CSS에 새 칸만 끼워서 특기 탭을 비교했습니다. 채팅카드의 틀과 디자인은 고치지 않고, 마력 결정에서 장정이나 아방궁, 불안정일 때만 표시되는 값이 늘어납니다.</p></div></header>
+<p>현행 시트의 실제 HTML과 CSS에 새 칸만 끼워서 특기 탭을 비교했습니다. 채팅카드는 마력 결정에서 장정이나 아방궁, 불안정일 때만 달라지고 나머지는 그대로입니다.</p></div></header>
 <main>
 <h2>시트 화면</h2><p class="dim">같은 캐릭터를 두 시트에 넣은 모습입니다. 「번갈아 보기」를 고르고 현행과 최종을 오가면 달라지는 곳만 깜빡여 보입니다.</p>
 <div class="bar" id="tab"></div><div class="bar" id="mode"></div><div class="pair" id="pair"></div>
@@ -27,7 +27,7 @@ table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;
 <tr><td>설정 탭 단추</td><td>원형 탭이 가운데 들어가서 오른쪽으로 한 칸(약 109px) 밀립니다.</td><td>원형을 맨 오른쪽에 두면 0px</td></tr>
 <tr><td>진정한 모습, 효과</td><td>의무 줄이 들어간 만큼 25px 내려갑니다. 의무 줄 높이를 줄여서 그 아래 칸들은 움직이지 않습니다.</td><td>의무 줄을 넣는 한 피할 수 없음</td></tr>
 <tr><td>주사위 개수 칸</td><td>D6이 목록으로 바뀌면서 왼쪽으로 12px 움직입니다.</td><td>눈에 거의 띄지 않음</td></tr>
-<tr><td>설정 탭의 장서와 관계</td><td>배경 10칸이 들어간 만큼 384px 내려갑니다. 특기 탭에서는 그대로입니다.</td><td>배경을 접어 두고 눌러야 펼쳐지게</td></tr>
+<tr><td>설정 탭의 장서와 관계</td><td>우리 시트의 배경 칸이 들어간 만큼 512px 내려갑니다. 특기 탭에서는 그대로입니다.</td><td>배경을 접어 두고 눌러야 펼쳐지게</td></tr>
 </tbody></table>
 <h2>채팅카드</h2><p class="dim">실제 카드 그림과 CSS로 그렸습니다. 왼쪽이 현행, 오른쪽이 최종입니다. 눈과 글은 예시입니다. 「같음」은 픽셀까지 같다는 뜻입니다.</p>
 <div class="cards" id="cards"></div>
@@ -35,6 +35,7 @@ table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;
 <table><thead><tr><th>곳</th><th>무엇이 달라지나</th><th>남기는 것</th></tr></thead><tbody>
 <tr><td>특기 굴림 단추</td><td>바꾸지 않습니다. 66칸 모두 현행 단추를 그대로 씁니다.</td><td>전부</td></tr>
 <tr><td>혼의 특기, 마력 결정 단추</td><td>차감 마력을 빼고 장정과 아방궁을 반영하려고 새 단추로 바꿉니다. 겉모양은 같게 합니다.</td><td>예전 단추는 숨겨서 남기므로 매크로는 계속 작동하게 합니다.</td></tr>
+<tr><td>카드 템플릿</td><td>마력 결정에서 여러 개를 굴렸을 때만 나오는 줄을 하나 더합니다. 가장 낮은 값을 빨갛게 하려면 필요합니다.</td><td>있던 줄과 스타일은 고치지 않습니다. 비교한 12종 모두 예전 값을 넣으면 현행과 픽셀까지 같았습니다.</td></tr>
 <tr><td>저장된 값</td><td>칸이 새로 늘어납니다.</td><td>있던 속성 395개의 이름은 바꾸거나 지우지 않습니다.</td></tr>
 </tbody></table>
 <h2>이 비교의 한계</h2>

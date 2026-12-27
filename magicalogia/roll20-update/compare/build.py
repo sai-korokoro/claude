@@ -4,6 +4,7 @@ from PIL import Image
 d=sys.argv[1]+'/'; r=json.load(open(d+'res.json'))
 def u(f,q=82):
     b=io.BytesIO(); Image.open(d+f+'.png').convert('RGB').save(b,'WEBP',quality=q,method=6); return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+assert all(c['old'] for c in r['cards']), '예전 카드의 모양이 달라짐'
 moved=[m for m in r['main']['moved'] if m[1].split()[2:]!=['0','0']]
 h=open('page.html',encoding='utf8').read()
 for k,v in {'@SHOWN':f"{r['main']['shown']:,}",'@STAY':f"{r['main']['shown']-len(moved):,}",
