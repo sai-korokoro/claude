@@ -8,9 +8,9 @@
 
 ## Game Details
 
-- **Game name:** Make You Kingdom (迷宮キングダム, Korean: 미궁 킹덤)
+- **Game name:** Meikyu Kingdom (迷宮キングダム, Korean: 미궁 킹덤)
 - **Publisher:** KADOKAWA. By 河嶋陶一朗 / Adventure Planning Service (冒険企画局)
-- **System / family:** Make You Kingdom (its own 2D6 system)
+- **System / family:** Meikyu Kingdom (its own 2D6 system)
 - **Where the rules can be found:** basic rulebook (迷宮キングダム 基本ルールブック, KADOKAWA, November 2018, ISBN 978-4-04-072895-7)
 
 **Publication status** (check one):
@@ -24,7 +24,7 @@
 
 ## Description
 
-A Korean community sheet for Make You Kingdom. Two tabs hold the official character sheet and kingdom sheet. The layout is made for the small popup window (830px) and stretches up to 1400px.
+A Korean community sheet for Meikyu Kingdom. Two tabs hold the official character sheet and kingdom sheet. The layout is made for the small popup window (830px) and stretches up to 1400px.
 
 **Character sheet**
 - Abilities from class, job and bonus; the maximum of HP, vigor and followers, dodge and carry are worked out by the sheet worker.
@@ -46,9 +46,9 @@ A Korean community sheet for Make You Kingdom. Two tabs hold the official charac
 
 ## New Character Sheet Questionnaire
 
-- **Game name:** Make You Kingdom
+- **Game name:** Meikyu Kingdom
 - **Publisher:** KADOKAWA / Adventure Planning Service
-- **System / family:** Make You Kingdom (its own 2D6 system)
+- **System / family:** Meikyu Kingdom (its own 2D6 system)
 - **Where the rules can be found:** basic rulebook (迷宮キングダム 基本ルールブック, KADOKAWA, November 2018, ISBN 978-4-04-072895-7)
 
 **Publication status** (check one):
