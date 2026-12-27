@@ -1,7 +1,7 @@
 """미궁 킹덤 Roll20 시트 빌드.
 
 src/meikyukingdom.src.html 의 <!--@...--> 자리를 칸 · 줄 · 채팅 카드 · 워커로 채워 sheet/meikyukingdom.html 을,
-src/meikyukingdom.src.css 의 /*@...*/ 자리를 미로 · 훈장 규칙으로 채워 sheet/meikyukingdom.css 를 만든다.
+src/meikyukingdom.src.css 의 /*@...*/ 자리를 훈장 규칙으로 채워 sheet/meikyukingdom.css 를 만든다.
 능력치 · 국력 · 행동 · 소재 등 목록은 여기 한 곳에만 있고 worker.js 의 /*@...*/ 자리에도 넣는다.
 
     python3 build.py
@@ -112,7 +112,7 @@ def actions():
         diff = ' + '.join(str(x) for x in (base or '', tip) if x)
         return (f'<div class="ac"><b>{name}</b><div>' + ''.join(f'<button type="action" class="tx" name="act_go{key}{a}" title="{name} 판정 ({ABILITIES[a]})">{ABILITIES[a]}</button>' for a in able)
                 + f'</div><div class="df"><span>{diff}</span>{num(var, f"{name} {tip}") if var[:3] == "dc_" else ""}</div></div>')
-    group = lambda g: f'<div class="hh">{g}</div>' + ''.join(line(k) for k, a in ACTIONS.items() if a[0] == g)
+    group = lambda g: f'<div class="ag"><div class="lb"><span>{g[0]}</span><span>{g[1]}</span></div><div>' + ''.join(line(k) for k, a in ACTIONS.items() if a[0] == g) + '</div></div>'
     return f'<div>{group("전투")}{group("왕국")}</div><div>{group("캠프")}</div>'
 
 
@@ -186,53 +186,6 @@ def template():
     return fill((SRC / 'rolltemplate.html').read_text(encoding='utf-8').rstrip(), {'DICE': dice, 'KV': ''.join(when(k, f'<span class="sheet-kv">{t}<b>{{{{{k}}}}}</b></span>') for k, t in kv)})
 
 
-# ── 그림: Roll20 은 CSS 에 data 주소를 못 쓰므로 사각형 묶음을 clip-path 로 오려 그린다 (폭 없는 다리로 잇는다. 비스듬한 다리는 잔가시가 남아 가로 · 세로로만)
-def rects(boxes):
-    return 'clip-path:polygon(' + ','.join(f'{x}px {y}px' for a, b, c, d in boxes for x, y in ((0, 0), (a, 0), (a, b), (c, b), (c, d), (a, d), (a, 0), (0, 0))) + ')'
-
-
-def maze(cols=20, rows=7, s=13, seed=77):
-    """깊이 우선으로 판 미로: 벽, 그리고 왼쪽 가운데에서 오른쪽 위로 빠져나가는 길"""
-    def rnd():
-        nonlocal seed
-        seed = seed * 16807 % 2147483647
-        return seed / 2147483647
-    start, came, opened, stack = (0, rows // 2), {}, set(), [(0, rows // 2)]
-    seen = {start}
-    while stack:
-        x, y = stack[-1]
-        free = [(x + a, y + b) for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1)) if 0 <= x + a < cols and 0 <= y + b < rows and (x + a, y + b) not in seen]
-        if not free:
-            stack.pop()
-            continue
-        to = free[int(rnd() * len(free))]
-        seen.add(to)
-        came[to] = (x, y)
-        opened |= {((x, y), to), (to, (x, y))}
-        stack.append(to)
-    walls = []
-
-    def runs(flags, make):
-        begin = None
-        for i, on in enumerate([*flags, False]):
-            if on and begin is None:
-                begin = i
-            elif not on and begin is not None:
-                walls.append(make(begin, i))
-                begin = None
-    for y in range(rows + 1):
-        runs([y in (0, rows) or ((x, y - 1), (x, y)) not in opened for x in range(cols)], lambda a, b, y=y: (a * s, y * s, b * s + 1, y * s + 1))
-    for x in range(cols + 1):
-        runs([not (x == 0 and y == rows // 2 or x == cols and y == 1) and (x in (0, cols) or ((x - 1, y), (x, y)) not in opened) for y in range(rows)], lambda a, b, x=x: (x * s, a * s, x * s + 1, b * s + 1))
-    path, p = [(cols, 1)], (cols - 1, 1)
-    while p:
-        path.append(p)
-        p = came.get(p)
-    path.append((-1, rows // 2))
-    line = [(max(0, min(a[0], b[0]) * s + 5), min(a[1], b[1]) * s + 5, min(cols * s + 1, max(a[0], b[0]) * s + 8), max(a[1], b[1]) * s + 8) for a, b in zip(path, path[1:])]
-    return f'.mky .mz .wl{{{rects(walls)}}}\n.mky .mz .wy{{{rects(line)}}}'
-
-
 def fill(text, parts, form='<!--@{}-->'):
     for key, val in parts.items():
         mark = form.format(key)
@@ -246,22 +199,22 @@ def build():
     worker = fill((SRC / 'worker.js').read_text(encoding='utf-8').rstrip(), {
         'ABILITY': js(ABILITIES), 'POWER': js(POWERS), 'ACTION': js({k: {'name': a[1], 'by': a[2], 'base': a[3], 'plus': a[4]} for k, a in ACTIONS.items()}), 'FEELING': js(list(FEELINGS)), 'CARD': str(CARD_DICE)}, '/*@{}*/')
     html = fill((SRC / 'meikyukingdom.src.html').read_text(encoding='utf-8'), {
-        'TITLE': '<div class="tt"><b>미궁 킹덤</b><div class="mz"><i class="wl"></i><i class="wy"></i></div></div>',
-        'CLASS': field('class', '클래스') + field('job', '잡') + field('kingdom', '왕국명'), 'LOOKS': field('sex', '성별') + field('age', '나이') + field('background', '배경', area('background', '배경')),
-        'MISSION': field('mission', '사명', area('mission', '사명')), 'PLAYER': field('player_name', '플레이어'),
-        'ABILITIES': abilities(), 'DERIVED': derived(), 'ACTIONS': actions(), 'SQUADS': ''.join(inp(f'squad{i}_name', '부하 이름') + num(f'squad{i}_count', '부하 수') for i in SIX),
+        'WHO': label('이름') + inp('character_name', '이름', 'big') + label('레벨') + num('level', '레벨') + label('클래스') + inp('class', '클래스') + label('잡') + inp('job', '잡') + label('왕국명') + inp('kingdom', '왕국명'),
+        'REALM': label('국명') + inp('kingdom_name', '국명', 'big') + label('왕국 레벨') + num('kingdom_level', '왕국 레벨') + label('국왕') + inp('king', '국왕') + label('국교') + inp('religion', '국교'),
+        'LOOKS': field('player_name', '플레이어') + field('sex', '성별') + field('age', '나이'), 'STORY': field('mission', '사명', area('mission', '사명')) + field('background', '배경', area('background', '배경')),
+        'ABILITIES': abilities(), 'DERIVED': derived(), 'ACTIONS': actions(), 'SQUADS': label('부하') + ''.join(inp(f'squad{i}_name', '부하 이름') + num(f'squad{i}_count', '부하 수') for i in SIX),
         'GEAR': ''.join(map(gear, SIX)), 'SKILLS': ''.join(map(skill, SIX)), 'POTENTIAL': ''.join(f'<div>{tick(f"potential{i}", f"잠재능력 {i}")}{inp(f"potential{i}_name", f"잠재능력 {i}")}</div>' for i in SIX),
         'MATERIALS': label('소재') + materials('mat_', '소재'),
         'PERSON': repeat('person', '인물', f'<div class="r pe hr">{head(["<이름", "감정치", *list(FEELINGS.values())[:3]])}<i></i>{head(list(FEELINGS.values())[3:])}</div>', person()),
         'TASTES': field('like', '좋아하는 것', area('like', '좋아하는 것')) + field('dislike', '싫어하는 것', area('dislike', '싫어하는 것')), 'GROUPS': groups(), 'MEDALS': medals(),
-        'STATUS': label('변조') + ''.join(f'<div><div class="sb">{t}</div>{num("status_" + k, t)}</div>' for k, t in STATUS.items()) + f'<div class="dn">{tick("down", "행동불능", True)}</div>',
+        'DOWN': tick('down', '행동불능', True), 'STATUS': ''.join(f'<div><div class="sb">{t}</div>{num("status_" + k, t)}</div>' for k, t in STATUS.items()),
         'RELATIONS': label('인간관계') + ''.join(f'<div><div class="hh">{t}</div>{inp("relation_" + k, t)}</div>' for k, t in RELATIONS.items()),
         'SITES': f'<div class="r op hr">{head(["<시설명", "<맵명", "좌표"])}</div><div class="rows">' + ''.join(f'<div class="r op">{inp(f"site{i}_name", "시설명")}{inp(f"site{i}_map", "맵명")}{inp(f"site{i}_place", "좌표", "c")}</div>' for i in SIX) + '</div>',
-        'RULERS': field('king', '국왕') + field('religion', '국교'), 'POWERS': powers(), 'RESOURCES': resources(), 'TILES': tiles(), 'STORE': materials('store_', '보관소'),
+        'POWERS': powers(), 'RESOURCES': resources(), 'TILES': tiles(), 'STORE': materials('store_', '보관소'),
         'FOLK': names('lander', '랜드메이커', '잡', inp('job', '잡')) + names('talent', '인재', '잡', inp('job', '잡')) + names('monster', '몬스터 백성', '수', num('count', '수'), 'n'),
         'LAND': repeat('land', '토지 상세', f'<div class="r ld hr">{head(["좌표", "<토지명", "<관계", "<비고"])}</div>', f'<div class="r ld">{inp("place", "좌표", "c")}{inp("name", "토지명", "nn")}{select("tie", "관계", TIES)}{area("note", "비고")}</div>'),
         'ROLLTEMPLATE': template(), 'WORKER': f'<script type="text/worker">\n{worker}\n</script>'})
-    css = fill((SRC / 'meikyukingdom.src.css').read_text(encoding='utf-8'), {'MAZE': maze(), 'MEDALS': ',\n'.join(f'.mky .med .mv[value="{i}"] ~ button[type=action]:nth-of-type(-n+{i})' for i in range(1, 8)) + '{--star:var(--ac)}'}, '/*@{}*/')
+    css = fill((SRC / 'meikyukingdom.src.css').read_text(encoding='utf-8'), {'MEDALS': ',\n'.join(f'.mky .med .mv[value="{i}"] ~ button[type=action]:nth-of-type(-n+{i})' for i in range(1, 8)) + '{--star:var(--ac)}'}, '/*@{}*/')
     return html, css
 
 

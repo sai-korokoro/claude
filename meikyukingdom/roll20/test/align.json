@@ -1,6 +1,6 @@
 [
   [".mky .tabs button", "", "t"],
-  [".mky .nm .lb,.mky .nm > input,.mky .nm input[type=number]", ".nm", "t"],
+  [".mky .id .lb,.mky .id > input", ".id", "t"],
   [".mky .f .lb", ".f", "t"],
   [".mky .f > input,.mky .f textarea", ".f", "t"],
   [".mky .bd > b,.mky .bd > span,.mky .bd > input", ".bd", "t"],
@@ -12,7 +12,8 @@
   [".mky .v", "", "t"],
   [".mky .sbt .lb", "", "t"],
   [".mky .men input", "", "t"],
-  [".mky .acts .hh,.mky .t > .hh,.mky .r > .hh", "", "t"],
+  [".mky .jd input,.mky .bd .ck span", "", "t"],
+  [".mky .t > .hh,.mky .r > .hh", "", "t"],
   [".mky .ac b,.mky .ac .df span", ".ac", "t"],
   [".mky .ac .tx", ".ac", "t"],
   [".mky .eq textarea,.mky .eq > input,.mky .sk textarea", ".r", "t"],
