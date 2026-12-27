@@ -2,7 +2,7 @@
 
 - 대상: `Roll20/roll20-character-sheets` 의 `Magica_Logia/` (2026-12-22 의 `68c051fd23` 기준)
 - 모습: 이 폴더의 `mockup.html` (합의한 목업). 아래에 「목업과 다름」이라고 적은 곳만 다르다.
-- 상태: **PR 1 코드 완료** (포크 브랜치 `magicalogia-rolls`, 2026-12-27). 실제 방 확인과 PR 열기는 사용자. PR 2 · 3 은 시작 전.
+- 상태: **PR 1 올림** ([#15900](https://github.com/Roll20/roll20-character-sheets/pull/15900), 2026-12-27, 검토 대기). PR 2 · 3 은 PR 1 이 머지된 뒤 시작.
 
 ## 1. 지키는 것
 
