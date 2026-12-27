@@ -87,7 +87,7 @@ header p{margin:0 0 16px;max-width:64ch}
 .sg .gap{box-shadow:-3px 0 #fff,-4px 0 #111}.sg label.lost{background:repeating-linear-gradient(45deg,#d2d2d2 0 5px,#e6e6e6 5px 10px);color:#777}
 .hl .sg .hd.nw,.hl .soul>b.nw{color:#111}.hl .sg .hd.me{background:#ffb000!important}.hl .sg .hd.scar{color:#6b5320}
 .soul>b{padding:0 14px}.fin{border:1.5px solid #111;border-radius:4px;background:#fff;min-width:20px;height:20px;padding:0 3px;font:700 13px/1 inherit;font-family:inherit;color:#111;cursor:pointer}
-.three .fl{gap:1px;padding-right:4px;position:relative}.three .fl>b{padding-left:14px;font-size:12.5px;letter-spacing:-.4px}.three .fl>input{padding:0 0 0 3px!important;font-size:17px!important;font-weight:700}.three .dl{position:absolute;right:24px;top:10px;font:700 10.5px/1 sans-serif;color:#111}
+.three .fl{gap:2px;position:relative}.three .fl>b{padding-left:16px;font-size:13px}.three .fl>input{padding:0 0 0 3px!important;font-size:16px!important;font-weight:700}.three .dl{position:absolute;right:8px;top:10px;font:700 11px/1 sans-serif;color:#111}.hl .three .dl:not(:empty){background:#ffe1a0;outline:2px solid #ffe1a0}
 #s button.d,#s .ic{padding:0;cursor:pointer}.ic{width:18px;height:18px;border:1.5px solid #111;border-radius:4px;background:#fff;font:700 11px/1 sans-serif;color:#111;flex:none}
 .ft{display:flex;gap:14px;margin:10px 10px 0;padding-top:6px;border-top:1px dashed #333;font-size:13px;align-items:center;flex-wrap:wrap}.ft label{display:flex;gap:4px;align-items:center}
 .pane{margin-top:22px}.jk{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.jk input{width:90px!important;border-bottom:1px solid #111!important;text-align:center}
@@ -123,7 +123,7 @@ const FN=[
 ['시트 종류','일반 하나','로고 아래에서 서적경, 예행자, 에너미를 고름'],
 ['판정 카드','나온 눈과 수정치만 보임','합계와 더블릿을 표시'],
 ['자기 영역','갭을 하나씩 체크','영역 이름을 누르면 양옆 갭이 자동으로 체크됨. 직접 체크도 계속 가능'],
-['능력치 보정','적은 숫자뿐','허약, 병마, 차단, 전투 활성을 체크하면 숫자 옆에 작게 +1, -1을 표시. 옆의 주사위를 누르면 보정한 수만큼 D6'],
+['능력치 보정','적은 숫자뿐','허약, 병마, 차단, 전투 활성을 체크하면 숫자 옆에 작게 +1, -1을 표시'],
 ['혼의 특기 차감 마력','직접 뺌','굴리면 적은 만큼 마력이 줄어듦'],
 ['마력 결정','채팅에 결과만 나옴','결과가 마력 칸에 들어감. 세계 법칙도 반영'],
 ['세계 법칙','없음','불안정, 흉운 공간, 전투 활성, 소환 저해, 주문 저해 체크'],
@@ -209,7 +209,7 @@ const bg=`<div class="bg nw">${BG.map(([k,n])=>`<div><b>${n}</b> ${say(n+' 채�
 const TB=[['sk','특기'],['jk','원형'],...(e?[['sc','시나리오']]:[]),['cf','설정']];if(!TB.some(x=>x[0]==S.tab))S.tab='sk';
 const skill=`<div class="sk"><div class="sg">${skills()}</div><div class="soul"><b class="${a?'nw':''}">${a?'일상 특기':'혼의 특기'}</b>${I(a?'dskill':'soul',a?'일상 특기':'혼의 특기')}<span class="nw">${a?'목표치 '+I('dt','일상 특기 목표치','n'):'차감 마력 '+I('sc','차감 마력','n')}</span>${btn(a?'일상 특기 판정':'혼의 특기 판정','data-soul="1"')}수정치${I('mod','특기표 수정치','n')}</div></div>`;
 const pane={sk:skill,jk:arc,sc:`<div class="pane">${scen}</div>`,cf:`<div class="pane cfg"><div><h4>롤템플릿</h4><div>&amp;{template:Magic}{{title=}}{{desc=}}{{comment=}}</div></div><div><h4>이미지 표시 설정</h4><div>개별 이미지가 없는 마법에는 기본 마법이미지가 표시됩니다.<br><br><b>마법이미지 사용</b> <label>○ 사용함</label><label>● 사용 안함</label><br><b>기본 마법이미지</b> https://...</div></div><div><h4>테마 색상 설정</h4><div>${'333333 999999 4492b0 7d0c02 b2a7d3 8ab2fe 5584e3 203581 1e1f54 d8ad2b e3bf95 897050 473a2a 9ece8b 516948 7fb550 7f57a5 ff869a'.split(' ').map(c=>`<i style="background:#${c}"></i>`).join('')}</div></div></div>${e?'':B('배경',60,1)+bg}`}[S.tab];
-const SF=(l,k)=>`<div class="fl"><b>${l}</b>${I(k,l)}<small class="dl" data-dl="${k}"></small><span class="nw" style="display:flex">${btn(l+'만큼 D6 굴림',`data-st="${k}" data-l="${l}"`)}</span></div>`;
+const SF=(l,k)=>`<div class="fl"><b>${l}</b>${I(k,l)}<small class="dl" data-dl="${k}"></small></div>`;
 $('s').innerHTML=`<div class="top"><div>${F('임시 이름','name')}${F('마법명','magic')}${F('플레이어','player')}<div class="two">${F('성별','gender')}${F('연령','age')}</div>${a?F('타락치','fall',1):F('계제','lev')}<div class="three">${SF('공격력','atk')}${SF('방어력','def')}${SF('근원력','src')}</div></div>
 <div class="logo"><strong>마기카로기아</strong><select class="pick nw" id="pick" aria-label="시트 종류">${Object.entries(O4).map(([k,n])=>`<option value="${k}" ${k==t?'selected':''}>${n}</option>`).join('')}</select><div class="pts"><label>공적점${I('merit','공적점')}</label><label>마화${I('money','마화')}</label></div></div>
 <div>${b?F('학파','school',1)+F('신조','creed',1):F('경력','clan')+F('기관','org')}${a?F('일상','cover',1)+`<div class="un nw"><div class="fl" style="border:0;flex:none"><b>불행</b></div>${A('un','불행')}</div>`:F('사회적 신분','cover')+F('진정한 모습','true')+F('효과','eff',0,O+O+'<button type="button" class="ic nw" aria-label="진정한 모습을 채팅에">…</button>')}${b?F('특기 사항','notes',1):''}</div></div>
@@ -231,7 +231,7 @@ else if(d.c){const q=S.t+'.c'+d.c;S.v[q]=!S.v[q];x.classList.toggle('on',S.v[q])
 else if(d.rec){for(const k in S.v)if(k.startsWith(S.t+'.c')&&/[가-힣]$/.test(k))delete S.v[k];draw();foc('[data-rec]')}
 else if(d.dom){const n=+d.dom;S.v[S.t+'.dom']=ownD()==n?-1:n;draw();foc(`[data-dom="${n}"]`)}
 else if(d.aid){const k=`m${d.aid}/5`,c=num(val(k)),m=num(val('mp')),M=num(val('mpm'));if(c>0&&m<M){S.v[S.t+'.'+k]=String(c-1);S.v[S.t+'.mp']=String(m+1);draw();foc(`[data-aid="${d.aid}"]`)}}
-else if(d.mg)magicCard(+d.mg);else if(d.st){const st=stats(),n=st[d.st],m=st.m[d.st],a=Array.from({length:Math.min(20,n)},d6).sort();show(`<h3>${d.l}</h3><small>${n}D6${m?` (${num(val(d.st))}${m>0?'+':'−'}${Math.abs(m)})`:''}</small><div class="rs">${n?a.join(' '):'굴릴 주사위 없음'}</div>`)}else if(d.dice){if(val('dk')=='66'){const a=[d6(),d6()].sort();show(`<h3>D66</h3><div class="rs">${a.join('')}</div>`)}else{const a=Array.from({length:Math.min(20,num(val('dn'))||2)},d6).sort();show(`<h3>${a.length}D6</h3><div class="rs">${a.join(' ')}</div>`)}}
+else if(d.mg)magicCard(+d.mg);else if(d.dice){if(val('dk')=='66'){const a=[d6(),d6()].sort();show(`<h3>D66</h3><div class="rs">${a.join('')}</div>`)}else{const a=Array.from({length:Math.min(20,num(val('dn'))||2)},d6).sort();show(`<h3>${a.length}D6</h3><div class="rs">${a.join(' ')}</div>`)}}
 else if(d.roll){e.preventDefault();const p=find(d.roll),g=target(...p);card(d.ti?`${d.ti} 《${d.roll}》`:`《${d.roll}》`,`목표치 ${g}`,g,val('mod'))}
 else if(d.soul){const a=S.t=='app',g=a?num(val('dt')):6,c=a?0:num(val('sc'));if(c){S.v[S.t+'.mp']=String(Math.max(0,num(val('mp'))-c));draw()}card(`${a?'일상':'혼의'} 특기 《${val(a?'dskill':'soul')}》`,`목표치 ${g}`+(c?`, 마력 -${c}`:''),g,val('mod'))}
 else if(x.classList.contains('x'))$('card').hidden=true});
