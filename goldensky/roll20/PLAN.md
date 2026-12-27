@@ -18,9 +18,11 @@
 - 인연 강도: 원본은 라디오, 새 시트는 같은 이름 · 기본값의 숨은 칸 + 단추. 별은 체크 값 `10`
 - `yourtownconnection2` 의 기본값 `Acceptance` 만 언어마다 바뀌는 자리 글자로 바꿨다
 - 새 칸: `player_name` · `weaknesscost`(repeating_weaknesses) · `trueform_note`. 화살표 숫자용 `sum_you` · `sum_partner`
-- 4단계에서 시험할 것
-  - 안 건드린 `wonder`(원본 기본값 `@{conxyou}`)와 `yourtownconnection2` 가 어떻게 보이는지
-  - 안 건드린 `repconxpartner`: 원본 라디오에 checked 가 없다. LESSONS 4장대로라면 Roll20 이 첫 라디오(`5`)를 기본값으로 봤을 수 있다. 새 시트는 비어 있음
+- 안 건드린 칸은 저장된 값이 없어 Roll20 이 지금 시트의 기본값으로 보여 준다 ([Roll20 포럼](https://app.roll20.net/forum/post/11004293/sheets-changing-a-default-value-for-new-sheets-only)). 4단계에서 견준 결과 (`test/old.js`, 지어낸 캐릭터 200명 + 칸마다 하나씩):
+  - `wonder`(원본 기본값 `@{conxyou}`): 옛 화면도 새 화면도 빈칸. 단추를 누르면 0 부터 센다
+  - `yourtownconnection2`: 영어는 똑같이 Acceptance, 한국어는 수용. 매크로에서 `@{yourtownconnection2}` 로 부르면 이제 기본 글이 안 나온다
+  - `repconxpartner`: 옛 화면도 새 화면도 0. 원본 라디오에 checked 가 없어 첫 값 `5` 로 볼까 걱정했는데, 원제작자가 실제 방에서 찍은 원본 미리보기 `gss.png` 의 Kitty 줄은 상대 쪽이 하나도 안 켜져 있다 (라디오는 한 번 고르면 다시 비울 수 없으니 안 건드린 줄이다), 그림의 신비 3 · 마음 2 도 마을 2 · 2 와 이 줄의 1 · 0 을 더한 값이다. [Roll20 위키](https://wiki.roll20.net/Building_Character_Sheets)도 고르지 않은 라디오는 빈 값이라고 적는다
+  - 다르게 보이는 것은 하나: `yourtownconnection2` 를 일부러 지워 둔 캐릭터에는 기본 글이 다시 보인다 (저장된 값은 빈칸 그대로)
 
 ## 동작 (`src/worker.js`)
 
@@ -50,8 +52,8 @@
 |---|---|---|
 | 1 뼈대 | 모양 · 한국어/영어 · 다크 모드 · `legacy: false` · 번역 키 | 끝남 2026-12-27 |
 | 2 동작 | 인연 강도 · 합계 화살표 · 꿈 · ± · 줄 지우기(×) · 워커 시험 | 끝남 2026-12-27 |
-| 3 채팅 카드 | 판정(능력치 ± 마음) · 특기(신비 소비) · 막간 | 끝남 2026-12-27, 사용자 확인 기다림 |
-| 4 마무리 | 옛 캐릭터 시험 · 미리보기 그림 · sheet.json 설명 · 제출 글(원제작자에게 검토 부탁) | |
+| 3 채팅 카드 | 판정(능력치 ± 마음) · 특기(신비 소비) · 막간 | 끝남 2026-12-27, 사용자 확인 기다림 (12-28 다시 검사) |
+| 4 마무리 | 옛 캐릭터 시험 · 미리보기 그림 · sheet.json 설명 · 제출 글(원제작자에게 검토 부탁) | 끝남 2026-12-28, 사용자 확인 기다림 |
 
 ## 검사
 
@@ -59,7 +61,14 @@
     node goldensky/roll20/test/fields.js
     node goldensky/roll20/test/look.js [그림 폴더]
     node goldensky/roll20/test/test.js      # 워커
+    node goldensky/roll20/test/old.js       # 옛 캐릭터
     node goldensky/roll20/test/click.js     # 가상 Roll20 에서 단추를 실제로 누름
     node goldensky/roll20/test/cards.js [그림 폴더]   # 채팅 카드
 
-제출은 4단계 뒤에 사용자가 직접 한다. public_html 에 올릴 파일은 없다.
+## 제출
+
+- 제출은 사용자가 직접 한다. 본문은 [pr/golden-sky-stories.md](../../roll20kit/pr/golden-sky-stories.md). public_html 에 올릴 파일은 없다
+- 바뀌는 파일은 `Golden Sky Stories/` 의 html · css · sheet.json · gss.png · translation.json 다섯. `translations/` 와 `logo.png`(원본도 안 쓰는 파일)는 건드리지 않는다
+- `sheet.json` 의 제작자(Stephanie Bryant) · 계정 번호는 그대로. 원제작자의 GitHub 이름은 원본을 처음 올린 커밋 06c2c845 (#5606)에 `stephanieroll20` 으로 남아 있다
+- 미리보기 `gss.png` 는 1단계에서 `preview.js` 로 찍은 빈 시트. 그 뒤 시트의 html · css 는 채팅 카드와 워커 말고 바뀐 곳이 없어 그대로 쓴다
+- 합쳐진 뒤: 한국어 이름은 Crowdin 에 넣어야 화면에 나온다 (`test/ko.json` 의 33개. 지금 Roll20 의 한국어 번역에는 이름 · 능력치 · 추가 셋만 있다)
