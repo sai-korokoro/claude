@@ -40,6 +40,7 @@ function sim(html) {
     generateRowID: () => '-wl' + (++seq).toString(36).padStart(4, '0'),
     removeRepeatingRow: row => later(() => { for (const k of [...attrs.keys()]) if (k.startsWith(row.toLowerCase() + '_')) attrs.delete(k); }),
     startRoll: (macro, cb) => { c.roll++; later(() => { const results = {}; for (const m of macro.matchAll(/\{\{([a-z0-9_]+)=\[\[([\s\S]*?)\]\]\}\}/gi)) results[m[1]] = { result: 1, dice: [1], expression: m[2] }; cb({ rollId: 'r' + c.roll, results }); }); },
+    getTranslationByKey: k => k,
     finishRoll: () => {}, console: { log() {}, warn() {}, error() {} },
   };
   vm.createContext(api); vm.runInContext(worker, api);

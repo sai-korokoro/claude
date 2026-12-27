@@ -34,6 +34,8 @@ const cardCss = cardErrs.length ? '' : imports + '\n' + (() => {
   }
   return outRules.join('\n');
 })();
+// 워커의 getTranslationByKey: 시트 폴더에 translation.json 이 있으면 그 글
+const trPath = path.join(dir, 'translation.json'), tr = fs.existsSync(trPath) ? JSON.parse(fs.readFileSync(trPath, 'utf8')) : {};
 const samples = samplesPath ? JSON.parse(fs.readFileSync(samplesPath, 'utf8')) : [{ name: '새 캐릭터', attrs: {} }];
 
 // Roll20 의 시트 iframe 기본 CSS 흉내 (Bootstrap 2 꼴) — 실제 값과 똑같지는 않다. LESSONS.md 3장의 함정은 넣어 둔다
@@ -126,6 +128,7 @@ const BASE = ${JSON.stringify(BASE)};
 const TPL = ${JSON.stringify(templates)};
 const WORKER = ${JSON.stringify(worker)};
 const SAMPLES = ${JSON.stringify(samples)};
+const TR = ${JSON.stringify(tr)};
 ${clientCode.toString().replace(/^function clientCode\(\) \{|\}$/g, '')}
 </script>`;
 fs.writeFileSync(out, page);
@@ -177,7 +180,7 @@ function clientCode() {
       removeRepeatingRow: row => later(() => { row = row.toLowerCase(); for (const k of [...ch.attrs.keys()]) if (k.startsWith(row + '_')) ch.attrs.delete(k); if (cur === ch) render(); }),
       startRoll: (macro, cb) => startRoll(ch, macro, cb),
       finishRoll: (id, computed) => finishRoll(id, computed),
-      getTranslationByKey: k => k, getTranslationLanguage: () => 'ko', setDefaultToken: () => {}, getActiveCharacterId: () => ch.name,
+      getTranslationByKey: k => TR[k] || k, getTranslationLanguage: () => 'ko', setDefaultToken: () => {}, getActiveCharacterId: () => ch.name,
       console,
     };
     try { new Function(...Object.keys(api), WORKER)(...Object.values(api)); } catch (e) { console.error('워커 오류', e); chatNote('⚠ 워커 오류: ' + e.message); }

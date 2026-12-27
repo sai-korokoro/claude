@@ -5,5 +5,7 @@
 	"acceptance": "Acceptance",
 	"check": "Check",
 	"power": "Power",
-	"remove": "Remove"
+	"remove": "Remove",
+	"interlude": "Interlude",
+	"notenough": "not enough"
 }

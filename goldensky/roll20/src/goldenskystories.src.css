@@ -3,6 +3,19 @@
    Google Fonts through the old css address, no data addresses, no at-rules besides the import, chat card rules first.
    No image files: lines, plain patterns, colors and fonts only. Built by src/build.py from src/goldenskystories.src.css. */
 
+/* chat card */
+.sheet-rolltemplate-goldensky .sheet-card{--paper:#ffffff;--ink:#262626;--tone:#ececec;--dot:#cfcfcf;--sun:#dd5226;--dusk:#43508f;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);font:15px/26px 'Noto Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.sheet-rolltemplate-goldensky.sheet-rolltemplate-darkmode .sheet-card{--paper:#242424;--ink:#ececec;--tone:#343434;--dot:#4a4a4a;--sun:#f2814f;--dusk:#97a4ea}
+.sheet-rolltemplate-goldensky .inlinerollresult,.sheet-rolltemplate-goldensky .inlinerollresult.fullcrit,.sheet-rolltemplate-goldensky .inlinerollresult.fullfail,.sheet-rolltemplate-goldensky .inlinerollresult.importantroll{display:inline;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:inherit}
+.sheet-rolltemplate-goldensky .sheet-hd{display:flex;justify-content:space-between;gap:8px;padding:3px 12px;background:radial-gradient(circle,var(--dot) .9px,transparent 1.2px) 0 0/4px 4px,var(--tone);border-radius:11px 11px 0 0;font-size:13px;line-height:20px}
+.sheet-rolltemplate-goldensky .sheet-hd b{font-weight:700;min-width:0}
+.sheet-rolltemplate-goldensky .sheet-hd span{flex:none}
+.sheet-rolltemplate-goldensky .sheet-tt{padding:8px 12px 0;font:400 23px/28px 'Yeon Sung','Noto Sans KR',cursive}
+.sheet-rolltemplate-goldensky .sheet-bd{padding:2px 12px 10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px}
+.sheet-rolltemplate-goldensky .sheet-me{color:var(--sun)}
+.sheet-rolltemplate-goldensky .sheet-yo{color:var(--dusk)}
+.sheet-rolltemplate-goldensky .sheet-tot{margin-left:auto;font-weight:700;font-size:26px}
+
 /* Tokens. Dark mode follows Roll20 */
 .gs{--paper:#ffffff;--ink:#262626;--sub:#5c5c5c;--line:#b9b9b9;--tone:#ececec;--dot:#cfcfcf;--sun:#dd5226;--dusk:#43508f;
  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--hand:'Yeon Sung','Noto Sans KR',cursive;

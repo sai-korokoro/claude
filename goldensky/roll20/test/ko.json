@@ -29,5 +29,7 @@
  "power": "특기",
  "add": "추가",
  "remove": "삭제",
- "credits": "© 2019 Ryo Kamiya / Mike Simizu / Incog.Lab"
+ "credits": "© 2019 Ryo Kamiya / Mike Simizu / Incog.Lab",
+ "interlude": "막간",
+ "notenough": "부족"
 }

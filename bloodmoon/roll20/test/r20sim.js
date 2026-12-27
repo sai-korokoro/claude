@@ -84,6 +84,7 @@ function makeSim(html, opts = {}) {
       cb({ rollId: id, results });
     }),
     finishRoll: (id, computed) => { const r = rolls.find(x => x.rollId === id); if (r) r.computed = computed; },
+    getTranslationByKey: k => (opts.tr || {})[k] || false,
     console,
   };
   vm.createContext(api);

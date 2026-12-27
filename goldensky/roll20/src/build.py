@@ -90,6 +90,7 @@ def pour(key, total, cls):
 
 
 MARKS = {
+    'TEMPLATE': lambda: (SRC / 'rolltemplate.html').read_text(encoding='utf-8').rstrip(),
     'WORKER': lambda: f'<script type="text/worker">\n{(SRC / "worker.js").read_text(encoding="utf-8").rstrip()}\n</script>',
     'T': t, 'LEAF': leaf, 'IN': field, 'FIELD': row, 'U': cell, 'LEVEL': level, 'STAR': star, 'STEPPER': stepper, 'POUR': pour,
     'SAY': lambda name: act(name, 'ib', '<i class="sy"></i>', 'power'),

@@ -1,0 +1,15 @@
+<rolltemplate class="sheet-rolltemplate-goldensky">
+  <div class="sheet-card">
+    <div class="sheet-hd"><b>{{name}}</b><span>{{kind}}</span></div>
+    <div class="sheet-tt">{{title}}</div>
+    <div class="sheet-bd">
+      {{#check}}
+      {{#rollTotal() computed::ok 1}}<span>{{v}}</span><span>{{computed::sign}}</span><span class="sheet-yo">{{label}}</span><span>{{computed::m}}</span><span class="sheet-tot">{{computed::total}}</span>{{/rollTotal() computed::ok 1}}
+      {{#rollTotal() computed::ok 2}}<span class="sheet-yo">{{label}}</span><span>{{computed::have}}</span><span>/</span><span>{{computed::m}}</span><span>{{short}}</span>{{/rollTotal() computed::ok 2}}
+      {{/check}}
+      {{#calc}}{{#wonder}}<span class="sheet-me">{{wonder}}</span>{{/wonder}}<span>{{calc}}</span>{{/calc}}
+      {{#lack}}<span>{{lack}}</span>{{/lack}}
+      {{#done}}<span class="sheet-tot">{{sum}}</span>{{/done}}
+    </div>
+  </div>
+</rolltemplate>
