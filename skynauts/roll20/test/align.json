@@ -1,8 +1,8 @@
 [
  [".sn .top0 > b", ".top0", "t"],
+ [".sn .pt b", "", "th"],
  [".sn .pl select", ".pl", "t"],
  [".sn .h:not(.one) > span", ".h", "t"],
- [".sn .h > u", ".h", "t"],
  [".sn .mapb .h.one > span", ".h", "t"],
  [".sn .seg span", "", "th"],
  [".sn .tp > input", "", "t"],
@@ -35,7 +35,7 @@
  [".sn .cl > input[type=text]", ".cl", "t"],
  [".sn .phl > div:not(.h):not(:last-child) > span", "", "th"],
  [".sn .rng > div:not(.lb) > span", "", "th"],
- [".sn .rng .lb > span", ".lb", "t"],
+ [".sn .rng .lb > span", ".lb", "h"],
  [".sn .sg .lb", "", "th"],
  [".sn .sg .rw > input", "", "t"],
  [".sn .sg textarea.at", ".auto", "t"],
