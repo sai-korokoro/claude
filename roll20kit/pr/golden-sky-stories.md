@@ -1,4 +1,4 @@
-<!-- 가지는 아직 포크에 안 올렸다 (golden-sky-stories-redesign). 올린 뒤 이 링크로 연다:
+<!-- 가지 golden-sky-stories-redesign (2026-12-28 올림). PR 은 사용자가 이 링크로 연다:
      https://github.com/Roll20/roll20-character-sheets/compare/master...sai-korokoro:Blood-Moon-Korean-:golden-sky-stories-redesign?expand=1
      제목: [Golden Sky Stories] Update: New layout, dark mode, buttons and chat cards
      Roll20 방에서 직접 본 뒤에는 Testing 의 마지막 줄을 고친다 -->
