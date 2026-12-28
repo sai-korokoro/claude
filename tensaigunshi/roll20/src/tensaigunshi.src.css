@@ -8,47 +8,47 @@
    Center text with flex and line-height 1, not with a line height as tall as the box */
 
 /* Chat card (roll template) */
-.sheet-rolltemplate-tensaigunshi .sheet-card{--paper:#ffffff;--ink:#231f20;--sub:#68666a;--line:#c9c7ca;--g:#4b4a4d;--g2:#575659;--ac:#c4124f;--act:#ffffff;--n:.12em;--y:.06em;--head:'Yeon Sung','Noto Sans KR',sans-serif;
+.sheet-rolltemplate-tensaigunshi .sheet-card{--paper:#ffffff;--ink:#231f20;--sub:#68666a;--line:#c9c7ca;--g:#4b4a4d;--g2:#575659;--ac:#c4124f;--act:#ffffff;--n:.12em;--head:'Yeon Sung','Noto Sans KR',sans-serif;
   box-sizing:border-box;margin-left:-7px;border:1.5px solid var(--g);border-radius:6px;overflow:hidden;background:var(--paper);color:var(--ink);font:500 13px/19px 'Noto Sans KR','Malgun Gothic',Arial,sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 .sheet-rolltemplate-tensaigunshi.sheet-rolltemplate-darkmode .sheet-card{--paper:#262527;--ink:#eeedef;--sub:#aeabb0;--line:#555357;--g:#0f0e10;--g2:#1d1c1e;--ac:#ff7aa6;--act:#231f20}
 .sheet-rolltemplate-tensaigunshi .inlinerollresult,.sheet-rolltemplate-tensaigunshi .inlinerollresult.fullcrit,.sheet-rolltemplate-tensaigunshi .inlinerollresult.fullfail,.sheet-rolltemplate-tensaigunshi .inlinerollresult.importantroll{display:inline;min-width:0;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit}
 .sheet-rolltemplate-tensaigunshi .sheet-hd{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 10px;color:#ffffff;background-color:var(--g);background-image:repeating-linear-gradient(0deg,var(--g2) 0 1px,transparent 1px 13px),repeating-linear-gradient(60deg,var(--g2) 0 1px,transparent 1px 13px),repeating-linear-gradient(120deg,var(--g2) 0 1px,transparent 1px 13px)}
-.sheet-rolltemplate-tensaigunshi .sheet-hd b{flex:1;min-width:0;padding-top:var(--y);font:400 21px/25px var(--head)}
+.sheet-rolltemplate-tensaigunshi .sheet-hd b{flex:1;min-width:0;font:400 21px/25px var(--head)}
 .sheet-rolltemplate-tensaigunshi .sheet-hd > span{max-width:50%;padding-bottom:var(--n);font-size:12px;line-height:16px;color:#e2e0e4;text-align:right}
 .sheet-rolltemplate-tensaigunshi .sheet-ks{display:flex;flex-wrap:wrap;gap:0 12px;padding:0 10px;font-size:12px;line-height:18px;color:var(--sub)}
-.sheet-rolltemplate-tensaigunshi .sheet-kv{margin:7px 0 0}
+.sheet-rolltemplate-tensaigunshi .sheet-kv{margin:5px 0 0}
 .sheet-rolltemplate-tensaigunshi .sheet-kv b{margin-left:5px;font-weight:700;color:var(--ink)}
-.sheet-rolltemplate-tensaigunshi .sheet-tx{padding:6px 10px 9px;font-weight:400}
+.sheet-rolltemplate-tensaigunshi .sheet-tx{padding:5px 10px 6px;font-weight:400}
 .sheet-rolltemplate-tensaigunshi .sheet-dr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 10px}
-.sheet-rolltemplate-tensaigunshi .sheet-die{box-sizing:border-box;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding-top:var(--y);border:2px solid var(--ink);border-radius:7px;font:400 22px/1 var(--head)}
+.sheet-rolltemplate-tensaigunshi .sheet-die{box-sizing:border-box;width:32px;height:32px;display:flex;align-items:center;justify-content:center;padding-top:.09em;border:2px solid var(--ink);border-radius:7px;font:400 22px/1 var(--head)}
 .sheet-rolltemplate-tensaigunshi .sheet-rd .sheet-die{border-radius:50%}
 .sheet-rolltemplate-tensaigunshi .sheet-die.sheet-no{border-color:var(--line);color:var(--sub)}
 .sheet-rolltemplate-tensaigunshi .sheet-die.sheet-sp{border-color:var(--ac);background:var(--ac);color:var(--act)}
 .sheet-rolltemplate-tensaigunshi .sheet-die.sheet-fm{background:var(--ink);color:var(--paper)}
 .sheet-rolltemplate-tensaigunshi .sheet-nt{padding-bottom:var(--n);font-size:12px;color:var(--sub)}
 .sheet-rolltemplate-tensaigunshi .sheet-rs{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 10px;border-top:1px solid var(--line)}
-.sheet-rolltemplate-tensaigunshi .sheet-rs em{padding-top:var(--y);font:400 23px/1 var(--head)}
+.sheet-rolltemplate-tensaigunshi .sheet-rs em{padding-top:.02em;font:400 23px/1 var(--head)}
 .sheet-rolltemplate-tensaigunshi .sheet-rs > span{padding-bottom:var(--n);font-size:12px;color:var(--sub)}
-.sheet-rolltemplate-tensaigunshi .sheet-rs strong{margin-left:auto;padding-top:var(--y);font:400 30px/1 var(--head)}
+.sheet-rolltemplate-tensaigunshi .sheet-rs strong{margin-left:auto;padding-top:.08em;font:400 30px/1 var(--head)}
 .sheet-rolltemplate-tensaigunshi .sheet-rs.sheet-ac em,.sheet-rolltemplate-tensaigunshi .sheet-rs.sheet-ac strong{color:var(--ac)}
 .sheet-rolltemplate-tensaigunshi .sheet-rs + .sheet-dr{border-top:1px solid var(--line)}
 .sheet-rolltemplate-tensaigunshi .sheet-fl{display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:0 10px var(--n);border-top:1px solid var(--line);font-size:14px}
 .sheet-rolltemplate-tensaigunshi .sheet-fl > span{white-space:nowrap}
 .sheet-rolltemplate-tensaigunshi .sheet-fl b{font-weight:700}
-.sheet-rolltemplate-tensaigunshi .sheet-mt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;padding:4px 10px 5px}
-.sheet-rolltemplate-tensaigunshi .sheet-mt > span,.sheet-rolltemplate-tensaigunshi .sheet-mt > b{padding:3px 0;border-bottom:1px solid var(--line)}
+.sheet-rolltemplate-tensaigunshi .sheet-mt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;padding:0 10px}
+.sheet-rolltemplate-tensaigunshi .sheet-mt > span,.sheet-rolltemplate-tensaigunshi .sheet-mt > b{padding:4px 0 5px;border-bottom:1px solid var(--line)}
 .sheet-rolltemplate-tensaigunshi .sheet-mt > span{padding-right:10px}
 .sheet-rolltemplate-tensaigunshi .sheet-mt > b{font-weight:700;text-align:right}
 .sheet-rolltemplate-tensaigunshi .sheet-mt > :nth-last-child(-n+3){border-bottom:0}
 .sheet-rolltemplate-tensaigunshi b.sheet-ac{color:var(--ac)}
 .sheet-rolltemplate-tensaigunshi .sheet-xl{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border-top:1px solid var(--line)}
 .sheet-rolltemplate-tensaigunshi .sheet-xl b{flex:none;display:flex;align-items:center;height:19px;padding:0 6px var(--n);border-radius:3px;font-weight:700;font-size:12px;line-height:1;background:var(--ink);color:var(--paper)}
-.sheet-rolltemplate-tensaigunshi .sheet-xl > span{padding-bottom:var(--n)}
+.sheet-rolltemplate-tensaigunshi .sheet-xl > span{padding-bottom:.06em}
 .sheet-rolltemplate-tensaigunshi .sheet-xl.sheet-ac b{background:var(--ac);color:var(--act)}
 
 /* Sheet tokens */
 .tg{--paper:#ffffff;--ink:#231f20;--sub:#68666a;--line:#c9c7ca;--soft:#efeef0;--g:#58575a;--g2:#626164;--on:#ffffff;--tag:#231f20;--ac:#c4124f;--act:#ffffff;--bk:#231f20;--glow:rgba(255,255,255,.55);
-  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--head:'Yeon Sung','Noto Sans KR',sans-serif;--n:.12em;--y:.03em}
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--head:'Yeon Sung','Noto Sans KR',sans-serif;--n:.12em;--n2:.07em;--y:.03em}
 .sheet-darkmode .tg{--paper:#262527;--ink:#eeedef;--sub:#aeabb0;--line:#555357;--soft:#363538;--g:#111012;--g2:#1c1b1d;--tag:#59565c;--ac:#ff7aa6;--act:#231f20;--bk:#000000}
 .tg{box-sizing:border-box;min-width:600px;max-width:1400px;padding:6px;background:var(--paper);color:var(--ink);font:500 13px/18px var(--sans);text-align:left;word-break:keep-all}
 .tg *{box-sizing:border-box;min-width:0}
@@ -90,12 +90,12 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 .tg .vt i{display:block}
 .tg .vt i.gap{height:4px}
 .tg .vt::after{content:"";flex:1;width:9px;min-height:8px;margin-top:5px;background:linear-gradient(45deg,transparent 40%,var(--on) 41% 59%,transparent 60%) 0 0/9px 9px no-repeat,linear-gradient(-45deg,transparent 40%,var(--on) 41% 59%,transparent 60%) 0 0/9px 9px no-repeat,linear-gradient(var(--on),var(--on)) 4px 9px/1px 100% no-repeat}
-.tg .vt.mid{justify-content:center;padding:0}
+.tg .vt.mid{justify-content:center;padding:2px 0 0}
 .tg .vt.mid::after{display:none}
 .tg .bx{overflow:hidden;border-radius:4px;background:var(--paper);color:var(--ink)}
 .tg .w1 .bx,.tg .w2 .bx,.tg .tr > .bx,.tg .na .bx,.tg .pn1 .g2 .bx,.tg .memo,.tg .kt .bx,.tg .an1{display:grid;grid-template-columns:minmax(0,1fr)}
 .tg .lb{display:flex;align-items:center;justify-content:center;padding:var(--y) 5px 0;font:400 16px/18px var(--head);text-align:center;white-space:nowrap;text-shadow:0 0 5px var(--glow)}
-.tg .tgg{flex:none;display:flex;align-items:center;justify-content:center;height:16px;padding:0 4px var(--n);background:var(--tag);color:#ffffff;font:700 11px/1 var(--sans);white-space:nowrap}
+.tg .tgg{flex:none;display:flex;align-items:center;justify-content:center;height:16px;padding:0 4px var(--n2);background:var(--tag);color:#ffffff;font:700 11px/1 var(--sans);white-space:nowrap}
 .tg .st{display:flex;flex-direction:column;gap:4px}
 .tg .cw,.tg .rw{display:flex;flex-wrap:wrap;gap:5px}
 .tg .cl{flex:1 1 392px;display:flex;flex-direction:column;gap:5px}
@@ -103,9 +103,9 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 /* icons: dice roll, the speech bubble posts to the chat */
 .tg button[type=action].ic{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:24px;color:var(--ink)}
 .tg button[type=action].ic:hover{color:var(--ac)}
-.tg .d6{display:block;flex:none;width:15px;height:15px;border:1.7px solid currentColor;border-radius:4px;background:radial-gradient(circle at 3px 3px,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 5.8px 5.8px,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 8.6px 8.6px,currentColor 1.2px,transparent 1.7px)}
+.tg .d6{display:block;flex:none;width:15px;height:15px;border:1.7px solid currentColor;border-radius:4px;background:radial-gradient(circle at 26% 26%,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 50% 50%,currentColor 1.2px,transparent 1.7px),radial-gradient(circle at 74% 74%,currentColor 1.2px,transparent 1.7px)}
 .tg .d10{display:block;flex:none;width:12px;height:12px;margin:0 2px;border:1.7px solid currentColor;border-radius:2px;transform:rotate(45deg)}
-.tg .bb{display:block;position:relative;width:16px;height:11px;margin-bottom:4px;border:1.7px solid currentColor;border-radius:4px}
+.tg .bb{display:block;position:relative;width:16px;height:11px;margin-bottom:3px;border:1.7px solid currentColor;border-radius:4px}
 .tg .bb::after{content:"";position:absolute;left:2px;top:8px;border:solid transparent;border-width:4px 3px 0;border-top-color:currentColor;border-left-color:currentColor}
 
 /* check boxes */
@@ -113,7 +113,7 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 .tg label.ck.kk input{position:absolute;left:0;top:0;width:14px;height:14px;margin:0;opacity:0}
 .tg .ck i{position:relative;flex:none;display:block;width:14px;height:14px;border:1.5px solid var(--sub);border-radius:2px 5px 2px 2px;background:var(--paper)}
 .tg label.ck.kk input:checked ~ i{background:var(--ink);border-color:var(--ink)}
-.tg label.ck.kk input:checked ~ i::after{content:"";position:absolute;left:1.5px;top:2px;width:8px;height:4px;border:solid var(--paper);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.tg label.ck.kk input:checked ~ i::after{content:"";position:absolute;left:calc(50% - 5px);top:calc(50% - 4.4px);width:8px;height:4px;border:solid var(--paper);border-width:0 0 2px 2px;transform:rotate(-45deg)}
 .tg label.ck.kk input:focus-visible ~ i{outline:2px solid var(--ac);outline-offset:1px}
 .tg .ck span{padding-bottom:var(--n);white-space:nowrap}
 
@@ -133,8 +133,8 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 
 /* number cells: the name bites into the lower right corner, as on the printed sheet */
 .tg .vb{position:relative;min-height:50px}
-.tg .vb input[type=number]{position:absolute;left:0;top:0;width:100%;height:100%;padding:0 0 11px;font:400 31px/1 var(--head)}
-.tg .vb b{position:absolute;right:-1px;bottom:-1px;display:flex;align-items:center;height:18px;padding:var(--y) 5px 0 7px;border-radius:6px 0 0 0;background:var(--g);color:var(--on);font:400 15px/1 var(--head);white-space:nowrap;pointer-events:none}
+.tg .vb input[type=number]{position:absolute;left:0;top:0;width:100%;height:100%;padding:0 0 15px;font:400 31px/1 var(--head)}
+.tg .vb b{position:absolute;right:-1px;bottom:-1px;display:flex;align-items:center;height:18px;padding:var(--y) 6.2px 1px 5.8px;border-radius:6px 0 0 0;background:var(--g);color:var(--on);font:400 15px/1 var(--head);white-space:nowrap;pointer-events:none}
 .tg .hp2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .tg .hp2 .vb + .vb{border-left:1px solid var(--line)}
 
@@ -143,20 +143,22 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 .tg .ht{display:flex;align-items:center;justify-content:center;font:400 18px/19px var(--head);text-align:center;white-space:nowrap;text-shadow:0 0 5px var(--glow)}
 .tg .pb{display:flex;gap:4px}
 .tg .pb button[type=action],.tg .pb .cs{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:50px;border-radius:4px;background:var(--paper);color:var(--ink)}
+.tg .pb > button[type=action]{padding-bottom:.8px}
+.tg .pb .cs{padding-top:.5px}
 .tg .pb button[type=action]:hover{background:var(--soft)}
 .tg .pb b{display:flex;align-items:center;font:400 20px/20px var(--head)}
 .tg .pb span{font:500 11px/13px var(--sans);color:var(--sub);white-space:nowrap}
 .tg .pb .cs button[type=action]{position:absolute;left:0;top:0;width:100%;height:100%;background:none}
 .tg .pb .cs button[type=action]:hover{box-shadow:inset 0 0 0 2px var(--line)}
 .tg .pb .cs span{pointer-events:none}
-.tg .pb .cs input[type=number]{--bg:var(--soft);position:relative;z-index:1;width:22px;height:20px;padding:0;border-radius:3px;font:400 20px/20px var(--head)}
+.tg .pb .cs input[type=number]{--bg:var(--soft);position:relative;z-index:1;width:22px;height:20px;padding:.6px 0 0;border-radius:3px;font:400 20px/20px var(--head)}
 
 /* abilities and status */
 .tg .ab{flex:1 1 370px;grid-template-columns:22px 1fr 1fr 1.8fr 52px}
 .tg .bw{flex:1 1 400px}
 .tg .kp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:400 16px/1 var(--head)}
 .tg .kp label.ck.kk,.tg .kp label.ck.kk input,.tg .kp .ck i{width:20px;height:20px}
-.tg .kp label.ck.kk input:checked ~ i::after{left:3px;top:3.5px;width:11px;height:5.5px}
+.tg .kp label.ck.kk input:checked ~ i::after{left:calc(50% - 6.5px);top:calc(50% - 5.7px);width:11px;height:5.5px}
 .tg .bd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 34px;grid-template-rows:repeat(2,minmax(25px,1fr))}
 .tg .bd label.ck.kk{padding:0 7px;border-left:1px solid var(--line)}
 .tg .bd label.ck.kk:nth-child(3n+1){border-left:0}
@@ -168,7 +170,7 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 .tg .sk{grid-template-columns:22px minmax(0,1fr) 66px}
 .tg .fs{display:flex;flex-wrap:wrap;gap:4px}
 .tg .fd{flex:1 1 330px;display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));height:27px}
-.tg .fd > b{display:flex;align-items:center;gap:3px;padding:var(--y) 0 0 4px;background:linear-gradient(90deg,var(--g),var(--bk) 45%);color:#ffffff;font:400 16px/1 var(--head)}
+.tg .fd > b{display:flex;align-items:center;gap:3px;padding:var(--y) 0 0 5.86px;background:linear-gradient(90deg,var(--g),var(--bk) 45%);color:#ffffff;font:400 16px/1 var(--head)}
 .tg .fd > b i{display:flex;align-items:center;justify-content:center;width:19px;height:19px;padding-top:.12em;border:1px solid #ffffff;background:var(--bk);transform:rotate(-7deg)}
 .tg .s{position:relative;display:flex;align-items:center;border-left:1px solid var(--line)}
 .tg .fd > b + .s{border-left:0}
@@ -178,7 +180,7 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 .tg .s .hv[value="1"] ~ label.ck.kk{background:var(--soft)}
 .tg .s .hv[value="1"] ~ button[type=action]{background:var(--soft);color:var(--ink);font-weight:700}
 .tg .an{display:flex;flex-direction:column;gap:4px}
-.tg .an button[type=action],.tg .tb button[type=action]{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:27px;border-radius:4px;background:var(--paper);color:var(--ink);font-weight:700;font-size:12px}
+.tg .an button[type=action],.tg .tb button[type=action]{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:27px;padding-left:1px;border-radius:4px;background:var(--paper);color:var(--ink);font-weight:700;font-size:12px}
 .tg .an span,.tg .tb button[type=action] span{padding-bottom:var(--n);white-space:nowrap}
 .tg .an button[type=action]:hover,.tg .tb button[type=action]:hover,.tg .s button[type=action]:hover,.tg .s .hv[value="1"] ~ button[type=action]:hover{color:var(--ac)}
 
@@ -219,7 +221,7 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 .tg .tr{display:grid;gap:4px;grid-template-columns:minmax(0,1fr) 92px}
 .tg .tr textarea{min-height:46px}
 .tg .tb{display:flex;flex-direction:column;gap:4px}
-.tg .tb .bx{display:flex;align-items:center;justify-content:center;height:21px}
+.tg .tb .bx{display:flex;align-items:center;justify-content:center;height:21px;padding-left:1px}
 
 /* nation */
 .tg .na{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
@@ -240,7 +242,9 @@ body.sheet-darkmode .tg input[type=text],body.sheet-darkmode .tg input[type=numb
 .tg .sg label.op.kk input:checked ~ span{background:#ffffff;color:#231f20;border-color:#ffffff}
 .tg .fl{display:flex;overflow:hidden;border-radius:6px;background:var(--bk)}
 .tg .fl label.op.kk{flex:1 1 auto;font-size:12px}
-.tg .fl label.op.kk span{position:relative;height:26px;padding:0 5px var(--n) 15px;color:#d4d2d6}
+.tg .fl label.op.kk span{position:relative;height:26px;padding:0 3.4px var(--n) 16.6px;color:#d4d2d6}
+.tg .fl .zz + label.op.kk span{padding-left:13.5px;padding-right:6.5px}
+.tg .fl label.op.kk:last-child span{padding-left:13.1px;padding-right:6.9px}
 .tg .fl label.op.kk span::after{content:"";position:absolute;z-index:1;right:-6px;top:4px;width:17px;height:17px;border:solid #8f8c92;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);background:var(--bk)}
 .tg .fl label.op.kk:last-child span::after{display:none}
 .tg .fl label.op.kk input:checked ~ span{background:var(--ac);color:var(--act);font-weight:700}
