@@ -1,0 +1,28 @@
+<!-- 천재군사가 되자 (한국어) — 시트 네 장을 맨 위 단추로 고른다. 칸은 공식 천재군사 · 전략급 영걸 · 소속 국가 · 결전 시트와 신뢰 카드.
+     천재군사와 영걸은 한 장(.ps)을 같이 쓰고, 한쪽에만 있는 것에 gunshi-only · hero-only 를 붙인다.
+     숨은 .ty 는 고른 시트의 거울 — 뒤의 형제가 따라간다. @ 표시 자리는 build.py 가 채운다 -->
+<input type="hidden" name="attr_sheet_version" value="0">
+<input type="hidden" name="attr_rows_made" value="">
+<div class="tg">
+  <input type="hidden" class="ty" name="attr_sheet_type" value="gunshi">
+  <div class="tys"><!--@TYPES--></div>
+  <!-- 천재군사 · 전략급 영걸 -->
+  <div class="pg ps">
+    <!--@WHO-->
+    <!--@POINTS-->
+    <!--@ABILITY-->
+    <!--@SKILLS-->
+    <div class="cw">
+      <div class="cl"><!--@BONDS--><!--@ALLIES--><!--@TALENTS--><!--@TRUST--></div>
+      <div class="cl"><!--@ARTS--></div>
+    </div>
+  </div>
+  <!-- 소속 국가 -->
+  <div class="pg pn1"><!--@NATION--></div>
+  <!-- 결전 -->
+  <div class="pg pb1"><!--@BATTLE--></div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+
+<!--@WORKER-->

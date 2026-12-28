@@ -1,0 +1,16 @@
+<!-- 채팅 카드: 먹색 머리(제목 · 누구) + 값 + 글 + 판정 + 대미지 · 포인트 + 결과 줄. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     판정: six / ten 주사위 모양 · j1 j2 눈 · s1 s2 그 모양(1 보통 2 3 이하 3 스페셜 4 펌블) · ok 1 성공 2 실패 · sp 스페셜 · fm 펌블
+     여러 개: pool 6면체 · poolten 10면체 하나 · d1~d21 눈 · f1~f21 그릴지 · total / gain 이름 · sum 합 · ex 1 이면 + 1D6 · named 변조 이름 nm
+     포인트: up / down · fr → to · df. 진군 판정: march · c1~c4 수 · l 진 곳 · r 그 밖. @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-tensaigunshi">
+  <div class="sheet-card">
+    <div class="sheet-hd"><b>{{title}}</b>{{#who}}<span>{{who}}</span>{{/who}}</div>
+    <div class="sheet-ks"><!--@KV--></div>
+    {{#text}}<div class="sheet-tx">{{text}}</div>{{/text}}
+    <!--@JUDGE-->
+    <!--@POOL-->
+    <!--@FLOW-->
+    <!--@MARCH-->
+    <!--@LINES-->
+  </div>
+</rolltemplate>
