@@ -55,6 +55,15 @@
 | 3 채팅 카드 | 판정(능력치 ± 마음) · 특기(신비 소비) · 막간 | 끝남 2026-12-27, 사용자 확인 기다림 (12-28 다시 검사) |
 | 4 마무리 | 옛 캐릭터 시험 · 미리보기 그림 · sheet.json 설명 · 제출 글(원제작자에게 검토 부탁) | 끝남 2026-12-28, 사용자 확인 기다림 |
 
+## 글자 가운데 맞춤 (2026-12-28)
+
+- 까닭: Noto Sans KR 은 줄 상자에서 아래로 0.06em, Yeon Sung 의 이름표 글자는 위로 0.5~1.4px 치우친다. `+` 표시는 세로 막대의 음수 여백 때문에 오른쪽으로 2.2px 치우쳐 있었다
+- 고친 것: 이름 · 입력칸 · 머리 1px 위로, 큰 숫자 1px 위로, 이름표 · 제목 글자 줄 높이, `+` 가로 자리, 추억 칸 위아래 여백, 실 머리의 칸 나눔(「내용」이 23px 오른쪽에 있었다), 신비 · 마음 숫자를 화살표 끝 아래로(25px · 4px)
+- 잰 방법: 브라우저를 못 써서, 진짜 글꼴 파일을 Chromium 의 줄 상자 계산(글꼴 위 · 아래를 정수로, 남는 줄 간격의 반은 내림)대로 WeasyPrint 로 4배 크게 그리고 `align.js` 와 같은 방법으로 쟀다. 가든오더 시트를 같은 틀로 재면 옛 `align.js` 결과(0)와 맞고, 1단계에 진짜 브라우저로 찍은 `gss.png` 에서도 같은 치우침이 보인다
+- 결과 (한국어 346곳 · 영어 338곳, 세로 0.5px · 가로 0.75px): 고치기 전 162곳 → 0곳. 채팅 카드 머리 28곳은 처음부터 0
+- 브라우저가 있으면 `node roll20kit/align.js goldensky` 로 다시 잰다 (`test/align.json`). 제목 네모 · 이름표 · 신비/마음 이름은 둥근 모서리가 잉크로 잡혀서 거기에는 넣지 않았다
+- `test/look.js` 의 화면 300장 · `cards.js` 의 폭 검사도 CSS 를 고친 뒤에는 아직 다시 돌리지 못했다
+
 ## 검사
 
     python3 roll20kit/lint.py goldensky/roll20/sheet
@@ -64,11 +73,13 @@
     node goldensky/roll20/test/old.js       # 옛 캐릭터
     node goldensky/roll20/test/click.js     # 가상 Roll20 에서 단추를 실제로 누름
     node goldensky/roll20/test/cards.js [그림 폴더]   # 채팅 카드
+    node roll20kit/align.js goldensky       # 글자 가운데 맞춤
 
 ## 제출
 
 - 제출은 사용자가 직접 한다. 본문은 [pr/golden-sky-stories.md](../../roll20kit/pr/golden-sky-stories.md). public_html 에 올릴 파일은 없다
 - 바뀌는 파일은 `Golden Sky Stories/` 의 html · css · sheet.json · gss.png · translation.json 다섯. `translations/` 와 `logo.png`(원본도 안 쓰는 파일)는 건드리지 않는다
-- `sheet.json` 의 제작자(Stephanie Bryant) · 계정 번호는 그대로. 원제작자의 GitHub 이름은 원본을 처음 올린 커밋 06c2c845 (#5606)에 `stephanieroll20` 으로 남아 있다
-- 미리보기 `gss.png` 는 1단계에서 `preview.js` 로 찍은 빈 시트. 그 뒤 시트의 html · css 는 채팅 카드와 워커 말고 바뀐 곳이 없어 그대로 쓴다
+- `sheet.json` 의 제작자(Stephanie Bryant) · 계정 번호는 그대로. 원제작자의 GitHub 이름은 원본을 처음 올린 커밋 06c2c845 (#5606, 2019-10-28)에 `stephanieroll20`, 요즘 이름은 `mortaine` 이다 (`Wildsea/sheet.json` 의 "Stephanie Bryant (@mortaine)" 와 같은 roll20userid 314, 커밋은 2023-10-02 까지)
+- 이 폴더의 마지막 내용 변경은 2024-01-25 (다른 사람이 textarea 이름 하나를 채움). [Roll20 도움말](https://help.roll20.net/hc/en-us/articles/360037773453)은 1년 넘게 관리되지 않고 원제작자와 연락이 닿지 않는 시트의 큰 개편을 허용한다. 본문 첫 문단에 이 사실을 적었다
+- 미리보기 `gss.png` 는 1단계에서 `preview.js` 로 찍은 빈 시트. 4단계의 정렬 · 모습 고치기가 끝나면 다시 찍는다
 - 합쳐진 뒤: 한국어 이름은 Crowdin 에 넣어야 화면에 나온다 (`test/ko.json` 의 33개. 지금 Roll20 의 한국어 번역에는 이름 · 능력치 · 추가 셋만 있다)

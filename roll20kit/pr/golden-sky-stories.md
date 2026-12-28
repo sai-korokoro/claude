@@ -1,7 +1,8 @@
 <!-- 가지는 아직 포크에 안 올렸다 (golden-sky-stories-redesign). 올린 뒤 이 링크로 연다:
      https://github.com/Roll20/roll20-character-sheets/compare/master...sai-korokoro:Blood-Moon-Korean-:golden-sky-stories-redesign?expand=1
      제목: [Golden Sky Stories] Update: New layout, dark mode, buttons and chat cards
-     Roll20 방에서 직접 본 뒤에는 Testing 의 마지막 줄을 고친다 -->
+     Roll20 방에서 직접 본 뒤에는 Testing 의 마지막 줄을 고친다
+     Testing 의 화면 300장 검사는 정렬 · 모습을 고치기 전 결과다. 다시 돌리지 못했으면 올리기 전에 그 줄을 빼거나 고친다 -->
 ## Title
 
 [Golden Sky Stories] Update: New layout, dark mode, buttons and chat cards
@@ -15,7 +16,9 @@
 
 ## Description
 
-**Review request:** @stephanieroll20, you wrote the original sheet (#5606). This is a large change to it, so I would be glad if you could review it. Your name and user ID in `sheet.json` are unchanged.
+**Overhaul of an unmaintained sheet:** the last content change to this folder was on 2024-01-25 (a missing `name` on one textarea, from another contributor), and the original author last changed it in October 2019. Existing attributes are kept, so characters in running campaigns keep their data (details below).
+
+**Review request:** @mortaine, you wrote the original sheet as @stephanieroll20 (#5606). If you see this, I would be glad to have your review, and please say so if you would rather not have this change. Your name and user ID in `sheet.json` are unchanged.
 
 Before: the sheet is a set of plain fields with no buttons or chat output, and it has no dark mode.
 
@@ -36,7 +39,7 @@ After: the same fields in a new layout, with buttons for the arithmetic, chat ca
 **How**
 - `legacy` is now `false`, and the HTML and CSS were rewritten for it. There is one sheet worker and one roll template (`goldensky`).
 - The logo image that was loaded from an external address is gone. The sheet uses no images, and `logo.png` is left in the folder.
-- `translation.json` keeps the 24 existing keys as they are and adds 9 new ones.
+- `translation.json` keeps the 24 existing keys and adds 9 new ones. The only changed text is a typo in `credits` ("tranlation").
 
 **Testing**
 - 148 checks of the sheet worker in a simulated Roll20 environment.
