@@ -230,8 +230,8 @@ def gen_css():
     out.append(','.join(f'.sn .lv .v[value="{v}"] ~ button:nth-of-type(-n+{v}) i::after' for v in range(1, ROUNDS + 1)) + '{content:""}')
     me = [f'.sn .fm .at[value="{i}"] ~ .sp:nth-of-type({i})' for i in range(1, SPOTS + 1)]
     out.append(','.join(f'{s}::before' for s in me) + '{content:""}')
-    out.append(','.join(f'{s} button span' for s in me) + '{width:26px;height:26px;border:0;border-radius:50%;font:400 16px/24.6px var(--sans);background:var(--paper);color:var(--ink)}')
-    out.append(','.join(f'{s} .sv:not([value="1"]):not([value="2"]):not([value="3"]):not([value="4"]) ~ button span' for s in me) + '{font:500 11px/26px var(--ttl)}')
+    out.append(','.join(f'{s} button span' for s in me) + '{width:26px;height:26px;border:0;border-radius:50%;padding:0 0 1.4px;font:400 16px/24.6px var(--sans);background:var(--paper);color:var(--ink)}')
+    out.append(','.join(f'{s} .sv:not([value="1"]):not([value="2"]):not([value="3"]):not([value="4"]) ~ button span' for s in me) + '{padding:1.5px 0 0;font:500 11px/26px var(--ttl)}')
     return '\n'.join(out)
 
 
