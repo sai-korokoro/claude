@@ -1,8 +1,7 @@
 <!-- 가지는 아직 포크에 안 올렸다 (golden-sky-stories-redesign). 올린 뒤 이 링크로 연다:
      https://github.com/Roll20/roll20-character-sheets/compare/master...sai-korokoro:Blood-Moon-Korean-:golden-sky-stories-redesign?expand=1
      제목: [Golden Sky Stories] Update: New layout, dark mode, buttons and chat cards
-     Roll20 방에서 직접 본 뒤에는 Testing 의 마지막 줄을 고친다
-     Testing 의 화면 300장 검사는 정렬 · 모습을 고치기 전 결과다. 다시 돌리지 못했으면 올리기 전에 그 줄을 빼거나 고친다 -->
+     Roll20 방에서 직접 본 뒤에는 Testing 의 마지막 줄을 고친다 -->
 ## Title
 
 [Golden Sky Stories] Update: New layout, dark mode, buttons and chat cards
@@ -38,11 +37,12 @@ After: the same fields in a new layout, with buttons for the arithmetic, chat ca
 
 **How**
 - `legacy` is now `false`, and the HTML and CSS were rewritten for it. There is one sheet worker and one roll template (`goldensky`).
-- The logo image that was loaded from an external address is gone. The sheet uses no images, and `logo.png` is left in the folder.
+- The logo image that was loaded from an external address is gone. The sheet uses no images, and `logo.png` is left in the folder. The preview image `gss.png` shows the new empty sheet.
 - `translation.json` keeps the 24 existing keys and adds 9 new ones. The only changed text is a typo in `credits` ("tranlation").
 
 **Testing**
 - 148 checks of the sheet worker in a simulated Roll20 environment.
 - 1,202 checks that compare what the old and the new sheet show for the same saved values, including 200 generated characters and characters with untouched fields.
-- Rendered in Chromium on a simulated Roll20 page: 300 views (light and dark, widths from 480 to 1600px, zoom from 50% to 200%, short and long text) with no overflow or overlap, plus every type of button and chat card.
+- Every type of button and chat card, clicked on a simulated Roll20 page in English and Korean, light and dark.
+- An earlier version of the layout was checked in Chromium for overflow (light and dark, widths from 480 to 1600px, zoom from 50% to 200%, short and long text). That check was not repeated after the last spacing and color changes. For those, text alignment was measured separately with the actual web fonts.
 - Not yet tested in a live Roll20 game.
