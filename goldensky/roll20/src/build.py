@@ -2,7 +2,7 @@
 
 src/goldenskystories.src.html 의 <!--@이름 …--> 자리를 채워 sheet/goldenskystories.html 을,
 src/goldenskystories.src.css 의 /*@GEN*/ 자리를 켜진 칸 규칙으로 채워 sheet/goldenskystories.css 를 만든다.
-화면의 이름은 모두 sheet/translation.json 의 키로 쓴다. 원래 있던 키 24개(src/original-translation.json)는 글까지 그대로 두고, 새 키는 src/i18n.json 에 적는다.
+화면의 이름은 모두 sheet/translation.json 의 키로 쓴다. 원래 있던 키 24개(src/original-translation.json)는 글까지 그대로 두고 (credits 의 오타 tranlation 하나만 고침), 새 키는 src/i18n.json 에 적는다.
 
     python3 build.py
 """

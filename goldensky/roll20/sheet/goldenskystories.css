@@ -45,14 +45,14 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 
 /* title: three words, or seven letters in Korean (Roll20 marks .charsheet with lang-ko) */
 .gs .ttl{display:flex;gap:4px;height:38px;align-items:center}
-.gs .ttl b{height:36px;min-width:36px;padding:0 5px;border-radius:9px;color:#ffffff;font:400 28px/37px var(--hand);text-align:center;box-shadow:inset 0 -3px 0 #0002}
-.gs .ko b:nth-child(1){background:#c9670f}
-.gs .ko b:nth-child(2){background:#d2561f}
-.gs .ko b:nth-child(3){background:#c94634}
+.gs .ttl b{height:36px;min-width:36px;padding:0 5px;border-radius:9px;color:#ffffff;font:400 28px/39px var(--hand);text-align:center;box-shadow:inset 0 -3px 0 #0002}
+.gs .ko b:nth-child(1){background:#c9670f;text-indent:1px}
+.gs .ko b:nth-child(2){background:#d2561f;line-height:37px;text-indent:1px}
+.gs .ko b:nth-child(3){background:#c94634;line-height:37px}
 .gs .ko b:nth-child(4){background:#ab4058}
 .gs .ko b:nth-child(5){background:#80446f;margin-left:9px}
-.gs .ko b:nth-child(6){background:#58487a}
-.gs .ko b:nth-child(7){background:#394374}
+.gs .ko b:nth-child(6){background:#58487a;line-height:37px}
+.gs .ko b:nth-child(7){background:#394374;line-height:37px}
 .gs .en b{padding:0 13px}
 .gs .en b:nth-child(1){background:#c9670f}
 .gs .en b:nth-child(2){background:#ab4058}
@@ -60,24 +60,27 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 .gs .ttl.ko,.lang-ko .gs .ttl.en{display:none}
 .lang-ko .gs .ttl.ko{display:flex}
 
+/* Text sits off the middle of its line box: Noto Sans KR about .06em low, Yeon Sung a little high. The odd bottom paddings and line heights below
+   put the painted glyphs in the middle of the box (roll20kit/align.js) */
+
 /* boxes, headings, brush labels */
 .gs .bx{position:relative;border:2px solid var(--ink);border-radius:16px;display:flex;flex-direction:column}
 .gs .bx.k{border-width:4px}
 .gs .h{height:28px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;background:var(--half);border-radius:13px 13px 0 0;font-weight:700;font-size:14px}
-.gs .h > span{flex:1}
+.gs .h > span{flex:1;padding-bottom:2px}
 .gs .b{padding:8px 14px 10px;flex:1;display:flex;flex-direction:column}
-.gs .leaf{position:absolute;left:-14px;top:-17px;z-index:1;min-width:60px;height:37px;padding:0 15px;font:400 23px/38px var(--hand);color:var(--paper);text-align:center;white-space:nowrap}
+.gs .leaf{position:absolute;left:-14px;top:-17px;z-index:1;min-width:60px;height:37px;padding:0 15px;font:400 23px/40px var(--hand);color:var(--paper);text-align:center;white-space:nowrap}
 .gs .leaf::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--ink);border-radius:40px 5px 40px 8px/30px 4px 30px 6px}
 .gs .leaf::after{content:"";position:absolute;z-index:-1;left:-3px;bottom:-6px;width:15px;height:5px;border-radius:3px;background:var(--ink);transform:rotate(-52deg)}
 
 /* who */
 .gs .f{flex:1 0 auto;display:flex;align-items:center;gap:8px;min-height:29px;border-bottom:1px solid var(--line)}
 .gs .f:last-child{border:0}
-.gs .f > span{flex:none;font-weight:700;min-width:36px}
-.gs .f textarea{padding:4px 0}
+.gs .f > span{flex:none;font-weight:700;min-width:36px;padding-bottom:2px}
+.gs .f textarea{padding:3px 0 5px}
 .gs .f div.auto{align-self:center}
 .gs .f input[type=number]{text-align:left}
-.gs .f input[type=text],.gs .f input[type=number]{padding:4px 0}
+.gs .f input[type=text],.gs .f input[type=number]{padding:3px 0 5px}
 .gs .pt{min-height:250px}
 .gs .pic{flex:1;position:relative;border-radius:11px;background:linear-gradient(#39427a,#7d466f 34%,#c94c45 62%,#ea8a35 86%,#f4b45c);overflow:hidden}
 .gs .pic img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
@@ -87,7 +90,9 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 .gs .ab > div + div{border-left:1px solid var(--line)}
 .lang-ko .gs .ab button[type=action]{font-size:20px}
 .gs .ab button[type=action]{font:400 18px/28px var(--hand);display:inline-flex;align-items:center;gap:4px;min-height:28px}
-.gs .ab input[type=number]{font:700 26px/34px var(--sans)}
+.gs .ab button span{position:relative;top:1px}
+.lang-ko .gs .ab button span{top:0}
+.gs .ab input[type=number]{padding-bottom:2px;font:700 26px/34px var(--sans)}
 .gs .note .b{padding-top:26px}
 
 /* round icon buttons: speech bubble, plus, minus, remove */
@@ -96,7 +101,7 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 .gs button[type=action].ib{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .gs button[type=action].ib:hover{background:var(--ink);color:var(--paper)}
 .gs .pl::before,.gs .mi::before{content:"";width:11px;height:2px;background:currentColor}
-.gs .pl::after{content:"";width:2px;height:11px;background:currentColor;margin-left:-6.5px}
+.gs .pl::after{content:"";width:2px;height:11px;background:currentColor;margin:0 4.5px 0 -6.5px}
 .gs button[type=action].x{opacity:.35}
 .gs button[type=action].x:hover,.gs button[type=action].x:focus-visible{opacity:1}
 .gs .x::before,.gs .x::after{content:"";width:10px;height:1.6px;background:currentColor;transform:rotate(45deg)}
@@ -104,12 +109,13 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 
 /* rows */
 .gs .r{display:flex;align-items:center;gap:4px;min-height:31px;border-bottom:1px solid var(--line)}
-.gs .r textarea{padding:5px 0}
+.gs .r textarea{padding:4px 0 6px}
 .gs .r div.auto{align-self:center}
 .gs .n{flex:none;display:flex;align-items:center;width:44px;font-weight:700}
 .gs .n.w{width:88px;text-align:center}
 .gs .n::before{content:"("}
 .gs .n::after{content:")"}
+.gs .n::before,.gs .n::after,.gs .n input[type=number]{padding-bottom:2px}
 .gs .wk{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) 24px;align-items:center;column-gap:7px}
 .gs .wk .r{align-self:stretch}
 .gs .sw{height:5px;background:var(--ink);margin:0 9px;position:relative}
@@ -131,19 +137,20 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 .gs .repcontrol button.repcontrol_add:hover{background:var(--ink);color:var(--paper)}
 .gs .repcontrol button.repcontrol_edit:hover{color:var(--ink)}
 .gs .repcontrol_add::before{content:"";width:11px;height:2px;background:currentColor}
-.gs .repcontrol_add::after{content:"";width:2px;height:11px;background:currentColor;margin-left:-6.5px}
+.gs .repcontrol_add::after{content:"";width:2px;height:11px;background:currentColor;margin:0 4.5px 0 -6.5px}
 .gs .repcontrol_edit::before{content:"";width:12px;height:12px;background:currentColor;clip-path:polygon(62.1% 20.7%,79.3% 37.9%,32.9% 84.3%,5% 95%,15.7% 67.1%,62.1% 20.7%,70% 12.9%,78.6% 4.3%,95.7% 21.4%,87.1% 30%,70% 12.9%)}
 .gs .repcontainer.editmode ~ .repcontrol .repcontrol_edit::before{clip-path:polygon(7.1% 52.9%,20% 40%,38.6% 58.6%,80% 17.1%,92.9% 30%,38.6% 84.3%)}
 
 /* dreams */
 .gs .dr{flex-direction:row;align-items:center;gap:6px;padding:0 10px 0 0;height:46px;margin-top:10px}
 .gs .dr .leaf{position:relative;left:auto;top:-13px;margin:0 6px 0 -16px;flex:none}
+.lang-ko .gs .dr .leaf{line-height:38px}
 .gs .pips{flex:1;display:flex;justify-content:space-between;align-items:center;margin-right:12px}
 .gs .pips button[type=action]{width:20px;height:32px;display:flex;align-items:center;justify-content:center}
 .gs .pips button::before{content:"";width:15px;height:15px;border:1.6px solid var(--ink);border-radius:50%;background:var(--ink)}
 .gs .pips button[type=action]:nth-of-type(5n+1):not(:first-of-type){margin-left:9px}
 .gs .num{width:46px;flex:none}
-.gs .num input[type=number]{font:700 24px/32px var(--sans)}
+.gs .num input[type=number]{padding-bottom:2px;font:700 24px/32px var(--sans)}
 
 /* connections */
 .gs .cn{margin-top:22px}
@@ -172,14 +179,16 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 .gs .u textarea{padding:6px 0 7px}
 .gs .u div.auto{align-self:center}
 .gs .u.nm{font-weight:700}
+.gs .u > span{padding-bottom:1px}
 
 /* totals pour into Wonder and Feelings */
 .gs .flow{padding:0 16px;margin-top:-14px;align-items:start}
-.gs .pill{position:relative;grid-row:2;border:2px solid var(--ink);border-radius:23px;height:46px;display:flex;align-items:center;gap:4px;padding-right:12px}
-.gs .cap{align-self:stretch;min-width:98px;padding:0 16px;font:400 24px/43px var(--hand);text-align:center;background:var(--half);border-radius:21px 0 0 21px;margin-right:auto}
+.gs .pill{position:relative;grid-row:2;border:2px solid var(--ink);border-radius:23px;height:46px;display:flex;align-items:center;gap:4px;padding-right:36px}
+.gs .cap{align-self:stretch;min-width:98px;padding:0 16px;font:400 24px/45px var(--hand);text-align:center;background:var(--half);border-radius:21px 0 0 21px;margin-right:auto}
 .gs .pill.wo{grid-column:1/4;margin-left:-16px}
-.gs .pill.fe{grid-column:5/10;margin-right:-16px;padding:0 0 0 40px}
+.gs .pill.fe{grid-column:5/10;margin-right:-16px;padding:0 0 0 36px}
 .gs .fe .cap{border-radius:0 21px 21px 0;margin:0 0 0 auto}
+.lang-ko .gs .fe .cap{line-height:43px}
 .gs button[type=action].pour{position:relative;grid-row:1;justify-self:center;margin-bottom:-6px;width:74px;height:46px;color:#ffffff;font:700 16px/22px var(--sans);text-align:center;padding:2px 0 22px;z-index:1}
 .gs .pour::before{content:"";position:absolute;z-index:-1;left:0;top:0;border:solid transparent;border-width:46px 37px 0;border-top-color:currentColor}
 .gs button[type=action].pour.a{grid-column:2}
@@ -191,9 +200,10 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 
 /* threads, memories */
 .gs .end{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin-top:10px}
-.gs .th{display:grid;grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr) 92px 32px;gap:0;text-align:center}
+.gs .th{display:grid;grid-template-columns:minmax(0,1fr) 88px 48px minmax(0,1fr) 88px 28px;gap:0;padding:0 14px;text-align:center}
+.gs .th > span:nth-child(3){grid-column:4}
 .gs .mm .h{padding:0;text-align:center}
-.gs .mm .b{flex-direction:row;align-items:center;justify-content:center}
+.gs .mm .b{padding:9px 14px;flex-direction:row;align-items:center;justify-content:center}
 .gs .cr{margin:0;font-size:12px;line-height:16px;color:var(--sub);text-align:right}
 
 /* generated by src/build.py: square sizes, filled squares, filled dreams */
@@ -211,8 +221,8 @@ body.sheet-darkmode .gs input[type=text],body.sheet-darkmode .gs input[type=numb
 body.sheet-darkmode .gs span.mir{background:transparent;color:inherit}
 .gs span.mir::placeholder{color:inherit;opacity:1}
 .gs span.mir:focus-visible{outline:2px solid var(--dusk);outline-offset:2px}
-.gs .f span.mir{padding:4px 0}
-.gs .r span.mir{padding:5px 0}
+.gs .f span.mir{padding:3px 0 5px}
+.gs .r span.mir{padding:4px 0 6px}
 .gs .u span.mir{padding:6px 0 7px}
 .gs div.auto > span.mir{grid-area:1/1;display:block;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:none}
 .gs div.auto > span.mir::after{content:"."}
