@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         롤20 레이아웃2 올인원
-// @version      1.171.0
+// @version      1.172.0
 // @updateURL    https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @downloadURL  https://raw.githubusercontent.com/sai-korokoro/claude/claude/hopeful-archimedes-j83l7a/userscript/roll20-layout2-allinone.user.js
 // @match        https://app.roll20.net/editor*
@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.171.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.172.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -19196,7 +19196,7 @@ const autofill = (() => {
         if (!given) load();
     }
 
-    let box = null, input = null, items = [], sel = 0, filling = false, curSys = "";
+    let box = null, input = null, items = [], sel = 0, filling = false, curSys = "", loose = false;       // loose: 이름이 아닌 것으로 찾은 목록 — 아무것도 안 골라 둔다 (sel −1)
 
     const ensureBox = () => {
         if (box) return box;
@@ -19320,6 +19320,42 @@ const autofill = (() => {
         return head.concat(mid).slice(0, MAX);
     };
 
+    // ── 이름이 아닌 것으로도 찾기 — 이름 칸에 친 것이 이름에 없을 때 · 이름이 빈 줄의 다른 칸(번호 · 타이밍 · 효과 …)에 칠 때
+    // 차례: 그 칸의 값과 같은 것(번호 01) → 그렇게 시작하는 것 → 표의 주사위 눈 → 글 속의 낱말이 그렇게 시작하는 것
+    const CELLS = [...new Map(Object.values(FIELDS).filter(m => m.name != null).flatMap(m => Object.entries(m).filter(([k]) => k !== "name").map(([, cell]) => [cell + "|" + m.name, [cell, m.name]]))).values()];
+    const cellCtx = el => {
+        if (el.disabled || el.readOnly || !el.name?.startsWith("attr_") || !el.matches?.("textarea, input:not([type]), input[type=text], input[type=number]") || ctx(el)) return null;
+        const n = el.name.slice(5), tail = n.match(/_\d+$/)?.[0], root = el.closest(".repitem") || el.closest(".charsheet") || el.ownerDocument.body;
+        for (const t of tail ? ["", tail] : [""]) for (const [cell, name] of CELLS) {
+            const body = t ? n.slice(0, -t.length) : n;
+            if (!body.endsWith(cell)) continue;
+            const nm = fieldIn(root, body.slice(0, body.length - cell.length) + name + t), c = nm && nm !== el && !nm.value.trim() && ctx(nm);
+            const by = c && !c.urlOnly && Object.entries(FIELDS[c.sys] || {}).find(([k, f]) => k !== "name" && c.base + f + (c.tail || "") === n)?.[0];
+            if (by) return { ...c, by };
+        }
+        return null;
+    };
+    const textCache = new WeakMap(), flat = v => " " + String(v ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const longOf = r => Object.entries(r).filter(([k, v]) => k !== "src" && typeof v === "string" && v.length > 10).map(([, v]) => v);
+    // → { list, sure } : sure 는 번호 · 주사위 눈이 꼭 맞고 이름도 하나뿐일 때 (그때만 첫 줄을 골라 둔다)
+    const seek = (sys, v, by, only) => {
+        const list = getList(sys) || [], q = norm(v), t = flat(v), num = /^\d{1,3}$/.test(q) ? +q : null, hit = [[], [], [], []];
+        if (!q) return { list: [] };
+        if (!textCache.has(list)) textCache.set(list, list.map(r => flat(longOf(r).join("\n"))));
+        const text = textCache.get(list);
+        list.forEach((r, i) => {
+            if (only && !only(r)) return;
+            const own = norm(by ? r[by] : r.no), long = own.length > 10, [a, z] = num != null && !by && r.roll ? String(r.roll).split(/[~～-]/).map(x => parseInt(x, 10)) : [];
+            const at = own && (own === q || (num != null && /^\d+$/.test(own) && +own === num)) ? 0 : own.startsWith(q) && (!long || q.length > 1) ? 1 : num >= a && num <= (z || a) ? 2 : (!by || long) && t.length > 2 && text[i].includes(t) ? 3 : -1;
+            if (at < 0 || hit[at].length >= MAX) return;
+            // 왜 떴는지: 번호 · 그 낱말이 든 대목
+            const word = t.trim().split(" ")[0], from = at === 3 && longOf(r).find(x => flat(x).includes(t)), k = from ? from.toLowerCase().indexOf(word) : -1;
+            hit[at].push(from ? { ...r, hint: `“${k > 0 ? "…" : ""}${from.slice(Math.max(k, 0), Math.max(k, 0) + 26).replace(/\s+/g, " ")}…”` } : r.no ? { ...r, hint: "No." + r.no } : r);
+        });
+        const first = hit[0].length ? hit[0] : hit[2];
+        return { list: hit.flat().slice(0, MAX), sure: (!by || by === "no") && !!first.length && !(hit[1].length && !hit[0].length) && new Set(first.map(r => norm(r.name))).size === 1 };
+    };
+
     const npcFind = (list, q) => {
         const head = [], mid = [];
         list.forEach(r => { const n = norm(r.name); if (n.startsWith(q)) head.push(r); else if (n.includes(q) || norm(r.tags).includes(q)) mid.push(r); });
@@ -19341,7 +19377,8 @@ const autofill = (() => {
             box.appendChild(it);
         });
         const chat = curSys === "chat" && input.closest("#textchat-input");         // 채팅 팔레트: 입력칸 묶음 위에 · 끝줄에 쓰는 키
-        if (chat) box.insertAdjacentHTML("beforeend", '<div class="r20-ac-item" style="cursor:default"><small>Tab 굴리기 · ↑↓ 고르기 · Enter 는 그대로 대사</small></div>');
+        const tip = chat ? "Tab 굴리기 · ↑↓ 고르기 · Enter 는 그대로 대사" : loose && "↓ 로 고르거나 눌러서 줄 채우기 · 그냥 Tab 은 안 채움";
+        if (tip) box.insertAdjacentHTML("beforeend", `<div class="r20-ac-item" style="cursor:default"><small>${tip}</small></div>`);
         const rc = (chat || input).getBoundingClientRect();
         // 시트 iframe 안의 칸이면 iframe 위치만큼 옮겨서 맨 위 화면 좌표로 바꾼다
         let ox = 0, oy = 0;
@@ -19712,7 +19749,7 @@ const autofill = (() => {
             if (inp) { setField(inp, rec.name); FEAT.homeExport?.npcFill?.(inp, rec); }
             return;
         }
-        const c = rec && input && ctx(input);
+        const c = rec && input && (ctx(input) || cellCtx(input));
         if (!c) return close();
         fill(c, rec, input);        // 채우는 동안 focusout 신호로 input 이 비워진다
     };
@@ -19780,14 +19817,14 @@ const autofill = (() => {
     const onChat = t => {
         const found = btnVisible.pal && FEAT.chatPal?.find(t.value) || [];
         if (!found.length) return close();
-        input = t; items = found; sel = 0; curSys = "chat";
+        input = t; items = found; sel = 0; curSys = "chat"; loose = false;
         render();
         setTimeout(() => { if (input === t && !t.value) close(); }, 0);
     };
     const onInput = e => {
         if (e.target.matches?.("#textchat-input textarea")) return onChat(e.target);
         if (!btnVisible.autofill || filling) return;
-        const c = ctx(e.target);
+        const c = ctx(e.target) || cellCtx(e.target);
         if (/^attr_/.test(e.target.name || "")) last = `${e.target.name} → ${c ? c.sys : "모르는 칸"}`;
         if (!c) return;
         if (c.sys === "npc") {          // 보관소 목록은 받아 와야 한다 — 받는 사이 글이 바뀌었거나 칸을 떠났으면 버린다
@@ -19799,7 +19836,7 @@ const autofill = (() => {
                 if (norm(t.value) !== q || t.ownerDocument.activeElement !== t) return;
                 const found = [...npcFind(list, q), ...mine].slice(0, MAX);
                 if (!found.length) return close();
-                input = t; items = found; sel = 0; curSys = "npc";
+                input = t; items = found; sel = 0; curSys = "npc"; loose = false;
                 render();
             };
             if (c.npc) FEAT.homeExport.npcList().then(show).catch(() => show([]));        // 알림은 npcList 가
@@ -19808,21 +19845,23 @@ const autofill = (() => {
         }
         const cls = c.sys === "futari_background" && norm(fieldIn(c.row, "cls")?.value);
         const known = cls && (getList("futari_class") || []).some(r => norm(r.name) === cls);
-        const found = search(c.sys, norm(e.target.value), known ? r => norm(r.class) === cls : FIT[c.sys.split("_")[0]]?.(c.row));
+        const only = known ? r => norm(r.class) === cls : FIT[c.sys.split("_")[0]]?.(c.row), named = c.by ? [] : search(c.sys, norm(e.target.value), only);
+        const by = named.length || c.urlOnly || c.sys === "tables" ? null : seek(c.sys, e.target.value, c.by, only), found = by?.list || named;
         last += ` · ${found.length}개 찾음`;
         if (!found.length) return close();
         input = e.target; curSys = c.sys;
         // 브라우저 자동완성 끄기는 칸에 들어갈 때(onFocusIn) 붙인다 — 한글을 조합하는 중에 속성을 바꾸면 크롬이 조합을 끊는다 ('완' → '와ㄴ')
         if (!e.isComposing && input.getAttribute("autocomplete") !== "off") input.setAttribute("autocomplete", "off");
-        items = found; sel = 0;
+        items = found; loose = !!by && !by.sure; sel = loose ? -1 : 0;
         render();
     };
 
     const onKey = e => {
         if (!input || e.target !== input || !box?.classList.contains("show")) return;
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            sel = (sel + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
+            sel = (Math.max(sel, e.key === "ArrowDown" ? -1 : 0) + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length;
             render();
+        } else if (sel < 0 && (e.key === "Tab" || e.key === "Enter")) { close(); return;          // 고르지 않았으면 친 글 그대로
         } else if (e.key === "Tab") {   // audit-ok: Tab 가두기 아님 — 자동 완성 고르기 (포커스는 그대로 옮겨 감)
             const chat = curSys === "chat";
             apply(items[sel]);
@@ -19844,7 +19883,7 @@ const autofill = (() => {
     };
 
     const onFocusOut = e => { if (e.target === input) close(); };
-    const onFocusIn = e => { const t = e.target; if (btnVisible.autofill && t?.name && t.getAttribute("autocomplete") !== "off" && ctx(t)) t.setAttribute("autocomplete", "off"); };
+    const onFocusIn = e => { const t = e.target; if (btnVisible.autofill && t?.name && t.getAttribute("autocomplete") !== "off" && (ctx(t) || cellCtx(t))) t.setAttribute("autocomplete", "off"); };
 
     // 캐릭터 시트는 같은 출처의 iframe 안에 그려진다 → 맨 위 문서와 시트 문서 모두에 건다.
     // document.write 로 다시 그려지면 문서는 그대로인데 리스너만 지워지므로, 기록해 두지 않고 매번 다시 건다
