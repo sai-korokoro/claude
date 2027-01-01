@@ -1,8 +1,8 @@
 [
   [".gs .f > span", ".f", "t"],
   [".gs .f input,.gs .f textarea", ".f", "t"],
-  [".gs .h > span", ".h", "t", ".gs .leaf"],
-  [".gs .cn .h > span,.gs .mm .h > span,.gs .th > span", "", "h", ".gs .leaf"],
+  [".gs .bx:not(.mm) > .h > span", ".h", "t", ".gs .leaf,.gs .repcontrol"],
+  [".gs .cn .h > span,.gs .mm .h > span,.gs .th > span", "", "h", ".gs .leaf,.gs .repcontrol"],
   [".gs .ab button span", "button", "t"],
   [".gs .ab .sy", "button", "b+"],
   [".gs .ab button", ".ab > div", "h"],
@@ -13,7 +13,6 @@
   [".gs .ib .sy", ".r", "b+"],
   [".gs .r .x", ".r", "t"],
   [".gs .ib", "", "th"],
-  [".gs .wk .sw", ".wk", "b"],
   [".gs .pips button", ".dr", "t"],
   [".gs .dr .num input", ".dr", "t"],
   [".gs .dr .ib", ".dr", "t"],

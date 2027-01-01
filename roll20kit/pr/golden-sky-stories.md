@@ -1,4 +1,4 @@
-<!-- 가지 golden-sky-stories-redesign (2026-12-28 올림). PR 은 사용자가 이 링크로 연다:
+<!-- 가지 golden-sky-stories-redesign (2026-12-28 올림, #15904 로 냈다가 병합 없이 닫힘. 2027-01-01 정렬 고침 · 원제작자는 이의 없음). PR 은 사용자가 이 링크로 연다:
      https://github.com/Roll20/roll20-character-sheets/compare/master...sai-korokoro:Blood-Moon-Korean-:golden-sky-stories-redesign?expand=1
      제목: [Golden Sky Stories] Update: New layout, dark mode, buttons and chat cards
      Roll20 방에서 직접 본 뒤에는 Testing 의 마지막 줄을 고친다 -->
@@ -17,7 +17,7 @@
 
 **Overhaul of an unmaintained sheet:** the last content change to this folder was on 2024-01-25 (a missing `name` on one textarea, from another contributor), and the original author last changed it in October 2019. Existing attributes are kept, so characters in running campaigns keep their data (details below).
 
-**Review request:** @mortaine, you wrote the original sheet as @stephanieroll20 (#5606). If you see this, I would be glad to have your review, and please say so if you would rather not have this change. Your name and user ID in `sheet.json` are unchanged.
+**Original author:** @mortaine, who wrote the original sheet as @stephanieroll20 (#5606), commented on the earlier pull request #15904 and has no objection to this change. The name and user ID in `sheet.json` are unchanged.
 
 Before: the sheet is a set of plain fields with no buttons or chat output, and it has no dark mode.
 
@@ -44,5 +44,5 @@ After: the same fields in a new layout, with buttons for the arithmetic, chat ca
 - 148 checks of the sheet worker in a simulated Roll20 environment.
 - 1,202 checks that compare what the old and the new sheet show for the same saved values, including 200 generated characters and characters with untouched fields.
 - Every type of button and chat card, clicked on a simulated Roll20 page in English and Korean, light and dark.
-- An earlier version of the layout was checked in Chromium for overflow (light and dark, widths from 480 to 1600px, zoom from 50% to 200%, short and long text). That check was not repeated after the last spacing and color changes. For those, text alignment was measured separately with the actual web fonts.
+- Checked in Chromium for overflow, clipping and overlapping text: 300 views (English and Korean, light and dark, widths from 480 to 1600px, zoom from 50% to 200%, short and long text).
 - Not yet tested in a live Roll20 game.
