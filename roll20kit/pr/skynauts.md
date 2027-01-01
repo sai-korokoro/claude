@@ -38,14 +38,14 @@ A Korean community sheet for Skynauts. The sheet type select in the title bar sw
 - Five quest stages with a round counter, a flight area map of 75 cells with event marks and the position of the ship, a scene counter with clues, and four trophies.
 
 **Rolls** (a `skynauts` roll template)
-- Checks roll 2D6 or more, keep the two highest dice and show success, failure, special or fumble against the target number.
+- Checks roll 2D6 or more, keep the two highest dice and show success, failure, special or fumble against the target number. Extra dice and a raised fumble value can be typed in.
 - Weapon damage reads the printed notation (for example `D46[...]/2`), rolls a place for every shot and shows the cells that were hit on a small map.
 - The navigation roll (1D6) and speech bubble buttons that post skills, parts and stages to chat.
 - No roll changes a value on the sheet.
 
 **Testing**
-- 129 checks in a simulated sheet-worker environment. 600 random rolls were worked out again separately and all of them matched.
-- Rendered the five sheets in a browser with the sheet CSS, in light and dark mode, in windows from 760px to 1400px wide and with long texts in every field. The chat cards were checked in a simulated page and by layout calculation at 220px to 340px. The final text centering was checked by layout calculation, also with a phone text size of 80% to 115%.
+- 141 checks in a simulated sheet-worker environment. 600 random rolls were worked out again separately and all of them matched.
+- Rendered the five sheets in a browser with the sheet CSS, in light and dark mode, in windows from 760px to 1400px wide and with long texts in every field. Every roll and chat button was clicked in a simulated Roll20 page in light and dark mode, and no chat card overflowed. The cards were also checked by layout calculation at 220px to 340px. The final text centering was checked by layout calculation, also with a phone text size of 80% to 115%.
 
 **About rules text:** the sheet carries field names, the names of the steps and event types of the official flight sheet and the short results of its 1D6 navigation roll. Descriptions are left out: skill, part, weapon, stage and trophy fields are blank inputs for the player. No logos or artwork are used.
 
