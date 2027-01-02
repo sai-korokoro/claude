@@ -23,7 +23,7 @@ const warnDuplicate = () => {
 };
 if (window.__r20aio) { warnDuplicate(); return; }
 window.__r20aio = true;
-const SCRIPT_VER = "1.172.0";     // @version 과 같이 올린다
+const SCRIPT_VER = "1.177.0";     // @version 과 같이 올린다
 const AIO_LINE_OFF = (l => l ? l - 27 : 0)(+(((new Error().stack || "").split("\n")[1] || "").match(/:(\d+):\d+\)?\s*$/) || [])[1]);       // 진단 줄 번호: 실행 파일 줄 − 이 줄의 원본 줄(27 — 시험이 맞는지 본다)
 
 // 저장된 설정 읽기 · 쓰기 한곳 — 키 이름은 그대로라 지금 설정이 유지된다. 사생활 보호 창 · 저장 공간 없음에서도 멈추지 않게 감싼다
@@ -18766,7 +18766,7 @@ addFeature("attrWatch", attrWatch);
 //   shinobigami_background · _ogimod · _etc · magicalogia_item · _cook · _relic (shape 가 시트 줄에 맞춰 나눠 담는다) · 표 shinobigami_table · magicalogia_table (일괄 편집기의 새 굴림표) ·
 //   nechronica_skill · _part · _fetter · _memory · _enemy · _ref (네크로니카 — Roll20 공식 시트 Nechronica) ·
 //   yankee_skill · _weapon · _class · _style · _facility · _god · _npc · _ref (양키&요그=소토스) · darkdays_ability · _item · _custom · _car · _trouble · _enemy · _ref (다크 데이즈 드라이브) ·
-//   idol_… (비기닝 아이돌) · samurai_… (사무라이 블레이드) · killdeath_… (킬데스 비즈니스) · peekaboo_… (피카부) · stratoshout_… (스트라토 샤우트 — Roll20 공개 시트) · futari_guest · _ref (둘이서 수사) · bloodpath_… (블러드패스) · dnd5_… (던전앤드래곤 5판 2014 — Roll20 공식 시트 D&D 5E Classic) · blackjacket_… (블랙자켓) · revulture_… (광쇄의 리벌처) · utakaze_… (우타카제) … }
+//   idol_… (비기닝 아이돌) · samurai_… (사무라이 블레이드) · killdeath_… (킬데스 비즈니스) · peekaboo_… (피카부) · stratoshout_… (스트라토 샤우트 — Roll20 공개 시트) · futari_guest · _ref (둘이서 수사) · bloodpath_… (블러드패스) · dnd5_… (던전앤드래곤 5판 2014 — Roll20 공식 시트 D&D 5E Classic) · blackjacket_… (블랙자켓) · revulture_… (광쇄의 리벌처) · utakaze_… (우타카제) · kurayami_… (쿠라야미쿠라인) … }
 //   레코드에 enemy:1 이 있으면 에너미 전용 (같은 목록 · 같은 주소 — 고르는 목록에 표시만)
 //   (홈페이지 쪽 입력기 · 내보내는 주소는 homepage/PROMPT-ruledata-npc.md)
 //   — @require 로 들어오거나 설정의 '데이터 주소'에서 받아 오고, '파일'로 고른 데이터 파일(여러 개)은 브라우저에 넣어 둔다. 둘 다 있으면 합친다
@@ -18855,6 +18855,9 @@ const autofill = (() => {
         dnd5_gear: { name: "itemname", weight: "itemweight", props: "itemproperties", mods: "itemmodifiers", effect: "itemcontent", attack: "hasattack" },         // 공격 줄은 시트가 만든다 (hasattack 을 켜면) → 맨 끝에
         dnd5_race: { name: "race", size: "size", feet: "speed" }, dnd5_class: { name: "class" }, dnd5_background: { name: "background" }, dnd5_align: { name: "alignment" }, dnd5_lang: { name: "name", open: "options-flag" }, dnd5_org: { name: "allies_and_organizations" },
         dnd5_trait: { name: "personality_traits" }, dnd5_ideal: { name: "ideals" }, dnd5_bond: { name: "bonds" }, dnd5_flaw: { name: "flaws" },
+        // 쿠라야미쿠라인 (.kyk): 광기 한 벌 · 인생 경력 세 칸 · 인연의 감정 · 부정 줄 · 괴이의 원형. 칸 짝은 kurayamicrying/roll20/FIELDS.md
+        kurayami_madness: { name: "madness", kurayami_name: "kurayami_name", kurayami: "kurayami", tokoyami_name: "tokoyami_name", tokoyami: "tokoyami", taboo: "taboo" }, kurayami_job: { name: "job" }, kurayami_exp: { name: "experience" }, kurayami_dark: { name: "darkness" },
+        kurayami_emotion: { name: "feel" }, kurayami_taint: { name: "name", timing: "timing", target: "target", dodge: "dodge", ban: "ban", stack: "stack", effect: "effect" }, kurayami_archetype: { name: "" }, kurayami_surname: { name: "character_name" }, kurayami_given: { name: "character_name" },
         // 더블크로스 3rd (Roll20 공식 시트 DoubleCross3rd): 반복 줄 칸 이름은 앞머리(DX_ROW)가 붙는다 · 한 칸짜리(DX_ONE)는 이름만
         doublecross_effect:  { name: "tit", lv_max: "lv_max", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", cost: "reu", limit: "lim", effect: "eff" },
         doublecross_easy:    { name: "tit", lv_max: "lv_max", type: "tim", skill: "spe", diff: "har", target: "tar", range: "dis", cost: "reu", limit: "lim", effect: "eff" },
@@ -18885,7 +18888,7 @@ const autofill = (() => {
     const DR_ONE = { bloodline: "heresy", epithet: "epithet", house: "house", eye: "eye", hair: "hair", color: "color", trait1: "trait", trait2: "trait", sign: "sign", origin: "origin", dub: "dub", after: "after" };
     const RB_ONE = { lineage: "lineage", gender_age: "gender", origin: "from", disguise: "disguise", principle: "principle" };
     // 시트의 칸 → 목록. 열쇠: 칸 이름(숫자는 #) · 반복 줄이면 '묶음.칸' · 시트 종류마다 다르면 { 종류: 목록 }. LN_SIG: 그 시트의 뿌리(클래스)와 그 시트에만 있는 칸 (클래스가 다른 시트의 부품 이름과 겹쳐서 칸까지 본다)
-    const LN_SIG = { yy: "yankee_class", dd: "car_name", bi: "idol_class", sbd: "konpaku", kd: "char_attr", pk: "ring", futari: "cls", bp: "scar_name", ss: "position_product", dnd: "npc_hpformula", bj: "bj_origin", rvt: "bmove", uk: "uta_dragon" }, LN_BARE = ["ss", "dnd"];          // LN_BARE: 뿌리 클래스가 없는 Roll20 시트 (시트 전체가 뿌리)
+    const LN_SIG = { yy: "yankee_class", dd: "car_name", bi: "idol_class", sbd: "konpaku", kd: "char_attr", pk: "ring", futari: "cls", bp: "scar_name", ss: "position_product", dnd: "npc_hpformula", bj: "bj_origin", rvt: "bmove", uk: "uta_dragon", kyk: "kurayami_name" }, LN_BARE = ["ss", "dnd"];          // LN_BARE: 뿌리 클래스가 없는 Roll20 시트 (시트 전체가 뿌리)
     const LN = {
         yy: { "sk#_name": "yankee_skill", "wp#_name": "yankee_weapon", "fc#_kind": "yankee_facility", "npc#_kind": "yankee_npc", yankee_class: "yankee_class", battle_style: "yankee_style", evil_god: "yankee_god", fashion: "yankee_fashion", alias: { pc: "yankee_alias", by: "yankee_evil" }, alias_mod: "yankee_tale", reason: "yankee_reason", dream_wish: "yankee_dream",
             town_name: "yankee_town", town_people: "yankee_people", town_trend: "yankee_trend", town_industry: "yankee_industry" },
@@ -18904,7 +18907,8 @@ const autofill = (() => {
             race: "dnd5_race", background: "dnd5_background", alignment: "dnd5_align" },
         bj: { "repeating_power.name": "blackjacket_power", bj_origin: "blackjacket_origin", trait: "blackjacket_trait", essence: "blackjacket_essence", look: "blackjacket_look" },
         rvt: { frame: { ch: "revulture_frame" }, "w#_name": { ch: "revulture_weapon" }, "x#_name": { ar: "revulture_weapon" }, "a#_name": { ch: "revulture_ability" }, "y#_name": { ar: "revulture_ability" }, "chron#": { ch: "revulture_chronicle" }, s_type: { fi: "revulture_enemy" } },
-        uk: { "item#_name": "utakaze_item", "mt#_name": "utakaze_enemy", age: "utakaze_age", height: "utakaze_height", look_hair: "utakaze_hair", look_eye: "utakaze_eye", look_skin: "utakaze_skin", gear_head: "utakaze_head", gear_body: "utakaze_body", gear_melee: "utakaze_melee", gear_shoot: "utakaze_shoot", gear_inst: "utakaze_inst" }
+        uk: { "item#_name": "utakaze_item", "mt#_name": "utakaze_enemy", age: "utakaze_age", height: "utakaze_height", look_hair: "utakaze_hair", look_eye: "utakaze_eye", look_skin: "utakaze_skin", gear_head: "utakaze_head", gear_body: "utakaze_body", gear_melee: "utakaze_melee", gear_shoot: "utakaze_shoot", gear_inst: "utakaze_inst" },
+        kyk: { madness: "kurayami_madness", job: "kurayami_job", experience: "kurayami_exp", darkness: "kurayami_dark", "tie#_feel": "kurayami_emotion", "taint#_name": "kurayami_taint", "arch#": "kurayami_archetype" }
     };
     // 시트 종류: 캐릭터 · 배드 양키 … (비기닝 아이돌은 노선 · 던전앤드래곤은 NPC 칸이 켜졌는지)
     const kindOf = root => { const n = fieldIn(root, "npc"); return n?.type === "checkbox" ? (n.checked ? "npc" : "pc") : (fieldIn(root, "sheet_type") || fieldIn(root, "route"))?.value; };
@@ -18955,7 +18959,8 @@ const autofill = (() => {
         // 리얼 네임 차트는 지역마다 칸의 차례가 다르다: 일본 · 중화는 성 · 이름(남) · 이름(여), 서양은 이름(남) · 이름(여) · 성
         blackjacket_trait: [BJF, /^특징 차트/], blackjacket_essence: [BJF, /^본질 차트/], blackjacket_look: [BJF, /^외견 차트/], blackjacket_villain: [BJF, /^빌런 네임 차트$/],
         blackjacket_surname: [BJF, /^리얼 네임 차트 · (일본|중화)/, { col: 0, bare: true }], blackjacket_given: [BJF, /^리얼 네임 차트 · (일본|중화)/, { col: -1, cols: [1, 2], bare: true }], blackjacket_wgiven: [BJF, /^리얼 네임 차트 · 서양/, { col: -1, cols: [0, 1], bare: true }], blackjacket_wsurname: [BJF, /^리얼 네임 차트 · 서양/, { col: 2, bare: true }],
-        utakaze_name: [UKF, /^이름표: /], utakaze_age: [UKF, /^나이\(살\)$/], utakaze_height: [UKF, /^키\(cm\)$/], utakaze_hair: [UKF, /^머리색$/], utakaze_eye: [UKF, /^눈동자 색$/], utakaze_skin: [UKF, /^피부색$/], utakaze_head: [UKF, /^머리 장식$/], utakaze_body: [UKF, /^몸 장식$/], utakaze_melee: [UKF, /^근접 무기$/], utakaze_shoot: [UKF, /^비행 도구$/], utakaze_inst: [UKF, /^악기$/]
+        utakaze_name: [UKF, /^이름표: /], utakaze_age: [UKF, /^나이\(살\)$/], utakaze_height: [UKF, /^키\(cm\)$/], utakaze_hair: [UKF, /^머리색$/], utakaze_eye: [UKF, /^눈동자 색$/], utakaze_skin: [UKF, /^피부색$/], utakaze_head: [UKF, /^머리 장식$/], utakaze_body: [UKF, /^몸 장식$/], utakaze_melee: [UKF, /^근접 무기$/], utakaze_shoot: [UKF, /^비행 도구$/], utakaze_inst: [UKF, /^악기$/],
+        kurayami_surname: ["kurayami_names", /^작명표\(성\)$/, { col: -1, own: true, lines: true, bare: true }], kurayami_given: ["kurayami_names", /^작명표\(이름\)$/, { col: -1, own: true, lines: true, bare: true }]
     };
     // 그 표의 주사위: 1 부터면 그 면 수(10 · 100 — 00 은 100), 아니면 2D6 · 3D6 · D66
     const faceNo = v => v === "00" ? 100 : parseInt(v, 10) || 0;
@@ -18989,7 +18994,7 @@ const autofill = (() => {
     //   시노비가미 · 마기카로기아는 한 줄이 표 하나(effect 가 '눈: 글' 줄들), 드라크루쥬 · 적과 흑의 참고 자료는 한 줄이 한 눈
     const TB_RULE = { shinobigami_table: "시노비가미", magicalogia_table: "마기카로기아", dracurouge_ref: "드라크루쥬", redblack_ref: "적과 흑", nechronica_ref: "네크로니카", nechronica_fetter: "네크로니카", nechronica_memory: "네크로니카", yankee_ref: "양키&요그=소토스", darkdays_ref: "다크 데이즈 드라이브", darkdays_trouble: "다크 데이즈 드라이브",
         idol_ref: "비기닝 아이돌", idol_background: "비기닝 아이돌", idol_link: "비기닝 아이돌", samurai_ref: "사무라이 블레이드", killdeath_ref: "킬데스 비즈니스", killdeath_subplot: "킬데스 비즈니스", peekaboo_ref: "피카부", peekaboo_talent: "피카부", peekaboo_weak: "피카부", peekaboo_item: "피카부", peekaboo_body: "피카부", peekaboo_costume: "피카부", peekaboo_magic: "피카부",
-        stratoshout_ref: "스트라토 샤우트", stratoshout_history: "스트라토 샤우트", futari_ref: "둘이서 수사", futari_background: "둘이서 수사", bloodpath_ref: "블러드패스", dnd5_ref: "던전앤드래곤", dnd5_trait: "던전앤드래곤", dnd5_ideal: "던전앤드래곤", dnd5_bond: "던전앤드래곤", dnd5_flaw: "던전앤드래곤", blackjacket_ref: "블랙자켓", revulture_ref: "광쇄의 리벌처", utakaze_ref: "우타카제" };
+        stratoshout_ref: "스트라토 샤우트", stratoshout_history: "스트라토 샤우트", futari_ref: "둘이서 수사", futari_background: "둘이서 수사", bloodpath_ref: "블러드패스", dnd5_ref: "던전앤드래곤", dnd5_trait: "던전앤드래곤", dnd5_ideal: "던전앤드래곤", dnd5_bond: "던전앤드래곤", dnd5_flaw: "던전앤드래곤", blackjacket_ref: "블랙자켓", revulture_ref: "광쇄의 리벌처", utakaze_ref: "우타카제", kurayami_ref: "쿠라야미쿠라인" };
     const tbKey = n => n.replace(/\s*[:：]\s*/g, "-").replace(/[[\]{}|,]/g, "").replace(/\s+/g, "");
     // 조커 2장을 넣은 54장 중 c 번째 → 표에 적힌 꼴로, 먼저 볼 것부터: 흑-7 · 7 · 흑-홀수 (A 는 1 이라 홀수) · 스페이드 · 6-7. 맨 끝은 화면에 보일 말
     const CARD2 = ["2-3", "4-5", "6-7", "8-9", "10-J", "Q-K", "A-Joker"];
@@ -19111,6 +19116,9 @@ const autofill = (() => {
         if (d.bloodpath_ref) d.bloodpath_ref = d.bloodpath_ref.map(r => r.group === "사용 무기 예" ? { ...r, rel: r.name } : r);
         // 블랙자켓: 누구나 하는 액션도 파워 줄에 적는다 → 한 목록으로
         if (d.blackjacket_action) { d.blackjacket_power = [...d.blackjacket_power || [], ...d.blackjacket_action.map(r => ({ ...r, group: "액션", type: "액션", timing: "행동" }))]; delete d.blackjacket_action; }
+        // 쿠라야미쿠라인: 인생 경력은 칸(직업 · 체험 · 마음의 어둠)마다 한 목록 — 두 칸을 대신하는 기구한 인생('직업·체험')은 양쪽에 · 작명표의 첫 칸(장르)은 이름이 아니라 뺀다
+        if (d.kurayami_career) Object.entries({ job: "직업", exp: "체험", dark: "마음의 어둠" }).forEach(([k, kind]) => { d["kurayami_" + k] = d.kurayami_career.filter(r => String(r.kind).split("·").includes(kind)).map(r => ({ ...r, kind: r.kind === kind ? "" : r.kind, title: r.name.replace(/ \(기구한 인생\)$/, ""), rel: r.mod })); });
+        if (d.kurayami_ref) d.kurayami_names = d.kurayami_ref.filter(r => /^작명표/.test(r.group)).map(r => ({ ...r, effect: r.effect.split("\n").slice(1).join("\n") }));
         if (d.dnd5_spell) d.dnd5_spell = d.dnd5_spell.map(dndSpell);
         if (d.dnd5_weapon || d.dnd5_armor || d.dnd5_item || d.dnd5_magic) { d.dnd5_gear = dndGear(d); ["weapon", "armor", "item", "magic"].forEach(k => delete d["dnd5_" + k]); }
         if (d.dnd5_feature) d.dnd5_feature = d.dnd5_feature.map(r => ({ ...r, source: { "종족 특성": "racial", "클래스 요소": "class", "섬뜩한 영창": "class", 재주: "feat", "배경 요소": "background" }[r.group] || "other" }));
@@ -19261,11 +19269,12 @@ const autofill = (() => {
         { sys: "nechronica_enemy", root: el => ncRoot(el), show: r => ({ note: "악의 " + r.malice }), fill: (...a) => ncEnemy(...a) },
         { sys: "bloodpath_enemy", root: el => { const r = el.closest(".bp"); return r && kindOf(r) === "e" ? r : null; }, show: r => ({ note: "위협도 " + r.threat }), fill: (...a) => bpEnemy(...a) },
         { sys: "dnd5_enemy", root: el => { const r = el.closest(".charsheet"); return r?.querySelector(`[name="attr_${LN_SIG.dnd}"]`) ? r : null; }, show: r => ({ note: "도전 지수 " + r.cr }), fill: (...a) => dndEnemy(...a) },
-        { sys: "blackjacket_enemy", root: el => { const r = el.closest(".bj"); return r && kindOf(r) === "pc" ? r : null; }, show: r => ({ kind: r.rank, group: r.group }), fill: (...a) => bjEnemy(...a) }
+        { sys: "blackjacket_enemy", root: el => { const r = el.closest(".bj"); return r && kindOf(r) === "pc" ? r : null; }, show: r => ({ kind: r.rank, group: r.group }), fill: (...a) => bjEnemy(...a) },
+        ...["odd", "ruin"].map(t => ({ sys: "kurayami_" + t, root: el => { const r = el.closest(".kyk"); return r && kindOf(r) === t ? r : null; }, show: r => ({ note: t === "odd" ? "레벨 " + r.level : "동조 레벨 " + r.sync_level }), fill: (...a) => kyFoe(t, ...a) }))
     ];
     const ctx = el => {
         if (el.dataset?.ac === "tables") return { sys: "tables" };          // 일괄 편집기의 새 굴림표 — 이름 칸
-        // 시트 이름 칸: NPC 보관소에서 골라 시트 통째로 불러오기 (홈페이지 주소 · 열쇠가 있는 GM 만 · homeExport) · 더블크로스 · 네크로니카 · 블러드패스 · 던전앤드래곤 · 블랙자켓 시트면 적도(FOES)
+        // 시트 이름 칸: NPC 보관소에서 골라 시트 통째로 불러오기 (홈페이지 주소 · 열쇠가 있는 GM 만 · homeExport) · 더블크로스 · 네크로니카 · 블러드패스 · 던전앤드래곤 · 블랙자켓 · 쿠라야미쿠라인 시트면 적도(FOES)
         const mon = el.name === "attr_npc_name";            // 던전앤드래곤 NPC 시트의 이름 칸 — 적만
         if (mon || el.name === "attr_character_name") {
             if (el.disabled || el.closest(".repitem")) return null;
@@ -19626,6 +19635,7 @@ const autofill = (() => {
     // ── LN 의 시트들: 여럿 든 값은 칸마다 나눠 담고, 칸이 없는 값(시설 갈래 · 가격 랭크 · 필요 예산 · 조건 …)은 효과 앞에. 열쇠는 목록 (SUB 는 원본)
     const rows2 = (...v) => v.filter(Boolean).join("\n"), spells = d => { d.sk = (String(d.rel || "").match(/《[^》]+》/g) || []).join(" "); }, bare = d => { d.name = d.line || d.title || d.name; };
     const LN_PREP = {
+        kurayami_taint: d => { d.flavor = ""; d.stack ||= ""; }, kurayami_job: bare, kurayami_exp: bare, kurayami_dark: bare,         // 부정의 묘사는 시트에 칸이 없어 고르는 창에서만
         yankee_god: d => { for (const [, n, v] of String(d.effect || "").matchAll(/가호 (\d)점\s*:\s*(.+)/g)) d["g" + n] = v.trim(); },
         yankee_facility: d => { d.effect = [d.group, d.effect].filter(Boolean).join(": "); const ws = String(d.weapons || "").split(" · "); for (let i = 1; i < 7; i++) d["w" + i] = ws[i - 1] || ""; },
         yankee_body: d => { Object.entries({ hp: "HP", atk: "공격력", grit: "맷집" }).forEach(([f, l]) => { d[f] = String(d.desc || "").match(new RegExp(l + " (-?\\d+)"))?.[1]; }); },
@@ -19696,6 +19706,31 @@ const autofill = (() => {
         aioToast(`「${rec.name}」을 불러왔어요` + (miss.length ? ` — 시트에 칸이 없는 독트린: ${miss.map(d => [d.kind, d.mark].filter(Boolean).join(" ")).join(", ")}` : ""), { kind: miss.length ? "err" : "ok", id: "af-rv" });
     };
     // 적: 매뉴버를 부위의 파츠 줄에(부위가 없으면 스킬 줄에) — 빈 줄부터 쓰고 모자라면 더한다. 최대행동값은 시트가 6 + move_add 로 셈한다
+    // 쿠라야미쿠라인 괴이 · 파멸자: 부정은 이름만 적혀 있어 부정 목록에서 글을 찾는다. 뒤의 괄호는 그 시트에서만 다른 점 → 효과 끝에 ※ 로 (목록에 없는 부정이면 괄호가 곧 효과)
+    //   괴이 '원형 【부정】(…)' 줄들 · 파멸자 '《부정》(…) · 《부정》'
+    const kyFoe = async (type, inp, root, rec) => {
+        const odd = type === "odd", list = getList("kurayami_taint") || [], lv = odd && /^\d+$/.test(rec.level) && !/존재점 ∞/.test(rec.flavor || "") ? +rec.level : 0, name = rec.name.replace(/\((괴이|시나리오|시트 [A-Z])\)$/, "");
+        const ts = [...String(rec.taints || "").matchAll(odd ? /^(?=.)(.*?)(?: ?【([^】]+)】(?:\((.+)\))?| \(없음\))?$/gm : /()《([^》]+)》(?:\(([^)]+(?:\([^)]*\)[^)]*)*)\))?/g)].map(([, arch, n, memo]) => ({ arch: arch.replace(/^\((.+)\)$/, "$1").trim(), n, memo, r: n && list.find(x => norm(x.name) === norm(n)) }));
+        const ans = await aioAsk({ title: odd ? "괴이 불러오기" : "파멸자 불러오기", msg: `「${rec.name}」 (${rec.src}) 데이터로 이 시트를 채울까요?` + (lv ? " 주인공 수를 적어 주세요 — 존재점 레벨×주인공 수×10" : ""), ...(lv && { input: String(aioPlayers().length || 4) }), warn: odd ? "속성 · 레벨 · 존재점 · 기본 공격 · 원형 · 부정 · 설정이 바뀌어요." : "인생 경력 · 능력치 · 존재점 · 인연 · 아이템 · 부정 · 설정이 바뀌어요.", ok: "채우기" });
+        if (ans == null || ans === false) return;
+        const set = (n, v) => dxSet(root, n, v ?? ""), none = v => !v || v === "없음";
+        quiet(() => setField(inp, name));
+        if (odd) Object.entries({ trait: rec.trait, culprit: rec.culprit, odd_level: rec.level, basic_attack: rec.attack, exist_base: lv ? lv * (parseInt(ans, 10) || 0) * 10 : "", exist: lv ? lv * (parseInt(ans, 10) || 0) * 10 : "" }).forEach(([k, v]) => set(k, v));
+        else {
+            const job = String(rec.career || "").split(" · "), ties = none(rec.tie) ? [] : rec.tie.split(" · ");
+            Object.entries({ sex: rec.sex, age: rec.age, job: job[0], experience: job[1], darkness: job[2], brain: rec.brain, mind: rec.mind, body: rec.body, exist_base: rec.exist, exist: rec.exist, odd_name: rec.odd_name, sync_level: rec.sync_level }).forEach(([k, v]) => set(k, v));
+            for (let i = 1; i <= 5; i++) { const [, n, f] = (ties[i - 1] || "").match(/^(.+)\(([^()]+)\)$/) || [0, ties[i - 1]]; set(`tie${i}_name`, n); set(`tie${i}_feel`, f); }
+            Object.entries({ medicine: "약", charm: "부적", weapon: "무기" }).forEach(([k, l]) => set(k, String(rec.item || "").split(" · ").map(x => x.match(/^(.+) (\d+)$/)).find(m => m?.[1] === l)?.[2] || 0));
+        }
+        for (let i = 1; i <= (odd ? 5 : 2); i++) {
+            const t = ts[i - 1], r = t?.r || {};
+            if (odd) set("arch" + i, t?.arch);
+            Object.entries(FIELDS.kurayami_taint).forEach(([k, f]) => set(`taint${i}_${f}`, k === "name" ? t?.n : k === "effect" ? [r.effect, t?.memo && (t.r ? "※ " : "") + t.memo].filter(Boolean).join("\n") : r[k]));
+        }
+        const extra = odd ? "" : String(rec.item || "").split(" · ").filter(x => !none(x) && !/^(약|부적|무기) \d+$/.test(x)).join(" · ");
+        set("setting", [extra && "소지품: " + extra, rec.flavor].filter(Boolean).join("\n"));
+        aioToast(`「${name}」을 불러왔어요`, { kind: "ok", id: "af-ky" });
+    };
     const ncEnemy = async (inp, root, rec) => {
         const at = m => "nechronica_" + ({ 머리: "parthead", 팔: "partarm", 몸통: "partbody", 다리: "partleg" }[m.part] || "skill"), list = rec.maneuvers || [];
         if (!await aioAsk({ title: "적 불러오기", msg: `「${rec.name}」 (${rec.src}) 데이터로 이 시트를 채울까요?`, warn: `최대행동값은 바뀌고, 매뉴버 ${list.length}개는 파츠 · 스킬 줄에 더하고, 분류 · 악의는 메모 끝에 적어요.`, ok: "채우기" })) return;
@@ -19852,7 +19887,7 @@ const autofill = (() => {
         if (c.sys === "bloodmoon_follower" && data.upper && (parseInt(el("lv")?.value, 10) || 0) >= 6) data.special = [data.special, "상위특수능력: " + data.upper].filter(Boolean).join("\n");
         filling = true;
         for (const [key, field] of Object.entries(map)) {
-            if (data[key] == null || (data[key] === "" && !/^(doublecross|redblack|dracurouge|nechronica|yankee|darkdays|idol|samurai|killdeath|peekaboo|stratoshout|futari_guest|bloodpath|dnd5|blackjacket|revulture|utakaze|shinobigami$)/.test(c.sys))) continue;        // 이 룰들의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
+            if (data[key] == null || (data[key] === "" && !/^(doublecross|redblack|dracurouge|nechronica|yankee|darkdays|idol|samurai|killdeath|peekaboo|stratoshout|futari_guest|bloodpath|dnd5|blackjacket|revulture|utakaze|kurayami|shinobigami$)/.test(c.sys))) continue;        // 이 룰들의 "" 는 책에 없는 칸 → 전에 있던 값을 비운다
             // 같은 name 의 표시용 <span> 이 앞에 있는 시트가 있어 입력 요소만 고른다
             const f = el(field);
             if (!f) continue;
@@ -19870,6 +19905,8 @@ const autofill = (() => {
         if (c.sys === "yankee_class") return yySkill(c, data, inp);
         if (c.sys === "revulture_frame") return rvAbil(c, String(data.abilities || "").split(" · ").filter(Boolean), inp);
         if (c.sys === "revulture_chronicle" && data.ability) return rvAbil(c, [data.ability], inp);
+        // 쿠라야미쿠라인 괴이: 부정을 고르면 그 부정의 원형('인체 · 눈' 의 끝)도 — 비어 있을 때만
+        if (c.sys === "kurayami_taint" && kindOf(c.row) === "odd") { const a = "arch" + c.base.match(/\d+/)[0]; if (!fieldIn(c.row, a)?.value.trim()) dxSet(c.row, a, String(data.group || "").split(" · ").at(-1)); }
         if (SUB[c.sys]?.[0] === "bloodpath_factor") return bpFactor(c, data, inp);
         const dnd = { dnd5_race: dndRace, dnd5_class: dndClass, dnd5_background: dndBack }[c.sys];
         if (dnd) return dnd(c.row, data);
@@ -20076,6 +20113,14 @@ const dataPick = (() => {
             "표": { in: { blackjacket_villain: tbl("pc", NM), blackjacket_surname: tbl("pc", { cell: "real_name", pre: "성 · " }), blackjacket_given: tbl("pc", { cell: "real_name", add: " ", pre: "이름 · " }), blackjacket_wgiven: tbl("pc", { cell: "real_name", pre: "이름 · " }), blackjacket_wsurname: tbl("pc", { cell: "real_name", add: " ", pre: "성 · " }),
                 blackjacket_trait: tbl("pc"), blackjacket_essence: tbl("pc"), blackjacket_look: tbl("pc", { one: "group", add: " / " }) }, ...TB }
         },
+        kurayami: {
+            "광기": { in: { kurayami_madness: { one: true, on: "pc" } }, col: { group: "증후군", kurayami_name: "쿠라야미", tokoyami_name: "토코야미", taboo: "금기" }, by: { group: "증후군" } },
+            "인생 경력": { in: { kurayami_job: { nm: "직업", one: true, on: "pc ruin" }, kurayami_exp: { nm: "체험", one: true, on: "pc ruin" }, kurayami_dark: { nm: "마음의 어둠", one: true, on: "pc ruin" } }, col: { group: "갈래", dice: "주사위", mod: "변화" }, by: { group: "갈래" } },
+            "감정": { in: { kurayami_emotion: { on: "pc ruin" } }, col: { group: "갈래", dice: "주사위" }, by: { group: "갈래" }, many: true },
+            "부정": { in: { kurayami_taint: { on: "ruin odd" } }, col: { group: "원형", timing: "타이밍", target: "대상", dodge: "회피", ban: "금칙" }, by: { group: "원형", timing: "타이밍", dodge: "회피" } },
+            "원형": { in: { kurayami_archetype: { on: "odd" } }, col: { group: "갈래", dice: "주사위" }, by: { group: "갈래" } },
+            "표": { in: { kurayami_surname: tbl("pc ruin", NM), kurayami_given: tbl("pc ruin", NM2) }, ...TB }
+        },
         yankee: {
             "스킬": { in: { yankee_skill: { on: "pc by" } }, col: { group: "분류", type: "타입", skill: "지정 특기", tension: "텐션" }, by: { group: "분류", type: "타입", skill: "지정 특기", tension: "텐션" },
                 mine: ["내 클래스 · 스타일만", d => { const v = k => autofill.fieldIn(d, k)?.value.trim(); return [[v("yankee_class") && "클래스 전용 · " + v("yankee_class"), v("battle_style") && "스타일 · " + v("battle_style")].filter(Boolean), "범용"]; }] },
@@ -20216,8 +20261,8 @@ const dataPick = (() => {
                 col: { kind: "갈래", roll: "주사위", rel: "연령 · 햇수", mark: "각인", power: "이능", base: "기본 이상" }, by: { kind: "갈래" }, only: d => autofill.FIT.dracurouge(d) }
         }
     };
-    const SHEET = { doublecross: '[name="attr_chk_syndrome_type"]', bloodmoon: ".bm", shinobigami: '.sg [name="attr_clan"], [name="attr_Ninpo_01_Clan"]', magicalogia: '[name="attr_Magic_01_Name"]', redblack: ".rb", dracurouge: '.dr [name="attr_a1r1_name"]', nechronica: '[name="attr_parthead1_name"]', yankee: '.yy [name="attr_yankee_class"]', darkdays: '.dd [name="attr_car_name"]', idol: '.bi [name="attr_idol_class"]', samurai: '.sbd [name="attr_konpaku"]', killdeath: '.kd [name="attr_char_attr"]', peekaboo: '.pk [name="attr_ring"]', futari: '.futari [name="attr_cls"]', stratoshout: '[name="attr_position_product"]', bloodpath: '.bp [name="attr_scar_name"]', dnd5: '[name="attr_npc_hpformula"]', blackjacket: '.bj [name="attr_bj_origin"]', revulture: '.rvt [name="attr_bmove"]', utakaze: '.uk [name="attr_uta_dragon"]' };       // 그 시트에만 있는 것 (.sg 만으로는 안 됨 — 드라크루쥬 · 둘이서 수사 · 아마데우스 시트의 고르기 단추도 .sg)
-    const TEXT = [["effect", ""], ["special", "특수능력 : "], ["upper", "상위특수능력 : "], ["recite", "주구 : "], ["lv2", "LV2 : "], ["lv3", "LV3 : "]];
+    const SHEET = { doublecross: '[name="attr_chk_syndrome_type"]', bloodmoon: ".bm", shinobigami: '.sg [name="attr_clan"], [name="attr_Ninpo_01_Clan"]', magicalogia: '[name="attr_Magic_01_Name"]', redblack: ".rb", dracurouge: '.dr [name="attr_a1r1_name"]', nechronica: '[name="attr_parthead1_name"]', yankee: '.yy [name="attr_yankee_class"]', darkdays: '.dd [name="attr_car_name"]', idol: '.bi [name="attr_idol_class"]', samurai: '.sbd [name="attr_konpaku"]', killdeath: '.kd [name="attr_char_attr"]', peekaboo: '.pk [name="attr_ring"]', futari: '.futari [name="attr_cls"]', stratoshout: '[name="attr_position_product"]', bloodpath: '.bp [name="attr_scar_name"]', dnd5: '[name="attr_npc_hpformula"]', blackjacket: '.bj [name="attr_bj_origin"]', revulture: '.rvt [name="attr_bmove"]', utakaze: '.uk [name="attr_uta_dragon"]', kurayami: '.kyk [name="attr_kurayami_name"]' };       // 그 시트에만 있는 것 (.sg 만으로는 안 됨 — 드라크루쥬 · 둘이서 수사 · 아마데우스 시트의 고르기 단추도 .sg)
+    const TEXT = [["effect", ""], ["special", "특수능력 : "], ["upper", "상위특수능력 : "], ["recite", "주구 : "], ["lv2", "LV2 : "], ["lv3", "LV3 : "], ["kurayami", "쿠라야미 : "], ["tokoyami", "토코야미 : "], ["taboo", "금기 : "]];
 
     let win = null, id = "", busy = false;
     const bags = new Map();         // 캐릭터 id → { tab, q, by, mine, own, foe, sys, sort, picks: Map(열쇠 → { tab, sys, rec, lv }) } — 시트를 바꿔 열어도 담은 것이 남게
@@ -20516,7 +20561,7 @@ const abTok = (() => {
     const hide = () => { chip?.remove(); chip = null; };
     const over = e => {
         if (!btnVisible.abtok || !isGM() || pop) return;
-        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc"].includes(x0?.sys) || /^(doublecross|dracurouge|yankee_(?!skill)|darkdays_(?!ability)|idol_(?!skill|power)|samurai_(?!ability)|killdeath_(?!r\d)|peekaboo_(?!magic)|stratoshout_(?!skill)|futari_(?!action)|bloodpath_(?!skill|blood|enemy_skill)|dnd5_(?!lv|spell|feature)|blackjacket_(?!power)|revulture_(?!weapon|ability)|utakaze|redblack_(lineage|gender|from|disguise|principle))/.test(x0?.sys) ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
+        const inp = e.target, x0 = inp?.name && autofill.ctx(inp), x = ["bloodmoon_follower", "npc"].includes(x0?.sys) || /^(doublecross|dracurouge|yankee_(?!skill)|darkdays_(?!ability)|idol_(?!skill|power)|samurai_(?!ability)|killdeath_(?!r\d)|peekaboo_(?!magic)|stratoshout_(?!skill)|futari_(?!action)|bloodpath_(?!skill|blood|enemy_skill)|dnd5_(?!lv|spell|feature)|blackjacket_(?!power)|revulture_(?!weapon|ability)|utakaze|kurayami_(?!taint)|redblack_(lineage|gender|from|disguise|principle))/.test(x0?.sys) ? null : x0;      // 팔로워 종별 · 시트 이름 칸은 어빌리티가 아님
         if (!x) { if (chip && !hideT) hideT = setTimeout(() => { hideT = 0; hide(); }, 350); return; }
         clearTimeout(hideT); hideT = 0;
         const c = charOf(inp), nm = String(inp.value || "").trim();
