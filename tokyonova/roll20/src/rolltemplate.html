@@ -1,0 +1,11 @@
+<!-- 채팅 카드: 검은 띠 + 낸 카드 + 달성치. sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     ok 1 성립 · 2 성립하지 않음 · 3 치명적 실패 · 4 성공 · 5 실패, rd = 붉은 수트, big = 수치를 보임, cn cm = 카드의 숫자 · 수트, fr = 손패 · 패산, tv = 달성치, ex = 셈 -->
+<rolltemplate class="sheet-rolltemplate-tokyonova">
+  <div class="sheet-card">
+    <div class="sheet-hd"><b>{{title}}</b><span>{{who}}</span></div>
+    {{#jd}}<div class="sheet-hand">{{#rollTotal() computed::rd 1}}<div class="sheet-pc sheet-red">{{computed::cn}}<br>{{computed::cm}}</div>{{/rollTotal() computed::rd 1}}{{#rollTotal() computed::rd 0}}<div class="sheet-pc">{{computed::cn}}<br>{{computed::cm}}</div>{{/rollTotal() computed::rd 0}}<div class="sheet-tx"><em>{{computed::fr}}</em>{{#rollTotal() computed::big 1}}<strong>{{computed::tv}}</strong>{{/rollTotal() computed::big 1}}<small>{{computed::ex}}</small></div></div>
+    {{#rollTotal() computed::ok 1}}<div class="sheet-rs">성립</div>{{/rollTotal() computed::ok 1}}{{#rollTotal() computed::ok 2}}<div class="sheet-rs sheet-bad">성립하지 않음</div>{{/rollTotal() computed::ok 2}}{{#rollTotal() computed::ok 3}}<div class="sheet-rs sheet-bad">치명적 실패(펌블)</div>{{/rollTotal() computed::ok 3}}{{#rollTotal() computed::ok 4}}<div class="sheet-rs">성공</div>{{/rollTotal() computed::ok 4}}{{#rollTotal() computed::ok 5}}<div class="sheet-rs sheet-bad">실패</div>{{/rollTotal() computed::ok 5}}{{/jd}}
+    {{#info}}<div class="sheet-kv">{{info}}</div>{{/info}}
+    {{#eff}}<div class="sheet-eff">{{eff}}</div>{{/eff}}
+  </div>
+</rolltemplate>
