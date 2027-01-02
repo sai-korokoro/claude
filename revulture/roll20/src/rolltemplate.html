@@ -1,0 +1,19 @@
+<!-- 채팅 카드: 검은 머리띠(빛 조각 · 제목 · 누구) + 흰 본문. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     mem 추억 · do 한 일 | k1~k3 · v1~v3 값 | u1~u8 소비한 에너지(um = 더 있을 때 글로) | ds 굴림 → d1~d20 눈, 넘는 것은 mr 에 글로
+     어택판정: atk → 목표치 이하 = 히트, 1 = 크리티컬 (빗나간 주사위는 눈 + 10), hit 히트 수 · cr 크리티컬 | pool → pl 보유 에너지 | eff 효과. @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-revulture">
+  <div class="sheet-card">
+    <div class="sheet-hd"><span class="sheet-gem"></span><span class="sheet-ttl">{{title}}</span>{{#who}}<span class="sheet-who">{{who}}</span>{{/who}}</div>
+    <div class="sheet-bd">
+      {{#mem}}<div class="sheet-tx">{{mem}}</div>{{/mem}}
+      {{#do}}<div class="sheet-do">{{do}}</div>{{/do}}
+      {{#k1}}<div class="sheet-sub"><!--@KV--></div>{{/k1}}
+      {{#u1}}<div class="sheet-sub"><span>소비 에너지</span><!--@USED-->{{#um}}<span>+ {{um}}</span>{{/um}}</div>{{/u1}}
+      {{#atk}}<div class="sheet-at"></div>{{/atk}}
+      {{#ds}}<div class="sheet-dr"><!--@DICE--></div>{{#rollGreater() computed::mo 0}}<div class="sheet-mr">+ {{computed::mr}}</div>{{/rollGreater() computed::mo 0}}{{/ds}}
+      {{#atk}}<div class="sheet-sc"><span>히트 수</span>{{#rollGreater() computed::cr 0}}<em>크리티컬 {{computed::cr}}</em>{{/rollGreater() computed::cr 0}}<b>{{computed::hit}}</b></div>{{/atk}}
+      {{#pool}}<div class="sheet-sc"><span>보유 에너지</span><b>{{computed::pl}}</b></div>{{/pool}}
+      {{#eff}}<div class="sheet-tx">{{eff}}</div>{{/eff}}
+    </div>
+  </div>
+</rolltemplate>
