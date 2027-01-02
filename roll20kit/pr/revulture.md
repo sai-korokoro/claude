@@ -31,7 +31,7 @@ A Korean community sheet for Revulture, a game for two about a pair who fly one 
 - Two weapons, four abilities, three emotion circuits, chronicles and achievements.
 
 **Fiancée sheet**
-- The same profiles from the other side, the enemy (type, shields, durability) and its doctrines.
+- The same profiles from the other side, the enemy (type, starting position, shields, durability) and its doctrines: five reactions, five main actions, three genocides and three triggers.
 
 **Archive sheet**
 - Stored emotion circuits, chronicles, weapons, abilities and achievements.
@@ -42,10 +42,10 @@ Every section folds, and the folded line still shows its main values.
 - Energy: rolls the energy dice and keeps them on the sheet. Click dice to pick them. A move, a weapon or the spend button then uses the picked dice.
 - Attack roll: asks for the number of dice and the target number, then counts hits. A 1 counts as two hits.
 - Emotion circuits: gain one energy or focus the sphere. Each use marks the circuit as used, then as burnt out.
-- Doctrines: the chat button posts the effect only. The condition stays on the sheet.
+- Doctrines: the chat button posts the effect only. The conditions stay on the sheet.
 
 **Testing**
-- 178 checks in a simulated sheet-worker environment: energy pool, moves, attack rolls, shields, emotion circuits, purge, doctrines, chat buttons.
+- 199 checks in a simulated sheet-worker environment: energy pool, moves, attack rolls, shields, emotion circuits, purge, doctrines, chat buttons.
 - Rendered in a browser with the sheet CSS, in light and dark mode, with the sheet from 778px to 1400px wide. Text areas grow with their text.
 
 **About rules text:** the sheet carries field labels only. Weapons, abilities and doctrines are blank inputs for the player. No logos or artwork are used.

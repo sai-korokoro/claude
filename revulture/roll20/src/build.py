@@ -99,7 +99,9 @@ def abilities(p, n):
 
 
 def doctrine(k, mark):
-    return (f'<div class="dq{" gn" if k == "g" else ""}"><b>{mark}</b>{field(k + "_if", "조건")}<div class="rt"><input type="hidden" class="af" name="attr_{k}_atk" value="0">'
+    gn = k[0] == 'g'   # 제노사이드는 공개 조건이 한 줄 더 있다
+    top = f'<em>공개 조건</em>{area(k + "_open", "공개 조건", "if")}' if gn else ''
+    return (f'<div class="dq{" gn" if gn else " tg" if k[0] == "t" else ""}"><b>{mark}</b>{top}{"<em>조건</em>" if gn else ""}{area(k + "_if", "조건", "if")}<div class="rt"><input type="hidden" class="af" name="attr_{k}_atk" value="0">'
             f'{act(k + "out", "내용 보내기", "ic bub")}{act(k + "atk", "어택판정", "ic die p5 dic")}</div>{area(k + "_do", "내용")}</div>')
 
 
@@ -172,7 +174,8 @@ def build():
         'SHIELD': shield('', 'sh', 'du'), 'S_SHIELD': shield('s_', 'ss', 'sd'), 'MOVES': moves(),
         'POOL': ''.join(f'<input type="hidden" class="ev" name="attr_d{i}" value="0">{act(f"p{i}", "에너지 고르기", "die")}' for i in range(1, SLOTS + 1)),
         'WEAPONS': '\n'.join(weapon(f'w{i}', True) for i in (1, 2)), 'ABILITIES': abilities('a', 4),
-        'DOCTRINES': '\n'.join(doctrine(p + x, x.upper()) for x in 'abcd' for p in 'rm'), 'GENOCIDE': doctrine('g', '!'),
+        'DOCTRINES': '\n'.join(doctrine(p + x, x.upper()) for x in 'abcde' for p in 'rm'),
+        'GENOCIDE': '\n'.join(doctrine(g, x) + '\n' + doctrine(t, x) for g, t, x in (('g', 'ta', 'A'), ('gb', 'tb', 'B'), ('gc', 'tc', 'C'))),
         'EMOTIONS': '\n'.join(emotion(i) for i in (1, 2, 3)), 'AR_WEAPONS': '\n'.join(weapon(f'x{i}', False) for i in range(1, 5)), 'AR_ABILITIES': abilities('y', 6),
         'AR_ACHIEVEMENTS': '\n'.join(achievement(i) for i in range(1, 7)), 'ROLLTEMPLATE': template(),
         'WORKER': f'<script type="text/worker">\n{(SRC / "worker.js").read_text(encoding="utf-8").rstrip()}\n</script>',

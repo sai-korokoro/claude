@@ -22,7 +22,7 @@ const click = async (s, ...bs) => { const n = s.rolls.length; for (const b of bs
   eq('nothing is prefilled', [...BODY.matchAll(/<textarea[^>]*>([^<]+)<\/textarea>/g)].length, 0);
   // 단추마다 title 이 있고 무언가를 한다
   const acts = [...BODY.matchAll(/<button type="action"[^>]*name="act_([a-z0-9]+)"([^>]*)>/g)].map(m => [m[1], /title="[^"]+"/.test(m[2])]);
-  eq('buttons', [acts.length, new Set(acts.map(a => a[0])).size, acts.filter(a => !a[1]).length], [111, 111, 0]);
+  eq('buttons', [acts.length, new Set(acts.map(a => a[0])).size, acts.filter(a => !a[1]).length], [125, 125, 0]);
   s = await start({}, { energy: '3', shield: '5', shield_max: '6', s_shield: '4', s_shield_max: '5', durability: '3', s_durability: '2' });
   await click(s, 'gain');
   for (const [a] of acts) {
@@ -102,7 +102,13 @@ const click = async (s, ...bs) => { const n = s.rolls.length; for (const b of bs
   eq('attack flags', g(s, 'ma_atk', 'rb_atk'), ['1', '0']);
   r = await click(s, 'maout'); has('doctrine', r.macro, '{{title=메인 독트린 A}} {{who=등대형 소라바미}} {{eff=[WARNING!!]%NEWLINE%[목표치: 4]의'); not('condition stays hidden', r.macro, '플라이트');
   r = await click(s, 'maatk'); has('doctrine roll', r.macro, '{{ds=[[?{다이스|14}d6]]}}'); has('doctrine target', r.macro, '{{tg=[[?{목표치|4}]]}}'); not('condition stays hidden', r.macro, '플라이트');
-  r = await click(s, 'rbout'); has('reaction', r.macro, '{{title=리액션 독트린 B}}'); r = await click(s, 'gout'); has('genocide', r.macro, '{{title=제노사이드 독트린}}');
+  r = await click(s, 'rbout'); has('reaction', r.macro, '{{title=리액션 독트린 B}}'); r = await click(s, 'gout'); has('genocide', r.macro, '{{title=제노사이드 독트린 A}}');
+  // 2권에서 늘린 칸: 리액션 · 메인 E, 제노사이드 B · C, 트리거 A ~ C. 공개 조건도 채팅에 안 나간다
+  s = await start({ dice: [4, 5, 1] }, { gb_open: '실드 4매 파괴', gb_if: '비밀', gb_do: '[목표치: 3]의 [어택판정: 9다이스]', tc_do: '[어택판정]의 데미지를 경감', re_do: '상승', me_do: '하강' });
+  eq('attack flags (new slots)', g(s, 'gb_atk', 'tc_atk'), ['1', '0']);
+  r = await click(s, 'gbout'); has('genocide B', r.macro, '{{title=제노사이드 독트린 B}}'); not('open stays hidden', r.macro, '실드 4매'); not('condition stays hidden', r.macro, '비밀');
+  r = await click(s, 'tcout'); has('trigger C', r.macro, '{{title=트리거 독트린 C}}'); r = await click(s, 'reout'); has('reaction E', r.macro, '{{title=리액션 독트린 E}}'); r = await click(s, 'meout'); has('main E', r.macro, '{{title=메인 독트린 E}}');
+  s = await start({ dice: [1] }, { ma_do: '[어택판정: 7다이스]', g_do: '[목표치: 2]의 [어택판정: 5다이스]' });
   s.set('ma_do', ''); await s.settle(); eq('flag clears', g(s, 'ma_atk'), ['0']);
 
   // ── 말풍선 · 글 안전

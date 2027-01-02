@@ -19,11 +19,11 @@ const change = f => getAttrs(POOL, v => setAttrs(put(f(read(v)), v), { silent: t
 EN.forEach((k, i) => on(`clicked:p${i + 1}`, () => change(a => a.map((x, j) => (j === i ? (x > 10 ? x - 10 : x + 10) : x)))));
 [['inc', 1], ['dec', -1]].forEach(([b, d]) => on(`clicked:${b}`, () => change(a => a.map(x => (x > 10 ? 10 + Math.min(6, Math.max(1, x - 10 + d)) : x)))));
 
-// ── 파생 값: 상한 · 독트린의 어택판정 단추 (내용에 「어택판정」이 있을 때만)
-const DOC = ['ra', 'rb', 'rc', 'rd', 'ma', 'mb', 'mc', 'md', 'g'];
+// ── 파생 값: 상한 · 독트린의 어택판정 단추 (내용에 「어택판정: N」이 있을 때만)
+const DOC = ['ra', 'rb', 'rc', 'rd', 're', 'ma', 'mb', 'mc', 'md', 'me', 'g', 'gb', 'gc', 'ta', 'tb', 'tc'];
 const derive = () => getAttrs([...POOL, 'en_cap', 'en_over', ...DOC.flatMap(k => [`${k}_do`, `${k}_atk`])], v => {
   const to = { en_cap: cap(v), en_over: read(v).length > cap(v) ? 1 : 0 }, set = {};
-  DOC.forEach(k => { to[`${k}_atk`] = /어택\s*판정/.test(v[`${k}_do`]) ? 1 : 0; });
+  DOC.forEach(k => { to[`${k}_atk`] = /어택\s*판정\s*[:：]?\s*[\[\d]/.test(v[`${k}_do`]) ? 1 : 0; });
   Object.entries(to).forEach(([k, x]) => { if (String(v[k]) !== String(x)) set[k] = String(x); });
   if (Object.keys(set).length) setAttrs(set, { silent: true });
 });
@@ -120,7 +120,7 @@ const cell = x => (txt(x) ? `${txt(x)}셀` : '');
 })));
 
 // ── 소라바미의 독트린: 채팅에는 내용만 (조건은 미션 중 공개되지 않는다)
-const DOC_NAME = k => (k === 'g' ? '제노사이드 독트린' : `${k[0] === 'r' ? '리액션' : '메인'} 독트린 ${k[1].toUpperCase()}`);
+const DOC_NAME = k => `${{ r: '리액션', m: '메인', g: '제노사이드', t: '트리거' }[k[0]]} 독트린 ${(k[1] || 'a').toUpperCase()}`;
 const foe = v => (txt(v.s_type) ? `${txt(v.s_type)} 소라바미` : '소라바미');
 DOC.forEach(k => {
   const head = v => field('title', DOC_NAME(k)) + field('who', foe(v));
