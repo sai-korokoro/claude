@@ -1,0 +1,13 @@
+<!-- 채팅 카드. 굴림은 워커가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다 (computed 칸은 매크로 맨 앞).
+     n = 이어 굴린 횟수 · fN gN = 센 두 눈 · vN = 그 값 · tot = 판정치 · bad 1 = 실수 · all = 도깨비불로 굴린 눈 모두 -->
+<rolltemplate class="sheet-rolltemplate-shiranui">
+  <div class="sheet-card">
+    <div class="sheet-hd"><b>{{title}}</b>{{#sub}}<span>{{sub}}</span>{{/sub}}</div>
+    <div class="sheet-bd">
+      {{#name}}<div class="sheet-nm">{{name}}</div>{{/name}}
+      {{#rollGreater() computed::burn 0}}<div class="sheet-fr"><b>도깨비불 {{computed::burn}}</b><span>{{computed::all}}</span></div>{{/rollGreater() computed::burn 0}}
+      <div class="sheet-ps"><span class="sheet-pr"><i>{{computed::f1}}</i><i>{{computed::g1}}</i><u>{{computed::v1}}</u></span>{{#rollGreater() computed::n 1}}<span class="sheet-pr"><i>{{computed::f2}}</i><i>{{computed::g2}}</i><u>{{computed::v2}}</u></span>{{/rollGreater() computed::n 1}}{{#rollGreater() computed::n 2}}<span class="sheet-pr"><i>{{computed::f3}}</i><i>{{computed::g3}}</i><u>{{computed::v3}}</u></span>{{/rollGreater() computed::n 2}}{{#rollGreater() computed::n 3}}<span class="sheet-pr"><i>{{computed::f4}}</i><i>{{computed::g4}}</i><u>{{computed::v4}}</u></span>{{/rollGreater() computed::n 3}}{{#rollGreater() computed::n 4}}<span class="sheet-pr"><i>{{computed::f5}}</i><i>{{computed::g5}}</i><u>{{computed::v5}}</u></span>{{/rollGreater() computed::n 4}}{{#rollGreater() computed::n 5}}<span class="sheet-pr"><i>{{computed::f6}}</i><i>{{computed::g6}}</i><u>{{computed::v6}}</u></span>{{/rollGreater() computed::n 5}}{{#rollGreater() computed::n 6}}<span class="sheet-pr"><i>{{computed::f7}}</i><i>{{computed::g7}}</i><u>{{computed::v7}}</u></span>{{/rollGreater() computed::n 6}}{{#rollGreater() computed::n 7}}<span class="sheet-pr"><i>{{computed::f8}}</i><i>{{computed::g8}}</i><u>{{computed::v8}}</u></span>{{/rollGreater() computed::n 7}}</div>
+      <div class="sheet-rs"><span>{{computed::calc}}</span>{{#rollTotal() computed::bad 1}}<em>실수</em>{{/rollTotal() computed::bad 1}}<strong>{{computed::tot}}</strong></div>
+    </div>
+  </div>
+</rolltemplate>
