@@ -6,6 +6,7 @@ src/*.src.* 의 @ 자리를 칸 · 채팅 카드 · 워커로 채워 sheet/kuray
 """
 import json
 import pathlib
+import random
 import sys
 
 SRC = pathlib.Path(__file__).resolve().parent
@@ -52,23 +53,23 @@ def side(title, body, cls=''):
 
 
 def stats():
-    return ''.join(f'<div class="stat"><div class="sh">{dice(k, n)}{num(k, n)}</div><div class="sf">{tick(k + "_bad", n + " 실조", "실조")}</div></div>' for k, n in ABILITY.items())
+    return ''.join(f'<div class="stat"><div class="sh">{dice(k, n)}{tick(k + "_bad", n + " 실조", "실조")}</div>{num(k, n)}</div>' for k, n in ABILITY.items())
 
 
 def ties():
-    rows = ''.join(f'<div class="r"><div class="n">{i}</div>{inp(f"tie{i}_name", f"인연 {i} 대상")}{inp(f"tie{i}_feel", f"인연 {i} 감정", "c")}<div>{tick(f"tie{i}_help", f"인연 {i} 원호")}</div></div>' for i in range(1, TIES + 1))
+    rows = ''.join(f'<div class="r"><div class="n"><span>{i}</span></div>{inp(f"tie{i}_name", f"인연 {i} 대상")}{inp(f"tie{i}_feel", f"인연 {i} 감정", "c")}<div>{tick(f"tie{i}_help", f"인연 {i} 원호")}</div></div>' for i in range(1, TIES + 1))
     return f'<div class="r h"><div></div><div>대상</div><div>감정</div><div>원호</div></div>{rows}<div class="itv"><div><b class="x-pc">막간 작성</b><b class="x-ru">막간 개입</b></div><div>{tick("interlude1", "1회째", "1회째")}</div><div>{tick("interlude2", "2회째", "2회째")}</div></div>'
 
 
 def gauge(key, act, name, n):
     """눌러서 채우는 눈금. 숨은 칸 = 값의 거울 (형제 선택자용)"""
     base = '<input type="hidden" class="g0" name="attr_erosion_base" value="">' if key == 'erosion' else ''
-    return (f'<div class="gauge"><div class="gl"><b>{name}</b></div>{num(key, name)}<div class="tk {act}">{base}<input type="hidden" class="g1" name="attr_{key}" value="">'
+    return (f'<div class="gauge {act}g"><div class="gl"><b>{name}</b></div>{num(key, name) if key == "erosion" else ""}<div class="tk {act}">{base}<input type="hidden" class="g1" name="attr_{key}" value="">'
             + ''.join(f'<button type="action" name="act_{act}{i}" title="{name} {i}">{i}</button>' for i in range(1, n + 1)) + '</div></div>')
 
 
 def exist(level):
-    return f'<div class="box ex"><div><b>존재점</b></div><div><span>초기치</span>{num("exist_base", "존재점 초기치", "nb")}</div><div><span>현재치</span>{num("exist", "존재점 현재치", "nb")}</div></div>' + level
+    return f'<div class="ex"><div class="lb"><b>존재점</b></div><div><span>초기치</span>{num("exist_base", "존재점 초기치", "nb")}</div><div><span>현재치</span>{num("exist", "존재점 현재치", "nb")}</div></div>' + level
 
 
 def items():
@@ -104,9 +105,19 @@ def template():
     return fill((SRC / 'rolltemplate.html').read_text(encoding='utf-8').rstrip(), {'DICE': ''.join(die(i) for i in range(1, DICE + 1))}, '<!--@{}-->')
 
 
+def rough(nx, ny, depth, seed):
+    """붓으로 그은 듯 고르지 않은 가장자리. 시트를 다시 지어도 같은 모양이 나오게 씨앗을 고정한다"""
+    r, out = random.Random(seed), []
+    j = lambda: f'{max(0, r.uniform(-.8, 1) * depth):.1f}px'
+    far = lambda: f'calc(100% - {j()})'
+    out += [f'{100 * i / nx:.1f}% {j()}' for i in range(nx)] + [f'{far()} {100 * i / ny:.1f}%' for i in range(ny)]
+    out += [f'{100 - 100 * i / nx:.1f}% {far()}' for i in range(nx)] + [f'{j()} {100 - 100 * i / ny:.1f}%' for i in range(ny)]
+    return ','.join(out)
+
+
 def strip(points, t=.75):
-    """꺾은선을 두께가 있는 다각형으로 (그림 칸 130 x 250 기준)"""
-    return ','.join(f'{x / 1.3:.1f}% {y / 2.5:.1f}%' for x, y in [(x, y - t) for x, y in points] + [(x, y + t) for x, y in reversed(points)])
+    """꺾은선을 두께가 있는 다각형으로 (그림 칸 130 x 300 기준)"""
+    return ','.join(f'{x / 1.3:.1f}% {y / 3:.1f}%' for x, y in [(x, y - t) for x, y in points] + [(x, y + t) for x, y in reversed(points)])
 
 
 def styles():
@@ -114,7 +125,8 @@ def styles():
     steps = lambda mark, decl: '\n'.join(f'.kyk .tk .{mark}[value="{i}"] ~ button[type=action]:nth-of-type(-n+{i}){{{decl}}}' for i in range(1, EROSION + 1))
     return fill((SRC / 'kurayamicrying.src.css').read_text(encoding='utf-8'), {
         'MAN': shape['man'], 'HEART': shape['heart'], 'FLAME': shape['flame'],
-        'LINE1': strip([(0, 46), (20, 24), (56, 24)]), 'LINE2': strip([(0, 126), (22, 79), (60, 79)]), 'LINE3': strip([(0, 206), (18, 168), (52, 168)]),
+        'LINE1': strip([(0, 62), (20, 62), (58, 24)]), 'LINE2': strip([(0, 138), (20, 138), (58, 94)]), 'LINE3': strip([(0, 228), (18, 228), (52, 188)]),
+        'ROUGH_LOGO': rough(26, 8, 3, 1), 'ROUGH_PAGE': rough(60, 80, 3, 2), 'ROUGH_MAD': rough(60, 20, 3, 3),
         'BASE': steps('g0', '--on:var(--deep)'), 'FILLED': steps('g1', 'background:var(--on);border-color:var(--on);color:var(--tx)')}, '/*@{}*/')
 
 
@@ -124,18 +136,19 @@ def build():
         'MED': json.dumps([MED.format('침식을', '줄인다'), MED.format('존재점을', '회복한다')], ensure_ascii=False), 'N': json.dumps({'erosion': EROSION, 'sanity': SANITY, 'ties': TIES, 'dice': DICE})}, '/*@{}*/')
     html = fill((SRC / 'kurayamicrying.src.html').read_text(encoding='utf-8'), {
         'TYPES': '<select name="attr_sheet_type" title="시트 종류">' + ''.join(f'<option value="{k}"{" selected" if k == "pc" else ""}>{t}</option>' for k, t in TYPES) + '</select>',
-        'NAME': side('이름', f'<div class="nm3">{inp("character_name", "이름", "big")}<div><b>성별</b>{inp("sex", "성별")}</div><div><b>나이</b>{inp("age", "나이")}</div></div>', 'x-pr'),
-        'LIFE': side('인생<br>경력', '<div class="life">' + ''.join(f'<div><div class="cap">{t}</div>{inp(k, t, "c")}</div>' for k, t in (('job', '직업'), ('experience', '체험'), ('darkness', '마음의 어둠'))) + '</div>', 'x-pr'),
+        'NAME': f'<div class="nm1"><div><b>이름</b></div>{inp("character_name", "이름", "big")}</div><div class="nm2"><div class="by"><span>작성자 (</span>{inp("author", "작성자")}<span>)</span></div><div class="nm3"><div><b>성별</b>{inp("sex", "성별")}</div><div><b>나이</b>{inp("age", "나이")}</div></div></div>',
+        'LIFE': side('인생경력', '<div class="life">' + ''.join(f'<div><div class="cap">{t}</div>{inp(k, t, "c")}</div>' for k, t in (('job', '직업'), ('experience', '체험'), ('darkness', '마음의 어둠'))) + '</div>'),
         'STATS': stats(), 'TIES': ties(), 'GAUGES': gauge('erosion', 'er', '침식', EROSION) + gauge('sanity', 'sa', '이성', SANITY),
-        'STATE': f'<div><b>침식의 초기치</b>{num("erosion_base", "침식의 초기치", "nb")}</div><div><b>다이스 킵</b>{num("keep", "확보한 눈", "nb")}</div>'
+        'START': f'<div><b>침식의 초기치</b></div>{num("erosion_base", "침식의 초기치")}<div><b>이성</b></div>{num("sanity", "이성")}',
+        'STATE': f'<div><b>다이스 킵</b>{num("keep", "확보한 눈", "nb")}</div>'
                  '<div><label class="seg sg" title="평정 · 발광"><input type="checkbox" name="attr_mad" value="1"><i>평정</i><em>발광</em></label></div><div>' + dice('doom', '파멸').replace('<span>파멸', '<span>파멸 판정') + '</div>',
-        'EXIST_RUIN': exist(f'<div class="box ex2"><div><b>괴이 이름</b>{inp("odd_name", "괴이 이름")}</div><div><span>동조 레벨</span>{num("sync_level", "동조 레벨", "nb")}</div></div>'),
+        'EXIST_RUIN': exist(f'<div class="ex2"><div class="lb"><b>괴이이름</b></div>{inp("odd_name", "괴이 이름")}<div class="sync"><i></i>{num("sync_level", "동조 레벨", "nb")}<span>동조 레벨</span></div></div>'),
         'EXIST_ODD': exist(f'<div class="box ex3"><div><b>기본 공격</b>{inp("basic_attack", "기본 공격")}</div></div>'),
         'ODD': f'<div class="box"><div class="f"><b>괴이 이름</b>{inp("character_name", "괴이 이름")}</div><div class="g3"><div class="f"><b>속성</b>{inp("trait", "속성")}</div><div class="f"><b>파멸자/원흉</b>{inp("culprit", "파멸자/원흉")}</div></div></div>',
         'FLAME': inp('odd_level', '괴이 레벨') + '<span>괴이 레벨</span>',
         'ITEMS': side('아이템', items(), 'x-pr'), 'TAINT_RUIN': side('부정', '<div class="taint">' + ''.join(f'<div>{taint(i, ROWS)}</div>' for i in (1, 2)) + '</div>', 'x-ru'),
         'TAINT_ODD': ''.join(f'<div class="ar">{area(f"arch{i}", f"원형 {i}")}<div>{taint(i, ROWS[:5])}</div></div>' for i in range(1, 6)),
-        'SETTING': side('설정<span class="x-pr">소지품</span>', area('setting', '설정 · 소지품', 'set')), 'MADNESS': madness(),
+        'SETTING': side('설정<span class="x-pr">·소지품</span>', area('setting', '설정 · 소지품', 'set'), 'seto'), 'MADNESS': madness(),
         'ROLLTEMPLATE': template(), 'WORKER': f'<script type="text/worker">\n{worker}\n</script>'}, '<!--@{}-->')
     return html, styles()
 
