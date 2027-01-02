@@ -56,7 +56,7 @@ body.sheet-darkmode .sh input[type=text],body.sheet-darkmode .sh textarea,body.s
 .sh button[type=action].dic:hover{color:var(--accent)}
 
 /* which page shows */
-.sh .pg{display:none}
+.sh .pg,.sh .hx{display:none}
 .t-type[value="pc"] ~ .t-tab[value="1"] ~ .sh .p-char,.t-type[value="pc"] ~ .t-tab[value="2"] ~ .sh .p-rec,.t-type[value="foe"] ~ .sh .p-rec,.t-type[value="spider"] ~ .sh .p-rec{display:grid;gap:12px}
 .t-type[value="pc"] ~ .sh .o-en,.t-type[value="pc"] ~ .sh .o-foe,.t-type[value="foe"] ~ .sh .o-pc,.t-type[value="spider"] ~ .sh .o-pc,.t-type[value="spider"] ~ .sh .o-foe,.t-type[value="spider"] ~ .sh .o-wp,.t-type[value="pc"] ~ .sh .o-spi,.t-type[value="foe"] ~ .sh .o-spi{display:none}
 

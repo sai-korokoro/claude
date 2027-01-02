@@ -99,7 +99,7 @@ def looks():
     out = ''
     for k, n, l in (('hair', '머리', '머리 모양'), ('eye', '눈동자', '인상'), ('body', '몸', '체격')):
         q = ''.join(f'<button type="action" name="act_{k}{i}" title="{n} {h}"><span>{h}</span></button>' for i, h in enumerate(HWA, 1))
-        out += (f'<div class="lk gu"><b><span>{n}</span></b><div class="la"><span class="l">색</span>{area(k, n + " 색")}</div><div class="q"><input type="hidden" class="pv" name="attr_{k}_pick" value="">{q}</div>'
+        out += (f'<div class="lk gu"><b><span>{n}</span></b><div class="la"><span class="l">색</span>{area(k, n + " 색")}</div><div class="q"><input type="hidden" class="pv" name="attr_{k}_pick" value=""><input type="text" class="hx" name="attr_{k}_hwa" title="{n} 화조풍월">{q}</div>'
                 f'<div class="la"><span class="l">{l}</span>{area(k + "_style", l)}</div></div>')
     return out
 
