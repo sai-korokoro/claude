@@ -1,0 +1,8 @@
+<!-- 채팅 카드: 머리(제목 · 누구) + 목표치 + 주사위 + 글. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다.
+     d1~d3 눈 · s1~s3 결과(1 대성공 2 성공 3 실패 4 대실패 5 파멸 6 생환). red 가 있으면 붉은 머리. @ 자리는 build.py 가 채운다 -->
+<rolltemplate class="sheet-rolltemplate-kurayamicrying">
+  <div class="sheet-card">
+    <div class="sheet-hd{{#red}} sheet-red{{/red}}"><span class="sheet-ttl">{{title}}</span>{{#who}}<span class="sheet-who">{{who}}</span>{{/who}}</div>
+    <div class="sheet-bd">{{#info}}<div class="sheet-in">{{info}}</div>{{/info}}{{#dice}}<div class="sheet-dr"><!--@DICE--></div>{{/dice}}{{#name}}<div class="sheet-nm">{{name}}</div>{{/name}}{{#text}}<div class="sheet-tx">{{text}}</div>{{/text}}</div>
+  </div>
+</rolltemplate>

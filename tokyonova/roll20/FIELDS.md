@@ -42,7 +42,7 @@
 
 `ruler` `player` `play_date` · `cs_now`(CS 가 바뀌면 워커가 새로 적고, 액트 중에는 손으로) `ar` · `con1~5_name` `_lv` `_s` `_c` `_h` `_d` · `addr1~5` · `ps1~4` · `reward` · `dmg1~7_chart` `_no` `_note` · `memo` · `xp1~7`(체크) `xp_divine` `xp_scene1~5` (`xp_scene` `xp_total` 은 워커)
 
-## 올인원이 받는 룰 데이터 (1.176.0)
+## 올인원이 받는 룰 데이터 (1.178.0)
 
 | 목록 | 넣는 칸 |
 |---|---|
