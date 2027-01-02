@@ -41,3 +41,14 @@
 ## 레코드 시트
 
 `ruler` `player` `play_date` · `cs_now`(CS 가 바뀌면 워커가 새로 적고, 액트 중에는 손으로) `ar` · `con1~5_name` `_lv` `_s` `_c` `_h` `_d` · `addr1~5` · `ps1~4` · `reward` · `dmg1~7_chart` `_no` `_note` · `memo` · `xp1~7`(체크) `xp_divine` `xp_scene1~5` (`xp_scene` `xp_total` 은 워커)
+
+## 올인원이 받는 룰 데이터 (1.176.0)
+
+| 목록 | 넣는 칸 |
+|---|---|
+| `tokyonova_style` (name · divine · reason · emotion · life · outside) | `st1~3_name` · `_divine`, 셋이 다 차면 능력치 · 제어치에 합 |
+| `tokyonova_skill` | `repeating_skill` (skill → gskill, src 의 쪽 번호 → ref) |
+| `tokyonova_weapon` · `armor` · `cyber` · `tron` · `vehicle` · `house` · `item` | 같은 이름의 반복 줄 |
+| `tokyonova_ref` 의 출신표 · 경험표 · 해후표 | `lp_birth` · `lp_career` · `lp_meet` |
+| `tokyonova_ref` 의 육체 · 정신 · 사회 대미지 차트 | `dmg1~7_chart` · `_no` · `_note` |
+| `tokyonova_enemy` | 이름 칸에서 고르면 시트 통째 (GM 만) |
