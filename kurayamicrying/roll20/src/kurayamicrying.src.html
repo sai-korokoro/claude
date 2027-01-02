@@ -1,0 +1,34 @@
+<!-- 쿠라야미쿠라인 (한국어) — 세로 830px. 공식 캐릭터 시트 version 2.0 · 파멸자 시트 · 괴이 시트 + 필드 시트의 침식 · 이성 · 다이스 킵.
+     @ 자리는 build.py 가 채운다. 숨은 .ty 는 시트 종류, .mo 는 광기를 폈는지의 거울 (형제 선택자용).
+     x-pc 캐릭터만 · x-ru 파멸자만 · x-od 괴이만 · x-pr 캐릭터와 파멸자 -->
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="kyk">
+  <input type="hidden" class="ty" name="attr_sheet_type" value="pc">
+  <input type="hidden" class="mo" name="attr_madness_open" value="">
+  <div class="pg">
+    <div class="top"><div class="logo"><span>쿠라야미쿠라인</span></div><div class="se"><!--@TYPES--></div><div class="by"><span>작성자</span><input type="text" name="attr_author" title="작성자"></div></div>
+    <div class="odh x-od"><div class="co"><!--@ODD--><div class="g2"><!--@EXIST_ODD--></div></div><div class="flame"><i></i><em></em><!--@FLAME--></div></div>
+    <!--@NAME-->
+    <!--@LIFE-->
+    <div class="box mid x-pr">
+      <div class="v"><div class="lb"><b>능력치</b></div><div class="abl"><div class="stats"><!--@STATS--></div><div class="man"><i class="m0"></i><i class="m1"></i><i class="m2"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i></div></div></div>
+      <div class="v"><div class="lb"><b>인연</b></div><div class="ties"><!--@TIES--></div></div>
+    </div>
+    <div class="box x-pc"><!--@GAUGES--></div>
+    <div class="box st x-pc"><!--@STATE--></div>
+    <div class="g2 x-ru"><!--@EXIST_RUIN--></div>
+    <!--@ITEMS-->
+    <!--@TAINT_RUIN-->
+    <div class="ah x-od"><b>원형</b><b>부정</b></div>
+    <div class="box taint x-od"><!--@TAINT_ODD--></div>
+    <!--@SETTING-->
+    <div class="mad x-pc">
+      <button type="action" class="fold" name="act_fold" title="광기 펼치기 · 접기"><span>광기</span><i></i></button>
+      <div class="mb"><!--@MADNESS--></div>
+    </div>
+  </div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+
+<!--@WORKER-->

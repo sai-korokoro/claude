@@ -1,0 +1,272 @@
+@import url('https://fonts.googleapis.com/css?family=Nanum+Brush+Script|Noto+Serif+KR:700|Noto+Sans+KR:400,500,700,900&display=swap');
+/* Kurayami Crying (Korean) sheet: character, ruined and oddity sheets, 830px wide.
+   Built by src/build.py from src/kurayamicrying.src.css.
+   Colors: white paper, black bands, greys and one dark red.
+   Keep this file safe for the Roll20 chat-card pipeline (roll20kit/LESSONS.md): ASCII only, no data addresses, no at-rules besides the import, chat card rules first */
+
+/* Chat card (roll template) */
+.sheet-rolltemplate-kurayamicrying .sheet-card{--ink:#121214;--sub:#5c5c64;--line:#c9c9ce;--paper:#ffffff;--bar:#121214;--edge:#121214;--ac:#a80f1c;--inv:#ffffff;
+  box-sizing:border-box;margin-left:-7px;border:2px solid var(--edge);background:var(--paper);color:var(--ink);font:13px/20px 'Noto Sans KR','Malgun Gothic',Arial,sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.sheet-rolltemplate-kurayamicrying.sheet-rolltemplate-darkmode .sheet-card{--ink:#ededed;--sub:#b0b0b0;--line:#565656;--paper:#282828;--bar:#070707;--edge:#000000;--ac:#b92532;--inv:#121214}
+.sheet-rolltemplate-kurayamicrying .inlinerollresult,.sheet-rolltemplate-kurayamicrying .inlinerollresult.fullcrit,.sheet-rolltemplate-kurayamicrying .inlinerollresult.fullfail,.sheet-rolltemplate-kurayamicrying .inlinerollresult.importantroll{display:inline;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit}
+.sheet-rolltemplate-kurayamicrying .sheet-hd{display:flex;align-items:center;gap:10px;min-height:34px;padding:5px 9px;background:var(--bar);color:#ffffff}
+.sheet-rolltemplate-kurayamicrying .sheet-hd.sheet-red{background:var(--ac)}
+.sheet-rolltemplate-kurayamicrying .sheet-ttl{flex:1;min-width:0;font:700 15px/20px 'Noto Serif KR',Batang,serif}
+.sheet-rolltemplate-kurayamicrying .sheet-who{max-width:50%;font-size:12px;line-height:16px;text-align:right}
+.sheet-rolltemplate-kurayamicrying .sheet-bd{padding:8px 9px 9px}
+.sheet-rolltemplate-kurayamicrying .sheet-in{font-size:12px;line-height:18px;color:var(--sub)}
+.sheet-rolltemplate-kurayamicrying .sheet-in + .sheet-dr,.sheet-rolltemplate-kurayamicrying .sheet-in + .sheet-tx{margin-top:5px}
+.sheet-rolltemplate-kurayamicrying .sheet-nm{font-weight:700}
+.sheet-rolltemplate-kurayamicrying .sheet-dr{display:flex;gap:7px}
+.sheet-rolltemplate-kurayamicrying .sheet-die{flex:1;box-sizing:border-box;padding:7px 2px 5px;border:1.5px solid var(--line);color:var(--sub);text-align:center}
+.sheet-rolltemplate-kurayamicrying .sheet-die b{display:block;font:900 24px/26px 'Noto Sans KR','Malgun Gothic',Arial,sans-serif;color:var(--ink)}
+.sheet-rolltemplate-kurayamicrying .sheet-die span{font-weight:700;font-size:12px;line-height:18px}
+.sheet-rolltemplate-kurayamicrying .sheet-die b .inlinerollresult{font:inherit;color:inherit}
+.sheet-rolltemplate-kurayamicrying .sheet-die span .inlinerollresult{font:inherit}
+.sheet-rolltemplate-kurayamicrying .sheet-die.sheet-ok{border-color:var(--ink);color:var(--ink)}
+.sheet-rolltemplate-kurayamicrying .sheet-die.sheet-cr{background:var(--ink);border-color:var(--ink);color:var(--inv)}
+.sheet-rolltemplate-kurayamicrying .sheet-die.sheet-cr b{color:var(--inv)}
+.sheet-rolltemplate-kurayamicrying .sheet-die.sheet-fb{background:var(--ac);border-color:var(--ac);color:#ffffff}
+.sheet-rolltemplate-kurayamicrying .sheet-die.sheet-fb b{color:#ffffff}
+
+/* Sheet tokens */
+.kyk{--paper:#ffffff;--ink:#121214;--sub:#5c5c64;--line:#c9c9ce;--bar:#121214;--edge:#121214;--inv:#ffffff;--body:#8b8b91;--ac:#a80f1c;--deep:#5a0a11;--bad:#f6dfe1;
+  --sans:'Noto Sans KR','Malgun Gothic',sans-serif;--serif:'Noto Serif KR',Batang,serif;--n:.12em}
+.sheet-darkmode .kyk{--paper:#282828;--ink:#ededed;--sub:#b0b0b0;--line:#565656;--bar:#070707;--edge:#000000;--inv:#121214;--body:#77777d;--ac:#cf3b47;--deep:#8a1f29;--bad:#4a2a2d}
+.kyk{box-sizing:border-box;min-width:680px;max-width:1400px;padding:10px;background:var(--paper);color:var(--ink);font:13px/20px var(--sans);text-align:left}
+.kyk *{box-sizing:border-box;min-width:0}
+
+/* Roll20 base css resets */
+.kyk input[type=text],.kyk input[type=number],.kyk select,.kyk textarea{display:block;width:100%;height:auto;margin:0;padding:0 8px var(--n);background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1}
+.kyk textarea{padding:5px 8px 6px;line-height:19px;word-break:keep-all}
+.kyk input[type=number]{-moz-appearance:textfield;text-align:center;padding-left:0;padding-right:0}
+.kyk input[type=number]::-webkit-inner-spin-button,.kyk input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+body.sheet-darkmode .kyk input[type=text],body.sheet-darkmode .kyk input[type=number],body.sheet-darkmode .kyk select,body.sheet-darkmode .kyk textarea{background-color:transparent;color:inherit}
+.kyk input[type=text]:focus,.kyk input[type=number]:focus,.kyk select:focus,.kyk textarea:focus{box-shadow:none;outline:2px solid var(--ac);outline-offset:-2px}
+.kyk button[type=action]{min-width:0;height:auto;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;text-shadow:none;color:inherit;font:inherit;line-height:1;text-align:left;cursor:pointer}
+.kyk button[type=action]:focus-visible{outline:2px solid var(--ac);outline-offset:-1px}
+.kyk button[type=action].rb:hover,.kyk button[type=action].ic:hover{color:var(--ac)}
+.kyk b{font:700 14px/19px var(--serif)}
+.kyk i,.kyk em{font-style:normal}
+.kyk p{margin:0}
+
+/* which sheet is shown: the hidden .ty mirrors the sheet type */
+.kyk .ty:not([value="ruin"]):not([value="odd"]) ~ .pg .x-ru,.kyk .ty:not([value="ruin"]):not([value="odd"]) ~ .pg .x-od{display:none}
+.kyk .ty[value="ruin"] ~ .pg .x-pc,.kyk .ty[value="ruin"] ~ .pg .x-od{display:none}
+.kyk .ty[value="odd"] ~ .pg .x-pc,.kyk .ty[value="odd"] ~ .pg .x-ru,.kyk .ty[value="odd"] ~ .pg .x-pr{display:none}
+
+/* frame */
+.kyk .pg,.kyk .co{display:flex;flex-direction:column;gap:8px}
+.kyk .box{border:2px solid var(--edge)}
+.kyk .v{display:grid;grid-template-columns:60px minmax(0,1fr)}
+.kyk .lb{display:flex;align-items:center;justify-content:center;padding:4px 2px;border-right:1px solid var(--edge);text-align:center}
+.kyk .lb b{font-size:13px;line-height:18px}
+.kyk .lb b span{display:block}
+.kyk .g2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+.kyk .top{display:flex;align-items:center;gap:20px;min-height:64px}
+.kyk .logo{flex:none;margin:2px 0 2px 6px;padding:8px 18px 4px;background:var(--bar);color:#ffffff;transform:rotate(-3deg)}
+.kyk .logo span{font:400 40px/42px 'Nanum Brush Script','Noto Serif KR',cursive;white-space:nowrap}
+.kyk .ty[value="ruin"] ~ .pg .logo{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.kyk .se{position:relative;border-bottom:2px solid var(--ink)}
+.kyk .se select{-webkit-appearance:none;appearance:none;width:185px;padding:0 26px 4px 2px;font:700 25px/34px var(--serif);cursor:pointer}
+.kyk .se select option{background:#ffffff;color:#121214;font:400 14px/1.4 var(--sans)}
+.kyk .se::after{content:"";position:absolute;right:4px;top:15px;border:6px solid transparent;border-top:8px solid currentColor;border-bottom:0;pointer-events:none}
+.kyk .by{display:flex;align-items:center;width:200px;height:28px;margin-left:auto;border-bottom:1px solid var(--line);color:var(--sub)}
+.kyk .by span{flex:none;padding-bottom:var(--n);line-height:1}
+
+/* icons */
+.kyk .d6{display:block;flex:none;width:17px;height:17px;border:2px solid currentColor;border-radius:4px;background-image:radial-gradient(circle at 3px 3px,currentColor 1.3px,transparent 1.8px),radial-gradient(circle at 6.5px 6.5px,currentColor 1.3px,transparent 1.8px),radial-gradient(circle at 10px 10px,currentColor 1.3px,transparent 1.8px)}
+.kyk .bb{display:block;position:relative;width:18px;height:13px;margin-bottom:4px;border:2px solid currentColor;border-radius:5px}
+.kyk .bb::after{content:"";position:absolute;left:2px;top:9px;border:3px solid transparent;border-top:5px solid currentColor;border-left-color:currentColor;border-bottom:0}
+.kyk .sy{display:flex;align-items:center;justify-content:center}
+.kyk button[type=action].ic{display:flex;align-items:center;justify-content:center;width:30px;height:30px;color:var(--sub)}
+.kyk button[type=action].rb{display:flex;align-items:center;gap:7px;height:100%;min-height:30px;white-space:nowrap}
+.kyk .rb span{font:700 14px/19px var(--serif)}
+
+/* check boxes */
+.kyk label.ck.kk{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;margin:0;padding:0;font-weight:400;line-height:1;cursor:pointer}
+.kyk label.ck input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0}
+.kyk .ck i{flex:none;width:17px;height:17px;border:1.5px solid var(--ink);background:var(--paper)}
+.kyk label.ck input:checked ~ i{background:linear-gradient(45deg,transparent 43%,var(--ac) 44%,var(--ac) 56%,transparent 57%),linear-gradient(-45deg,transparent 43%,var(--ac) 44%,var(--ac) 56%,transparent 57%)}
+.kyk label.ck input:focus-visible ~ i{outline:2px solid var(--ac);outline-offset:1px}
+.kyk .ck span{padding-bottom:var(--n)}
+
+/* name and life */
+.kyk .nm3{display:grid;grid-template-columns:minmax(0,1fr) 130px 110px;min-height:38px}
+.kyk .nm3 input[type=text].big{padding-left:14px;font-weight:900;font-size:17px}
+.kyk .nm3 > div{display:flex;align-items:center;padding-left:10px;border-left:1px solid var(--edge)}
+.kyk .nm3 b{flex:none;font-size:13px}
+.kyk .nm3 > div input[type=text]{align-self:stretch}
+.kyk .life{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kyk .life > div + div{border-left:1px solid var(--line)}
+.kyk .cap{padding:4px 0 3px;border-bottom:1px dotted var(--line);color:var(--sub);font:700 12px/14px var(--serif);text-align:center}
+.kyk .life input[type=text]{height:32px;text-align:center;font-weight:700;font-size:14px}
+
+/* abilities with the figure, ties */
+.kyk .mid{display:grid;grid-template-columns:340px minmax(0,1fr)}
+.kyk .mid > .v + .v{border-left:1px solid var(--edge)}
+.kyk .abl{display:grid;grid-template-columns:140px minmax(0,1fr)}
+.kyk .stats{display:flex;flex-direction:column;gap:8px;padding:10px 0 10px 10px}
+.kyk .stat{flex:1;display:flex;flex-direction:column;border:2px solid var(--edge)}
+.kyk .sh{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 48px;padding-left:6px}
+.kyk .sh input[type=number]{font:900 25px/1 var(--sans)}
+.kyk .sf{height:25px;padding-left:6px;border-top:1px dotted var(--line);color:var(--sub);font-size:12px}
+.kyk .sf label.ck.kk{justify-content:flex-start}
+.kyk .sf .ck i{width:13px;height:13px}
+.kyk .sf label.ck input:checked ~ span{color:var(--ac);font-weight:700}
+.kyk .man{position:relative;width:130px;height:250px;margin:auto 0}
+.kyk .man i{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--body)}
+.kyk .man .m0{left:50px;top:6px;width:32px;height:40px;border-radius:50%}
+.kyk .man .m1{clip-path:polygon(44.6% 16.8%,54.4% 16.8%,56.9% 20.6%,66.0% 22.2%,74.4% 24.8%,78.9% 29.2%,80.2% 34.3%,81.4% 39.4%,82.6% 44.4%,83.8% 49.5%,87.8% 54.2%,89.1% 58.6%,83.8% 57.1%,79.1% 52.6%,77.1% 47.6%,75.0% 42.6%,72.9% 37.6%,71.3% 36.2%,70.5% 41.3%,69.8% 46.4%,69.1% 51.5%,68.8% 56.6%,68.3% 61.7%,67.6% 66.8%,66.9% 71.9%,66.2% 77.0%,65.5% 82.1%,64.8% 87.2%,64.1% 92.3%,58.1% 94.4%,53.6% 91.5%,53.3% 86.4%,52.9% 81.3%,52.5% 76.2%,52.1% 71.1%,51.7% 66.0%,49.9% 64.7%,49.5% 69.8%,49.1% 74.9%,48.8% 80.0%,48.4% 85.1%,48.0% 90.2%,45.9% 94.4%,37.6% 93.6%,36.9% 88.5%,36.2% 83.4%,35.5% 78.3%,34.8% 73.2%,34.1% 68.1%,33.4% 63.0%,32.9% 57.9%,32.5% 52.8%,31.9% 47.7%,31.2% 42.6%,30.4% 37.5%,29.2% 36.4%,27.1% 41.3%,25.0% 46.3%,22.9% 51.3%,18.9% 56.0%,14.0% 59.6%,12.7% 55.4%,16.7% 50.7%,18.6% 45.7%,19.8% 40.7%,21.1% 35.6%,22.3% 30.5%,25.5% 25.8%,33.2% 22.7%,42.6% 21.1%)}
+.kyk .man .m2{background:var(--paper);clip-path:polygon(50.8% 36.4%,48.8% 35.6%,46.9% 34.7%,45.2% 33.9%,43.5% 32.9%,42.1% 31.8%,41.2% 30.6%,40.8% 29.4%,41.1% 28.1%,42.6% 27.1%,44.8% 26.6%,47.3% 26.7%,49.4% 27.3%,50.8% 28.4%,52.2% 27.3%,54.3% 26.7%,56.7% 26.6%,59.0% 27.1%,60.4% 28.1%,60.8% 29.4%,60.4% 30.6%,59.4% 31.8%,58.0% 32.9%,56.4% 33.9%,54.6% 34.7%,52.7% 35.6%)}
+.kyk .man .l1,.kyk .man .l2,.kyk .man .l3{background:var(--ink)}
+.kyk .man .l1{clip-path:polygon(0.0% 18.1%,15.4% 9.3%,43.1% 9.3%,43.1% 9.9%,15.4% 9.9%,0.0% 18.7%)}
+.kyk .man .l2{clip-path:polygon(0.0% 50.1%,16.9% 31.3%,46.2% 31.3%,46.2% 31.9%,16.9% 31.9%,0.0% 50.7%)}
+.kyk .man .l3{clip-path:polygon(0.0% 82.1%,13.8% 66.9%,40.0% 66.9%,40.0% 67.5%,13.8% 67.5%,0.0% 82.7%)}
+.kyk .ties{display:flex;flex-direction:column}
+.kyk .ties .r{flex:1;display:grid;grid-template-columns:28px minmax(0,1fr) 104px 44px;min-height:33px;border-top:1px solid var(--line)}
+.kyk .ties .r > * + *{border-left:1px dotted var(--line)}
+.kyk .ties .r.h{flex:none;min-height:0;border-top:0;color:var(--sub);font:700 12px/22px var(--serif);text-align:center}
+.kyk .ties .r.h > * + *{border-left:0}
+.kyk .ties .n{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.kyk input[type=text].c{text-align:center}
+.kyk .itv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);min-height:34px;border-top:1px solid var(--edge)}
+.kyk .itv > div:first-child{display:flex;align-items:center;justify-content:center}
+.kyk .itv > div + div{border-left:1px dotted var(--line)}
+.kyk .itv b{font-size:13px}
+
+/* erosion and sanity: the hidden .g1 mirrors the value, .g0 the starting erosion */
+.kyk .gauge{display:grid;grid-template-columns:84px 62px minmax(0,1fr)}
+.kyk .gauge + .gauge{border-top:1px solid var(--edge)}
+.kyk .gl{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--line)}
+.kyk .gauge input[type=number]{border-right:1px solid var(--line);font:900 20px/1 var(--sans)}
+.kyk .tk{display:flex;gap:2px;padding:5px 6px}
+.kyk .tk button[type=action]{--on:var(--ink);--tx:var(--inv);flex:1;height:26px;border:1px solid var(--line);color:var(--sub);font:500 11px/1 var(--sans);text-align:center}
+.kyk .tk.er button[type=action]{--on:var(--ac);--tx:#ffffff}
+.kyk .tk .g0[value="1"] ~ button[type=action]:nth-of-type(-n+1){--on:var(--deep)}
+.kyk .tk .g0[value="2"] ~ button[type=action]:nth-of-type(-n+2){--on:var(--deep)}
+.kyk .tk .g0[value="3"] ~ button[type=action]:nth-of-type(-n+3){--on:var(--deep)}
+.kyk .tk .g0[value="4"] ~ button[type=action]:nth-of-type(-n+4){--on:var(--deep)}
+.kyk .tk .g0[value="5"] ~ button[type=action]:nth-of-type(-n+5){--on:var(--deep)}
+.kyk .tk .g0[value="6"] ~ button[type=action]:nth-of-type(-n+6){--on:var(--deep)}
+.kyk .tk .g0[value="7"] ~ button[type=action]:nth-of-type(-n+7){--on:var(--deep)}
+.kyk .tk .g0[value="8"] ~ button[type=action]:nth-of-type(-n+8){--on:var(--deep)}
+.kyk .tk .g0[value="9"] ~ button[type=action]:nth-of-type(-n+9){--on:var(--deep)}
+.kyk .tk .g0[value="10"] ~ button[type=action]:nth-of-type(-n+10){--on:var(--deep)}
+.kyk .tk .g0[value="11"] ~ button[type=action]:nth-of-type(-n+11){--on:var(--deep)}
+.kyk .tk .g0[value="12"] ~ button[type=action]:nth-of-type(-n+12){--on:var(--deep)}
+.kyk .tk .g0[value="13"] ~ button[type=action]:nth-of-type(-n+13){--on:var(--deep)}
+.kyk .tk .g0[value="14"] ~ button[type=action]:nth-of-type(-n+14){--on:var(--deep)}
+.kyk .tk .g0[value="15"] ~ button[type=action]:nth-of-type(-n+15){--on:var(--deep)}
+.kyk .tk .g0[value="16"] ~ button[type=action]:nth-of-type(-n+16){--on:var(--deep)}
+.kyk .tk .g0[value="17"] ~ button[type=action]:nth-of-type(-n+17){--on:var(--deep)}
+.kyk .tk .g0[value="18"] ~ button[type=action]:nth-of-type(-n+18){--on:var(--deep)}
+.kyk .tk .g0[value="19"] ~ button[type=action]:nth-of-type(-n+19){--on:var(--deep)}
+.kyk .tk .g0[value="20"] ~ button[type=action]:nth-of-type(-n+20){--on:var(--deep)}
+.kyk .tk .g1[value="1"] ~ button[type=action]:nth-of-type(-n+1){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="2"] ~ button[type=action]:nth-of-type(-n+2){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="3"] ~ button[type=action]:nth-of-type(-n+3){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="4"] ~ button[type=action]:nth-of-type(-n+4){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="5"] ~ button[type=action]:nth-of-type(-n+5){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="6"] ~ button[type=action]:nth-of-type(-n+6){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="7"] ~ button[type=action]:nth-of-type(-n+7){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="8"] ~ button[type=action]:nth-of-type(-n+8){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="9"] ~ button[type=action]:nth-of-type(-n+9){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="10"] ~ button[type=action]:nth-of-type(-n+10){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="11"] ~ button[type=action]:nth-of-type(-n+11){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="12"] ~ button[type=action]:nth-of-type(-n+12){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="13"] ~ button[type=action]:nth-of-type(-n+13){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="14"] ~ button[type=action]:nth-of-type(-n+14){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="15"] ~ button[type=action]:nth-of-type(-n+15){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="16"] ~ button[type=action]:nth-of-type(-n+16){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="17"] ~ button[type=action]:nth-of-type(-n+17){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="18"] ~ button[type=action]:nth-of-type(-n+18){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="19"] ~ button[type=action]:nth-of-type(-n+19){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk .g1[value="20"] ~ button[type=action]:nth-of-type(-n+20){background:var(--on);border-color:var(--on);color:var(--tx)}
+.kyk .tk button[type=action]:hover{border-color:var(--ac)}
+
+/* starting erosion, kept die, calm or mad, doom */
+.kyk .st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:40px}
+.kyk .st > div{display:flex;align-items:center;gap:8px;padding:0 10px}
+.kyk .st > div + div{border-left:1px solid var(--edge)}
+.kyk .st b{flex:none;font-size:13px}
+.kyk input[type=number].nb{width:56px;font:900 18px/1 var(--sans)}
+.kyk .st input[type=number].nb{height:26px;border-bottom:1.5px solid var(--line)}
+.kyk label.seg.sg{position:relative;display:flex;width:auto;margin:0;padding:0;border:1.5px solid var(--ink);font-weight:700;line-height:1;cursor:pointer}
+.kyk .seg input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0}
+.kyk .seg i,.kyk .seg em{padding:6px 12px calc(6px + var(--n))}
+.kyk .seg i{background:var(--ink);color:var(--inv)}
+.kyk label.seg input:checked ~ i{background:transparent;color:inherit}
+.kyk label.seg input:checked ~ em{background:var(--ac);color:#ffffff}
+.kyk label.seg input:focus-visible ~ i{outline:2px solid var(--ac);outline-offset:2px}
+
+/* existence, oddity head */
+.kyk .ex,.kyk .ex2,.kyk .ex3{display:grid;min-height:42px}
+.kyk .ex{grid-template-columns:96px minmax(0,1fr) minmax(0,1fr)}
+.kyk .ex2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.kyk .ex > div,.kyk .ex2 > div,.kyk .ex3 > div{display:flex;align-items:center;padding-left:12px}
+.kyk .ex > div + div,.kyk .ex2 > div + div{border-left:1px solid var(--edge)}
+.kyk .ex b,.kyk .ex2 b,.kyk .ex3 b,.kyk .ex span,.kyk .ex2 span{flex:none}
+.kyk .ex span,.kyk .ex2 span{color:var(--sub);font-size:12px}
+.kyk .ex input[type=number].nb,.kyk .ex2 input[type=number].nb{flex:1;align-self:stretch}
+.kyk .ex2 input[type=text],.kyk .ex3 input[type=text],.kyk .f input[type=text]{align-self:stretch;font-weight:700;font-size:14px}
+.kyk .odh{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:end}
+.kyk .f{display:flex;align-items:center;min-height:42px;padding-left:12px}
+.kyk .f b{flex:none}
+.kyk .g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);border-top:1px solid var(--edge)}
+.kyk .f + .f{border-left:1px solid var(--edge)}
+.kyk .flame{position:relative;width:128px;height:136px}
+.kyk .flame i{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--bar);clip-path:polygon(54.7% 0.0%,56.8% 5.2%,59.7% 10.0%,63.1% 14.6%,66.7% 19.0%,70.4% 23.4%,74.0% 27.8%,77.4% 32.4%,80.3% 37.2%,82.3% 42.5%,84.2% 43.6%,86.2% 38.4%,86.9% 33.3%,89.9% 38.1%,92.6% 43.0%,94.8% 48.2%,96.4% 53.6%,97.4% 59.0%,97.7% 64.6%,97.2% 70.2%,95.9% 75.6%,93.7% 80.8%,90.6% 85.5%,86.5% 89.5%,81.8% 92.8%,76.5% 95.4%,71.0% 97.4%,65.3% 98.7%,59.4% 99.6%,53.5% 100.0%,47.6% 99.9%,41.7% 99.5%,35.8% 98.7%,30.1% 97.4%,24.5% 95.5%,19.2% 93.0%,14.4% 89.8%,10.2% 85.9%,6.9% 81.3%,4.7% 76.1%,3.6% 70.7%,3.4% 65.1%,4.2% 59.6%,5.9% 54.2%,8.3% 49.2%,11.2% 44.3%,14.5% 39.7%,16.3% 42.0%,18.4% 47.2%,21.9% 51.3%,23.0% 45.9%,25.3% 40.7%,28.6% 36.1%,32.4% 31.9%,36.6% 27.9%,40.7% 23.9%,44.7% 19.8%,48.3% 15.4%,51.3% 10.6%,53.5% 5.5%)}
+.kyk .flame em{position:absolute;left:37px;top:61px;width:54px;height:54px;border-radius:50%;background:var(--paper)}
+.kyk .flame input[type=text]{position:absolute;left:37px;top:72px;width:54px;height:32px;padding:0 0 var(--n);text-align:center;font:900 20px/1 var(--sans)}
+.kyk .flame span{position:absolute;left:0;right:0;bottom:3px;color:#ffffff;font:700 12px/14px var(--serif);text-align:center}
+
+/* items */
+.kyk .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kyk .items > div + div{border-left:1px solid var(--line)}
+.kyk .q{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 4px 0 10px;border-bottom:1px dotted var(--line)}
+.kyk .q b{flex:1}
+.kyk .items p{padding:5px 9px 7px;font-size:12px;line-height:18px;word-break:keep-all}
+
+/* taints */
+.kyk .taint > div + div{border-top:1px solid var(--edge)}
+.kyk .th{display:grid;border-bottom:1px dotted var(--line)}
+.kyk .th.c5{grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr)) 34px}
+.kyk .th.c6{grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr)) 34px}
+.kyk .tc span{display:block;padding:3px 8px 0;color:var(--sub);font-size:11px;line-height:15px}
+.kyk .tc input[type=text]{height:26px;font-weight:700}
+.kyk .taint textarea{min-height:48px}
+.kyk .ar{display:grid;grid-template-columns:110px minmax(0,1fr)}
+.kyk .ar > .auto{display:grid;align-content:center;border-right:1px solid var(--edge)}
+.kyk .ar > .auto > textarea,.kyk .ar > .auto > span.mir{min-height:0;text-align:center;font:700 15px/21px var(--serif)}
+.kyk .ah{display:grid;grid-template-columns:112px minmax(0,1fr);margin-bottom:-6px}
+.kyk .ah b::before{content:"";display:inline-block;margin-right:6px;border:5px solid transparent;border-top:8px solid currentColor;border-bottom:0}
+.kyk textarea.set{min-height:106px}
+
+/* madness: folded like the printed sheet. The hidden .mo mirrors whether it is open */
+.kyk .mad{border:2px solid var(--bar);background:var(--bar)}
+.kyk button[type=action].fold{display:flex;align-items:center;width:100%;height:36px;padding:0 12px;color:#ffffff}
+.kyk .fold span{flex:1;font:700 15px/20px var(--serif)}
+.kyk .fold i{border:5px solid transparent;border-top:7px solid #ffffff;border-bottom:0}
+.kyk .mo[value="1"] ~ .pg .fold i{transform:rotate(180deg)}
+.kyk .mo:not([value="1"]) ~ .pg .mb{display:none}
+.kyk .mr{display:grid;grid-template-columns:90px minmax(0,1fr) 34px;min-height:34px;background:var(--paper)}
+.kyk .mr + .mr{border-top:2px solid var(--bar)}
+.kyk .ml{display:flex;align-items:center;justify-content:center;background:var(--bar);color:#ffffff}
+.kyk input[type=text].nm{height:32px;font-weight:700}
+.kyk .mr input[type=text].nm + .auto{border-top:1px dotted var(--line)}
+
+/* auto height text fields (roll20kit/autogrow.py): the hidden mirror span and the textarea share one grid cell, field-sizing grows it while typing */
+.kyk div.auto{position:relative;display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;flex:1 1 auto;align-self:stretch}
+.kyk span.mir{display:block;width:100%;margin:0;padding:0 8px var(--n);background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none;font:inherit;line-height:1}
+.kyk span.mir{padding:5px 8px 6px;line-height:19px;word-break:keep-all}
+body.sheet-darkmode .kyk span.mir{background-color:transparent;color:inherit}
+.kyk span.mir:focus{box-shadow:none;outline:2px solid var(--ac);outline-offset:-2px}
+.kyk .taint span.mir{min-height:48px}
+.kyk .ar > .auto > span.mir{min-height:0;text-align:center;font:700 15px/21px var(--serif)}
+.kyk span.mir.set{min-height:106px}
+.kyk div.auto > span.mir{grid-area:1/1;display:block;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;pointer-events:none}
+.kyk div.auto > span.mir::after{content:"."}
+.kyk div.auto > textarea.at{grid-area:1/1;align-self:stretch;position:static;width:100%;height:auto;min-height:0;margin:0;overflow:hidden;resize:none;field-sizing:content}
+.kyk div.auto > textarea.at:focus{overflow-y:auto}
+/* end auto height text fields */
