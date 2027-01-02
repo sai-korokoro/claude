@@ -19656,7 +19656,7 @@ const autofill = (() => {
     //   괴이 '원형 【부정】(…)' 줄들 · 파멸자 '《부정》(…) · 《부정》'
     const kyFoe = async (type, inp, root, rec) => {
         const odd = type === "odd", list = getList("kurayami_taint") || [], lv = odd && /^\d+$/.test(rec.level) && !/존재점 ∞/.test(rec.flavor || "") ? +rec.level : 0, name = rec.name.replace(/\((괴이|시나리오|시트 [A-Z])\)$/, "");
-        const ts = [...String(rec.taints || "").matchAll(odd ? /^(?=.)(.*?)(?: ?【([^】]+)】(?:\((.+)\))?| \(없음\))?$/gm : /()《([^》]+)》(?:\(([^)]+(?:\([^)]*\)[^)]*)*)\))?/g)].map(([, arch, n, memo]) => ({ arch: arch.replace(/[()]/g, "").trim(), n, memo, r: n && list.find(x => norm(x.name) === norm(n)) }));
+        const ts = [...String(rec.taints || "").matchAll(odd ? /^(?=.)(.*?)(?: ?【([^】]+)】(?:\((.+)\))?| \(없음\))?$/gm : /()《([^》]+)》(?:\(([^)]+(?:\([^)]*\)[^)]*)*)\))?/g)].map(([, arch, n, memo]) => ({ arch: arch.replace(/^\((.+)\)$/, "$1").trim(), n, memo, r: n && list.find(x => norm(x.name) === norm(n)) }));
         const ans = await aioAsk({ title: odd ? "괴이 불러오기" : "파멸자 불러오기", msg: `「${rec.name}」 (${rec.src}) 데이터로 이 시트를 채울까요?` + (lv ? " 주인공 수를 적어 주세요 — 존재점 레벨×주인공 수×10" : ""), ...(lv && { input: String(aioPlayers().length || 4) }), warn: odd ? "속성 · 레벨 · 존재점 · 기본 공격 · 원형 · 부정 · 설정이 바뀌어요." : "인생 경력 · 능력치 · 존재점 · 인연 · 아이템 · 부정 · 설정이 바뀌어요.", ok: "채우기" });
         if (ans == null || ans === false) return;
         const set = (n, v) => dxSet(root, n, v ?? ""), none = v => !v || v === "없음";
