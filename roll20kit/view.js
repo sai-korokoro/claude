@@ -16,6 +16,8 @@ if (!dir || !out) { console.error('쓰는 법: node roll20kit/view.js <시트 �
 const meta = JSON.parse(fs.readFileSync(path.join(dir, 'sheet.json'), 'utf8'));
 let html = fs.readFileSync(path.join(dir, meta.html), 'utf8');
 const css = fs.readFileSync(path.join(dir, meta.css), 'utf8');
+// 아직 Roll20 에 안 올라간 그림(images/)은 이 저장소의 것으로 보여 준다
+const localImg = t => t.replace(/https:\/\/raw\.githubusercontent\.com\/Roll20\/[^")]*\/images\/([\w-]+\.png)/g, (u, f) => { const p = path.join(dir, 'images', f); return fs.existsSync(p) ? 'data:image/png;base64,' + fs.readFileSync(p).toString('base64') : u; });
 const templates = {};
 html = html.replace(/<rolltemplate class="sheet-rolltemplate-([a-z0-9-]+)">([\s\S]*?)<\/rolltemplate>/g, (a, n, body) => { templates[n] = body; return ''; });
 let worker = '';
@@ -121,7 +123,7 @@ ${cardErrs.length ? `<div class="warnbar">⚠ 실제 Roll20 에서는 채팅 카
 </div>
 <script>
 const SHEET = ${JSON.stringify(html)};
-const CSS = ${JSON.stringify(css)};
+const CSS = ${JSON.stringify(localImg(css))};
 const BASE = ${JSON.stringify(BASE)};
 const TPL = ${JSON.stringify(templates)};
 const WORKER = ${JSON.stringify(worker)};
