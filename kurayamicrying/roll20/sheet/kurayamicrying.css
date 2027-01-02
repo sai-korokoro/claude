@@ -45,7 +45,7 @@ body.sheet-darkmode .kyk input[type=text],body.sheet-darkmode .kyk input[type=nu
 .kyk input[type=text]:focus,.kyk input[type=number]:focus,.kyk select:focus,.kyk textarea:focus{box-shadow:none;outline:2px solid var(--ac);outline-offset:-2px}
 .kyk button[type=action]{min-width:0;height:auto;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;text-shadow:none;color:inherit;font:inherit;line-height:1;text-align:left;cursor:pointer}
 .kyk button[type=action]:focus-visible{outline:2px solid var(--ac);outline-offset:-1px}
-.kyk button[type=action].rb:hover,.kyk button[type=action].ic:hover{color:var(--ac)}
+.kyk button[type=action].rbt:hover,.kyk button[type=action].ic:hover{color:var(--ac)}
 .kyk b{font:700 14px/19px var(--serif)}
 .kyk i,.kyk em{font-style:normal}
 .kyk p{margin:0}
@@ -80,8 +80,8 @@ body.sheet-darkmode .kyk input[type=text],body.sheet-darkmode .kyk input[type=nu
 .kyk .bb::after{content:"";position:absolute;left:2px;top:9px;border:3px solid transparent;border-top:5px solid currentColor;border-left-color:currentColor;border-bottom:0}
 .kyk .sy{display:flex;align-items:center;justify-content:center}
 .kyk button[type=action].ic{display:flex;align-items:center;justify-content:center;width:30px;height:30px;color:var(--sub)}
-.kyk button[type=action].rb{display:flex;align-items:center;gap:7px;height:100%;min-height:30px;white-space:nowrap}
-.kyk .rb span{font:700 14px/19px var(--serif)}
+.kyk button[type=action].rbt{display:flex;align-items:center;gap:7px;height:100%;min-height:30px;white-space:nowrap}
+.kyk .rbt span{font:700 14px/19px var(--serif)}
 
 /* check boxes */
 .kyk label.ck.kk{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;margin:0;padding:0;font-weight:400;line-height:1;cursor:pointer}
@@ -215,7 +215,7 @@ body.sheet-darkmode .kyk input[type=text],body.sheet-darkmode .kyk input[type=nu
 .kyk .st b{flex:none;font-size:13px}
 .kyk input[type=number].nb{width:56px;font:900 18px/1 var(--sans)}
 .kyk .st input[type=number].nb{height:26px;border-bottom:1.5px solid var(--line)}
-.kyk label.seg.sg{position:relative;display:flex;width:auto;margin:0;padding:0;border:1.5px solid var(--ink);font-weight:700;line-height:1;cursor:pointer}
+.kyk label.seg.sgt{position:relative;display:flex;width:auto;margin:0;padding:0;border:1.5px solid var(--ink);font-weight:700;line-height:1;cursor:pointer}
 .kyk .seg input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0}
 .kyk .seg i,.kyk .seg em{padding:6px 12px calc(6px + var(--n))}
 .kyk .seg i{background:var(--ink);color:var(--inv)}

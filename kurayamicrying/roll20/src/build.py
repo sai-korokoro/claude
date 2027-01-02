@@ -41,7 +41,7 @@ def tick(name, title, text=''):
 
 
 def dice(act, name):
-    return f'<button type="action" class="rb" name="act_{act}" title="{name} 판정"><i class="d6"></i><span>{name}</span></button>'
+    return f'<button type="action" class="rbt" name="act_{act}" title="{name} 판정"><i class="d6"></i><span>{name}</span></button>'
 
 
 def bubble(act, title):
@@ -141,7 +141,7 @@ def build():
         'STATS': stats(), 'TIES': ties(), 'GAUGES': gauge('erosion', 'er', '침식', EROSION) + gauge('sanity', 'sa', '이성', SANITY),
         'START': f'<div><b>침식의 초기치</b></div>{num("erosion_base", "침식의 초기치")}<div><b>이성</b></div>{num("sanity", "이성")}',
         'STATE': f'<div><b>다이스 킵</b>{num("keep", "확보한 눈", "nb")}</div>'
-                 '<div><label class="seg sg" title="평정 · 발광"><input type="checkbox" name="attr_mad" value="1"><i>평정</i><em>발광</em></label></div><div>' + dice('doom', '파멸').replace('<span>파멸', '<span>파멸 판정') + '</div>',
+                 '<div><label class="seg sgt" title="평정 · 발광"><input type="checkbox" name="attr_mad" value="1"><i>평정</i><em>발광</em></label></div><div>' + dice('doom', '파멸').replace('<span>파멸', '<span>파멸 판정') + '</div>',
         'EXIST_RUIN': exist(f'<div class="ex2"><div class="lb"><b>괴이이름</b></div>{inp("odd_name", "괴이 이름")}<div class="sync"><i></i>{num("sync_level", "동조 레벨", "nb")}<span>동조 레벨</span></div></div>'),
         'EXIST_ODD': exist(f'<div class="box ex3"><div><b>기본 공격</b>{inp("basic_attack", "기본 공격")}</div></div>'),
         'ODD': f'<div class="box"><div class="f"><b>괴이 이름</b>{inp("character_name", "괴이 이름")}</div><div class="g3"><div class="f"><b>속성</b>{inp("trait", "속성")}</div><div class="f"><b>파멸자/원흉</b>{inp("culprit", "파멸자/원흉")}</div></div></div>',
