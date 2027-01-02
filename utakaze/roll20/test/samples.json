@@ -1,0 +1,7 @@
+[
+  {"name": "캐릭터 (예시)", "attrs": {"character_name": "예시 용사", "age": "16", "height": "18", "gender": "여", "courage": "5", "wisdom": "2", "love": "3", "lv_fight": "1", "lv_ride": "1", "lv_mindtalk": "1", "uta_dragon": "6", "hope": "4", "hope_max": "7",
+    "look_hair": "밤색", "look_eye": "보라색", "look_skin": "흰색", "gear_head": "깃털 머리 장식", "gear_body": "나무껍질 갑옷", "gear_melee": "검", "gear_shoot": "투척 나이프", "gear_inst": "가로피리",
+    "fr1_name": "이쿠루", "fr1_val": "2", "fr1_val_max": "6", "fr2_name": "긴 이름의 동료", "fr2_val": "20", "fr2_val_max": "20", "item1_name": "예시 소지품", "item1_effect": "여러 줄로 길게 적은 설명이 칸 안에서 어떻게 보이는지 보려고 일부러 길게 적은 글이다. 칸이 글만큼 늘어나야 한다."}},
+  {"name": "동료 (예시)", "attrs": {"sheet_type": "mate", "scn_title": "예시 시나리오", "mt1_name": "예시 토끼", "mt1_hope": "6", "mt1_hope_max": "8", "mt1_kind": "큰 짐승", "mt1_size": "50cm", "mt1_courage": "3", "mt1_wisdom": "2", "mt1_love": "4", "mt1_ride_kind": "기어가기", "mt1_lv_fight": "1", "mt1_lv_ride": "2", "mt1_fight": "발차기", "mt1_trait": "예시 특성 글.\n두 번째 줄.", "mt1_memo": "메모"}},
+  {"name": "모험의 추억 (예시)", "attrs": {"sheet_type": "memory", "scn_title": "예시 시나리오", "mem1_name": "예시 용사", "mem1_pc": "1", "uta_power1": "1", "uta_mission": "예시 사명", "npc1_name": "예시 NPC", "npc1_kind": "쥐족", "npc1_note": "특징"}}
+]

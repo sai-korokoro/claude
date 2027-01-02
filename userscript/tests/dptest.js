@@ -138,6 +138,10 @@ const FILE = {
   blackjacket_ref: [T('특징 차트 · 필통', '1', '뾰족함', '찔린다.'), T('특징 차트 · 필통', '2', '동글동글', '구른다.'), T('특징 차트 · 찬합', '1', '고소함', '냄새.'), T('특징 차트 · 찬합', '2', '매콤함', '맵다.'), T('본질 차트 · 필통', '1', '흑심', '검다.'), T('본질 차트 · 필통', '2', '나무', '갈색.'), T('외견 차트 1 · 옷', '01~50', '앞치마', '하얗다.'), T('외견 차트 1 · 옷', '51~100', '장화', '노랗다.'), T('외견 차트 2 · 몸', '01~100', '긴 팔', '길다.'),
     T('빌런 네임 차트', '1', '몽당', '짧다'), T('빌런 네임 차트', '2', '보따리', '크다'), T('리얼 네임 차트 · 일본', '01~50', 0, '성 모래(砂) · 이름(남) 바람(風) · 이름(여) 구름(雲)'), T('리얼 네임 차트 · 일본', '51~100', 0, '성 자갈(砂利) · 이름(남) 번개(雷) · 이름(여) 안개(霧)'), T('리얼 네임 차트 · 서양 계열', '01~50', 0, '이름(남) 톰톰 · 이름(여) 통통 · 성 북북'), T('리얼 네임 차트 · 서양 계열', '51~100', 0, '이름(남) 딩딩 · 이름(여) 댕댕 · 성 징징')],
   blackjacket_enemy: [{ name: '성난 필통', group: '문방구', rank: '보스', body: '30', mind: '20', env: '10', skills: '백병 70%, 의지 99%', life: '40', sanity: '30', credit: '5', move: '지상, 우주', flavor: '덜컹.', src: '지어낸 책 40쪽', powers: [{ name: '뚜껑 치기', type: '공격', judge: '-', timing: '행동', range: '1', target: '1명', cost: '턴 7', effect: '탁.', flavor: '' }, { name: '쏟기', type: '방해', judge: '-', timing: '특수', range: '0', target: '1에리어', cost: '없음', effect: '와르르.', flavor: '아이고.' }] }],
+  // 우타카제: 소지품 · 표(고르기 칸은 글 칸에) · 동료 카드(셋째 기능이 질주 · 설득 없는 것 · 악의는 희망 칸에)
+  utakaze_item: [{ name: '유리구슬', who: '모두', effect: '굴러간다', flavor: '반짝.', src: '지어낸 책 2쪽' }, { name: '빈 병', who: '모두', effect: '', flavor: '비었다.', src: '지어낸 책 2쪽' }],
+  utakaze_enemy: [{ name: '이웃집 고양이', group: '짐승', hope: '5', kind: '고양이과', size: '40cm', courage: '3', wisdom: '4', love: '2', skills: '싸움 1, 모험 0, 질주 2 / 사냥 3, 감각 1, 학문 0 / 노래 0, 마음말 1', fight: '꾹꾹이', hunt: '-', song: '-', effect: '낮잠.', flavor: '하품한다.', src: '지어낸 책 3쪽' }],
+  utakaze_ref: [T('나이(살)', '1', '16'), T('머리색', '1', '하늘색'), T('머리색', '2', '무지개색'), T('근접 무기', '3', '국자'), T('이름표: 구름족(남)', '11', '뭉게'), T('이름표: 구름족(여)', '12', '새털'), T('타는 토끼 털색', '1', '얼룩')],
   redblack_ref: [C('이름표', '흑-A', '가위／바위'), C('이름표', 'JOKER', '보／자'), C('칭호 샘플표', '흑-A', '동／서／남／북'), C('성별／나이 샘플표', '흑-짝수', '둘／열둘'), C('출신 샘플표', '적-7', '연필깎이'), C('위장 샘플표', '흑-A', '지우개'), C('원리표：심', 'A', '심지'), C('원리표：심', 'JOKER', '부러짐'), C('원리표：칼', 'A', '칼날'), C('묘사 샘플표', '흑-A', '넣을 칸이 없는 표')]
 };
 // 시트를 Roll20 창처럼: 반복 줄 틀(fieldset) 뒤에 줄 칸 · +Add 를 만들고, 누르면 조금 뒤에 줄이 하나 붙는다 (줄마다 라디오 묶음이 따로 — form)
@@ -158,7 +162,7 @@ const mock = ([ids, sheets]) => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 768 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); p.setDefaultTimeout(6000);
   await p.route(/logo\.example/, r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg"/>' }));
   await p.goto('http://127.0.0.1:8766/blank.html'); await p.evaluate(f => { localStorage.clear(); localStorage.setItem('r20_ruledata_file', JSON.stringify({ files: { 'a.json': f } })); }, FILE);
-  const sheets = { bloodmoon: sheet('bloodmoon'), shinobigami: sheet('shinobigami'), magicalogia: MG, redblack: sheet('redblack'), dracrouge: sheet('dracrouge'), futari: sheet('futarisousa'), amadeus: sheet('amadeus'), doublecross: DX, nechro: NC, yankee: sheet('yankee'), darkdays: sheet('darkdaysdrive', 'darkdays'), idol: sheet('beginningidol'), samurai: sheet('samuraiblade'), killdeath: sheet('killdeath'), peekaboo: sheet('peekaboo'), bloodpath: sheet('bloodpath'), blackjacket: sheet('blackjacket'), revulture: sheet('revulture'), kurayami: sheet('kurayamicrying'), dnd: DN, strato: SS, etc: '<input type="text" name="attr_name">' };
+  const sheets = { bloodmoon: sheet('bloodmoon'), shinobigami: sheet('shinobigami'), magicalogia: MG, redblack: sheet('redblack'), dracrouge: sheet('dracrouge'), futari: sheet('futarisousa'), amadeus: sheet('amadeus'), doublecross: DX, nechro: NC, yankee: sheet('yankee'), darkdays: sheet('darkdaysdrive', 'darkdays'), idol: sheet('beginningidol'), samurai: sheet('samuraiblade'), killdeath: sheet('killdeath'), peekaboo: sheet('peekaboo'), bloodpath: sheet('bloodpath'), blackjacket: sheet('blackjacket'), revulture: sheet('revulture'), utakaze: sheet('utakaze'), kurayami: sheet('kurayamicrying'), dnd: DN, strato: SS, etc: '<input type="text" name="attr_name">' };
   await p.evaluate(mock, [Object.keys(sheets), sheets]); await p.addScriptTag({ content: us }); await p.waitForTimeout(300);
   const ok = (label, got, want) => console.log((JSON.stringify(got) === JSON.stringify(want) ? '✓ ' : '✗ ') + label, JSON.stringify(got));
   const W = '#r20-dp ', txt = s => p.$$eval(W + s, es => es.map(e => e.textContent.trim())), names = () => txt('tbody td b'), frame = async () => (await p.$('.characterdialog iframe')).contentFrame();
@@ -410,6 +414,17 @@ const mock = ([ids, sheets]) => {
     ok('이름 칸 자동완성: 특징 · 오리진', [await typ('trait', '뾰족', 1), await typ('bj_origin', '찬', 1), await BJ('trait', 'bj_origin')], [['뾰족함특징 차트 · 필통 · 1 · 찔린다. · 지어낸 책 5쪽'], ['찬합지어낸 책 30쪽'], ['뾰족함/찬합']]);
     const bjFoe = async () => { const e = await (await frame()).$('.bj input[name="attr_character_name"]'); await e.focus(); await p.waitForTimeout(60); await e.evaluate(x => { x.value = '성난'; x.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(80); await e.press('Enter'); await p.waitForSelector('dialog .pri'); await p.click('dialog .pri'); await p.waitForFunction(() => /성난 필통」을 불러왔어요/.test(document.querySelector('#aio-toasts')?.textContent || '')); };
     ok('블랙자켓 적', [await bjFoe(), await BJ('character_name', 'body', 'mind', 'env', 'lv_melee', 'lv_will', 'lv_money', 'life', 'life_max', 'credit_max', 'bj_group', 'memo'), await (await frame()).$$eval('.bj input[type=checkbox][name^="attr_move_"]', es => es.map(e => +e.checked).join('')), await rows(PW, BP6)], [undefined, ['성난 필통/30/20/10/40/79//40/40/5/문방구/덜컹.'], '1001', [...P2, '뚜껑 치기/공격/-/행동/턴 7/p.40', '쏟기/방해/-/특수/없음/p.40']]);
+
+    // ── 우타카제: 소지품 · 표 · 동료/적 카드
+    const UK = (...k) => rows('.uk', k);
+    await kind('utakaze', 'pc', {}); ok('우타카제 탭 (캐릭터)', [await txt('[role=tab]'), await names()], [['아이템 2', '표 6'], ['유리구슬', '빈 병']]);
+    await chk('유리구슬'); await chk('빈 병'); await tab('표'); ok('우타카제 표 목차', await txt('.toc button'), ['이름표: 구름족(남)', '이름표: 구름족(여)', '나이(살)', '머리색', '근접 무기']);
+    await toc('구름족(여)'); await chk('새털'); await toc('나이'); await chk('16'); await toc('머리색'); await chk('무지개색'); await toc('근접 무기'); await chk('국자');
+    ok('우타카제 넣기', [await put(), await UK('item1_name', 'item1_effect', 'item2_name', 'item2_effect', 'character_name', 'age', 'look_hair', 'gear_melee')], ['6개를 시트에 넣었어요', ['유리구슬/굴러간다/빈 병/비었다./새털/16/무지개색/국자']]);
+    const MT = n => ['name', 'hope', 'hope_max', 'kind', 'size', 'courage', 'wisdom', 'love', 'lv_fight', 'ride_kind', 'lv_ride', 'lv_hunt', 'lv_talk', 'lv_mindtalk', 'fight', 'hunt', 'trait', 'memo'].map(k => `mt${n}_${k}`), CAT = '이웃집 고양이/5/5/고양이과/40cm/3/4/2/1/질주/2/3//1/꾹꾹이/-/낮잠./하품한다.';
+    await kind('utakaze', 'mate', {}); ok('우타카제 탭 (동료)', await txt('[role=tab]'), ['동료 · 적 1']); await chk('이웃집 고양이');
+    ok('동료 카드에 넣기', [await put(), await UK(...MT(1))], ['1개를 시트에 넣었어요', [CAT]]);
+    ok('카드 이름 칸 자동완성', [await typ('mt2_name', '이웃', 1), await UK(...MT(2))], [['이웃집 고양이짐승 · 고양이과 · 지어낸 책 3쪽'], [CAT]]);
 
     // ── 쿠라야미쿠라인: 시트 종류마다 탭 · 광기 한 벌 · 경력 세 칸 · 부정과 원형 · 괴이 / 파멸자 통째로
     const KY = (...k) => rows('.kyk', k);
