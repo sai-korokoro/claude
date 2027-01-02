@@ -1,0 +1,11 @@
+<!-- 채팅 카드: 검은 머리띠 + 흰 본문. 굴림은 sheet worker 가 startRoll 로 보내고 computed:: 칸은 finishRoll 로 채운다(그래서 매크로 맨 앞에 둔다).
+     rl = 1D100, rt = 성공률 글, ok 1 성공 · 2 실패 · 3 크리티컬 · 4 펌블 · 5 미저리. dm = 효과에 적힌 주사위(dt = 그 식) -->
+<rolltemplate class="sheet-rolltemplate-blackjacket">
+  <div class="sheet-card">
+    <div class="sheet-hd"><b>{{title}}</b><span>{{who}}</span></div>
+    {{#rl}}<div class="sheet-rs"><span class="sheet-num">{{rl}}</span><span class="sheet-rt">{{rt}}</span>{{#rollTotal() computed::ok 1}}<span class="sheet-stp">성공</span>{{/rollTotal() computed::ok 1}}{{#rollTotal() computed::ok 2}}<span class="sheet-stp sheet-ng">실패</span>{{/rollTotal() computed::ok 2}}{{#rollTotal() computed::ok 3}}<span class="sheet-stp sheet-cr">크리티컬</span>{{/rollTotal() computed::ok 3}}{{#rollTotal() computed::ok 4}}<span class="sheet-stp sheet-fb">펌블</span>{{/rollTotal() computed::ok 4}}{{#rollTotal() computed::ok 5}}<span class="sheet-stp sheet-fb">미저리</span>{{/rollTotal() computed::ok 5}}</div>{{/rl}}
+    {{#pow}}<div class="sheet-kv">{{#k1}}<span><b>속성</b>{{k1}}</span>{{/k1}}{{#k2}}<span><b>타이밍</b>{{k2}}</span>{{/k2}}{{#k3}}<span><b>사정거리</b>{{k3}}</span>{{/k3}}{{#k4}}<span><b>목표</b>{{k4}}</span>{{/k4}}{{#k5}}<span><b>대가</b>{{k5}}</span>{{/k5}}{{#k6}}<span><b>참조</b>{{k6}}</span>{{/k6}}</div>{{/pow}}
+    {{#eff}}<div class="sheet-eff">{{eff}}</div>{{/eff}}
+    {{#dm}}<div class="sheet-dm"><b>{{dt}}</b><span class="sheet-num">{{dm}}</span></div>{{/dm}}
+  </div>
+</rolltemplate>
