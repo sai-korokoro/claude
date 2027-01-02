@@ -1,0 +1,88 @@
+<!-- 블랙자켓 RPG (한국어) — 세로 830px. 공식 캐릭터 시트 · 전장 시트를 한 시트에.
+     @ 표시 자리는 build.py 가 채운다. .bj 앞의 숨은 칸은 시트 종류를 가르는 거울(형제 선택자용). o-pc · o-fd = 그 종류에만 -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
+<input type="hidden" name="attr_sheet_version" value="0">
+<div class="bj">
+  <span class="wheel w1"></span><span class="wheel w2"></span>
+  <div class="bnd"><b>블랙자켓 RPG</b>
+    <span class="who"><label class="sgk"><input type="radio" name="attr_roll_display_to" value=" " checked><span>모두에게</span></label><label class="sgk"><input type="radio" name="attr_roll_display_to" value="/w gm "><span>GM에게</span></label></span>
+    <select name="attr_sheet_type" title="시트 종류"><option value="pc" selected>캐릭터 시트</option><option value="fd">전장 시트</option></select></div>
+
+  <!-- 캐릭터 시트 -->
+  <div class="o-pc">
+    <div class="tp">
+      <div class="pic"><img name="attr_character_avatar" alt=""></div>
+      <div class="bio">
+        <div><b>빌런 네임 :</b><input type="text" name="attr_character_name" title="빌런 네임"></div>
+        <div><b>본명 :</b><input type="text" name="attr_real_name" title="본명"><b>오리진 :</b><input type="text" name="attr_bj_origin" title="오리진"></div>
+        <div><b>연령 :</b><input type="text" name="attr_age" title="연령"><b>성별 :</b><input type="text" name="attr_gender" title="성별"></div>
+        <div><b>특징 :</b><input type="text" name="attr_trait" title="특징"></div>
+        <div><b>본질 :</b><input type="text" name="attr_essence" title="본질"></div>
+        <div><b>외견 :</b><input type="text" name="attr_look" title="외견"></div>
+        <div><b>소속 :</b><input type="text" name="attr_bj_group" title="소속"></div>
+        <div><b>성장점(미사용) :</b><input type="number" name="attr_growth" title="성장점(미사용)"></div>
+        <div><b>성장점(사용함) :</b><input type="number" name="attr_growth_used" title="성장점(사용함)"></div>
+      </div>
+      <div class="rgt">
+        <div class="lg">
+          <div class="rem"><b>리마크</b><input type="checkbox" class="ck" name="attr_remark_done" value="1" title="리마크"><em>리마크를 선언하면<br>↑에 체크</em></div>
+          <div class="ttl"><b>블랙자켓</b><i>RPG</i></div>
+        </div>
+        <div class="kar"><input type="hidden" class="hv" name="attr_karma_level" value="0"><!--@KARMA--></div>
+        <div class="en"><b class="vt">에너지</b><!--@ENERGY--></div>
+        <div class="mv">
+          <div><b>이동 적성</b><!--@MOVE--></div>
+          <div><b>파워 슬롯</b><input type="number" name="attr_power_slot" title="파워 슬롯"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hd"><b>능력치 · 기능</b><span class="mod">수정<input type="number" name="attr_mod" title="판정 수정(%)">%</span></div>
+    <div class="ab">
+<!--@ABILITIES-->
+    </div>
+    <div class="hd"><b>파워</b></div>
+    <div class="pw">
+      <div class="pr ph"><span>명칭</span><span>속성</span><span>판정</span><span>타이밍</span><span>사정거리</span><span>목표</span><span>대가</span><span>효과</span><span>참조</span></div>
+      <fieldset class="repeating_power">
+        <div class="pr">
+          <span class="nm"><button type="action" class="dic" name="act_pw" title="판정"></button><textarea name="attr_name" title="명칭"></textarea></span>
+          <span><textarea name="attr_type" title="속성"></textarea></span>
+          <span><textarea name="attr_judge" title="판정"></textarea></span>
+          <span><input type="text" name="attr_timing" title="타이밍"></span>
+          <span><input type="text" name="attr_range" title="사정거리"></span>
+          <span><input type="text" name="attr_target" title="목표"></span>
+          <span><textarea name="attr_cost" title="대가"></textarea></span>
+          <span class="ef"><textarea name="attr_effect" title="효과"></textarea><input type="hidden" name="attr_flavor"></span>
+          <span><input type="text" name="attr_ref" title="참조"><button type="action" class="bub" name="act_po" title="채팅에 출력"></button></span>
+        </div>
+      </fieldset>
+    </div>
+    <div class="hd"><b>메모</b></div>
+    <div class="mm"><textarea name="attr_memo" title="메모"></textarea></div>
+  </div>
+
+  <!-- 전장 시트 -->
+  <div class="o-fd">
+    <div class="bt">
+      <div class="sc">
+        <b class="t">시나리오 데이터</b>
+        <div class="l"><em>타이틀</em><input type="text" name="attr_scn_title" title="타이틀"></div>
+        <div class="l"><em>GM명</em><input type="text" name="attr_gm_name" title="GM명"></div>
+        <div class="l"><em>날짜</em><input type="text" name="attr_play_date" title="날짜"></div>
+<!--@SCENARIO-->
+      </div>
+      <div class="ar">
+        <b class="t">전장 에리어</b>
+        <div class="zs"><!--@AREAS--></div>
+        <div class="hz"><b>은밀 에리어</b><textarea name="attr_area_hide" title="은밀 에리어"></textarea></div>
+      </div>
+      <div class="tc">
+        <b class="t">턴 카운터</b>
+        <div class="tg"><!--@TURNS--></div>
+        <div class="to"><p><b>21 이상</b>(행동 완료)</p><textarea name="attr_turn_over" title="21 이상"></textarea></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--@ROLLTEMPLATE-->
+<!--@WORKER-->

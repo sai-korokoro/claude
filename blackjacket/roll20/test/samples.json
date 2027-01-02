@@ -1,0 +1,7 @@
+[
+  {"name": "캐릭터 (예시)", "attrs": {"character_name": "예시 빌런", "real_name": "스미레", "bj_origin": "레드럼", "age": "19", "gender": "여", "trait": "결벽", "essence": "일상", "look": "코트", "bj_group": "블랙자켓", "growth": "2", "karma_level": "3",
+    "life": "14", "life_max": "20", "sanity": "16", "sanity_max": "16", "credit": "11", "credit_max": "12", "move_ground": "1", "power_slot": "6", "body": "35", "mind": "20", "env": "20", "lv_melee": "20", "lv_motion": "10", "lv_will": "10",
+    "repeating_power_-exm0_name": "예시 공격", "repeating_power_-exm0_type": "공격, 장비", "repeating_power_-exm0_judge": "백병+40%", "repeating_power_-exm0_timing": "행동", "repeating_power_-exm0_range": "1", "repeating_power_-exm0_target": "1명", "repeating_power_-exm0_cost": "턴 10", "repeating_power_-exm0_effect": "[2D6+1]점의 대미지. 여러 줄로 길게 적은 효과 글이 칸 안에서 어떻게 보이는지 보려고 일부러 길게 적은 글이다. 칸이 글만큼 늘어나야 한다.", "repeating_power_-exm0_ref": "p.0",
+    "repeating_power_-exm1_name": "이름이 꽤 길고 긴 예시 파워", "repeating_power_-exm1_type": "강화", "repeating_power_-exm1_judge": "-", "repeating_power_-exm1_timing": "영속", "repeating_power_-exm1_range": "-", "repeating_power_-exm1_target": "자신", "repeating_power_-exm1_cost": "없음", "repeating_power_-exm1_effect": "판정이 없는 파워.", "repeating_power_-exm1_ref": "p.0"}},
+  {"name": "전장 (예시)", "attrs": {"sheet_type": "fd", "scn_title": "예시 시나리오", "gm_name": "GM", "ev_challenge": "1", "retry1": "1", "retry2": "1", "retry3": "1", "ev_query": "2", "area4": "저격수", "area3": "부하 A, 부하 B", "area2": "예시 빌런", "area1": "동료", "turn4": "예시 빌런", "turn12": "부하 A, 부하 B"}}
+]
