@@ -1,0 +1,57 @@
+<!-- 시라누이 (한국어). 인별첩 · 통타 기록첩 · 적역 · 거미형을 한 시트에 담는다. @ 표시 자리는 build.py 가 채운다.
+     .sh 앞의 숨은 칸은 시트 종류 · 펼친 장 · 계약한 신을 가르는 거울 (형제 선택자용) -->
+<input type="hidden" class="t-type" name="attr_sheet_type" value="pc">
+<input type="hidden" class="t-tab" name="attr_tab" value="1">
+<input type="hidden" class="t-god" name="attr_god_pick" value="">
+<div class="sh">
+  <div class="bar">
+    <select name="attr_sheet_type" title="시트 종류"><option value="pc" selected>시라누이</option><option value="foe">적역</option><option value="spider">적역 (거미의 몸)</option></select>
+    <div class="tabs o-pc"><button type="action" class="tb1" name="act_tab1">인별첩</button><button type="action" class="tb2" name="act_tab2">통타 기록첩</button></div>
+    <select name="attr_roll_display_to" title="굴림 공개"><option value=" " selected>모두에게</option><option value="/w gm ">좌장에게만</option></select>
+  </div>
+
+  <!-- 인별첩 -->
+  <div class="pg p-char">
+    <div class="up">
+      <div class="col c1">
+        <div class="ti"><b>시라누이</b><span>시라누이 캐릭터 시트</span><b class="r">인별첩</b></div>
+        <div class="por"><span class="l">시라누이의 초상</span><img name="attr_character_avatar" alt=""></div>
+        <div class="nmb"><span class="l">시라누이의 이름</span><div class="nmr"><div class="u"><input type="text" name="attr_character_name" title="시라누이의 이름"></div></div></div>
+        <div class="pl gu"><span class="l">연기자의 이름</span><input type="text" name="attr_player_name" title="연기자의 이름"></div>
+        <div class="cs">
+          <div class="cr"><div class="hk"><span>가문</span></div><span class="l">명칭</span><div class="gu"><textarea name="attr_crest_name" title="가문 명칭"></textarea></div><span class="l">도안</span><textarea name="attr_crest_design" title="가문 도안"></textarea></div>
+          <div class="sos"><!--@SOULS--></div>
+        </div>
+      </div>
+      <div class="col c2">
+        <div class="gods"><input type="hidden" class="pv" name="attr_god_pick" value=""><input type="text" class="hx" name="attr_god" title="시라누이의 신"><!--@GODS--></div>
+        <!--@H_WORD-->
+        <div class="ring"><div class="co"><b>영력</b><input type="text" name="attr_spirit" title="영력" class="big"><!--@D_SPIRIT--></div><!--@RING--></div>
+        <div class="two"><!--@FIRE--><!--@FATE--></div>
+        <div class="gk"><div class="gr"><b>가호</b><!--@BLESS--></div><div class="kd"><span class="l">공덕</span><input type="text" name="attr_merit" title="공덕" class="big"></div></div>
+      </div>
+    </div>
+    <div class="lo">
+      <div class="col"><!--@H_ART--><!--@ARTS--><!--@H_HWA--><div class="hw"><span class="cap">상한값: 각 6</span><!--@HWA--></div></div>
+      <div class="col sp"><!--@H_LOOK--><!--@LOOKS--><div class="bg3"><!--@BODY1--></div><div class="bg2"><!--@BODY2--></div></div>
+    </div>
+  </div>
+
+  <!-- 통타 기록첩 (시라누이 · 적역 · 거미형) -->
+  <div class="pg p-rec">
+    <div class="rt">
+      <div class="ti"><b class="o-pc">시라누이 통타 기록첩</b><span class="o-pc">시라누이 통타 기록 시트</span><b class="o-foe">적역 통타 기록첩</b><span class="o-foe">적역 통타 기록 시트</span><b class="o-spi">거미형 통타 기록첩</b><span class="o-spi">거미형 통타 기록 시트</span></div>
+      <div class="nf"><div class="u"><span class="l o-pc">시라누이의 이름</span><span class="l o-en">적역의 이름</span><input type="text" name="attr_character_name" title="이름"></div></div>
+      <div class="nf o-pc"><div class="u"><span class="l">연기자의 이름</span><input type="text" name="attr_player_name" title="연기자의 이름"></div></div>
+    </div>
+    <div class="foe o-en"><!--@FOE--></div>
+    <div class="wp o-wp"><div class="bn"><span>무기</span></div><div class="wg"><!--@WEAPONS--></div></div>
+    <div class="ptb o-wp"><!--@PARTS--></div>
+    <div class="ptb spd o-spi"><!--@SPIDER--></div>
+    <div class="cd"><!--@STATES--></div>
+  </div>
+</div>
+
+<!--@ROLLTEMPLATE-->
+
+<!--@WORKER-->
