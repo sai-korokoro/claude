@@ -44,5 +44,5 @@
 | `blackjacket_power` · `blackjacket_action` | `repeating_power` 한 줄. `name` `type` `judge` `timing` `range` `target` `cost` `effect` `flavor` 그대로, `src` 의 `NN쪽` → `ref` = `p.NN`. 액션은 `type` = `액션`, `timing` = `행동` |
 | `blackjacket_origin` | `bj_origin` = `name` |
 | `blackjacket_enemy` | `character_name` `body` `mind` `env`, `life` `sanity` `credit` 은 현재치와 최대치 둘 다, `move`(쉼표) → `move_*`, `skills`(`백병 70%, …`) → `lv_* = 성공률 − 능력치`, `group` → `bj_group`, `powers[]` → `repeating_power`, `flavor` → `memo` |
-| `blackjacket_ref` | `group` = `특징 차트 · 가로트` … → `trait` · `본질 차트 · …` → `essence` · `외견 차트 N · …` → `look` · `빌런 네임 차트` → `character_name` · `리얼 네임 차트 · …`(`성 … · 이름(남) … · 이름(여) …`) → `real_name`. 나머지 표는 새 굴림표 |
+| `blackjacket_ref` | `group` = `특징 차트 · 가로트` … → `trait` · `본질 차트 · …` → `essence` · `외견 차트 N · …` → `look`(` / ` 로 이어 적음) · `빌런 네임 차트` → `character_name` · `리얼 네임 차트 · …`(`성 … · 이름(남) … · 이름(여) …`, 서양은 이름이 먼저) → `real_name`. 눈이 있는 표는 새 굴림표로도 (데스 차트 셋은 `20 이상` 때문에 빠짐) |
 | `blackjacket_state` | 칸 없음 |
